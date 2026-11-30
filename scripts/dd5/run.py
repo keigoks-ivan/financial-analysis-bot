@@ -574,7 +574,7 @@ def _apply_fix(run, reds, step, tag, prompt_tpl=None, drop_empty=False):
     ctx = "\n\n".join("[P{0}] {1}".format(i, paras[i - 1]) for i in sorted(want) if 1 <= i <= len(paras)) or "（紅燈沒有指到具體段落，請從機器欄位或整體處理）"
     prompt = (prompt_tpl or FIX_PROMPT).format(reds=json.dumps(reds, ensure_ascii=False, indent=1), paras=ctx,
                                machine=(run.dir / "machine.json").read_text(encoding="utf-8"),
-                               lookups=(run.dir / "lookups.json").read_text(encoding="utf-8"), pack=pack_summary(run.pack_md))
+                               lookups=((run.dir / "lookups.json").read_text(encoding="utf-8") if (run.dir / "lookups.json").exists() else "{}"), pack=pack_summary(run.pack_md))  # 精簡版沒有 lookups.json
     r = run.oneshot(step, "opus", prompt, step)
     obj, err = sp.strip_json(need_text(r))
     if err or not isinstance(obj, dict):

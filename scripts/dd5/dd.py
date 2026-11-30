@@ -9,7 +9,8 @@
   --no-push  做到 commit 為止，不推送，並把那個 commit 丟掉（只印 git show --stat）
 
 發布一律在暫時 worktree（從 origin/main 開、detached）裡做，不碰任何人的主工作區。
-exit code：0 成功；3 文字檢查（lint）有 block；4 發布前 qc 或 commit hook 擋下；5 推送失敗。
+新寫的稿子文字檢查被擋時，自動叫一次 opus 只改被點到的段落（約 0.1～0.3 美元）再檢查；--reuse 不自動修。
+exit code：0 成功；3 文字檢查（lint）修過一輪仍有 block；4 發布前 qc 或 commit hook 擋下；5 推送失敗。
 """
 from __future__ import annotations
 
@@ -267,6 +268,11 @@ def main():
     # 2. lint 關卡（發布前再算一次，block 就停）
     out = lint.lint_run(run)
     blocks = [h for h in out["hits"] if h["severity"] == "block"]
+    if blocks and not reused:  # 新寫的稿子被擋：叫一次 opus 只改被點到的段落（約 0.3 美元），改完再檢查一次，仍不過才停（--reuse 維持零花費，不自動修）
+        say("== 文字檢查有 {0} 個 block，自動修一輪 ==".format(len(blocks)))
+        run_py("run.py", [t, "--date", d, "--out", str(run / "article.html"), "--steps", "lintfix,render,lint"])
+        out = lint.lint_run(run)
+        blocks = [h for h in out["hits"] if h["severity"] == "block"]
     if blocks:
         report_blocks(t, blocks)
 

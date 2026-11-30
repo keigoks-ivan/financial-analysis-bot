@@ -20,7 +20,7 @@
 
 1. `pack.py` 備資料，零模型費用。
 2. `run.py --steps peers,lite,render,lint`：haiku 點名同業約 0.001 美元，opus 寫稿一通約 1 美元；`DD5_RUN_LIMIT` 沒設就設 5（單檔累計上限）。渲染與文字檢查不花錢。
-3. 文字檢查有 block 就停，印出被擋的行，不發布。
+3. 文字檢查有 block：新寫的稿子先自動修一輪（`run.py --steps lintfix,render,lint`，opus 只改被點到的段落，約 0.1～0.3 美元，2026-11-30 起），修完仍有 block 就停，印出被擋的行，不發布。`--reuse` 不自動修。
 4. 發布：在暫時 worktree（從 origin/main 開）寫全文頁與 `docs/stock-dash/research/index.json`、注入站上導覽列、跑 `scripts/qc.py`、commit、推到 origin/main；推完若主工作區乾淨就順便 fast-forward。不會碰主工作區的檔案。
 
 ## 正文佔位
