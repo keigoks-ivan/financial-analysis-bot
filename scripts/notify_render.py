@@ -816,7 +816,7 @@ def _doc_title(doc):
     m = re.search(r"<title>(.*?)</title>", head, re.S)
     if not m:
         return ""
-    return re.split(r"——| · | — |｜| \| ", html_lib.unescape(m.group(1)))[0].strip()
+    return re.split(r"——|：| · | — |｜| \| ", html_lib.unescape(m.group(1)))[0].strip()
 
 
 def _fmt_level(x, unit=""):

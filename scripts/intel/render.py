@@ -1572,7 +1572,10 @@ def render_calendar(calendar: list, base_date) -> str:
             )
     more = ""
     if len(items) > 12:
-        more = f'<div class="mut" style="font-size:12px;margin-top:6px">…另有 {len(items) - 12} 項（見完整 JSON）</div>'
+        more = (
+            f'<div class="mut" style="font-size:12px;margin-top:6px">'
+            f'…另有 {len(items) - 12} 項，見<a href="/intel/calendar.html">完整行事曆 →</a></div>'
+        )
         items = items[:12]
     inner = (
         '<ul class="cal">' + "\n".join(items) + "</ul>" + more
@@ -1633,17 +1636,16 @@ def head(title: str, description: str, indexable: bool) -> str:
 
 FOOT = (
     '<footer class="imq-foot"><div class="in">'
-    "<div>本頁由站內固定來源清單每日自動抓取，經規則篩選與分類後，由 AI 摘要為中文"
-    "並靜態產出；儀表與轉折警示取自站內既有監測管線，卡片內容為第三方來源之摘要，"
-    "正確性以原文為準。</div>"
+    "<div>本頁每日自動彙整固定清單的公開財經來源，經篩選分類後以中文摘要呈現。"
+    "儀表與轉折警示取自站內數據監測系統，新聞摘要內容之正確性以原始出處為準。</div>"
     '<div><a href="/monitor/">市場監測</a> <span class="sep">·</span> '
     '<a href="/detective/">主題偵測</a> <span class="sep">·</span> '
     '<a href="/crowding/">擁擠交易</a> <span class="sep">·</span> '
     '<a href="/intel/archive.html">歷史</a> <span class="sep">·</span> '
     '<a href="/intel/status.html">狀態</a> <span class="sep">·</span> '
     '<a href="/disclosures.html">方法論與揭露</a></div>'
-    "<div>聲明：本頁為市場狀態的描述器，只陳述觀察到的數字與新聞，"
-    "不做買賣建議、不預測價格。© 2026 InvestMQuest Research</div>"
+    "<div>聲明：本頁僅記錄市場現況與公開新聞，不做買賣建議，也不預測價格。"
+    "© 2026 InvestMQuest Research</div>"
     "</div></footer>"
 )
 
@@ -1663,13 +1665,24 @@ def banner_html(text: str, stale: bool = False) -> str:
     return f'<div class="{cls}">{text}</div>'
 
 
+_LLM_STATUS_ZH = {
+    "ok": "正常",
+    "正常": "正常",
+    "degraded": "部分降級",
+    "fallback": "降級模式",
+    "error": "異常",
+}
+
+
 def _mast_chips(payload: dict, cards: list, archive_link: bool) -> str:
     status = payload.get("status") or {}
     chips = []
     llm = (payload.get("llm") or "").strip()
     if llm:
-        cls = "chip ok" if llm.lower() in ("ok", "正常") else "chip warn"
-        chips.append(f'<span class="{cls}">LLM <b>{esc(llm)}</b></span>')
+        llm_low = llm.lower()
+        cls = "chip ok" if llm_low in ("ok", "正常") else "chip warn"
+        llm_zh = _LLM_STATUS_ZH.get(llm_low, llm)
+        chips.append(f'<span class="{cls}">AI 摘要 <b>{esc(llm_zh)}</b></span>')
     ok, fail = status.get("sources_ok"), status.get("sources_fail")
     if ok is not None:
         total = (ok or 0) + (fail or 0)
@@ -1921,12 +1934,24 @@ def render_status_strip(snap: dict) -> str:
 # --------------------------------------------------------- 2 變化（訊號表）
 
 _SIG_STATE_LABEL = {
-    "new": "新", "active": "活躍", "escalated": "升級",
-    "cooling": "冷卻", "resolved": "解除", "cleared": "解除",
+    "new": "新出現", "active": "持續中", "escalated": "升級",
+    "cooling": "降溫中", "resolved": "已解除", "cleared": "已解除",
 }
-_SIG_SEV_LABEL = {"red": "紅", "yellow": "黃"}
+_SIG_SEV_LABEL = {"red": "紅燈", "yellow": "黃燈"}
+_SIG_SOURCE_LABEL = {
+    "monitor": "市場監測",
+    "crowding": "擁擠交易",
+    "kill": "證偽對帳",
+    "kill_watch": "證偽對帳",
+    "reversal": "轉折雷達",
+    "rotation": "產業輪動",
+    "sector": "類股結構",
+    "variance": "波動差異",
+    "regime": "大類資產環境",
+    "macro": "總經時鐘",
+}
 SIGNAL_HEAD = (
-    "<thead><tr><th>等級</th><th>訊號</th><th>來源層</th>"
+    "<thead><tr><th>等級</th><th>訊號</th><th>來源模組</th>"
     "<th>首見</th><th>持續</th><th>狀態</th></tr></thead>"
 )
 
@@ -1954,7 +1979,8 @@ def _signal_row(sig: dict) -> str:
     label = esc(sig.get("label") or "")
     fact = esc(sig.get("fact") or sig.get("context") or "")
     fact_html = f' <span class="mut">· {fact}</span>' if fact else ""
-    src = esc(sig.get("source") or "") or DASH
+    raw_src = (sig.get("source") or "").strip()
+    src = esc(_SIG_SOURCE_LABEL.get(raw_src.lower(), raw_src)) or DASH
     first_seen = (sig.get("first_seen") or "")[5:] or DASH
     days = sig.get("days_active")
     days_s = f"{days} 天" if days is not None else DASH
@@ -1962,7 +1988,7 @@ def _signal_row(sig: dict) -> str:
         "<tr>"
         f'<td><span class="{sev_cls}">{esc(sev_label)}</span></td>'
         f"<td>{label}{fact_html}</td>"
-        f'<td class="mono">{src}</td>'
+        f"<td>{src}</td>"
         f'<td class="mono">{esc(first_seen)}</td>'
         f'<td class="mono">{esc(days_s)}</td>'
         f'<td><span class="pill">{esc(state_label)}</span></td>'
@@ -2144,8 +2170,8 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
     )
     p.append(
         '<div class="seg" role="group" aria-label="版型">'
-        '<button type="button" data-set="brief" aria-pressed="true">A · 早報</button>'
-        '<button type="button" data-set="list" aria-pressed="false">B · 純列表</button>'
+        '<button type="button" data-set="brief" aria-pressed="true">早報模式</button>'
+        '<button type="button" data-set="list" aria-pressed="false">純列表</button>'
         "</div>"
     )
     p.append(_mast_chips(payload, cards, is_archive))
@@ -2181,8 +2207,8 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
         # 手機與大多數讀者不會去點；改成整段固定顯示在儀表列上方一次（風格指南規則②：
         # 白話必須肉眼可見，不能只靠 hover）。
         p.append(
-            '<p class="note">分位＝這個數值目前落在近一年歷史區間裡的位置，'
-            "數字愈高代表愈接近這段期間的最高點。</p>"
+            '<p class="note">分位代表目前數值落在近一年區間的位置，'
+            "數字愈高代表愈接近近一年高點。</p>"
         )
     p.append(render_gauges(gauges))
 
@@ -2232,16 +2258,16 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
         section_html, visible_n, raw_n = render_title_only_section(title_only_other)
         p.append(h2("其他標題", "Headlines", f"{visible_n}／{raw_n}"))
         p.append(
-            '<p class="note">haiku 篩過但沒進摘要名額的標題；'
-            "上面是重要度最高的 30 則，其餘依類別收合。</p>"
+            '<p class="note">已通過相關性篩選、但未列入每日摘要的標題。'
+            "上方列出重要度最高的 30 則，其餘依類別收合。</p>"
         )
         p.append(section_html)
 
     if rumor_cards or title_only_rumor:
         p.append(h2("傳聞", "Rumor", len(rumor_cards)))
         p.append(
-            '<p class="note">只收公開傳聞（來源分層 T3／T4，即媒體轉述或未具名'
-            "消息來源，可信度低於一手資料的 T1／T2），不做查證、不代表事實，僅供交叉比對。</p>"
+            '<p class="note">僅收錄公開市場傳聞（T3／T4 層級，屬媒體轉述或未具名'
+            "消息，可信度低於 T1／T2 一手來源）。本站不做查證，也不代表事實，僅供交叉比對。</p>"
         )
         p.append(render_flat_list(rumor_cards, "今日無 T3／T4 傳聞卡片。", thread_map))
         if title_only_rumor:
@@ -2277,7 +2303,7 @@ def build_change_body(date_str: str, det: dict, state: dict, kw: dict, badges: d
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>變化</h1>'
-        f'<div class="date">{esc(date_str)}　今日訊號、生命週期、證偽對帳、複合規則</div></div>'
+        f'<div class="date">{esc(date_str)}　市場異常訊號、持續天數、證偽對帳與組合規則</div></div>'
         + _util_chips() + "</div>"
     )
     p.append(render_tabstrip("change.html", badges))
@@ -2295,9 +2321,17 @@ def build_change_body(date_str: str, det: dict, state: dict, kw: dict, badges: d
     p.append(render_signal_table(signals))
 
     p.append(h2("證偽對帳表", "Kill watch"))
+    p.append(
+        '<p class="note">追蹤既有研究假設的推翻條件。'
+        "指標接近或突破門檻時，代表原本假設需要重新檢視。</p>"
+    )
     p.append(render_kill_table(kw))
 
-    p.append(h2("組合規則靶盤", "Composites"))
+    p.append(h2("組合警示規則", "Composites"))
+    p.append(
+        '<p class="note">由多項市場指標共同組成的警示條件，'
+        "顯示目前已達標幾項以及距離觸發還有多近。</p>"
+    )
     p.append(render_composite_table(det.get("composites") or []))
 
     p.append("</div>")
@@ -2309,7 +2343,7 @@ def build_gauges_body(badges: dict) -> str:
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>儀表</h1>'
-        '<div class="date">彙整市場監測（/monitor/）96 項數據指標'
+        '<div class="date">彙整市場監測 96 項跨資產數據指標'
         '　·　<a href="/market/">市況主控台 →</a></div></div>'
         + _util_chips() + "</div>"
     )
@@ -2351,7 +2385,7 @@ def _weekly_section_head(zh: str, en: str, as_of) -> str:
     stale = _stale_note(as_of)
     as_of_s = esc(as_of) if as_of else DASH
     stale_html = f" <span>{esc(stale)}</span>" if stale else ""
-    return h2(zh, en) + f'<p class="note">as_of {as_of_s}{stale_html}</p>'
+    return h2(zh, en) + f'<p class="note">資料截至 {as_of_s}{stale_html}</p>'
 
 
 def render_weekly_crowding() -> str:
@@ -2404,15 +2438,19 @@ def render_weekly_crowding() -> str:
         )
         parts.append(
             '<div class="twrap" style="margin-top:8px"><table class="t"><thead><tr>'
-            "<th>市場</th><th>方向</th><th>5 年分位</th>"
+            "<th>期貨市場</th><th>持倉方向</th><th>5 年分位</th>"
             "</tr></thead><tbody>" + rows + "</tbody></table></div>"
         )
+        parts.append(
+            '<p class="note">美國期貨大額交易人持倉報告（COT）近 5 年分位：'
+            "愈接近 100 代表多頭部位愈集中，愈接近 0 代表空頭部位愈集中。</p>"
+        )
     else:
-        parts.append('<div class="empty">今日無 COT 極端值資料。</div>')
+        parts.append('<div class="empty">今日無期貨大額交易人持倉（COT）極端值資料。</div>')
 
     parts.append(
-        '<p class="note">來源：/crowding/ 每週日更新 · '
-        '<a href="/crowding/">完整互動頁 →</a></p>'
+        '<p class="note">每週日更新 · '
+        '<a href="/crowding/">查看完整擁擠交易互動頁 →</a></p>'
     )
     return "".join(parts)
 
@@ -2443,9 +2481,9 @@ def render_weekly_regime() -> str:
         rows.append('<tr>' + f'<td>{esc(c.get("market"))}</td><td>{esc(c.get("net"))}</td>'
                     + f'<td class="num">{esc(fmt_num(c.get("pctile_5y")))}</td><td>{esc(c.get("as_of")) or DASH}</td></tr>')
     if rows:
-        parts.append('<div class="twrap"><table class="t"><thead><tr><th>COT 市場</th><th>淨部位</th><th>5 年分位</th><th>觀測日</th></tr></thead><tbody>'
+        parts.append('<div class="twrap"><table class="t"><thead><tr><th>期貨持倉市場（COT）</th><th>淨部位</th><th>5 年分位</th><th>觀測日</th></tr></thead><tbody>'
                      + ''.join(rows) + '</tbody></table></div>')
-    parts.append('<p class="note">週線標記可能為週初或週末，並非確定收盤日。HYG／LQD 是 ETF 價格比，並非 HY OAS 信用利差。</p>')
+    parts.append('<p class="note">週線標記可能為週初或週末，非固定收盤日。HYG／LQD 為高收益債與投資級債 ETF 價格比，與高收益債信用利差（HY OAS）不同。</p>')
     return "".join(parts)
 
 
@@ -2505,8 +2543,8 @@ def render_weekly_rotation() -> str:
         # 2026-09-08 白話工程：欄名已從 RS-Ratio／RS-Mom 改「相對強度／相對動能」
         # （見 build_rotation.py 的 JdK-style 定義），這裡加一次白話說明兩欄的意思，
         # 不逐列重複註解。
-        '<p class="note">相對強度：這個主題近半年相對大盤的強弱位置（>100 代表'
-        "跑贏基準、<100 代表落後）；相對動能：這個相對強弱正在增溫還是降溫。</p>"
+        '<p class="note">相對強度衡量主題近半年相對大盤的強弱（大於 100 代表'
+        "跑贏大盤，小於 100 代表落後）。相對動能則看這股強弱正在轉強還是轉弱。</p>"
     )
     parts.append(
         '<p class="note"><a href="/rotation/">完整互動頁 →</a> · '
@@ -2519,7 +2557,7 @@ def build_weekly_body(badges: dict) -> str:
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>週更</h1>'
-        '<div class="date">擁擠交易／大類資產環境／產業輪動（原生渲染，週日更新）</div></div>'
+        '<div class="date">每週日更新：擁擠交易、大類資產環境與產業輪動總覽</div></div>'
         + _util_chips() + "</div>"
     )
     p.append(render_tabstrip("weekly.html", badges))
@@ -2528,10 +2566,10 @@ def build_weekly_body(badges: dict) -> str:
     p.append(render_weekly_rotation())
     p.append(
         '<p class="note" style="margin-top:16px">完整互動頁：'
-        '<a href="/crowding/">/crowding/</a> · '
-        '<a href="/regime/">/regime/</a> · '
-        '<a href="/rotation/">/rotation/</a> · '
-        '<a href="/rotation/radar.html">/rotation/radar.html</a></p>'
+        '<a href="/crowding/">擁擠交易</a> · '
+        '<a href="/regime/">大類資產環境</a> · '
+        '<a href="/rotation/">產業輪動</a> · '
+        '<a href="/rotation/radar.html">資產輪動雷達</a></p>'
     )
     p.append("</div>")
     p.append(FOOT)
@@ -2835,7 +2873,7 @@ def render_theme_row(row: dict, date_str: str) -> str:
         doc = ki.get("doc") or ""
         href = "/" + doc.split("docs/", 1)[-1] if doc else "/detective/"
         anchors.append(
-            f'<a class="chip" href="{esc(href)}">kill：{metric}｜{esc(status_zh)} ↗</a>'
+            f'<a class="chip" href="{esc(href)}">證偽指標：{metric}｜{esc(status_zh)} ↗</a>'
         )
     ci = row.get("crowding_item")
     if ci and ci.get("score") is not None:
@@ -2863,7 +2901,7 @@ def build_themes_body(date_str: str, payload: dict, badges: dict) -> str:
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>產業</h1>'
-        f'<div class="date">依主題分組的產業層卡片，共 {len(rows)} 個主題有資料或站內錨點</div></div>'
+        f'<div class="date">依產業主題整理的近期動態與站內追蹤指標，共 {len(rows)} 個活躍主題</div></div>'
         + _util_chips() + "</div>"
     )
     p.append(render_tabstrip("themes.html", badges))
@@ -2881,7 +2919,7 @@ def build_threads_body(date_str: str, badges: dict) -> str:
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>故事線</h1>'
-        f'<div class="date">進行中的故事線，共 {len(threads)} 條</div></div>'
+        f'<div class="date">跨日追蹤中的市場事件脈絡，共 {len(threads)} 條（點選任一條可展開相關新聞）</div></div>'
         + _util_chips() + "</div>"
     )
     p.append(render_tabstrip("threads.html", badges))
@@ -3015,7 +3053,7 @@ def render_status_page(date_str: str, payload: dict, sources_meta: dict, badges:
         name = meta.get("name", sid)
         tier = meta.get("tier", "")
         ok = bool(s.get("ok"))
-        ok_html = '<td class="ok">OK</td>' if ok else '<td class="fail">FAIL</td>'
+        ok_html = '<td class="ok">正常</td>' if ok else '<td class="fail">失敗</td>'
         latency = s.get("latency_ms")
         latency_s = f"{latency} ms" if latency is not None else DASH
         item_count = s.get("item_count")
@@ -3118,7 +3156,7 @@ def render_chain_status() -> str:
         secs = s.get("seconds")
         secs_s = f"{secs}s" if secs is not None else DASH
         desc = _CHAIN_STEP_DESC.get(name, "")
-        label = f"{name}　{desc}" if desc else name
+        label = f"{desc}（{name}）" if desc else name
         rows.append(
             f'<div class="c"><div class="k">{esc(label)}</div>'
             f'<div class="v">{icon} <span class="note" style="margin:0;font-size:11px">{esc(secs_s)}</span></div></div>'
@@ -3130,11 +3168,11 @@ def render_chain_status() -> str:
         summary = f"上次完整成功：{esc(data.get('date') or DASH)}"
     else:
         summary = (
-            "上次完整成功：非今日（本頁僅追蹤當日鏈路狀態，"
-            "更早的成功記錄請查 GitHub Actions run history）"
+            "上次完整成功：非今日（本頁僅記錄當日排程結果，"
+            "歷史紀錄請查 GitHub Actions）"
         )
     return (
-        h2("一條鏈狀態", "Chain")
+        h2("每日排程狀態", "Pipeline")
         + f'<p class="note">{esc(data.get("date") or "")}</p>'
         + f'<div class="stat-cards">{"".join(rows)}</div>'
         + f'<p class="note">{summary}</p>'
@@ -3302,7 +3340,7 @@ def main():
 
     themes_html = (
         head("產業 — 全球金融市場監視器 — InvestMQuest Research",
-             "依主題分組的產業層卡片：熱度趨勢、今日焦點、ID／證偽指標／擁擠交易站內錨點。",
+             "依產業主題整理的近期動態：熱度趨勢、今日焦點、產業報告、證偽指標與擁擠交易分數。",
              indexable=False)
         + "\n<body>\n"
         + build_themes_body(date_str, payload, badges)
