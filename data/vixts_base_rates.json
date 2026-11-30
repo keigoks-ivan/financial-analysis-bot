@@ -1,47 +1,38 @@
 {
   "schema": "vixts-base-rates-v1",
-  "built_at": "2026-09-01T23:51:15Z",
+  "built_at": "2026-11-30T11:24:01Z",
   "tickers": [
     "^VIX",
     "^VIX3M",
     "SPY"
   ],
   "data_start": {
-    "^VIX": "2016-09-01",
-    "^VIX3M": "2016-09-01",
-    "SPY": "2016-09-01"
+    "^VIX": "2016-11-30",
+    "^VIX3M": "2016-11-28",
+    "SPY": "2016-11-28"
   },
   "data_end": {
-    "^VIX": "2026-09-01",
-    "^VIX3M": "2026-07-17",
-    "SPY": "2026-09-01"
+    "^VIX": "2026-11-30",
+    "^VIX3M": "2026-11-27",
+    "SPY": "2026-11-27"
   },
-  "slope_common_dates_start": "2016-09-01",
-  "slope_common_dates_end": "2026-07-17",
-  "n_slope_obs": 2481,
+  "slope_common_dates_start": "2016-11-30",
+  "slope_common_dates_end": "2026-11-27",
+  "n_slope_obs": 2512,
   "onset_streak_days": 5,
   "recovery_window_trading_days": 21,
   "spy_window_trading_days": 63,
   "gap_threshold_calendar_days_note": "10（本腳本自選之資料完整性 safeguard，非設計稿 PREREG 凍結值——PREREG 凍結的只有 onset「連續 ≥5 日」本身的定義）",
-  "n_events": 32,
+  "n_events": 33,
   "confidence": "med",
-  "confidence_note": "事件數 32 ≥ 10——倒掛 onset 本質上是稀疏事件（離散狀態轉換，非重疊視窗），事件數必然遠少於rv-model 的五分位轉移表樣本數，此為預期中的資料現實，不是程式錯誤。",
-  "freq_recovery_within_21td": 0.969,
-  "n_recovery_valid": 32,
-  "n_recovery_hit": 31,
-  "freq_spy_higher_after_63td": 0.719,
-  "n_spy_valid": 32,
-  "n_spy_hit": 23,
+  "confidence_note": "事件數 33 ≥ 10——倒掛 onset 本質上是稀疏事件（離散狀態轉換，非重疊視窗），事件數必然遠少於rv-model 的五分位轉移表樣本數，此為預期中的資料現實，不是程式錯誤。",
+  "freq_recovery_within_21td": 0.97,
+  "n_recovery_valid": 33,
+  "n_recovery_hit": 32,
+  "freq_spy_higher_after_63td": 0.71,
+  "n_spy_valid": 31,
+  "n_spy_hit": 22,
   "events": [
-    {
-      "onset_date": "2016-11-02",
-      "onset_slope": -0.14,
-      "recovered_within_21td": true,
-      "recovery_sample_valid": true,
-      "spy_higher_63td": true,
-      "spy_return_63td_pct": 9.99,
-      "spy_sample_valid": true
-    },
     {
       "onset_date": "2017-04-12",
       "onset_slope": -0.49,
@@ -320,15 +311,33 @@
       "spy_higher_63td": true,
       "spy_return_63td_pct": 12.22,
       "spy_sample_valid": true
+    },
+    {
+      "onset_date": "2026-11-05",
+      "onset_slope": -2.63,
+      "recovered_within_21td": true,
+      "recovery_sample_valid": true,
+      "spy_higher_63td": null,
+      "spy_return_63td_pct": null,
+      "spy_sample_valid": false
+    },
+    {
+      "onset_date": "2026-11-17",
+      "onset_slope": -0.48,
+      "recovered_within_21td": true,
+      "recovery_sample_valid": true,
+      "spy_higher_63td": null,
+      "spy_return_63td_pct": null,
+      "spy_sample_valid": false
     }
   ],
   "p_clim": {
     "vixts_recover_21d": 0.991,
-    "spy_up_63d": 0.781
+    "spy_up_63d": 0.774
   },
   "p_clim_n": {
-    "vixts_recover_21d": 2480,
-    "spy_up_63d": 2450
+    "vixts_recover_21d": 2511,
+    "spy_up_63d": 2451
   },
   "p_clim_note": "forecast v2 設計稿 §5.1：無條件（unconditional）頻率——在 slope_ts／spy_bars 的每一個交易日（不只 onset 當天）起算，與上方 freq_recovery_within_21td／freq_spy_higher_after_63td（只在 onset 事件當天取樣的條件頻率）用同一套窗口與valid/hit 判定邏輯，差別只在取樣點放寬到全樣本日。",
   "methodology_note": "onset 事件彼此不重疊（離散狀態轉換），與 rv-model base rate 的重疊 21 日視窗性質不同，不需要「重疊樣本」警語；但兩個 base rate 頻率各自的分母排除「資料不足以判定」的事件（即視窗尚未走完、且視窗內未提前命中的最近期事件），詳見逐事件清單recovery_sample_valid／spy_sample_valid 兩個旗標。"
