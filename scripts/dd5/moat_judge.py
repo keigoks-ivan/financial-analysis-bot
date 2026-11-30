@@ -108,7 +108,7 @@ def _spawn(run_dir, tag, prompt, web, budget, effort):
     out_json = str((Path(run_dir) / "raw_{0}.json".format(tag)).resolve())
     t0 = time.time()
     r = dd_headless.spawn(prompt_path=str(pp.resolve()), model="opus", allowed_tools=(["WebSearch", "WebFetch"] if web else None),
-                          max_turns=(16 if web else 2), out_json=out_json, cwd=llm.NEUTRAL_CWD,
+                          max_turns=(int(os.environ.get("DD5_FACTS_TURNS", "16")) if web else 2),  # 少數公司要查的多，可臨時放寬 out_json=out_json, cwd=llm.NEUTRAL_CWD,
                           extra_args=["--setting-sources", "project", "--effort", effort, "--max-budget-usd", str(budget)] + ([] if web else ["--tools", ""]))
     return sp._augment_with_raw_usage(r, out_json), t0
 
