@@ -38,13 +38,13 @@ MOAT_FMT = """{"moat": {
   "strength": "強|中|弱",
   "trend": "變強|持平|變弱",
   "source": "一句話：主要的結構來源",
-  "width_basis": "一句話帶數字：憑哪幾項判這個寬度；觸發否決或卡在哪一條也寫",
+  "width_basis": "一句話帶數字：憑哪幾項判這個寬度；卡在哪一條也寫",
   "evidence": "一句話帶數字：走勢的依據",
   "position": "一句地位，例如：份額第一，利潤被客戶拿走",
   "sources": [{"type": "轉換成本|網路效應|成本優勢|無形資產|有效規模", "evidence": "一句話＋數字", "level": "第三方|公司|管理層", "cells": ["F1"]}],
   "erosion": {"share": {"light": "綠|黃|紅|查不到", "fact": ""}, "entrants": {"light": "", "fact": ""}, "customer_power": {"light": "", "fact": ""},
               "downturn": {"light": "綠|黃|紅|未經下行檢驗", "year": "", "fact": ""}},
-  "returns_check": {"metric": "", "avg": 0, "min": 0, "veto": "沒有觸發|最高窄|最高無|不適用"},
+  "returns_check": {"metric": "", "avg": 0, "min": 0, "match": "一致|不一致|不適用", "note": "一句話：不一致的原因或哪幾年可參考"},
   "cyclical": false,
   "main_threat": "誰、用什麼方式",
   "threat_first_sign": "威脅成真時最先變壞的數字，與現值",
@@ -248,6 +248,19 @@ def tag_long(run_dir, date, r):
     pk.write_text(json.dumps(js, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
 
+def _parse_judge(text):
+    """從判定輸出取（章節文字, 機器欄位 moat）；取不到回傳 None。"""
+    obj = _json_block(text)
+    m = re.search(r"^## 護城河與競爭", text or "", re.M)
+    mo = (obj or {}).get("moat")
+    if not m or not (isinstance(mo, dict) and mo.get("width") in ("寬", "窄", "無")):
+        return None
+    chapter = text[m.start():]
+    chapter = re.split(r"(?m)^```json", chapter)[0]
+    chapter = re.split(r"(?m)^## (?!護城河與競爭)", chapter)[0].strip()
+    return chapter, mo
+
+
 def rewrite(run, from_raw=False):
     """判定＋重寫「護城河與競爭」；改 article.md 與 machine.json 的 moat（備份 *.pre_moat）。"""
     art_path, mj = run.dir / "article.md", run.dir / "machine.json"
@@ -258,30 +271,47 @@ def rewrite(run, from_raw=False):
     if from_raw:
         raw = json.loads((run.dir / "raw_moat_judge.json").read_text(encoding="utf-8"))
         text = raw.get("stitched_text") or (raw.get("result_event") or {}).get("result") or ""
+        got = _parse_judge(text)
+        if not got:
+            raise SystemExit("raw_moat_judge.json 取不到章或機器欄位；文章沒改")
+        chapter, mo = got
+        votes = [mo["width"]]
     else:
+        # 判兩次取多數（2026-11-30 持有人選）：兩次寬度相同就用第一次；不同就判第三次取多數，三次都不同取「窄」。
+        # 解析失敗（漏章、沒有 json）不算票，最多再補一次。
         F = get_facts(run, r)
-        run.guard()
-        res, t0 = _spawn(run.dir, "moat_judge", judge_prompt(run.dir, run.t, old.group(0).strip(), r, F), False, 1, "low")
-        c = run.record("moat_judge", "moat_judge", "opus", res, t0)
-        run.save()
-        print("[moat_judge] opus ok={0} ${1} {2}s out_tok={3}".format(res.get("ok"), c["cost_usd"], c["duration_s"], c["output_tokens"]))
-        text = res.get("result_text") or ""
-    obj = _json_block(text)
-    m = re.search(r"^## 護城河與競爭", text, re.M)
-    if not m:
-        raise SystemExit("輸出沒有「## 護城河與競爭」；文章沒改：" + text[:300])
-    chapter = text[m.start():]
-    chapter = re.split(r"(?m)^```json", chapter)[0]
-    chapter = re.split(r"(?m)^## (?!護城河與競爭)", chapter)[0].strip()
-    mo = (obj or {}).get("moat")
-    if not (isinstance(mo, dict) and mo.get("width") in ("寬", "窄", "無")):
-        raise SystemExit("機器欄位 moat 沒解析到或缺 width；文章沒改。可用 --from-raw 重取")
+        prompt = judge_prompt(run.dir, run.t, old.group(0).strip(), r, F)
+        got_all, calls = [], 0
+        while calls < 4:
+            ws = [g[1]["width"] for g in got_all]
+            if len(ws) >= 2 and (len(set(ws)) == 1 or len(ws) >= 3):
+                break
+            calls += 1
+            tag = "moat_judge" if calls == 1 else "moat_judge_{0}".format(calls)
+            run.guard()
+            res, t0 = _spawn(run.dir, tag, prompt, False, 1, "low")
+            c = run.record(tag, "moat_judge", "opus", res, t0)
+            run.save()
+            g = _parse_judge(res.get("result_text") or "")
+            print("[{0}] opus ok={1} ${2} {3}s → {4}".format(tag, res.get("ok"), c["cost_usd"], c["duration_s"], g[1]["width"] if g else "解析失敗"))
+            if g:
+                got_all.append(g)
+        if not got_all:
+            raise SystemExit("判定輸出都解析失敗（沒有「## 護城河與競爭」或機器欄位）；文章沒改")
+        votes = [g[1]["width"] for g in got_all]
+        cnt = {w: votes.count(w) for w in votes}
+        top = max(cnt.values())
+        pick = [w for w in votes if cnt[w] == top][0] if top > 1 or len(votes) == 1 else "窄"
+        if pick not in votes:  # 兩票不同、第三次又解析失敗：取第一票
+            pick = votes[0]
+        chapter, mo = next(g for g in got_all if g[1]["width"] == pick)
+    mo["votes"] = votes
     (run.dir / "article.md.pre_moat").write_text(article, encoding="utf-8")
     (run.dir / "machine.json.pre_moat").write_text(json.dumps(mach, ensure_ascii=False, indent=1), encoding="utf-8")
     art_path.write_text(article[:old.start()] + chapter + "\n\n" + article[old.end():], encoding="utf-8")
     if r:
         mo["roic_10y"] = {"avg_2016_2025": r["R1_roic"]["avg_2016_2025"], "min_2016_2025": r["R1_roic"]["min_2016_2025"], "source": r["source"]}
-    mo["rule"] = "競爭結構版 2026-11-27"
+    mo["rule"] = "結構收緊版 2026-11-30"
     mach["moat"] = mo
     mj.write_text(json.dumps(mach, ensure_ascii=False, indent=1), encoding="utf-8")
     print("{0}：護城河 {1}／證據{2}／{3}（{4}）".format(run.t, mo.get("width"), mo.get("strength"), mo.get("trend"), mo.get("width_basis", "")[:60]))

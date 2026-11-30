@@ -4,11 +4,11 @@
 1. 同業：沿用 run 目錄的 peers.json（不重抓，其他章引用的同業數字才不會變）；若還沒有固定名單，順手把這份名單存成固定名單。
 2. 程式算十年財報數字（moat_long.py，零 LLM），pack.json 登記 [p:moat_long]。
 3. 事實檔：~/dd5-pilot/moat_facts/<代號>_F.json 180 天內有就沿用，沒有就一通 opus 上網建（約 0.5 美元、一分鐘）。
-4. 一通 opus（不上網、effort low，約 0.2 美元）照 cards/moat_card.md 判寬度、證據強度、走勢，重寫這一章並換掉機器欄位 moat。
+4. opus 不上網（effort low，每通約 0.2 美元）照 cards/moat_card.md 判兩次取多數（不一致判第三次），重寫這一章並換掉機器欄位 moat。
 5. 不渲染、不發布：之後跑 `python3 scripts/dd5/dd.py <T> --date <D> --reuse` 重排並發布。
 
 用法：python3 scripts/dd5/add_moat.py TICKER --date YYYYMMDD [--force] [--from-raw]
-  --force     已經是競爭結構版的也重判
+  --force     已經是結構收緊版的也重判
   --from-raw  不呼叫模型，用 run 目錄已存的 raw_moat_judge.json 取章（上次解析失敗時用）
 原文備份 article.md.pre_moat、machine.json.pre_moat。
 """
@@ -51,8 +51,8 @@ def main():
     t = a.ticker.upper()
     run = rn.Run(t, a.date)
     mach = json.loads((run.dir / "machine.json").read_text(encoding="utf-8"))
-    if (mach.get("moat") or {}).get("rule") == "競爭結構版 2026-11-27" and not (a.force or a.from_raw):
-        print("{0}：護城河已是競爭結構版，略過（要重判加 --force）".format(t))
+    if (mach.get("moat") or {}).get("rule") == "結構收緊版 2026-11-30" and not (a.force or a.from_raw):
+        print("{0}：護城河已是結構收緊版，略過（要重判加 --force）".format(t))
         return
     pj = run.dir / "peers.json"
     if pj.exists():
