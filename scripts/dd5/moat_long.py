@@ -273,6 +273,18 @@ def compute(t, peers):
           "min_2016_2025": _r(min(last10)) if last10 else None, "n_years": len(last10),
           "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")], "small_base": bool(last10 and min(last10) > 60),
           "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率"}
+    # 虧損後轉盈的公司：最後一個營業虧損年之後的年度另算（判準卡「轉盈年份」條用，11-30 持有人選）
+    loss = [y for y in yrs if 2016 <= y <= 2025 and me[y]["om"] is not None and me[y]["om"] < 0]
+    last = max(y for y in yrs if y <= 2025) if any(y <= 2025 for y in yrs) else None
+    early = bool(loss) and not any(2016 <= y < max(loss) and me[y]["om"] is not None and me[y]["om"] >= 0 for y in yrs)
+    if early and last is not None and (me[last]["om"] or 0) > 0:  # 只限虧損都在前、轉盈後沒再虧（成長股），循環股中途虧一年不算
+        L = max(loss)
+        post = [(y, v) for y, v in ro if L < y <= 2025]
+        pv = [v for _, v in post]
+        r1["since_profit"] = {"last_loss_year": L, "years": [y for y, _ in post], "n_years": len(pv),
+                              "avg": _r(sum(pv) / len(pv)) if pv else None, "min": _r(min(pv)) if pv else None}
+    elif loss:
+        r1["since_profit"] = {"last_loss_year": max(loss), "still_losing": True}
     R2 = {str(y): {r: _r(me[y]["om"] - v[0][y]["om"]) for r, v in riv.items()
                    if v[0] and y in v[0] and v[0][y]["om"] is not None and me[y]["om"] is not None} for y in yrs}
     R5 = {str(y): {r: _r(_growth(me, y) - _growth(v[0], y)) for r, v in riv.items()
@@ -291,6 +303,11 @@ def to_md(r):
     L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{1}～{2}）".format(r["source"], *(r["years"] or ["", ""])), ""]
     r1 = r["R1_roic"]
     L.append("- 投入資本報酬率 2016～2025 平均 {0}%，最低 {1}%（{2} 年有值）".format(r1["avg_2016_2025"], r1["min_2016_2025"], r1["n_years"]))
+    sp = r1.get("since_profit")
+    if sp and not sp.get("still_losing"):
+        L.append("- 轉盈後（最後營業虧損年 {0} 之後）投入資本報酬率：{1} 年有值，平均 {2}%，最低 {3}%".format(sp["last_loss_year"], sp["n_years"], sp["avg"], sp["min"]))
+    elif sp:
+        L.append("- 最近一年營業利益仍為負（最後營業虧損年 {0}）".format(sp["last_loss_year"]))
     L.append("- 逐年投入資本報酬率：" + "、".join("{0} 年 {1}%".format(y, v) for y, v in r1["by_year"]))
     L.append("- 直接對手：" + "、".join(r["rivals"]) + "；下行年比較的同業：" + "、".join(r["peer_group_for_downturn"]))
     if isinstance(r["R3_downturn"], list):
