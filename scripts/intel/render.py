@@ -53,6 +53,39 @@ from urllib.parse import urlparse
 
 import yaml
 
+try:
+    from plain_zh import (
+        dedup_calendar_entries,
+        plain_alert_breakdown,
+        plain_calendar_label,
+        plain_composite_row,
+        plain_cot_dir,
+        plain_cot_market,
+        plain_data_card_text,
+        plain_kill_metric,
+        plain_kill_unit,
+        plain_signal_msg,
+        plain_signal_name,
+        plain_theme_name,
+        plain_tier_label,
+    )
+except ImportError:  # pragma: no cover - imported as package scripts.intel.render
+    from scripts.intel.plain_zh import (
+        dedup_calendar_entries,
+        plain_alert_breakdown,
+        plain_calendar_label,
+        plain_composite_row,
+        plain_cot_dir,
+        plain_cot_market,
+        plain_data_card_text,
+        plain_kill_metric,
+        plain_kill_unit,
+        plain_signal_msg,
+        plain_signal_name,
+        plain_theme_name,
+        plain_tier_label,
+    )
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 INTEL_SCRIPTS_DIR = ROOT / "scripts" / "intel"
 TEMPLATE_CSS = INTEL_SCRIPTS_DIR / "templates" / "intel.css"
@@ -499,10 +532,10 @@ def render_flags(flags: list) -> str:
         if level not in FLAG_LABEL:
             level = "near"
         pill = f'<span class="pill {level}">{FLAG_LABEL[level]}</span>'
-        metric = (fl.get("metric") or "").strip()
+        metric = plain_kill_metric((fl.get("metric") or "").strip())
         value = fmt_num(fl.get("value"))
         threshold = fmt_num(fl.get("threshold"))
-        theme = (fl.get("theme") or "").strip()
+        theme = plain_theme_name((fl.get("theme") or "").strip())
         if _flag_structured(fl):
             rows.append(
                 f'<tr class="{level}"><td class="lv">{pill}</td>'
@@ -514,7 +547,7 @@ def render_flags(flags: list) -> str:
                 f"<td>{_flag_link(fl)}</td></tr>"
             )
         else:
-            text = esc(fl.get("text_zh") or "")
+            text = esc(plain_signal_msg(fl.get("text_zh") or ""))
             span = 5 if any_structured else 1
             rows.append(
                 f'<tr class="{level}"><td class="lv">{pill}</td>'
@@ -536,12 +569,18 @@ def render_flags(flags: list) -> str:
 _LEAD_B_RE = re.compile(r"^\s*<b>(.{1,14}?)</b>")
 
 
+_BRIEF_STD_RE = re.compile(
+    r"為一年日波動的\s*(<span class=\"n\">[^<]+</span>|[\d.]+)\s*倍標準差"
+)
+
+
 def render_brief(brief_zh: list) -> str:
     if not brief_zh:
         return '<div class="empty">今日市場早報尚未產出。</div>'
     paras = []
     for i, raw in enumerate(brief_zh):
         body = sanitize_brief(raw)
+        body = _BRIEF_STD_RE.sub(r"波動達近一年平均的 \1 倍", body)
         body = _LEAD_B_RE.sub(lambda m: f'<b class="lead-chip">{m.group(1)}</b>', body, count=1)
         cls = ' class="lead"' if i == 0 else ""
         paras.append(f"<p{cls}>{body}</p>")
@@ -603,7 +642,7 @@ def tier_badge(card) -> str:
     if not tier:
         return ""
     cls = "tier " + tier.lower()
-    return f'<span class="{cls}">{esc(tier)}</span>'
+    return f'<span class="{cls}">{esc(plain_tier_label(tier))}</span>'
 
 
 def card_tags_html(card, thread_map=None) -> str:
@@ -671,11 +710,10 @@ _INLINE_REGIME_RE = re.compile(r"跨市場\s*regime：")
 
 def _clean_data_text(t: str) -> str:
     """data 卡（kind=="data"）的顯示文字清理：去 `[xxx]` 前綴、去 `key：` 機械
-    序列代號前綴、去內嵌的英文 regime 字樣。只給 data 卡用——news/company 卡
-    的文字是 LLM 依 prompts/*.md 寫的白話句，不需要也不應該套這組規則。"""
+    序列代號前綴、去內嵌的英文 regime 字樣，再套用 plain_data_card_text 轉白話。"""
     t = _KEY_PREFIX_RE.sub("", _TITLE_PREFIX_RE.sub("", t))
     t = _INLINE_REGIME_RE.sub("跨市場情境：", t)
-    return t
+    return plain_data_card_text(t)
 
 
 def _card_title(card) -> str:
@@ -706,7 +744,7 @@ _LABEL_FIX_ZH = {
     "跨市場 regime": "跨市場情境",
     "站內跨市場 regime": "站內大類資產環境",
     "站內regime": "站內環境",
-    "站內 kill-watch": "站內證偽對帳",
+    "站內 kill-watch": "站內推翻假設警戒",
 }
 
 
@@ -1233,14 +1271,20 @@ def render_threads(threads: list, detail_limit: int | None = 3) -> str:
         else:
             latest_cell = f'<span class="mut">{DASH}</span>'
 
-        # 展開內容：最新則（連原文／來源短名／日期）——detail_limit=None 顯示全部
+        # 展開內容：最新則（連原文／來源短名／日期）——detail_limit=None 顯示全部，同標題去重
         detail_items = []
         detail_source = latest if detail_limit is None else latest[:detail_limit]
+        seen_titles: set[str] = set()
         for e in detail_source:
             eu = e.get("url") or ""
-            et = esc((e.get("title") or "")[:160])
-            if not et:
+            raw_t = (e.get("title") or "").strip()[:160]
+            if not raw_t:
                 continue
+            norm_t = re.sub(r"\s+", " ", raw_t).lower()
+            if norm_t in seen_titles:
+                continue
+            seen_titles.add(norm_t)
+            et = esc(raw_t)
             src = esc(_thread_source_short(eu))
             when = (e.get("date") or "")[5:]  # MM-DD
             meta_bits = [b for b in (src, when) if b]
@@ -1372,16 +1416,18 @@ def _site_event_items(payload: dict) -> list:
     det = load_json_safe(DETECTIVE_LATEST_FILE) or {}
     for s in (det.get("signals") or []):
         if s.get("state") == "new" and s.get("sev") == "red":
-            label = (s.get("label") or "").strip()
-            fact = (s.get("fact") or "").strip()
+            raw_label = (s.get("label") or "").strip()
+            raw_fact = (s.get("fact") or "").strip()
+            label = plain_signal_name(raw_label)
+            fact = plain_signal_msg(raw_fact, raw_label=raw_label)
             summary = f"{label}：{fact}" if label and fact else (fact or label)
             if not summary:
                 continue
             items.append({
                 "summary": summary,
-                "why": "今日新觸發之紅色警示訊號（依既定規則自動判定，非擇時建議）。",
+                "why": "今日新觸發的紅燈異常訊號（依既定規則自動判定，不做買賣建議）。",
                 "source": "站內偵探",
-                "url": "/detective/",
+                "url": "/intel/change.html",
             })
 
     near_pool = []
@@ -1389,14 +1435,21 @@ def _site_event_items(payload: dict) -> list:
         level = (fl.get("level") or "").lower()
         if level not in ("confirmed", "near"):
             continue
-        text_zh = (fl.get("text_zh") or "").strip()
-        if not text_zh:
+        raw_theme = (fl.get("theme") or "").strip()
+        raw_metric = (fl.get("metric") or "").strip()
+        val_s = fmt_num(fl.get("value"))
+        th_s = fmt_num(fl.get("threshold"))
+        if raw_theme and raw_metric and val_s and th_s:
+            summary = f"{plain_theme_name(raw_theme)}：{plain_kill_metric(raw_metric)}目前 {val_s}（警戒門檻 {th_s}）"
+        else:
+            summary = plain_signal_msg((fl.get("text_zh") or "").strip())
+        if not summary:
             continue
         item = {
-            "summary": text_zh,
-            "why": "已觸發設定門檻。" if level == "confirmed" else "接近設定門檻，尚未觸發。",
-            "source": "站內證偽對帳",
-            "url": fl.get("link") or "/detective/",
+            "summary": summary,
+            "why": "已觸發設定門檻，原報告假設需重新檢視。" if level == "confirmed" else "逼近設定門檻，尚未觸發。",
+            "source": "推翻假設警戒",
+            "url": fl.get("link") or "/intel/change.html",
         }
         if level == "confirmed":
             items.append(item)
@@ -1505,7 +1558,7 @@ def render_focus(cards: list, n: int = 5) -> str:
     pool = [c for c in cards if not is_rumor(c) and not is_title_only(c)]
     top = sorted(pool, key=card_sort_key)[:n]
     if not top:
-        return '<div class="box"><h3>今日焦點<span>Focus</span></h3>' \
+        return '<div class="box"><h3>今日焦點</h3>' \
                '<div class="cal"><div class="none">今日尚無卡片。</div></div></div>'
     items = []
     for c in top:
@@ -1531,7 +1584,7 @@ def render_focus(cards: list, n: int = 5) -> str:
             + "</span></span></li>"
         )
     return (
-        '<div class="box"><h3>今日焦點<span>Focus</span></h3>'
+        '<div class="box"><h3>今日焦點</h3>'
         '<ul class="focus">' + "\n".join(items) + "</ul></div>"
     )
 
@@ -1545,9 +1598,13 @@ def render_calendar(calendar: list, base_date) -> str:
     for i in range(1, 8):
         d = base_date + timedelta(days=i)
         ds = d.isoformat()
-        events = by_date.get(ds) or []
-        if not events:
+        raw_events = by_date.get(ds) or []
+        if not raw_events:
             continue
+        events = dedup_calendar_entries([
+            dict(e, text=e.get("text") or "", hi=bool(e.get("hi")) or (e.get("impact") or "").lower() == "high")
+            for e in raw_events
+        ])
         label = f"{d.month:02d}/{d.day:02d}（{weekday_zh(d)}）"
         for e in events:
             impact = (e.get("impact") or "").lower()
@@ -1556,7 +1613,7 @@ def render_calendar(calendar: list, base_date) -> str:
             mt = []
             if e.get("time"):
                 mt.append(esc(e["time"]))
-            if e.get("country"):
+            if e.get("country") and e.get("country") != "USD":
                 mt.append(esc(e["country"]))
             if e.get("forecast") not in (None, ""):
                 mt.append("預估 " + esc(fmt_num(e["forecast"])))
@@ -1581,7 +1638,7 @@ def render_calendar(calendar: list, base_date) -> str:
         '<ul class="cal">' + "\n".join(items) + "</ul>" + more
         if items else '<div class="none">接下來 7 天無排定事件。</div>'
     )
-    return '<div class="box"><h3>接下來 7 天<span>Calendar</span></h3>' + inner + "</div>"
+    return '<div class="box"><h3>接下來 7 天</h3>' + inner + "</div>"
 
 
 def render_mini_status(status: dict, cards_n: int) -> str:
@@ -1603,7 +1660,7 @@ def render_mini_status(status: dict, cards_n: int) -> str:
             rows.append(("下次排程", str(status["next_run"])))
     body = "".join(f"<div><span>{esc(k)}</span><b>{esc(v)}</b></div>" for k, v in rows)
     return (
-        '<div class="box"><h3>資料狀態<span>Status</span></h3>'
+        '<div class="box"><h3>資料狀態</h3>'
         f'<div class="mini">{body}</div>'
         '<div class="mini" style="margin-top:6px">'
         '<a class="back" href="/intel/status.html">完整來源健康表 →</a></div></div>'
@@ -1656,6 +1713,57 @@ TOGGLE_SCRIPT = (
     "b.setAttribute('data-mode',x.getAttribute('data-set'));"
     "btns.forEach(function(y){y.setAttribute('aria-pressed',String(y===x))});"
     "})});"
+    "var tabs=document.querySelectorAll('.feed-tab');"
+    "var panels=document.querySelectorAll('.feed-panel');"
+    "var search=document.getElementById('intelSearch');"
+    "var statusEl=document.getElementById('intelSearchStatus');"
+    "var LIMIT=15;"
+    "function getRows(panel){return Array.prototype.slice.call(panel.querySelectorAll('.list > .r, .list > .plain, .tlist2 > .ti3'));}"
+    "function updateGroups(panel){"
+    "var list=panel.querySelector('.list');if(!list)return;"
+    "var children=Array.prototype.slice.call(list.children),curGrp=null,visInGrp=0;"
+    "children.forEach(function(el){"
+    "if(el.classList.contains('grp')){"
+    "if(curGrp){curGrp.style.display=visInGrp>0?'':'none';}"
+    "curGrp=el;visInGrp=0;"
+    "}else if(el.classList.contains('r')||el.classList.contains('plain')){"
+    "if(el.style.display!=='none')visInGrp++;"
+    "}"
+    "});"
+    "if(curGrp){curGrp.style.display=visInGrp>0?'':'none';}"
+    "}"
+    "function applyPanel(panel){"
+    "if(!panel)return;"
+    "var q=search?search.value.trim().toLowerCase():'';"
+    "var expanded=panel.getAttribute('data-expanded')==='1';"
+    "var rows=getRows(panel),matched=0,shown=0;"
+    "rows.forEach(function(r){"
+    "var ok=!q||r.textContent.toLowerCase().indexOf(q)!==-1;"
+    "if(ok){matched++;if(q||expanded||shown<LIMIT){r.style.display='';shown++;}else{r.style.display='none';}}"
+    "else{r.style.display='none';}"
+    "});"
+    "updateGroups(panel);"
+    "var wrap=panel.querySelector('.show-more-wrap');"
+    "if(wrap){"
+    "var rem=matched-shown;"
+    "if(!q&&!expanded&&rem>0){wrap.style.display='';var btn=wrap.querySelector('.show-more-btn');if(btn)btn.textContent='顯示全部 '+matched+' 則（還有 '+rem+' 則）';}"
+    "else{wrap.style.display='none';}"
+    "}"
+    "if(statusEl){statusEl.textContent=q?(matched>0?'符合 '+matched+' 則':'找不到符合項目'):'';}"
+    "}"
+    "function activePanel(){return document.querySelector('.feed-panel:not([hidden])');}"
+    "tabs.forEach(function(t){t.addEventListener('click',function(){"
+    "var key=t.getAttribute('data-tab');"
+    "tabs.forEach(function(x){x.setAttribute('aria-selected',String(x===t));});"
+    "panels.forEach(function(p){p.hidden=(p.getAttribute('data-panel')!==key);});"
+    "applyPanel(activePanel());"
+    "});});"
+    "panels.forEach(function(p){"
+    "var btn=p.querySelector('.show-more-btn');"
+    "if(btn){btn.addEventListener('click',function(){p.setAttribute('data-expanded','1');applyPanel(p);});}"
+    "});"
+    "if(search){search.addEventListener('input',function(){applyPanel(activePanel());});}"
+    "applyPanel(activePanel());"
     "})();</script>"
 )
 
@@ -1677,23 +1785,14 @@ _LLM_STATUS_ZH = {
 def _mast_chips(payload: dict, cards: list, archive_link: bool) -> str:
     status = payload.get("status") or {}
     chips = []
-    llm = (payload.get("llm") or "").strip()
-    if llm:
-        llm_low = llm.lower()
-        cls = "chip ok" if llm_low in ("ok", "正常") else "chip warn"
-        llm_zh = _LLM_STATUS_ZH.get(llm_low, llm)
-        chips.append(f'<span class="{cls}">AI 摘要 <b>{esc(llm_zh)}</b></span>')
     ok, fail = status.get("sources_ok"), status.get("sources_fail")
     if ok is not None:
         total = (ok or 0) + (fail or 0)
         cls = "chip ok" if not fail else "chip warn"
         chips.append(f'<span class="{cls}">來源 <b>{ok}／{total}</b></span>')
-    chips.append(f'<span class="chip">卡片 <b>{len(cards)}</b></span>')
     if archive_link:
         chips.append('<a class="chip" href="/intel/">回今日</a>')
-    chips.append('<a class="chip" href="/intel/archive.html">歷史</a>')
-    chips.append('<a class="chip" href="/intel/status.html">狀態</a>')
-    return '<div class="chips">' + "".join(chips) + "</div>"
+    return ('<div class="chips">' + "".join(chips) + "</div>") if chips else ""
 
 
 # ------------------------------------------------------------- 2.0 分頁殼
@@ -1702,12 +1801,14 @@ TABS = [
     ("index.html", "今日", None),
     ("change.html", "變化", "change_n"),
     ("gauges.html", "儀表", None),
-    ("weekly.html", "週更", None),
-    ("themes.html", "產業", "theme_n"),
-    ("calendar.html", "行事曆", "cal_n"),
-    ("threads.html", "故事線", None),
-    ("archive.html", "封存", None),
-    ("status.html", "狀態", None),
+]
+
+SUB_TABS = [
+    ("themes.html", "產業"),
+    ("calendar.html", "行事曆"),
+    ("threads.html", "故事線"),
+    ("archive.html", "封存"),
+    ("status.html", "狀態"),
 ]
 
 
@@ -1719,7 +1820,12 @@ def render_tabstrip(active: str, badges: dict = None) -> str:
         n = badges.get(badge_key) if badge_key else None
         n_html = f'<span class="n">{esc(fmt_num(n))}</span>' if n not in (None, "") else ""
         items.append(f'<a class="{cls}" href="/intel/{href}">{esc(label)}{n_html}</a>')
-    return '<nav class="tabstrip" aria-label="情報監視器分頁">' + "".join(items) + "</nav>"
+    subs = []
+    for href, label in SUB_TABS:
+        cls = ' class="on"' if href == active else ""
+        subs.append(f'<a{cls} href="/intel/{href}">{esc(label)}</a>')
+    sub_html = '<span class="sub-links">' + "".join(subs) + "</span>"
+    return '<nav class="tabstrip" aria-label="情報監視器分頁">' + "".join(items) + sub_html + "</nav>"
 
 
 def compute_tab_badges(date_str: str, calendar: list, det: dict) -> dict:
@@ -1743,11 +1849,7 @@ def compute_tab_badges(date_str: str, calendar: list, det: dict) -> dict:
 
 
 def _util_chips() -> str:
-    return (
-        '<div class="chips"><a class="chip" href="/intel/">回今日</a>'
-        '<a class="chip" href="/intel/archive.html">歷史</a>'
-        '<a class="chip" href="/intel/status.html">狀態</a></div>'
-    )
+    return ""
 
 
 # --------------------------------------------------------- 1 現況（狀態列）
@@ -1923,10 +2025,10 @@ def render_status_strip(snap: dict) -> str:
         '<a class="ss-link" href="/rotation/radar.html#cross_asset/120" '
         'target="_blank" rel="noopener nofollow">開雷達 ↗</a></div>',
 
-        '<div class="ss-tile"><div class="ss-lab">證偽對帳表</div>'
+        '<div class="ss-tile"><div class="ss-lab">推翻假設警戒表</div>'
         f'<div class="ss-val">{esc(fmt_num(snap.get("kill_near")) or "0")}</div>'
-        f'<div class="ss-sub">接近 · {esc(fmt_num(snap.get("kill_breached")) or "0")} 突破</div>'
-        '<a class="ss-link" href="/intel/change.html">對帳表 →</a></div>',
+        f'<div class="ss-sub">逼近 · {esc(fmt_num(snap.get("kill_breached")) or "0")} 已觸發</div>'
+        '<a class="ss-link" href="/intel/change.html">看警戒表 →</a></div>',
     ]
     return '<div class="ss-strip">' + "".join(tiles) + "</div>"
 
@@ -1941,12 +2043,12 @@ _SIG_SEV_LABEL = {"red": "紅燈", "yellow": "黃燈"}
 _SIG_SOURCE_LABEL = {
     "monitor": "市場監測",
     "crowding": "擁擠交易",
-    "kill": "證偽對帳",
-    "kill_watch": "證偽對帳",
+    "kill": "推翻假設警戒",
+    "kill_watch": "推翻假設警戒",
     "reversal": "轉折雷達",
     "rotation": "產業輪動",
     "sector": "類股結構",
-    "variance": "波動差異",
+    "variance": "獲利預估落差",
     "regime": "大類資產環境",
     "macro": "總經時鐘",
 }
@@ -1976,8 +2078,10 @@ def _signal_row(sig: dict) -> str:
     sev_label = _SIG_SEV_LABEL.get(sev, sev or DASH)
     state = (sig.get("state") or "").lower()
     state_label = _SIG_STATE_LABEL.get(state, state or DASH)
-    label = esc(sig.get("label") or "")
-    fact = esc(sig.get("fact") or sig.get("context") or "")
+    raw_label = (sig.get("label") or "").strip()
+    raw_fact = (sig.get("fact") or sig.get("context") or "").strip()
+    label = esc(plain_signal_name(raw_label))
+    fact = esc(plain_signal_msg(raw_fact, raw_label=raw_label))
     fact_html = f' <span class="mut">· {fact}</span>' if fact else ""
     raw_src = (sig.get("source") or "").strip()
     src = esc(_SIG_SOURCE_LABEL.get(raw_src.lower(), raw_src)) or DASH
@@ -1987,7 +2091,7 @@ def _signal_row(sig: dict) -> str:
     return (
         "<tr>"
         f'<td><span class="{sev_cls}">{esc(sev_label)}</span></td>'
-        f"<td>{label}{fact_html}</td>"
+        f"<td><b>{label}</b>{fact_html}</td>"
         f"<td>{src}</td>"
         f'<td class="mono">{esc(first_seen)}</td>'
         f'<td class="mono">{esc(days_s)}</td>'
@@ -2026,7 +2130,7 @@ def _pct(v) -> str:
         return DASH
 
 
-_KILL_STATUS_LABEL = {"near": "接近", "breached": "突破"}
+_KILL_STATUS_LABEL = {"near": "逼近門檻", "breached": "已觸發"}
 
 
 def render_kill_table(kw: dict) -> str:
@@ -2040,61 +2144,74 @@ def render_kill_table(kw: dict) -> str:
             doc = it.get("doc") or ""
             doc_href = "/" + doc[len("docs/"):] if doc.startswith("docs/") else doc
             link_html = (
-                f'<a href="{esc(doc_href)}" rel="noopener nofollow">報告 ↗</a>' if doc_href else DASH
+                f'<a href="{esc(doc_href)}" rel="noopener nofollow">看報告 ↗</a>' if doc_href else DASH
             )
             value = it.get("value")
-            unit = it.get("unit") or ""
+            unit = plain_kill_unit(it.get("unit") or "")
             threshold_s = (
                 f'{esc(fmt_num(value))} <span class="mut">{esc(unit)}</span>'
                 if value not in (None, "") else DASH
             )
+            theme_zh = plain_theme_name(it.get("theme") or "")
+            metric_zh = plain_kill_metric(it.get("metric_text") or "")
+            cur_val = it.get("current")
+            cur_s = f"{float(cur_val):.2f}" if isinstance(cur_val, float) else fmt_num(cur_val)
             rows.append(
                 "<tr>"
                 f'<td><span class="pill {esc(status)}">{_KILL_STATUS_LABEL.get(status, status)}</span></td>'
-                f'<td>{esc(it.get("theme") or "")}</td>'
-                f'<td>{esc(it.get("metric_text") or "")}</td>'
-                f'<td class="num">{esc(fmt_num(it.get("current"))) or DASH}</td>'
+                f"<td><b>{esc(theme_zh)}</b></td>"
+                f"<td>{esc(metric_zh)}</td>"
+                f'<td class="num">{esc(cur_s) or DASH}</td>'
                 f'<td class="num">{threshold_s}</td>'
                 f"<td>{link_html}</td>"
                 "</tr>"
             )
     if not rows:
-        return '<div class="empty">目前無接近或突破的證偽指標。</div>'
+        return '<div class="empty">目前沒有逼近或觸發的警戒指標。</div>'
     head = (
-        "<thead><tr><th>狀態</th><th>主題</th><th>指標</th>"
-        "<th>現值</th><th>門檻</th><th>報告</th></tr></thead>"
+        "<thead><tr><th>狀態</th><th>報告主題</th><th>警戒指標</th>"
+        "<th>目前數值</th><th>警戒門檻</th><th>原報告</th></tr></thead>"
     )
     return f'<div class="twrap"><table class="t killtbl">{head}<tbody>{"".join(rows)}</tbody></table></div>'
 
 
 def render_composite_table(composites: list) -> str:
     if not composites:
-        return '<div class="empty">今日無複合規則資料。</div>'
+        return '<div class="empty">今日無多重指標預警規則資料。</div>'
     rows = []
     for c in composites:
-        narrative = (c.get("narrative") or "")[:60]
-        fired = c.get("fired")
-        fired_html = '<span class="pill sred">觸發</span>' if fired else '<span class="pill">未觸發</span>'
+        rid = c.get("id") or ""
+        name_zh, desc_zh = plain_composite_row(rid, c.get("name") or "", c.get("narrative") or "")
+        fired = bool(c.get("fired"))
+        fired_html = '<span class="pill sred">已觸發</span>' if fired else '<span class="pill">未觸發</span>'
+        try:
+            pct_val = max(0.0, min(100.0, float(c.get("proximity") or 0.0) * 100.0))
+        except (TypeError, ValueError):
+            pct_val = 0.0
+        prox_cls = "prox fired" if fired else ("prox hot" if pct_val >= 60 else "prox")
+        prox_html = (
+            f'<div class="{prox_cls}"><div class="bar"><i style="width:{pct_val:.0f}%"></i></div>'
+            f'<span class="dv">{pct_val:.0f}%</span></div>'
+        )
         rows.append(
             "<tr>"
-            f'<td class="mono">{esc(c.get("id") or "")}</td>'
-            f'<td>{esc(c.get("name") or "")} <span class="mut">· {esc(narrative)}'
-            f'{"…" if narrative else ""}</span></td>'
-            f'<td class="num">{esc(fmt_num(c.get("met_count")))}/{esc(fmt_num(c.get("min_true")))}</td>'
-            f'<td class="num">{esc(_pct(c.get("proximity")))}</td>'
+            f'<td class="mono">{esc(rid)}</td>'
+            f'<td><b>{esc(name_zh)}</b><div class="mut" style="font-size:12px;margin-top:2px">{esc(desc_zh)}</div></td>'
+            f'<td class="num">{esc(fmt_num(c.get("met_count")))}／{esc(fmt_num(c.get("min_true")))}</td>'
+            f"<td>{prox_html}</td>"
             f"<td>{fired_html}</td>"
             "</tr>"
         )
     head = (
-        "<thead><tr><th>規則</th><th>名稱</th><th>成員達標</th>"
-        "<th>接近度</th><th>狀態</th></tr></thead>"
+        "<thead><tr><th>編號</th><th>規則與說明</th><th>達標項數</th>"
+        "<th>接近程度</th><th>狀態</th></tr></thead>"
     )
     return f'<div class="twrap"><table class="t compositetbl">{head}<tbody>{"".join(rows)}</tbody></table></div>'
 
 
-def h2(zh: str, en: str, count=None) -> str:
+def h2(zh: str, en: str = "", count=None) -> str:
     cnt = f'<span class="cnt">{count}</span>' if count is not None else ""
-    return f'<h2>{esc(zh)}<span class="en">{esc(en)}</span>{cnt}</h2>'
+    return f"<h2>{esc(zh)}{cnt}</h2>"
 
 
 def render_official_sources(data: dict) -> str:
@@ -2124,20 +2241,225 @@ def render_official_sources(data: dict) -> str:
     return "\n".join(p)
 
 
+def _render_cockpit_bar(snap: dict) -> str:
+    """首頁頂部三核心駕駛艙卡（跨資產壓力 → 儀表｜今日警戒變化 → 變化｜推翻假設警戒 → 警戒表）。"""
+    stress_score = snap.get("stress_score") or DASH
+    stress_band = snap.get("stress_band") or ""
+    stress_key = (snap.get("stress_band_key") or "").lower()
+    stress_cls = (
+        "crit" if stress_key in ("tense", "extreme")
+        else "warn" if stress_key in ("warming",)
+        else "ok"
+    )
+    stress_sub = f"更新至 {snap['stress_date']}" if snap.get("stress_date") else "跨資產綜合壓力指標"
+
+    alert_score = snap.get("alert_score") or DASH
+    alert_band = snap.get("alert_band") or ""
+    alert_key = (snap.get("alert_band_key") or "").lower()
+    alert_cls = (
+        "crit" if alert_key in ("high", "critical", "red")
+        else "warn" if alert_key in ("watch", "elevated", "yellow")
+        else "ok"
+    )
+    red_n = snap.get("alert_red") or 0
+    yel_n = snap.get("alert_yellow") or 0
+    alert_sub = f"{red_n} 紅燈 · {yel_n} 黃燈"
+
+    kb = snap.get("kill_breached") or 0
+    kn = snap.get("kill_near") or 0
+    kill_cls = "crit" if kb else ("warn" if kn else "ok")
+    kill_sub = f"{kn} 項逼近門檻" if kn else "無逼近門檻項目"
+
+    return (
+        '<div class="cockpit-bar">'
+        f'<a class="cockpit-card {stress_cls}" href="/intel/gauges.html">'
+        '<div class="ck"><span>跨資產壓力</span></div>'
+        f'<div class="cv">{esc(stress_score)}<span class="band">{esc(stress_band)}</span></div>'
+        f'<div class="cs">{esc(stress_sub)}</div>'
+        '<div class="ca">查看 96 項儀表 →</div></a>'
+
+        f'<a class="cockpit-card {alert_cls}" href="/intel/change.html">'
+        '<div class="ck"><span>今日警戒變化</span></div>'
+        f'<div class="cv">警戒度 {esc(alert_score)}<span class="band">{esc(alert_band)}</span></div>'
+        f'<div class="cs">{esc(alert_sub)}</div>'
+        '<div class="ca">查看異常明細 →</div></a>'
+
+        f'<a class="cockpit-card {kill_cls}" href="/intel/change.html#kill-watch">'
+        '<div class="ck"><span>推翻假設警戒</span></div>'
+        f'<div class="cv">{esc(fmt_num(kb))} 項已觸發</div>'
+        f'<div class="cs">{esc(kill_sub)}</div>'
+        '<div class="ca">查看警戒表 →</div></a>'
+        "</div>"
+    )
+
+
+def _render_key_alerts_card(det: dict, flags: list, transitions_today: int) -> str:
+    """首頁左卡：今日前 5 條重點變化（已觸發警戒線 ＋ 紅燈／升級訊號）。"""
+    rows = []
+    seen_keys: set[str] = set()
+
+    ordered_flags = sorted(
+        flags or [], key=lambda f: FLAG_ORDER.get((f.get("level") or "near").lower(), 3)
+    )
+    for fl in ordered_flags:
+        if len(rows) >= 2:
+            break
+        lv = (fl.get("level") or "near").lower()
+        if lv != "confirmed":
+            continue
+        theme = plain_theme_name((fl.get("theme") or "").strip())
+        metric = plain_kill_metric((fl.get("metric") or "").strip())
+        val_s = fmt_num(fl.get("value"))
+        th_s = fmt_num(fl.get("threshold"))
+        key = f"kill:{theme}:{metric}"
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        desc = f"{metric}目前 {val_s}（門檻 {th_s}）" if (metric and val_s and th_s) else plain_signal_msg(fl.get("text_zh") or "")
+        rows.append(
+            f'<li><span class="pill confirmed">已觸發</span>'
+            f'<span class="atx"><b>{esc(theme or "報告警戒線")}</b> · {esc(desc)}</span></li>'
+        )
+
+    all_signals = sorted_signals((det or {}).get("signals") or [])
+    for s in all_signals:
+        if len(rows) >= 5:
+            break
+        sev = (s.get("sev") or "").lower()
+        state = (s.get("state") or "").lower()
+        if sev != "red" and state not in ("new", "escalated"):
+            continue
+        raw_src = (s.get("source") or "").lower()
+        if raw_src in ("kill", "kill_watch"):
+            continue
+        raw_label = (s.get("label") or "").strip()
+        raw_fact = (s.get("fact") or s.get("context") or "").strip()
+        name_zh = plain_signal_name(raw_label)
+        fact_zh = plain_signal_msg(raw_fact, raw_label=raw_label)
+        key = f"sig:{name_zh}"
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        pill_cls = "pill sred" if sev == "red" else "pill samber"
+        pill_txt = "紅燈" if sev == "red" else "升級"
+        rows.append(
+            f'<li><span class="{pill_cls}">{pill_txt}</span>'
+            f'<span class="atx"><b>{esc(name_zh)}</b> · {esc(fact_zh)}</span></li>'
+        )
+
+    if len(rows) < 5:
+        for fl in ordered_flags:
+            if len(rows) >= 5:
+                break
+            lv = (fl.get("level") or "near").lower()
+            if lv != "near":
+                continue
+            theme = plain_theme_name((fl.get("theme") or "").strip())
+            metric = plain_kill_metric((fl.get("metric") or "").strip())
+            val_s = fmt_num(fl.get("value"))
+            th_s = fmt_num(fl.get("threshold"))
+            key = f"kill:{theme}:{metric}"
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            desc = f"{metric}目前 {val_s}（門檻 {th_s}）" if (metric and val_s and th_s) else plain_signal_msg(fl.get("text_zh") or "")
+            rows.append(
+                f'<li><span class="pill near">逼近</span>'
+                f'<span class="atx"><b>{esc(theme or "報告警戒線")}</b> · {esc(desc)}</span></li>'
+            )
+
+    body = (
+        '<ul class="alert-ul">' + "".join(rows) + "</ul>"
+        if rows else '<div class="none">今日沒有新增紅燈或觸發警戒線。</div>'
+    )
+    total_n = len(all_signals)
+    foot_left = f"今日狀態變動 {transitions_today} 筆" if transitions_today else f"共監測 {total_n} 條訊號"
+    return (
+        '<div class="action-card">'
+        '<div class="action-head"><h3>今日前 5 條重點變化</h3>'
+        '<a href="/intel/change.html">變化頁 →</a></div>'
+        f"{body}"
+        f'<div class="action-foot"><span>{esc(foot_left)}</span>'
+        f'<a href="/intel/change.html">查看全部變化（{total_n} 條）→</a></div>'
+        "</div>"
+    )
+
+
+def _render_focus_news_card(highlights: list, main: list, calendar: list, base_date) -> str:
+    """首頁右卡：今日精選 5 則焦點新聞 ＋ 底部精簡 3 條近期關鍵日程。"""
+    items_html = ""
+    if highlights:
+        items_html = render_highlights(highlights[:5])
+    else:
+        pool = [c for c in (main or []) if not is_rumor(c) and not is_title_only(c)]
+        top = sorted(pool, key=card_sort_key)[:5]
+        lis = []
+        for c in top:
+            title = _card_title(c)
+            url = c.get("url") or ""
+            h = (
+                f'<a href="{esc(url)}" rel="noopener nofollow">{title}</a>'
+                if url and _safe_href(url) else f'<span class="h">{title}</span>'
+            )
+            why = esc(c.get("why_zh") or "")
+            src = esc(source_short(c))
+            mt_bits = [m for m in (why, src) if m]
+            mt_html = "".join(f"<span>{m}</span>" for m in mt_bits)
+            lis.append(
+                f'<li><span class="imp i2" aria-hidden="true"></span>'
+                f'<span class="tx">{h}<span class="mt">{mt_html}</span></span></li>'
+            )
+        items_html = '<ul class="focus">' + "".join(lis) + "</ul>" if lis else '<div class="none">今日尚無焦點新聞。</div>'
+
+    # 底部精簡 3 條近期關鍵日程
+    by_date: dict = {}
+    for e in calendar or []:
+        by_date.setdefault(e.get("date"), []).append(e)
+    cal_lines = []
+    for i in range(1, 8):
+        if len(cal_lines) >= 3:
+            break
+        d = base_date + timedelta(days=i)
+        raw_events = by_date.get(d.isoformat()) or []
+        if not raw_events:
+            continue
+        events = dedup_calendar_entries([
+            dict(e, text=e.get("text") or "", hi=bool(e.get("hi")) or (e.get("impact") or "").lower() == "high")
+            for e in raw_events
+        ])
+        for e in events:
+            if len(cal_lines) >= 3:
+                break
+            cal_lines.append(
+                f'<div class="mc-it"><span>{d.month:02d}/{d.day:02d}</span>{esc(e["text"])}</div>'
+            )
+    cal_foot = ""
+    if cal_lines:
+        cal_foot = (
+            '<div class="mini-cal-foot">'
+            '<div class="mc-head"><span>近期關鍵日程</span>'
+            '<a href="/intel/calendar.html">完整行事曆 →</a></div>'
+            '<div class="mc-items">' + "".join(cal_lines) + "</div></div>"
+        )
+
+    return (
+        '<div class="action-card">'
+        '<div class="action-head"><h3>今日精選 5 則焦點新聞</h3>'
+        '<a href="/intel/themes.html">按產業看 →</a></div>'
+        f"{items_html}"
+        f"{cal_foot}"
+        "</div>"
+    )
+
+
 def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: bool,
                     badges: dict = None) -> str:
-    gauges = payload.get("gauges") or []
-    # 2026-09-13：首頁不轉載舊摘要中的 regime 標籤；封存頁保留當時原文。
-    shared_regime = not is_archive and (load_json_safe(REGIME_LATEST_FILE) or {}).get("schema") == "regime-observations-v2"
-    if shared_regime:
-        gauges = [dict(g, value="六軸觀測", metric="判讀見市況主控台", status="green", pctile=None, chg=None)
-                  if g.get("category") == "regime" else g for g in gauges]
     flags = payload.get("flags") or []
     brief_zh = payload.get("brief_zh") or []
     cards = payload.get("cards") or []
     calendar = payload.get("calendar") or []
-    status = payload.get("status") or {}
     generated_at = payload.get("generated_at")
+    shared_regime = not is_archive and (load_json_safe(REGIME_LATEST_FILE) or {}).get("schema") == "regime-observations-v2"
 
     threads = payload.get("threads") or []
     thread_map = {t.get("id"): t.get("title_zh") for t in threads if t.get("id")}
@@ -2149,7 +2471,6 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
     market_cards = [c for c in solid if (c.get("level") or "market") == "market"]
     industry_cards = [c for c in solid if c.get("level") == "industry"]
     company_cards = [c for c in solid if c.get("level") == "company"]
-    # Task B（2026-08-20）：未摘要傳聞卡不進「其他標題」，改摺進傳聞區底部。
     title_only_rumor = [c for c in title_only if is_rumor(c)]
     title_only_other = [c for c in title_only if not is_rumor(c)]
 
@@ -2160,19 +2481,12 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
     p = []
     p.append('<div class="wrap">')
 
-    # 1. masthead
+    # 極簡頁首
     p.append('<div class="mast">')
     p.append(
         '<div class="ttl"><h1>全球金融市場監視器</h1>'
         f'<div class="date">{esc(date_str)}（{wd}）'
-        f'　·　更新 <b>{esc(when)}</b> 台北時間'
-        '　·　<a href="/market/">市況主控台 →</a></div></div>'
-    )
-    p.append(
-        '<div class="seg" role="group" aria-label="版型">'
-        '<button type="button" data-set="brief" aria-pressed="true">早報模式</button>'
-        '<button type="button" data-set="list" aria-pressed="false">純列表</button>'
-        "</div>"
+        f'　·　更新 <b>{esc(when)}</b> 台北時間</div></div>'
     )
     p.append(_mast_chips(payload, cards, is_archive))
     p.append("</div>")
@@ -2181,109 +2495,91 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
     if mode_note:
         p.append(mode_note)
 
-    # 1／2. 現況＋變化（只在「今日」頁顯示；封存頁是歷史快照，不該疊上「現在」的
-    # 即時跨站台數字，避免誤讀成那一天的現況）。
+    # Section 1：三核心駕駛艙（跨資產壓力 → 儀表｜今日警戒變化 → 變化｜推翻假設警戒 → 警戒表）
+    det = {}
+    transitions_n = 0
     if not is_archive:
-        highlights = compute_today_highlights(payload)
-        if highlights:
-            p.append(h2("今日重點", "Highlights", len(highlights)))
-            p.append(render_highlights(highlights))
-
         snap = load_status_snapshot()
-        p.append(h2("現況", "Status"))
-        p.append(render_status_strip(snap))
-        # 2026-09-13：只加在今日頁，歷史封存不得混入現在才取得的修訂資料。
-        p.append(render_official_sources(load_json_safe(MARKET_SOURCES_FILE) or {}))
         det = snap.get("_detective") or {}
         state = load_json_safe(DETECTIVE_STATE_FILE) or {}
         transitions_n = len(state.get("transitions_today") or [])
-        p.append(h2("變化", "Change"))
-        p.append(render_change_preview(det, transitions_n))
+        p.append(_render_cockpit_bar(snap))
 
-    # 2. 儀表列
-    p.append(h2("儀表列", "Gauges", len(gauges) or None))
-    if gauges:
-        # 2026-09-08 白話工程：「分位」原本只靠 <span title="一年分位"> hover 解釋，
-        # 手機與大多數讀者不會去點；改成整段固定顯示在儀表列上方一次（風格指南規則②：
-        # 白話必須肉眼可見，不能只靠 hover）。
-        p.append(
-            '<p class="note">分位代表目前數值落在近一年區間的位置，'
-            "數字愈高代表愈接近近一年高點。</p>"
-        )
-    p.append(render_gauges(gauges))
-
-    # 3. 轉折警示
-    p.append(h2("轉折警示", "Alerts", len(flags) or None))
-    p.append(render_flags(flags))
-
-    # 3.5 進行中的故事線（空陣列整段省略，含標題）——2026-08-20：頁面不加長，
-    # 只留前 5 條一行式＋「看全部故事線 →」連 threads.html（完整清單）。
-    if threads:
-        p.append(h2("進行中的故事線", "Threads", len(threads)))
-        top5 = sorted(threads, key=_thread_sort_key)[:5]
-        p.append(render_threads(top5))
-        if len(threads) > 5:
-            p.append(
-                f'<p class="note"><a href="/intel/threads.html">'
-                f"看全部故事線 →（共 {len(threads)} 條）</a></p>"
-            )
-
-    # 4. 市場早報（雙欄）
-    p.append('<section class="only-brief">')
-    p.append(h2("市場早報", "Brief"))
-    p.append('<div class="sheet"><div class="main">')
+    # Section 2：今日市場早報（主角，直接放最顯眼位置）
+    p.append(h2("今日市場早報"))
+    p.append('<div class="brief-card">')
     p.append(render_brief(brief_zh))
     if shared_regime:
-        p.append('<p class="note"><a href="/regime/">最新六軸觀測 →</a> · <a href="/market/">站內監測判讀、未來情境與證偽條件 →</a>（共用已審查市場版本）</p>')
+        p.append(
+            '<p class="note" style="margin-top:12px">'
+            '<a href="/regime/">最新六軸觀測 →</a> · '
+            '<a href="/market/">站內監測判讀與推翻條件 →</a></p>'
+        )
     else:
         p.append(render_site_read(payload.get("site_read_zh")))
     p.append("</div>")
-    p.append('<aside class="side">')
-    p.append(render_focus(main))
-    p.append(render_calendar(calendar, base_date))
-    p.append(render_mini_status(status, len(cards)))
-    p.append("</aside></div>")
 
-    # 5. 卡片列表
-    p.append(h2("市場層", "Market", len(market_cards)))
-    p.append(render_grouped_list(market_cards, GAUGE_ORDER, "今日無市場層卡片。", thread_map))
+    # Section 3：今日必看（重點變化 × 精選新聞）
+    highlights = compute_today_highlights(payload) if not is_archive else []
+    p.append(h2("今日必看：重點變化與焦點新聞"))
+    p.append('<div class="action-grid">')
+    p.append(_render_key_alerts_card(det, flags, transitions_n))
+    p.append(_render_focus_news_card(highlights, main, calendar, base_date))
+    p.append("</div>")
 
-    p.append(h2("產業層", "Industry", len(industry_cards)))
-    p.append(render_theme_grouped_list(industry_cards, load_themes_yml(), "今日無產業層卡片。", thread_map))
-
-    p.append(h2("個股層", "Company", len(company_cards)))
-    p.append(render_grouped_list(company_cards, [], "今日無個股層卡片。", thread_map))
-
-    if title_only_other:
-        section_html, visible_n, raw_n = render_title_only_section(title_only_other)
-        p.append(h2("其他標題", "Headlines", f"{visible_n}／{raw_n}"))
-        p.append(
-            '<p class="note">已通過相關性篩選、但未列入每日摘要的標題。'
-            "上方列出重要度最高的 30 則，其餘依類別收合。</p>"
+    # Section 4：完整新聞庫（預設收合，展開後可依分類篩選與關鍵字搜尋）
+    other_html, other_vis_n, _other_raw_n = (
+        render_title_only_section(title_only_other) if title_only_other else ("", 0, 0)
+    )
+    rumor_panel_parts = [
+        '<p class="note" style="margin-top:0">僅收錄公開市場傳聞（延伸來源與社群傳聞，'
+        "可信度低於官方核心與主流媒體），僅供交叉比對。</p>",
+        render_flat_list(rumor_cards, "今日無市場傳聞卡片。", thread_map),
+    ]
+    if title_only_rumor:
+        shown_r = sorted(title_only_rumor, key=card_sort_key)[:_RUMOR_TITLE_ONLY_SHOW_LIMIT]
+        rumor_panel_parts.append(
+            f'<details class="tmore"><summary>其餘傳聞標題 {len(title_only_rumor)} 則</summary>'
+            + render_title_list(shown_r)
+            + "</details>"
         )
-        p.append(section_html)
 
-    if rumor_cards or title_only_rumor:
-        p.append(h2("傳聞", "Rumor", len(rumor_cards)))
-        p.append(
-            '<p class="note">僅收錄公開市場傳聞（T3／T4 層級，屬媒體轉述或未具名'
-            "消息，可信度低於 T1／T2 一手來源）。本站不做查證，也不代表事實，僅供交叉比對。</p>"
+    tab_defs = [
+        ("market", "市場", len(market_cards), render_grouped_list(market_cards, GAUGE_ORDER, "今日無市場層卡片。", thread_map)),
+        ("industry", "產業", len(industry_cards), render_theme_grouped_list(industry_cards, load_themes_yml(), "今日無產業層卡片。", thread_map)),
+        ("company", "個股", len(company_cards), render_grouped_list(company_cards, [], "今日無個股層卡片。", thread_map)),
+        ("rumor", "市場傳聞", len(rumor_cards), "".join(rumor_panel_parts)),
+        ("headlines", "其他標題", other_vis_n, other_html or '<div class="empty">今日無其他標題。</div>'),
+    ]
+
+    drawer_bits = [
+        f'<details class="news-drawer"><summary>展開今日完整新聞庫（共 {len(cards)} 則，支援分類篩選與關鍵字搜尋）</summary>',
+        '<div class="news-drawer-body">',
+        '<div class="feed-bar"><div class="feed-tabs" role="tablist" aria-label="新聞分類">',
+    ]
+    for idx, (tkey, tlabel, tcnt, _thtml) in enumerate(tab_defs):
+        sel = "true" if idx == 0 else "false"
+        drawer_bits.append(
+            f'<button type="button" class="feed-tab" role="tab" data-tab="{tkey}" '
+            f'aria-selected="{sel}">{esc(tlabel)}<span class="fc">{tcnt}</span></button>'
         )
-        p.append(render_flat_list(rumor_cards, "今日無 T3／T4 傳聞卡片。", thread_map))
-        if title_only_rumor:
-            shown = sorted(title_only_rumor, key=card_sort_key)[:_RUMOR_TITLE_ONLY_SHOW_LIMIT]
-            p.append(
-                f'<details class="tmore"><summary>其餘傳聞標題 {len(title_only_rumor)} 則</summary>'
-                + render_title_list(shown)
-                + "</details>"
-            )
-    p.append("</section>")
-
-    # 版型 B：純列表
-    p.append('<section class="only-list">')
-    p.append(h2("全部卡片", "Feed", len(cards)))
-    p.append(render_dense_feed(cards, thread_map))
-    p.append("</section>")
+    drawer_bits.append(
+        '</div><div class="feed-search">'
+        '<input type="search" id="intelSearch" placeholder="搜尋今日新聞關鍵字…" aria-label="搜尋今日新聞">'
+        '<span id="intelSearchStatus" class="feed-search-status"></span>'
+        "</div></div>"
+    )
+    for idx, (tkey, _tlabel, _tcnt, thtml) in enumerate(tab_defs):
+        hid = "" if idx == 0 else " hidden"
+        drawer_bits.append(
+            f'<div class="feed-panel" data-panel="{tkey}"{hid}>'
+            f"{thtml}"
+            '<div class="show-more-wrap" style="display:none">'
+            '<button type="button" class="show-more-btn">顯示全部</button></div>'
+            "</div>"
+        )
+    drawer_bits.append("</div></details>")
+    p.append("".join(drawer_bits))
 
     p.append("</div>")  # .wrap
     p.append(FOOT)
@@ -2296,43 +2592,103 @@ def build_day_body(date_str: str, payload: dict, mode_note: str, is_archive: boo
 def build_change_body(date_str: str, det: dict, state: dict, kw: dict, badges: dict) -> str:
     al = det.get("alert_level") or {}
     drivers = al.get("drivers") or []
-    drv_text = "　".join(
-        f"{esc(d.get('label') or '')} +{esc(fmt_num(d.get('points')))}" for d in drivers
-    ) or DASH
+    signals = sorted_signals(det.get("signals") or [])
+    composites = det.get("composites") or []
+
+    red_signals = [s for s in signals if (s.get("sev") or "").lower() == "red"]
+    yellow_signals = [s for s in signals if (s.get("sev") or "").lower() == "yellow"]
+    fresh_signals = [
+        s for s in signals if (s.get("state") or "").lower() in ("new", "escalated")
+    ]
+    focus_signals = [
+        s for s in signals
+        if (s.get("sev") or "").lower() == "red"
+        or (s.get("state") or "").lower() in ("new", "escalated")
+    ]
+    rest_signals = [s for s in signals if s not in focus_signals]
+
+    near_or_fired_comp = [
+        c for c in composites
+        if c.get("fired")
+        or (
+            isinstance(c.get("met_count"), (int, float))
+            and isinstance(c.get("min_true"), (int, float))
+            and c["met_count"] >= max(1, c["min_true"] - 1)
+        )
+    ]
+
+    score_s = fmt_num(al.get("score")) or DASH
+    band_label = al.get("band_label") or DASH
+    band_key = (al.get("band") or "").lower()
+    kpi_alert_cls = "crit" if band_key in ("high", "critical", "red") else "warn" if band_key in ("watch", "elevated", "yellow") else "ok"
+
+    drv_items = "".join(
+        f'<span>{esc(plain_alert_breakdown(d.get("label") or ""))}（+{esc(fmt_num(d.get("points")))} 分）</span>'
+        for d in drivers
+    ) or f"<span>{DASH}</span>"
+
+    summary_sentence = (
+        f"目前共有 {len(red_signals)} 條紅燈、{len(yellow_signals)} 條黃燈異常訊號，"
+        f"其中 {len(fresh_signals)} 條為今日新出現或升級，"
+        f"{len(near_or_fired_comp)} 組多重警戒條件已逼近或達標。"
+    )
 
     p = ['<div class="wrap">']
     p.append(
         '<div class="mast"><div class="ttl"><h1>變化</h1>'
-        f'<div class="date">{esc(date_str)}　市場異常訊號、持續天數、證偽對帳與組合規則</div></div>'
+        f'<div class="date">{esc(date_str)} · 市場異常訊號、推翻假設警戒線與多重預警規則</div></div>'
         + _util_chips() + "</div>"
     )
     p.append(render_tabstrip("change.html", badges))
 
-    p.append(h2("警戒度", "Alert level"))
+    p.append(h2("今日警戒總覽"))
     p.append(
-        '<p class="note" style="font-size:13.5px;color:var(--ink2);max-width:none">'
-        f'警戒度 <b style="color:var(--ink);font-size:15px">{esc(fmt_num(al.get("score")) or DASH)}</b>'
-        f'（{esc(al.get("band_label") or DASH)}）'
-        f"　計分來源：{drv_text}</p>"
+        '<div class="kpi-strip">'
+        f'<div class="kpi-card {kpi_alert_cls}"><div class="k">綜合警戒度</div>'
+        f'<div class="v">{esc(score_s)} 分</div><div class="s">等級：{esc(band_label)}</div></div>'
+        f'<div class="kpi-card {"crit" if red_signals else "ok"}"><div class="k">紅燈異常</div>'
+        f'<div class="v">{len(red_signals)} 條</div><div class="s">黃燈 {len(yellow_signals)} 條</div></div>'
+        f'<div class="kpi-card {"warn" if fresh_signals else "ok"}"><div class="k">今日新出現／升級</div>'
+        f'<div class="v">{len(fresh_signals)} 條</div><div class="s">需優先留意</div></div>'
+        f'<div class="kpi-card {"warn" if near_or_fired_comp else "ok"}"><div class="k">多重預警逼近</div>'
+        f'<div class="v">{len(near_or_fired_comp)} 組</div><div class="s">共監測 {len(composites)} 組規則</div></div>'
+        "</div>"
+    )
+    p.append(f'<p class="summary-lead">{esc(summary_sentence)}</p>')
+    p.append(
+        '<details class="score-detail"><summary>查看警戒度計分明細</summary>'
+        f'<div class="score-list">{drv_items}</div></details>'
     )
 
-    signals = sorted_signals(det.get("signals") or [])
-    p.append(h2("全部訊號", "Signals", len(signals) or None))
-    p.append(render_signal_table(signals))
-
-    p.append(h2("證偽對帳表", "Kill watch"))
+    p.append(h2("今日重點訊號", "", len(focus_signals) or None))
     p.append(
-        '<p class="note">追蹤既有研究假設的推翻條件。'
-        "指標接近或突破門檻時，代表原本假設需要重新檢視。</p>"
+        '<p class="note">優先列出紅燈異常，以及今日新出現或程度升級的項目。</p>'
+    )
+    p.append(render_signal_table(focus_signals) if focus_signals else '<div class="empty">今日沒有紅燈或新升級的異常訊號。</div>')
+    if rest_signals:
+        p.append(
+            f'<details class="tmore"><summary>展開其餘 {len(rest_signals)} 條持續中訊號（黃燈與降溫中）</summary>'
+            f'<div style="padding:8px 10px 10px">{render_signal_table(rest_signals)}</div>'
+            "</details>"
+        )
+
+    p.append('<h2 id="kill-watch">推翻假設警戒表</h2>')
+    p.append(
+        '<p class="note">每份研究報告都事先設好會推翻原看法的門檻。'
+        "當指標逼近或觸發門檻，代表原本假設需要重新檢視。</p>"
     )
     p.append(render_kill_table(kw))
 
-    p.append(h2("組合警示規則", "Composites"))
+    p.append(h2("多重指標預警規則"))
     p.append(
-        '<p class="note">由多項市場指標共同組成的警示條件，'
-        "顯示目前已達標幾項以及距離觸發還有多近。</p>"
+        '<p class="note">將多項相關市場指標綁在一起監測。'
+        "單一指標波動容易誤判，多項同步亮燈才代表市場結構正在改變。</p>"
     )
-    p.append(render_composite_table(det.get("composites") or []))
+    p.append(render_composite_table(composites))
+    p.append(
+        '<p class="note" style="margin-top:16px">想看 96 項完整原始數據與歷史走勢？'
+        '<a href="/intel/gauges.html">切換到「儀表」→</a></p>'
+    )
 
     p.append("</div>")
     p.append(FOOT)
@@ -2342,13 +2698,10 @@ def build_change_body(date_str: str, det: dict, state: dict, kw: dict, badges: d
 def build_gauges_body(badges: dict) -> str:
     p = ['<div class="wrap">']
     p.append(
-        '<div class="mast"><div class="ttl"><h1>儀表</h1>'
-        '<div class="date">彙整市場監測 96 項跨資產數據指標'
-        '　·　<a href="/market/">市況主控台 →</a></div></div>'
-        + _util_chips() + "</div>"
+        '<div class="mast"><div class="ttl"><h1>全球金融市場監視器</h1></div></div>'
     )
     p.append(render_tabstrip("gauges.html", badges))
-    p.append('<iframe class="fullframe" src="/monitor/" title="市場監測" loading="lazy"></iframe>')
+    p.append('<iframe class="fullframe" src="/monitor/?embed=1" title="市場監測" loading="lazy"></iframe>')
     p.append("</div>")
     p.append(FOOT)
     return "\n".join(p)
@@ -2392,26 +2745,40 @@ def render_weekly_crowding() -> str:
     d = load_json_safe(CROWDING_LATEST_FILE) or {}
     if not d:
         return (
-            _weekly_section_head("擁擠交易", "Crowding", None)
-            + '<div class="empty">今日尚無資料，見 <a href="/crowding/">/crowding/</a>。</div>'
+            _weekly_section_head("資金最擁擠的產業", "", None)
+            + '<div class="empty">今日尚無資料，見 <a href="/crowding/">完整擁擠交易頁</a>。</div>'
         )
     as_of = d.get("cot_as_of") or (d.get("generated_at") or "")[:10]
-    parts = [_weekly_section_head("擁擠交易", "Crowding", as_of)]
+    parts = [_weekly_section_head("資金最擁擠的產業", "", as_of)]
+    parts.append(
+        '<div class="guide"><b>怎麼看：</b>分數愈高代表市場資金與關注度愈集中。'
+        "熱門主題一旦動能轉弱，較容易出現獲利了結賣壓。</div>"
+    )
 
-    themes = [t for t in (d.get("themes") or []) if t.get("rank") is not None]
-    themes = sorted(themes, key=lambda t: t["rank"])[:10]
+    raw_themes = [t for t in (d.get("themes") or []) if t.get("rank") is not None]
+    raw_themes = sorted(raw_themes, key=lambda t: t["rank"])
+    themes = []
+    seen_names: set[str] = set()
+    for t in raw_themes:
+        zh = plain_theme_name(t.get("name") or "")
+        if not zh or zh in seen_names:
+            continue
+        seen_names.add(zh)
+        themes.append((zh, t.get("score"), len(themes) + 1))
+        if len(themes) >= 10:
+            break
     if themes:
         rows = "".join(
             "<tr>"
-            f'<td>{esc(t.get("name")) or DASH}</td>'
-            f'<td class="num">{esc(fmt_num(t.get("score"))) or DASH}</td>'
-            f'<td class="num">{esc(fmt_num(t.get("rank"))) or DASH}</td>'
+            f"<td>{esc(zh)}</td>"
+            f'<td class="num">{esc(fmt_num(score)) or DASH}</td>'
+            f'<td class="num">第 {rank} 名</td>'
             "</tr>"
-            for t in themes
+            for zh, score, rank in themes
         )
         parts.append(
             '<div class="twrap"><table class="t"><thead><tr>'
-            "<th>主題</th><th>擁擠分數</th><th>排名</th>"
+            "<th>產業主題</th><th>擁擠分數</th><th>排名</th>"
             "</tr></thead><tbody>" + rows + "</tbody></table></div>"
         )
     else:
@@ -2428,25 +2795,29 @@ def render_weekly_crowding() -> str:
         key=_cot_extreme_key,
     )[:8]
     if cot_top:
-        rows = "".join(
-            "<tr>"
-            f'<td>{esc(c.get("market")) or DASH}</td>'
-            f'<td>{esc(c.get("direction")) or DASH}</td>'
-            f'<td class="num">{esc(fmt_num(c.get("pctile_5y"))) or DASH}</td>'
-            "</tr>"
-            for c in cot_top
-        )
+        rows_list = []
+        for c in cot_top:
+            mkt_zh = plain_cot_market(c.get("market") or "")
+            dir_zh = plain_cot_dir(c.get("direction") or "")
+            dir_cls = "pill long" if dir_zh == "淨多頭" else "pill short" if dir_zh == "淨空頭" else "pill"
+            rows_list.append(
+                "<tr>"
+                f"<td>{esc(mkt_zh) or DASH}</td>"
+                f'<td><span class="{dir_cls}">{esc(dir_zh) or DASH}</span></td>'
+                f'<td class="num">{esc(fmt_num(c.get("pctile_5y"))) or DASH}</td>'
+                "</tr>"
+            )
         parts.append(
             '<div class="twrap" style="margin-top:8px"><table class="t"><thead><tr>'
-            "<th>期貨市場</th><th>持倉方向</th><th>5 年分位</th>"
-            "</tr></thead><tbody>" + rows + "</tbody></table></div>"
+            "<th>期貨市場</th><th>大額持倉方向</th><th>近 5 年分位</th>"
+            "</tr></thead><tbody>" + "".join(rows_list) + "</tbody></table></div>"
         )
         parts.append(
             '<p class="note">美國期貨大額交易人持倉報告（COT）近 5 年分位：'
             "愈接近 100 代表多頭部位愈集中，愈接近 0 代表空頭部位愈集中。</p>"
         )
     else:
-        parts.append('<div class="empty">今日無期貨大額交易人持倉（COT）極端值資料。</div>')
+        parts.append('<div class="empty">今日無期貨大額交易人持倉極端值資料。</div>')
 
     parts.append(
         '<p class="note">每週日更新 · '
@@ -2459,31 +2830,57 @@ def render_weekly_regime() -> str:
     d = load_json_safe(REGIME_LATEST_FILE) or {}
     if not d:
         return (
-            _weekly_section_head("大類資產環境", "Regime", None)
-            + '<div class="empty">今日尚無資料，見 <a href="/regime/">/regime/</a>。</div>'
+            _weekly_section_head("大類資產避險與風險偏好", "", None)
+            + '<div class="empty">今日尚無資料，見 <a href="/regime/">大類資產環境頁</a>。</div>'
         )
     # 2026-09-13：週更區只列有日期的機械觀測；綜合判讀共用市場發布包。
     meta = d.get("meta") or {}
-    parts = [_weekly_section_head("大類資產環境", "Regime", meta.get("data_as_of"))]
-    parts.append('<p class="note">週度觀測；<a href="/regime/">最新六軸觀測與市場判讀 →</a></p>')
+    parts = [_weekly_section_head("大類資產避險與風險偏好", "", meta.get("data_as_of"))]
+    parts.append(
+        '<div class="guide"><b>怎麼看：</b>透過銅金比、小型股對大型股、高收益債對投資級債三組比值，'
+        "搭配期貨大額部位，觀察資金目前偏向承擔風險還是避險。</div>"
+    )
+    parts.append('<p class="note"><a href="/regime/">查看最新六軸觀測與市場判讀 →</a></p>')
     rows = []
-    formula = {"copper_gold": "HG=F／GC=F", "small_large": "IWM／SPY", "hy_ig": "HYG／LQD"}
+    formula = {
+        "copper_gold": "銅期貨／黃金期貨",
+        "small_large": "小型股 IWM／大盤 SPY",
+        "hy_ig": "高收益債 HYG／投資級債 LQD",
+    }
     for r in d.get("growth_defense_ratios") or []:
         m = r.get("mechanical") or {}
-        value = f"{m['value']:.6f}" if m.get("value") is not None else DASH
-        rows.append('<tr>' + f'<td>{esc(r.get("name"))}（{esc(formula.get(r.get("key"))) }）</td>'
-                    + f'<td class="num">{value}</td><td>{esc(m.get("as_of")) or DASH}</td></tr>')
+        value = f"{m['value']:.4f}" if m.get("value") is not None else DASH
+        rows.append(
+            "<tr>"
+            f'<td>{esc(r.get("name"))}（{esc(formula.get(r.get("key"), ""))}）</td>'
+            f'<td class="num">{value}</td><td>{esc(m.get("as_of")) or DASH}</td></tr>'
+        )
     if rows:
-        parts.append('<div class="twrap"><table class="t"><thead><tr><th>價格比代理</th><th>比率</th><th>週線標記日</th></tr></thead><tbody>'
-                     + ''.join(rows) + '</tbody></table></div>')
+        parts.append(
+            '<div class="twrap"><table class="t"><thead><tr><th>風險偏好指標</th><th>最新比值</th><th>資料日期</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table></div>"
+        )
     rows = []
     for c in d.get("cot_percentile_5y") or []:
-        rows.append('<tr>' + f'<td>{esc(c.get("market"))}</td><td>{esc(c.get("net"))}</td>'
-                    + f'<td class="num">{esc(fmt_num(c.get("pctile_5y")))}</td><td>{esc(c.get("as_of")) or DASH}</td></tr>')
+        mkt_zh = plain_cot_market(c.get("market") or "")
+        dir_zh = plain_cot_dir(c.get("net") or "")
+        dir_cls = "pill long" if dir_zh == "淨多頭" else "pill short" if dir_zh == "淨空頭" else "pill"
+        rows.append(
+            "<tr>"
+            f"<td>{esc(mkt_zh)}</td>"
+            f'<td><span class="{dir_cls}">{esc(dir_zh)}</span></td>'
+            f'<td class="num">{esc(fmt_num(c.get("pctile_5y")))}</td>'
+            f'<td>{esc(c.get("as_of")) or DASH}</td></tr>'
+        )
     if rows:
-        parts.append('<div class="twrap"><table class="t"><thead><tr><th>期貨持倉市場（COT）</th><th>淨部位</th><th>5 年分位</th><th>觀測日</th></tr></thead><tbody>'
-                     + ''.join(rows) + '</tbody></table></div>')
-    parts.append('<p class="note">週線標記可能為週初或週末，非固定收盤日。HYG／LQD 為高收益債與投資級債 ETF 價格比，與高收益債信用利差（HY OAS）不同。</p>')
+        parts.append(
+            '<div class="twrap" style="margin-top:8px"><table class="t"><thead><tr>'
+            "<th>期貨市場（COT）</th><th>淨部位方向</th><th>近 5 年分位</th><th>觀測日</th></tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table></div>"
+        )
+    parts.append(
+        '<p class="note">高收益債對投資級債（HYG／LQD）為債券 ETF 價格比，與企業債信用利差（HY OAS）定義不同。</p>'
+    )
     return "".join(parts)
 
 
@@ -2491,11 +2888,15 @@ def render_weekly_rotation() -> str:
     d = load_json_safe(ROTATION_LATEST_FILE) or {}
     if not d:
         return (
-            _weekly_section_head("產業輪動", "Rotation", None)
-            + '<div class="empty">今日尚無資料，見 <a href="/rotation/">/rotation/</a>。</div>'
+            _weekly_section_head("產業強弱輪動", "", None)
+            + '<div class="empty">今日尚無資料，見 <a href="/rotation/">產業輪動頁</a>。</div>'
         )
     as_of = d.get("as_of") or (d.get("generated_at") or "")[:10]
-    parts = [_weekly_section_head("產業輪動", "Rotation", as_of)]
+    parts = [_weekly_section_head("產業強弱輪動", "", as_of)]
+    parts.append(
+        '<div class="guide"><b>怎麼看：</b>比較各產業主題近半年相對大盤的強弱與動能方向，'
+        "快速看出資金正在流進哪些領先主題、流出哪些落後主題。</div>"
+    )
 
     qc = d.get("quadrant_counts") or {}
     quad_labels = [("leading", "領先"), ("improving", "轉強"), ("weakening", "轉弱"), ("lagging", "落後")]
@@ -2508,31 +2909,44 @@ def render_weekly_rotation() -> str:
 
     themes = d.get("themes") or []
 
+    def _dedup_rot(items):
+        out = []
+        seen: set[str] = set()
+        for t in items:
+            zh = plain_theme_name(t.get("theme") or "")
+            if not zh or zh in seen:
+                continue
+            seen.add(zh)
+            out.append((zh, t.get("rs_ratio"), t.get("rs_mom")))
+            if len(out) >= 5:
+                break
+        return out
+
     def _theme_table(items) -> str:
         if not items:
             return '<div class="empty">無資料。</div>'
         rows = "".join(
             "<tr>"
-            f'<td>{esc(t.get("theme")) or DASH}</td>'
-            f'<td class="num">{esc(fmt_num(t.get("rs_ratio"))) or DASH}</td>'
-            f'<td class="num">{esc(fmt_num(t.get("rs_mom"))) or DASH}</td>'
+            f"<td>{esc(zh) or DASH}</td>"
+            f'<td class="num">{esc(fmt_num(rs)) or DASH}</td>'
+            f'<td class="num">{esc(fmt_num(mom)) or DASH}</td>'
             "</tr>"
-            for t in items
+            for zh, rs, mom in items
         )
         return (
             '<div class="twrap"><table class="t"><thead><tr>'
-            "<th>主題</th><th>相對強度</th><th>相對動能</th>"
+            "<th>產業主題</th><th>相對強度</th><th>相對動能</th>"
             "</tr></thead><tbody>" + rows + "</tbody></table></div>"
         )
 
-    leading = sorted(
+    leading = _dedup_rot(sorted(
         (t for t in themes if t.get("quadrant") == "leading" and t.get("rs_ratio") is not None),
         key=lambda t: -t["rs_ratio"],
-    )[:5]
-    lagging = sorted(
+    ))
+    lagging = _dedup_rot(sorted(
         (t for t in themes if t.get("quadrant") == "lagging" and t.get("rs_ratio") is not None),
         key=lambda t: t["rs_ratio"],
-    )[:5]
+    ))
 
     parts.append('<div style="font-weight:600;font-size:12.5px;margin:10px 0 4px;color:var(--ink2)">領先前 5</div>')
     parts.append(_theme_table(leading))
@@ -2540,9 +2954,6 @@ def render_weekly_rotation() -> str:
     parts.append(_theme_table(lagging))
 
     parts.append(
-        # 2026-09-08 白話工程：欄名已從 RS-Ratio／RS-Mom 改「相對強度／相對動能」
-        # （見 build_rotation.py 的 JdK-style 定義），這裡加一次白話說明兩欄的意思，
-        # 不逐列重複註解。
         '<p class="note">相對強度衡量主題近半年相對大盤的強弱（大於 100 代表'
         "跑贏大盤，小於 100 代表落後）。相對動能則看這股強弱正在轉強還是轉弱。</p>"
     )
@@ -2598,24 +3009,31 @@ def build_calendar_body(date_str: str, calendar: list, badges: dict) -> str:
     cells = []
     for d in days:
         ds = d.isoformat()
-        items = by_date.get(ds) or []
-        label = f"{d.month:02d}/{d.day:02d}（{weekday_zh(d)}）"
-        rows = []
-        for kind, e in items[:6]:
+        raw_items = by_date.get(ds) or []
+        normalized = []
+        for kind, e in raw_items:
             if kind == "intel":
                 impact = (e.get("impact") or "").lower()
                 hi = bool(e.get("hi")) or impact == "high"
                 t = (e.get("time") or "").strip()
                 txt = (e.get("text") or "").strip()
-                line = (esc(t) + " " + esc(txt)).strip()
+                raw_line = (t + " " + txt).strip() if t else txt
             else:
                 hi = (e.get("impact") or "") in ("高", "high", "High")
-                line = f'{esc(e.get("ticker") or "")}：{esc(e.get("event") or "")}'
-            cls = " hi" if hi else ""
-            rows.append(f'<div class="cd{cls}">{line}</div>')
+                tk = (e.get("ticker") or "").strip()
+                ev = (e.get("event") or "").strip()
+                raw_line = f"{tk}：{ev}" if tk else ev
+            if raw_line:
+                normalized.append({"text": raw_line, "hi": hi})
+        items = dedup_calendar_entries(normalized)
+        label = f"{d.month:02d}/{d.day:02d}（{weekday_zh(d)}）"
+        rows = []
+        for it in items[:6]:
+            cls = " hi" if it.get("hi") else ""
+            rows.append(f'<div class="cd{cls}">{esc(it["text"])}</div>')
         more = len(items) - 6
         if more > 0:
-            rows.append(f'<div class="cd more">+{more}</div>')
+            rows.append(f'<div class="cd more">另有 {more} 項</div>')
         cells.append(
             f'<div class="cal14-cell"><div class="cal14-d">{esc(label)}</div>{"".join(rows)}</div>'
         )
@@ -2844,8 +3262,9 @@ def _theme_weekly_block(weekly_zh: str | None, week_of: str | None, date_str: st
     cls = "theme-weekly stale" if stale else "theme-weekly"
     stale_note = "（已過期，等待下次週更）" if stale else ""
     as_of = esc(week_of or "")
+    clean_weekly = weekly_zh.replace("kill metric", "警戒線")
     return (
-        f'<div class="{cls}">{esc(weekly_zh)}'
+        f'<div class="{cls}">{esc(clean_weekly)}'
         f'<div class="tw-meta">週更綜述 · {as_of}{esc(stale_note)}</div></div>'
     )
 
@@ -2868,12 +3287,21 @@ def render_theme_row(row: dict, date_str: str) -> str:
         anchors.append(f'<a class="chip" href="{esc(row["id_link"])}">產業報告 ↗</a>')
     ki = row.get("kill_item")
     if ki:
-        status_zh = KILL_STATUS_ZH.get(ki.get("status"), ki.get("status") or "")
-        metric = esc((ki.get("metric_text") or "")[:24])
+        st = (ki.get("status") or "").lower()
+        metric = esc(plain_kill_metric(ki.get("metric_text") or ""))
         doc = ki.get("doc") or ""
-        href = "/" + doc.split("docs/", 1)[-1] if doc else "/detective/"
+        href = "/" + doc.split("docs/", 1)[-1] if doc else "/intel/change.html"
+        if st == "breached":
+            chip_cls = "chip bad"
+            prefix = "警戒線已觸發"
+        elif st == "near":
+            chip_cls = "chip warn"
+            prefix = "逼近警戒線"
+        else:
+            chip_cls = "chip"
+            prefix = "警戒線正常"
         anchors.append(
-            f'<a class="chip" href="{esc(href)}">證偽指標：{metric}｜{esc(status_zh)} ↗</a>'
+            f'<a class="{chip_cls}" href="{esc(href)}">{prefix}：{metric} ↗</a>'
         )
     ci = row.get("crowding_item")
     if ci and ci.get("score") is not None:
@@ -3062,7 +3490,7 @@ def render_status_page(date_str: str, payload: dict, sources_meta: dict, badges:
         err_s = (err[:140] + "…") if len(err) > 140 else err
         rows.append(
             "<tr>"
-            f"<td>{esc(sid)}</td><td>{esc(name)}</td><td>{esc(tier)}</td>"
+            f"<td>{esc(sid)}</td><td>{esc(name)}</td><td>{esc(plain_tier_label(tier))}</td>"
             f'{ok_html}<td class="num">{esc(latency_s)}</td><td class="num">{esc(item_s)}</td>'
             f'<td class="err">{esc(err_s)}</td>'
             "</tr>"
@@ -3125,10 +3553,10 @@ _CHAIN_ICON = {"success": "✅", "failure": "❌", "cancelled": "◻︎", "skipp
 # intel_run），未知 name 就不加說明（不擋渲染）。
 _CHAIN_STEP_DESC = {
     "monitor": "跨資產壓力儀表",
-    "detective": "訊號網",
+    "detective": "異常訊號網",
     "crossasset": "週更三頁（擁擠交易／大類資產環境／產業輪動）",
     "catalyst": "催化劑行事曆",
-    "killwatch": "證偽表",
+    "killwatch": "推翻假設警戒表",
     "intel_fetch": "新聞抓取",
     "intel_run": "AI 摘要",
 }
@@ -3300,7 +3728,7 @@ def main():
     state_for_change = load_json_safe(DETECTIVE_STATE_FILE) or {}
     change_html = (
         head("變化 — 全球金融市場監視器 — InvestMQuest Research",
-             "今日訊號、生命週期、證偽對帳、組合規則靶盤。", indexable=False)
+             "今日異常訊號、推翻假設警戒表與多重指標預警規則。", indexable=False)
         + "\n<body>\n"
         + build_change_body(date_str, det_for_badges, state_for_change, kw_for_change, badges)
         + "\n</body>\n</html>\n"
@@ -3340,7 +3768,7 @@ def main():
 
     themes_html = (
         head("產業 — 全球金融市場監視器 — InvestMQuest Research",
-             "依產業主題整理的近期動態：熱度趨勢、今日焦點、產業報告、證偽指標與擁擠交易分數。",
+             "依產業主題整理的近期動態：熱度趨勢、今日焦點、產業報告、警戒指標與擁擠交易分數。",
              indexable=False)
         + "\n<body>\n"
         + build_themes_body(date_str, payload, badges)

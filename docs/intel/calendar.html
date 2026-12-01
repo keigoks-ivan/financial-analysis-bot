@@ -352,17 +352,20 @@ footer.imq-foot .sep{color:var(--line)}
    封存／狀態）＋「現況」六格＋「變化」預覽表＋週更子分頁＋ 14 天行事曆格。
    沿用既有 token（--sur/--line/--ink/--mut/--acc/--red/--amb/--grn），
    不引入新色板。 */
-.tabstrip{display:flex;gap:2px;overflow-x:auto;margin:0 0 16px;padding-bottom:1px;
+.tabstrip{display:flex;align-items:center;gap:4px;overflow-x:auto;margin:0 0 16px;padding-bottom:1px;
   border-bottom:1px solid var(--line)}
 .tabstrip .tab{flex:none;display:inline-flex;align-items:center;gap:6px;
-  padding:8px 13px;font-size:12.5px;font-weight:600;color:var(--mut);
-  text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
-.tabstrip .tab:hover{color:var(--ink2)}
+  padding:9px 16px;font-size:14px;font-weight:700;color:var(--mut);
+  text-decoration:none;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tabstrip .tab:hover{color:var(--ink)}
 .tabstrip .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
-.tabstrip .tab .n{font-size:10.5px;font-weight:600;color:var(--mut);
+.tabstrip .tab .n{font-size:11px;font-weight:600;color:var(--mut);
   background:var(--sur2);border:1px solid var(--line);border-radius:999px;
   padding:0 6px;font-variant-numeric:tabular-nums}
 .tabstrip .tab.on .n{color:var(--acc);border-color:var(--acc-soft);background:var(--acc-soft)}
+.tabstrip .sub-links{margin-left:auto;display:inline-flex;align-items:center;gap:12px;padding-left:14px;white-space:nowrap}
+.tabstrip .sub-links a{font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:500}
+.tabstrip .sub-links a:hover,.tabstrip .sub-links a.on{color:var(--acc);font-weight:600}
 
 /* 現況（六格） */
 .ss-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:2px 0 0}
@@ -385,8 +388,8 @@ table.sigtbl{min-width:760px}
 table.killtbl{min-width:680px}
 table.compositetbl{min-width:680px}
 
-/* 儀表／週更：全高 iframe（撐滿 viewport 減頁首） */
-iframe.fullframe{width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--line);
+/* 儀表：全高無縫 iframe */
+iframe.fullframe{width:100%;height:calc(100vh - 150px);min-height:85vh;border:0;
   border-radius:var(--r);background:var(--sur);display:block}
 
 /* 週更子分頁按鈕 */
@@ -406,9 +409,104 @@ iframe.fullframe{width:100%;height:calc(100vh - 190px);min-height:520px;border:1
 .cal14-cell .cd.hi{color:var(--ink);font-weight:600}
 .cal14-cell .cd.more{color:var(--mut)}
 
+/* 變化頁重構：頂部摘要 KPI 列、計分明細、多重預警進度條、週更「怎麼看」導覽框 */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.kpi-card{background:var(--sur);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi-card.crit{border-left-color:var(--red)}
+.kpi-card.warn{border-left-color:var(--amb)}
+.kpi-card.ok{border-left-color:var(--grn)}
+.kpi-card .k{font-size:11px;color:var(--mut);font-weight:600}
+.kpi-card .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi-card .s{font-size:11.5px;color:var(--mut)}
+.summary-lead{margin:0 0 8px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
+details.score-detail{margin:0 0 6px;font-size:12px;color:var(--mut)}
+details.score-detail>summary{cursor:pointer;color:var(--acc);display:inline-block}
+details.score-detail .score-list{margin:6px 0 0;padding:8px 12px;background:var(--sur);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink2)}
+.prox{display:flex;align-items:center;gap:6px;min-width:92px}
+.prox .bar{flex:1;height:6px;border-radius:3px;background:var(--sur3);overflow:hidden;min-width:48px}
+.prox .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.prox.hot .bar i{background:var(--amb)}
+.prox.fired .bar i{background:var(--red)}
+.prox .dv{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide{background:var(--sur2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:8px 12px;margin:4px 0 10px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.guide b{color:var(--ink);font-weight:600}
+.pill.long{border-color:#CCE3D6;background:var(--grn-bg);color:var(--grn)}
+.pill.short{border-color:#CFDFEF;background:var(--cool-bg);color:var(--cool)}
+
+/* 首頁三核心駕駛艙（今日｜變化｜儀表整合） */
+.cockpit-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:2px 0 4px}
+.cockpit-card{display:flex;flex-direction:column;gap:4px;background:var(--sur);border:1px solid var(--line);border-left:3.5px solid var(--acc);border-radius:var(--r);padding:13px 16px;text-decoration:none;color:inherit;transition:border-color .15s ease,background .15s ease}
+.cockpit-card:hover{border-color:var(--acc);background:#FCFBF9}
+.cockpit-card.crit{border-left-color:var(--red)}
+.cockpit-card.warn{border-left-color:var(--amb)}
+.cockpit-card.ok{border-left-color:var(--grn)}
+.cockpit-card .ck{font-size:11.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
+.cockpit-card .cv{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cockpit-card .cv .band{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.cockpit-card .cs{font-size:12px;color:var(--ink2)}
+.cockpit-card .ca{margin-top:4px;font-size:12px;font-weight:600;color:var(--acc)}
+.brief-card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:20px 24px}
+.brief-card .brief{max-width:74ch}
+.brief-card .brief p{font-size:15.5px;line-height:1.9}
+.mini-cal-foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.mini-cal-foot .mc-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--ink2)}
+.mini-cal-foot .mc-head a{color:var(--acc);text-decoration:none;font-weight:500}
+.mini-cal-foot .mc-head a:hover{text-decoration:underline}
+.mini-cal-foot .mc-items{display:flex;flex-direction:column;gap:2px}
+.mini-cal-foot .mc-it{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-cal-foot .mc-it span{color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+details.news-drawer{margin-top:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--sur)}
+details.news-drawer>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13.5px;font-weight:700;color:var(--ink)}
+details.news-drawer>summary::-webkit-details-marker{display:none}
+details.news-drawer>summary:hover{background:var(--sur2)}
+details.news-drawer>summary::after{content:"›";margin-left:auto;font-size:16px;color:var(--mut);transition:transform .15s ease}
+details.news-drawer[open]>summary::after{transform:rotate(90deg)}
+details.news-drawer[open]>summary{border-bottom:1px solid var(--line2);background:var(--sur2)}
+.news-drawer-body{padding:12px 14px 14px}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:4px}
+.action-card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.action-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.action-head h3{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+.action-head a{font-size:12px;color:var(--acc);text-decoration:none;white-space:nowrap}
+.action-head a:hover{text-decoration:underline}
+.alert-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.alert-ul li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line2);font-size:13px;line-height:1.55}
+.alert-ul li:first-child{border-top:0;padding-top:2px}
+.alert-ul .atx{min-width:0;color:var(--ink2);overflow-wrap:anywhere}
+.alert-ul .atx b{color:var(--ink);font-weight:600}
+.action-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line2);font-size:12px;display:flex;justify-content:space-between;align-items:center;color:var(--mut)}
+.action-foot a{color:var(--acc);text-decoration:none;font-weight:500}
+.action-foot a:hover{text-decoration:underline}
+
+/* 新聞庫分頁列與即時搜尋 */
+.feed-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.feed-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.feed-tab{border:1px solid var(--line);background:var(--sur);color:var(--ink2);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.feed-tab:hover{border-color:var(--acc);color:var(--acc)}
+.feed-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.feed-tab .fc{font-size:11px;font-weight:500;opacity:.78;font-variant-numeric:tabular-nums}
+.feed-search{display:flex;align-items:center;gap:8px;min-width:220px;flex:0 1 280px}
+.feed-search input{width:100%;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sur);color:var(--ink);font:inherit;font-size:12.5px}
+.feed-search input:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+.feed-search-status{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.feed-panel[hidden]{display:none}
+.show-more-wrap{text-align:center;padding:10px;background:var(--sur);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+.show-more-btn{border:1px solid var(--line);background:var(--sur2);color:var(--ink2);border-radius:999px;padding:5px 16px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.show-more-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--sur)}
+.sec-drawers{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.sec-drawer-body{padding:10px 12px 12px}
+
+@media(max-width:780px){
+  .cockpit-bar{grid-template-columns:minmax(0,1fr)}
+  .action-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 @media(max-width:640px){
   .tabstrip{margin-bottom:12px}
   .ss-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brief-card{padding:14px 15px}
+  .feed-search{flex:1 1 100%}
   .cal14{grid-template-columns:repeat(2,minmax(0,1fr))}
   iframe.fullframe{height:calc(100vh - 230px)}
 }
@@ -512,9 +610,9 @@ iframe.fullframe{width:100%;height:calc(100vh - 190px);min-height:520px;border:1
 </header>
 <script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
 <div class="wrap">
-<div class="mast"><div class="ttl"><h1>行事曆</h1><div class="date">接下來 14 天的總經事件、財報時程與催化劑一覽</div></div><div class="chips"><a class="chip" href="/intel/">回今日</a><a class="chip" href="/intel/archive.html">歷史</a><a class="chip" href="/intel/status.html">狀態</a></div></div>
-<nav class="tabstrip" aria-label="情報監視器分頁"><a class="tab" href="/intel/index.html">今日</a><a class="tab" href="/intel/change.html">變化<span class="n">79</span></a><a class="tab" href="/intel/gauges.html">儀表</a><a class="tab" href="/intel/weekly.html">週更</a><a class="tab" href="/intel/themes.html">產業<span class="n">19</span></a><a class="tab on" href="/intel/calendar.html">行事曆<span class="n">61</span></a><a class="tab" href="/intel/threads.html">故事線</a><a class="tab" href="/intel/archive.html">封存</a><a class="tab" href="/intel/status.html">狀態</a></nav>
-<div class="cal14"><div class="cal14-cell"><div class="cal14-d">12/01（週二）</div><div class="cd hi">02:30 CAD GDP m/m</div><div class="cd">03:30 EUR ECB President Lagarde Speaks</div><div class="cd hi">21:15 AUD RBA Gov Bullock Speaks</div><div class="cd">23:00 EUR Core CPI Flash Estimate y/y</div><div class="cd">23:00 EUR CPI Flash Estimate y/y</div><div class="cd hi">CRDO 下一次財報（yfinance 預估）</div><div class="cd more">+16</div></div><div class="cal14-cell"><div class="cal14-d">12/02（週三）</div><div class="cd">04:00 USD ISM Manufacturing PMI</div><div class="cd">04:00 USD JOLTS Job Openings</div><div class="cd hi">13:30 AUD GDP q/q</div><div class="cd hi">20:30 CHF CPI m/m</div><div class="cd">21:40 EUR ECB President Lagarde Speaks</div><div class="cd hi">CRM 下一次財報（yfinance 預估）</div><div class="cd more">+5</div></div><div class="cal14-cell"><div class="cal14-d">12/03（週四）</div><div class="cd">22:00 EUR ECB President Lagarde Speaks</div></div><div class="cal14-cell"><div class="cal14-d">12/04（週五）</div><div class="cd">04:00 USD ISM Services PMI</div><div class="cd hi">非農就業報告（11 月）</div></div><div class="cal14-cell"><div class="cal14-d">12/05（週六）</div><div class="cd hi">02:30 CAD Employment Change</div><div class="cd hi">02:30 CAD Unemployment Rate</div><div class="cd hi">02:30 USD Average Hourly Earnings m/m</div><div class="cd hi">02:30 USD Non-Farm Employment Change</div><div class="cd hi">02:30 USD Unemployment Rate</div><div class="cd">04:00 USD Prelim UoM Consumer Sentiment</div><div class="cd more">+1</div></div><div class="cal14-cell"><div class="cal14-d">12/06（週日）</div></div><div class="cal14-cell"><div class="cal14-d">12/07（週一）</div><div class="cd hi">LEU Piketon 投資人日：總建置成本、2027 資本投入、Westerman 利潤結構與更新指引</div><div class="cd">LLY Lilly Innovation Day，聚焦研發與管線</div><div class="cd hi">LEU：Piketon 投資人日：總建置成本、2027 資本投入、Westerman 利潤結構與更新指引</div><div class="cd">LLY：Lilly Innovation Day，聚焦研發與管線</div></div><div class="cal14-cell"><div class="cal14-d">12/08（週二）</div><div class="cd hi">JNJ 企業業務回顧：2027 展望、DePuy Synthes 分拆的模擬財務、早期管線</div><div class="cd hi">SNPS 下一次財報（yfinance 預估）</div><div class="cd hi">SNPS 財報（估 EPS 4.1293）</div><div class="cd hi">JNJ：企業業務回顧：2027 展望、DePuy Synthes 分拆的模擬財務、早期管線</div><div class="cd hi">SNPS：下一次財報（yfinance 預估）</div></div><div class="cal14-cell"><div class="cal14-d">12/09（週三）</div><div class="cd">AMD：Barclays 全球科技大會</div><div class="cd hi">AVGO：下一次財報（yfinance 預估）</div><div class="cd hi">AVGO：Q4 FY26財報＋FY27展望更新</div><div class="cd">NET：Barclays 全球科技會議</div></div><div class="cal14-cell"><div class="cal14-d">12/10（週四）</div><div class="cd hi">CIEN：下一次財報（yfinance 預估）</div><div class="cd hi">CIEN：Q4 FY26 財報：年底 backlog 是否 &gt;$10B、FY27 正式指引（保底 $8.3–8.4B、營益率 25–27%）、Q4 毛利率 45% 兌現</div><div class="cd">IBM：IBM Quantum Day（量子路線圖與商業化進度）</div><div class="cd hi">LULU：下一次財報（yfinance 預估）</div></div><div class="cal14-cell"><div class="cal14-d">12/11（週五）</div><div class="cd">CW：持續決議到期，FY2027 國防預算走向</div></div><div class="cal14-cell"><div class="cal14-d">12/12（週六）</div></div><div class="cal14-cell"><div class="cal14-d">12/13（週日）</div></div><div class="cal14-cell"><div class="cal14-d">12/14（週一）</div></div></div>
+<div class="mast"><div class="ttl"><h1>行事曆</h1><div class="date">接下來 14 天的總經事件、財報時程與催化劑一覽</div></div></div>
+<nav class="tabstrip" aria-label="情報監視器分頁"><a class="tab" href="/intel/index.html">今日</a><a class="tab" href="/intel/change.html">變化<span class="n">79</span></a><a class="tab" href="/intel/gauges.html">儀表</a><span class="sub-links"><a href="/intel/themes.html">產業</a><a class="on" href="/intel/calendar.html">行事曆</a><a href="/intel/threads.html">故事線</a><a href="/intel/archive.html">封存</a><a href="/intel/status.html">狀態</a></span></nav>
+<div class="cal14"><div class="cal14-cell"><div class="cal14-d">12/01（週二）</div><div class="cd hi">02:30 CAD GDP m/m</div><div class="cd">03:30 EUR ECB President Lagarde Speaks</div><div class="cd hi">21:15 AUD RBA Gov Bullock Speaks</div><div class="cd">23:00 EUR Core CPI Flash Estimate y/y</div><div class="cd">23:00 EUR CPI Flash Estimate y/y</div><div class="cd hi">MNST 紐約投資人日</div><div class="cd more">另有 6 項</div></div><div class="cal14-cell"><div class="cal14-d">12/02（週三）</div><div class="cd">04:00 USD ISM Manufacturing PMI</div><div class="cd">04:00 USD JOLTS Job Openings</div><div class="cd hi">13:30 AUD GDP q/q</div><div class="cd hi">20:30 CHF CPI m/m</div><div class="cd">21:40 EUR ECB President Lagarde Speaks</div><div class="cd hi">CRM 財報（預估每股盈餘 3.45 美元）</div><div class="cd more">另有 1 項</div></div><div class="cal14-cell"><div class="cal14-d">12/03（週四）</div><div class="cd">22:00 EUR ECB President Lagarde Speaks</div></div><div class="cal14-cell"><div class="cal14-d">12/04（週五）</div><div class="cd">04:00 USD ISM Services PMI</div><div class="cd hi">非農就業報告（11 月）</div></div><div class="cal14-cell"><div class="cal14-d">12/05（週六）</div><div class="cd hi">02:30 CAD Employment Change</div><div class="cd hi">02:30 CAD Unemployment Rate</div><div class="cd hi">02:30 USD Average Hourly Earnings m/m</div><div class="cd hi">02:30 USD Non-Farm Employment Change</div><div class="cd hi">02:30 USD Unemployment Rate</div><div class="cd">04:00 USD Prelim UoM Consumer Sentiment</div><div class="cd more">另有 1 項</div></div><div class="cal14-cell"><div class="cal14-d">12/06（週日）</div></div><div class="cal14-cell"><div class="cal14-d">12/07（週一）</div><div class="cd hi">LEU Piketon 投資人日：總建置成本、2027 資本投入、Westerman 利潤結構與更新指引</div><div class="cd">LLY Lilly Innovation Day，聚焦研發與管線</div></div><div class="cal14-cell"><div class="cal14-d">12/08（週二）</div><div class="cd hi">JNJ 企業業務回顧：2027 展望、DePuy Synthes 分拆的模擬財務、早期管線</div><div class="cd hi">SNPS 財報（預估每股盈餘 4.13 美元）</div></div><div class="cal14-cell"><div class="cal14-d">12/09（週三）</div><div class="cd">AMD：Barclays 全球科技大會</div><div class="cd hi">AVGO：Q4 FY26財報＋FY27展望更新</div><div class="cd">NET：Barclays 全球科技會議</div></div><div class="cal14-cell"><div class="cal14-d">12/10（週四）</div><div class="cd hi">CIEN：Q4 FY26 財報：年底 backlog 是否 &gt;$10B、FY27 正式指引（保底 $8.3–8.4B、營益率 25–27%）、Q4 毛利率 45% 兌現</div><div class="cd">IBM：IBM Quantum Day（量子路線圖與商業化進度）</div><div class="cd hi">LULU：市場預估財報日</div></div><div class="cal14-cell"><div class="cal14-d">12/11（週五）</div><div class="cd">CW：持續決議到期，FY2027 國防預算走向</div></div><div class="cal14-cell"><div class="cal14-d">12/12（週六）</div></div><div class="cal14-cell"><div class="cal14-d">12/13（週日）</div></div><div class="cal14-cell"><div class="cal14-d">12/14（週一）</div></div></div>
 </div>
 <footer class="imq-foot"><div class="in"><div>本頁每日自動彙整固定清單的公開財經來源，經篩選分類後以中文摘要呈現。儀表與轉折警示取自站內數據監測系統，新聞摘要內容之正確性以原始出處為準。</div><div><a href="/monitor/">市場監測</a> <span class="sep">·</span> <a href="/detective/">主題偵測</a> <span class="sep">·</span> <a href="/crowding/">擁擠交易</a> <span class="sep">·</span> <a href="/intel/archive.html">歷史</a> <span class="sep">·</span> <a href="/intel/status.html">狀態</a> <span class="sep">·</span> <a href="/disclosures.html">方法論與揭露</a></div><div>聲明：本頁僅記錄市場現況與公開新聞，不做買賣建議，也不預測價格。© 2026 InvestMQuest Research</div></div></footer>
 </body>

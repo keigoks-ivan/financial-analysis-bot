@@ -338,17 +338,20 @@ footer.imq-foot .sep{color:var(--line)}
    封存／狀態）＋「現況」六格＋「變化」預覽表＋週更子分頁＋ 14 天行事曆格。
    沿用既有 token（--sur/--line/--ink/--mut/--acc/--red/--amb/--grn），
    不引入新色板。 */
-.tabstrip{display:flex;gap:2px;overflow-x:auto;margin:0 0 16px;padding-bottom:1px;
+.tabstrip{display:flex;align-items:center;gap:4px;overflow-x:auto;margin:0 0 16px;padding-bottom:1px;
   border-bottom:1px solid var(--line)}
 .tabstrip .tab{flex:none;display:inline-flex;align-items:center;gap:6px;
-  padding:8px 13px;font-size:12.5px;font-weight:600;color:var(--mut);
-  text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
-.tabstrip .tab:hover{color:var(--ink2)}
+  padding:9px 16px;font-size:14px;font-weight:700;color:var(--mut);
+  text-decoration:none;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tabstrip .tab:hover{color:var(--ink)}
 .tabstrip .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
-.tabstrip .tab .n{font-size:10.5px;font-weight:600;color:var(--mut);
+.tabstrip .tab .n{font-size:11px;font-weight:600;color:var(--mut);
   background:var(--sur2);border:1px solid var(--line);border-radius:999px;
   padding:0 6px;font-variant-numeric:tabular-nums}
 .tabstrip .tab.on .n{color:var(--acc);border-color:var(--acc-soft);background:var(--acc-soft)}
+.tabstrip .sub-links{margin-left:auto;display:inline-flex;align-items:center;gap:12px;padding-left:14px;white-space:nowrap}
+.tabstrip .sub-links a{font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:500}
+.tabstrip .sub-links a:hover,.tabstrip .sub-links a.on{color:var(--acc);font-weight:600}
 
 /* 現況（六格） */
 .ss-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:2px 0 0}
@@ -371,8 +374,8 @@ table.sigtbl{min-width:760px}
 table.killtbl{min-width:680px}
 table.compositetbl{min-width:680px}
 
-/* 儀表／週更：全高 iframe（撐滿 viewport 減頁首） */
-iframe.fullframe{width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--line);
+/* 儀表：全高無縫 iframe */
+iframe.fullframe{width:100%;height:calc(100vh - 150px);min-height:85vh;border:0;
   border-radius:var(--r);background:var(--sur);display:block}
 
 /* 週更子分頁按鈕 */
@@ -392,9 +395,104 @@ iframe.fullframe{width:100%;height:calc(100vh - 190px);min-height:520px;border:1
 .cal14-cell .cd.hi{color:var(--ink);font-weight:600}
 .cal14-cell .cd.more{color:var(--mut)}
 
+/* 變化頁重構：頂部摘要 KPI 列、計分明細、多重預警進度條、週更「怎麼看」導覽框 */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.kpi-card{background:var(--sur);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.kpi-card.crit{border-left-color:var(--red)}
+.kpi-card.warn{border-left-color:var(--amb)}
+.kpi-card.ok{border-left-color:var(--grn)}
+.kpi-card .k{font-size:11px;color:var(--mut);font-weight:600}
+.kpi-card .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi-card .s{font-size:11.5px;color:var(--mut)}
+.summary-lead{margin:0 0 8px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
+details.score-detail{margin:0 0 6px;font-size:12px;color:var(--mut)}
+details.score-detail>summary{cursor:pointer;color:var(--acc);display:inline-block}
+details.score-detail .score-list{margin:6px 0 0;padding:8px 12px;background:var(--sur);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink2)}
+.prox{display:flex;align-items:center;gap:6px;min-width:92px}
+.prox .bar{flex:1;height:6px;border-radius:3px;background:var(--sur3);overflow:hidden;min-width:48px}
+.prox .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.prox.hot .bar i{background:var(--amb)}
+.prox.fired .bar i{background:var(--red)}
+.prox .dv{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide{background:var(--sur2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:8px 12px;margin:4px 0 10px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.guide b{color:var(--ink);font-weight:600}
+.pill.long{border-color:#CCE3D6;background:var(--grn-bg);color:var(--grn)}
+.pill.short{border-color:#CFDFEF;background:var(--cool-bg);color:var(--cool)}
+
+/* 首頁三核心駕駛艙（今日｜變化｜儀表整合） */
+.cockpit-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:2px 0 4px}
+.cockpit-card{display:flex;flex-direction:column;gap:4px;background:var(--sur);border:1px solid var(--line);border-left:3.5px solid var(--acc);border-radius:var(--r);padding:13px 16px;text-decoration:none;color:inherit;transition:border-color .15s ease,background .15s ease}
+.cockpit-card:hover{border-color:var(--acc);background:#FCFBF9}
+.cockpit-card.crit{border-left-color:var(--red)}
+.cockpit-card.warn{border-left-color:var(--amb)}
+.cockpit-card.ok{border-left-color:var(--grn)}
+.cockpit-card .ck{font-size:11.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between}
+.cockpit-card .cv{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cockpit-card .cv .band{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.cockpit-card .cs{font-size:12px;color:var(--ink2)}
+.cockpit-card .ca{margin-top:4px;font-size:12px;font-weight:600;color:var(--acc)}
+.brief-card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:20px 24px}
+.brief-card .brief{max-width:74ch}
+.brief-card .brief p{font-size:15.5px;line-height:1.9}
+.mini-cal-foot{margin-top:auto;padding-top:9px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+.mini-cal-foot .mc-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--ink2)}
+.mini-cal-foot .mc-head a{color:var(--acc);text-decoration:none;font-weight:500}
+.mini-cal-foot .mc-head a:hover{text-decoration:underline}
+.mini-cal-foot .mc-items{display:flex;flex-direction:column;gap:2px}
+.mini-cal-foot .mc-it{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-cal-foot .mc-it span{color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+details.news-drawer{margin-top:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--sur)}
+details.news-drawer>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:13.5px;font-weight:700;color:var(--ink)}
+details.news-drawer>summary::-webkit-details-marker{display:none}
+details.news-drawer>summary:hover{background:var(--sur2)}
+details.news-drawer>summary::after{content:"›";margin-left:auto;font-size:16px;color:var(--mut);transition:transform .15s ease}
+details.news-drawer[open]>summary::after{transform:rotate(90deg)}
+details.news-drawer[open]>summary{border-bottom:1px solid var(--line2);background:var(--sur2)}
+.news-drawer-body{padding:12px 14px 14px}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:4px}
+.action-card{background:var(--sur);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.action-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.action-head h3{margin:0;font-size:14px;font-weight:700;color:var(--ink)}
+.action-head a{font-size:12px;color:var(--acc);text-decoration:none;white-space:nowrap}
+.action-head a:hover{text-decoration:underline}
+.alert-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.alert-ul li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line2);font-size:13px;line-height:1.55}
+.alert-ul li:first-child{border-top:0;padding-top:2px}
+.alert-ul .atx{min-width:0;color:var(--ink2);overflow-wrap:anywhere}
+.alert-ul .atx b{color:var(--ink);font-weight:600}
+.action-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line2);font-size:12px;display:flex;justify-content:space-between;align-items:center;color:var(--mut)}
+.action-foot a{color:var(--acc);text-decoration:none;font-weight:500}
+.action-foot a:hover{text-decoration:underline}
+
+/* 新聞庫分頁列與即時搜尋 */
+.feed-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.feed-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.feed-tab{border:1px solid var(--line);background:var(--sur);color:var(--ink2);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.feed-tab:hover{border-color:var(--acc);color:var(--acc)}
+.feed-tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.feed-tab .fc{font-size:11px;font-weight:500;opacity:.78;font-variant-numeric:tabular-nums}
+.feed-search{display:flex;align-items:center;gap:8px;min-width:220px;flex:0 1 280px}
+.feed-search input{width:100%;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sur);color:var(--ink);font:inherit;font-size:12.5px}
+.feed-search input:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+.feed-search-status{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.feed-panel[hidden]{display:none}
+.show-more-wrap{text-align:center;padding:10px;background:var(--sur);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+.show-more-btn{border:1px solid var(--line);background:var(--sur2);color:var(--ink2);border-radius:999px;padding:5px 16px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.show-more-btn:hover{border-color:var(--acc);color:var(--acc);background:var(--sur)}
+.sec-drawers{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.sec-drawer-body{padding:10px 12px 12px}
+
+@media(max-width:780px){
+  .cockpit-bar{grid-template-columns:minmax(0,1fr)}
+  .action-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 @media(max-width:640px){
   .tabstrip{margin-bottom:12px}
   .ss-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brief-card{padding:14px 15px}
+  .feed-search{flex:1 1 100%}
   .cal14{grid-template-columns:repeat(2,minmax(0,1fr))}
   iframe.fullframe{height:calc(100vh - 230px)}
 }

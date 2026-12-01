@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>市場監測 — InvestMQuest Research</title>
-  <meta name="description" content="全資產市場監測 — 全球指數／美股產業／因子與風險偏好／利率通膨／波動情緒／信用／外匯／商品／資金管路近 100 條 series 日更明細，附統計異常偵測（z-score 閘／歷史高低位閘／結構事件）與近 60 天異常留痕。描述器非擇時訊號。">
+  <meta name="description" content="全資產市場監測：每日美股收盤後追蹤全球股市、美股產業、利率通膨、波動情緒、信用利差、外匯、商品與資金流動性近百項關鍵指標，提供跨資產壓力分數與近 30 個交易日異常紀錄。">
   <meta property="og:title" content="市場監測 — InvestMQuest Research">
   <meta property="og:site_name" content="InvestMQuest Research">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 :root{
   --bg:#f7f3ea;--bg-card:#ffffff;--bg-card-hover:#fbf8f1;
   --border:#e5dfd0;--border-light:#efe9da;
-  --text:#0c1521;--text-secondary:#2a3a52;--text-muted:#9aa7b8;
+  --text:#0c1521;--text-secondary:#2a3a52;--text-muted:#6c7a8e;
   --accent:#0d2244;--accent-hover:#081832;
   --gold:#b8924a;--gold-deep:#8f6d2c;
   --pos:#15803d;--neg:#b91c1c;--warn:#a16207;
@@ -33,7 +33,7 @@
   :root{
     --bg:#0b0d11;--bg-card:#14181f;--bg-card-hover:#1a1f28;
     --border:#28303c;--border-light:#222834;
-    --text:#edeff3;--text-secondary:#a6aebc;--text-muted:#717a8a;
+    --text:#edeff3;--text-secondary:#a6aebc;--text-muted:#7d8798;
     --accent:#5b9bff;--accent-hover:#7db0ff;
     --gold:#c9a55e;--gold-deep:#b8924a;
     --pos:#34d399;--neg:#f87171;--warn:#fbbf24;
@@ -49,7 +49,7 @@
 :root[data-theme=dark]{
   --bg:#0b0d11;--bg-card:#14181f;--bg-card-hover:#1a1f28;
   --border:#28303c;--border-light:#222834;
-  --text:#edeff3;--text-secondary:#a6aebc;--text-muted:#717a8a;
+  --text:#edeff3;--text-secondary:#a6aebc;--text-muted:#7d8798;
   --accent:#5b9bff;--accent-hover:#7db0ff;
   --gold:#c9a55e;--gold-deep:#b8924a;
   --pos:#34d399;--neg:#f87171;--warn:#fbbf24;
@@ -62,30 +62,36 @@
   --internals-short:#c4b5fd;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px}
+body{font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:15px}
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
 a{color:var(--accent)}
 .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
 
-.hero{padding:44px 0 26px}
-.overline{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);font-weight:600}
-h1{font-family:'Playfair Display','Noto Serif TC',Georgia,serif;font-size:32px;font-weight:700;letter-spacing:-.01em;color:var(--text);margin:.35rem 0 .5rem}
+/* Seamless embed mode for /intel/gauges.html iframe */
+body.is-embed .imq-nav-root,
+body.is-embed footer.imq-foot{display:none !important}
+body.is-embed .hero{padding:18px 0 14px}
+body.is-embed .wrap{padding-bottom:28px}
+
+.hero{padding:38px 0 22px}
+.overline{font-size:12px;letter-spacing:.14em;color:var(--gold-deep);font-weight:700}
+h1{font-family:'Playfair Display','Noto Serif TC',Georgia,serif;font-size:32px;font-weight:700;letter-spacing:-.01em;color:var(--text);margin:.3rem 0 .45rem}
 .hero p{color:var(--text-secondary);max-width:760px;font-size:14.5px}
-.asof{margin-top:.6rem;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted)}
+.asof{margin-top:.55rem;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted)}
 
 section{margin:26px 0}
-h2{font-family:'Playfair Display','Noto Serif TC',Georgia,serif;font-size:21px;font-weight:700;margin-bottom:.7rem;padding-bottom:.35rem;border-bottom:1px solid var(--border)}
-h2 .en{font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--text-muted);font-weight:400;letter-spacing:.1em;margin-left:.6rem;text-transform:uppercase}
+h2{font-family:'Playfair Display','Noto Serif TC',Georgia,serif;font-size:21px;font-weight:700;margin-bottom:.35rem;padding-bottom:.35rem;border-bottom:1px solid var(--border)}
+.sec-help{font-size:13px;color:var(--text-muted);margin:0 0 .85rem}
 
 .alert-strip{border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-card);box-shadow:var(--shadow-sm);padding:14px 16px}
 .alert-row{display:flex;gap:.7rem;align-items:baseline;padding:.45rem .2rem;border-bottom:1px dashed var(--border-light);font-size:14px}
 .alert-row:last-child{border-bottom:none}
-.sev{flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.08em;padding:.1rem .5rem;border-radius:4px}
+.sev{flex-shrink:0;font-size:11px;font-weight:700;letter-spacing:.04em;padding:.1rem .5rem;border-radius:4px}
 .sev.red{color:var(--neg);background:var(--neg-bg)}
 .sev.yellow{color:var(--warn);background:var(--warn-bg)}
 .alert-cat{flex-shrink:0;font-size:11.5px;color:var(--text-muted)}
-.alert-calm{color:var(--pos);font-size:14px;padding:.3rem .2rem}
-.alert-calm .sub{color:var(--text-muted);font-size:12.5px;margin-left:.5rem}
+.alert-calm{color:var(--pos);font-size:14px;padding:.3rem .2rem;font-weight:600}
+.alert-calm .sub{color:var(--text-muted);font-size:12.5px;margin-left:.5rem;font-weight:400}
 
 .edit-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 20px}
 .edit-meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-muted);margin-bottom:.55rem}
@@ -95,16 +101,18 @@ h2 .en{font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--text-mut
 .edit-sec h4::before{content:"";display:inline-block;width:14px;height:2px;background:var(--gold);vertical-align:middle;margin-right:.5rem}
 .edit-sec p{font-size:14px;color:var(--text-secondary);max-width:820px}
 .edit-watch{margin-top:.8rem;padding-top:.7rem;border-top:1px dashed var(--border-light)}
-.edit-watch .lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);font-weight:600}
+.edit-watch .lbl{font-size:11.5px;letter-spacing:.06em;color:var(--gold-deep);font-weight:700}
 .edit-watch ul{margin:.3rem 0 0 1.1rem;font-size:13.5px;color:var(--text-secondary)}
 .edit-stale{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:.45rem .8rem;font-size:12.5px;font-weight:600;margin-bottom:.7rem}
 .edit-box.is-stale .edit-headline,.edit-box.is-stale .edit-sec,.edit-box.is-stale .edit-watch{opacity:.62}
-.edit-note{margin-top:.8rem;font-size:11.5px;color:var(--text-muted)}
-.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.edit-note{margin-top:.8rem;font-size:12px;color:var(--text-muted)}
+
+.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .tile{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:14px 16px}
-.tile .lbl{font-size:11.5px;color:var(--text-muted);letter-spacing:.04em}
-.tile .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin:.15rem 0}
+.tile .lbl{font-size:12px;color:var(--text-muted);letter-spacing:.02em;font-weight:600}
+.tile .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin:.2rem 0}
 .tile .st{font-size:12.5px;font-weight:600}
+.tile .sub-hint{font-size:11.5px;color:var(--text-muted);margin-top:.2rem}
 .st.ok{color:var(--pos)}.st.bad{color:var(--neg)}.st.mid{color:var(--warn)}
 
 .timeline{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
@@ -114,16 +122,27 @@ h2 .en{font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--text-mut
 .day.red .dot{background:var(--neg)}
 .day.yellow .dot{background:var(--warn)}
 .day .n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);display:block;margin-top:2px}
-.day .d{font-size:9px;color:var(--text-muted);display:block;transform:rotate(0)}
+.day .d{font-size:9px;color:var(--text-muted);display:block}
 .timeline-detail{margin-top:10px;font-size:13.5px;color:var(--text-secondary)}
 .timeline-detail .hd{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted);margin-bottom:.3rem}
 
+/* Filter bar for All Series */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:space-between;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.filter-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filter-pill{border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);font-size:12.5px;font-weight:600;padding:.28rem .72rem;border-radius:999px;cursor:pointer;transition:all .12s;font-family:inherit}
+.filter-pill:hover{border-color:var(--accent);color:var(--accent)}
+.filter-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.filter-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-search{border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;padding:.34rem .75rem;border-radius:6px;width:230px;max-width:100%;font-family:inherit}
+.filter-search:focus{outline:none;border-color:var(--accent)}
+.filter-count{font-size:12px;color:var(--text-muted);white-space:nowrap}
+
 .cat-block{margin:18px 0}
 h3.cat{font-size:15px;font-weight:700;color:var(--text);margin-bottom:.45rem;display:flex;align-items:baseline;gap:.6rem}
-h3.cat .cnt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);font-weight:400}
+h3.cat .cnt{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-muted);font-weight:400}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);box-shadow:var(--shadow-sm)}
-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:840px}
-th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);text-align:right;padding:.55rem .7rem;border-bottom:1px solid var(--border);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:860px}
+th{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--text-muted);text-align:right;padding:.55rem .7rem;border-bottom:1px solid var(--border);white-space:nowrap}
 th:first-child{text-align:left}
 td{padding:.5rem .7rem;border-bottom:1px solid var(--border-light);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td:first-child{text-align:left;font-weight:500}
@@ -138,20 +157,25 @@ td.pos{color:var(--pos)}td.neg{color:var(--neg)}td.neu{color:var(--text-muted)}
 .pct-cell{display:inline-flex;align-items:center;gap:.45rem;justify-content:flex-end}
 .pct-bar{width:52px;height:5px;border-radius:3px;background:var(--border-light);position:relative;overflow:hidden}
 .pct-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:3px}
-.badge{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;padding:.05rem .35rem;border-radius:4px}
+.badge{font-size:10.5px;font-weight:600;padding:.05rem .4rem;border-radius:4px}
 .badge.hi{color:var(--pos);background:var(--pos-bg)}
 .badge.lo{color:var(--neg);background:var(--neg-bg)}
 .spark-td{padding:.3rem .7rem}
 .stale-note{font-size:10.5px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace}
+.empty-filter{text-align:center;color:var(--text-muted);padding:24px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);font-size:14px}
 
-.gaps{font-size:13px;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px}
+.gaps{font-size:13px;color:var(--text-secondary);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-top:.5rem}
+.fold-sec{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow-sm)}
+.fold-sec summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--text);list-style:revert}
+.fold-sec[open] summary{margin-bottom:.65rem;padding-bottom:.45rem;border-bottom:1px solid var(--border-light)}
 .method table{min-width:0}
-.method .tbl-wrap{margin-top:.4rem}
+.method .tbl-wrap{margin-top:.6rem}
 .method td,.method th{white-space:normal;text-align:left}
-.method p{font-size:14px;color:var(--text-secondary);max-width:820px}
+.method p{font-size:13.5px;color:var(--text-secondary);max-width:860px;margin-bottom:.45rem}
 .loading{color:var(--text-muted);font-size:14px;padding:2rem 0;text-align:center}
 
-.score-hero{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 20px}
+.score-hero{display:flex;flex-wrap:wrap;gap:22px 28px;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 20px}
+.score-takeaway{flex:1 1 100%;font-size:14.5px;font-weight:600;color:var(--text);background:var(--bg);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;padding:.55rem .9rem;line-height:1.55}
 .score-main{flex-shrink:0;min-width:150px}
 .score-num{font-size:44px;font-weight:700;line-height:1;color:var(--text)}
 .score-sub{margin-top:.5rem;font-size:11.5px;color:var(--text-muted)}
@@ -162,17 +186,17 @@ td.pos{color:var(--pos)}td.neg{color:var(--neg)}td.neu{color:var(--text-muted)}
 .band-chip.b-tense{color:var(--tense);background:var(--tense-bg)}
 .band-chip.b-extreme{color:var(--neg);background:var(--neg-bg)}
 .score-buckets{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px 22px;align-content:start}
-.bucket-row .lbl{font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between}
+.bucket-row .lbl{font-size:12.5px;color:var(--text-muted);display:flex;justify-content:space-between}
 .bucket-row .lbl b{font-family:'IBM Plex Mono',monospace;color:var(--text);font-weight:600}
 .bucket-bar{width:100%;height:6px;border-radius:3px;background:var(--border-light);margin-top:.28rem;position:relative;overflow:hidden}
 .bucket-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
-.score-velobreadth{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--border-light);font-size:12.5px}
+.score-velobreadth{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:2px;padding-top:10px;border-top:1px dashed var(--border-light);font-size:13px}
 .score-velobreadth .vb-item{display:flex;align-items:baseline;gap:.4rem;color:var(--text-secondary)}
 .score-velobreadth .vb-label{color:var(--text-muted)}
 .score-velobreadth .vb-item b{font-family:'IBM Plex Mono',monospace;font-weight:700}
 .score-internals{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:2px;padding-top:10px;border-top:1px dashed var(--border-light)}
 .score-internals .si-col{min-width:160px}
-.score-internals .si-lbl{font-size:11px;color:var(--text-muted);letter-spacing:.02em;margin-bottom:.25rem}
+.score-internals .si-lbl{font-size:11.5px;color:var(--text-muted);margin-bottom:.25rem}
 .score-internals .si-val{display:flex;align-items:center;gap:.5rem}
 .score-internals .si-val b{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700}
 .score-internals .si-val .band-chip{margin:0;padding:.15rem .55rem;font-size:10.5px}
@@ -181,24 +205,21 @@ td.pos{color:var(--pos)}td.neg{color:var(--neg)}td.neu{color:var(--text-muted)}
 .score-internals .si-note{flex:1 1 100%;font-size:12.5px;color:var(--text-secondary);margin-top:.2rem}
 .score-chart-card{margin-top:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px 18px}
 .range-toggle{display:flex;gap:6px;margin-bottom:10px}
-.range-toggle button{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;padding:.32rem .7rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer}
+.range-toggle button{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:.32rem .72rem;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer}
 .range-toggle button:hover{background:var(--bg-card-hover)}
 .range-toggle button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
 .score-chart-host{position:relative;width:100%}
 .score-chart-host svg{width:100%;height:auto;display:block}
 .score-tip{position:absolute;pointer-events:none;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow-md);padding:6px 9px;font-size:11.5px;font-family:'IBM Plex Mono',monospace;color:var(--text-secondary);line-height:1.5;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
 .score-tip b{color:var(--text);font-size:12.5px}
-.score-legend{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:var(--text-muted)}
+.score-legend{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;font-size:11.5px;color:var(--text-muted)}
 .score-legend span{display:inline-flex;align-items:center;gap:.35rem}
 .score-legend i{width:12px;height:2px;display:inline-block}
-.score-details{margin-top:14px}
-.score-details summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--text);list-style:revert}
-.score-details[open] summary{margin-bottom:.5rem}
-.score-disclaim{margin-top:10px;font-size:12.5px;color:var(--text-secondary);background:var(--warn-bg);border-radius:6px;padding:.6rem .85rem}
+.score-details{margin-top:12px}
 .score-method-list .bk{margin-bottom:.6rem}
 .score-method-list .bk h5{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:.15rem}
 .score-method-list .bk ul{margin:0 0 0 1.1rem;font-size:12.5px;color:var(--text-secondary)}
-@media(max-width:768px){.score-num{font-size:34px}.score-hero{flex-direction:column;gap:16px}}
+@media(max-width:768px){.score-num{font-size:34px}.score-hero{flex-direction:column;gap:16px}.filter-search{width:100%}}
 
 footer.imq-foot{margin-top:44px;padding:22px 20px;border-top:1px solid var(--border);text-align:center;font-size:12.5px;color:var(--text-muted)}
 footer.imq-foot a{color:var(--text-secondary)}
@@ -206,6 +227,7 @@ footer.imq-foot a{color:var(--text-secondary)}
   </style>
 </head>
 <body>
+<script>if(window.self!==window.top||location.search.indexOf("embed=1")!==-1){document.body.classList.add("is-embed");}</script>
 <style id="imq-nav-style">
 /* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色 */
 :where(a){color:#0d2244}
@@ -270,12 +292,12 @@ footer.imq-foot a{color:var(--text-secondary)}
       <div class="imq-dd">
         <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
         <div class="imq-dd-menu">
-          <a href="/stock-dash/">個股儀表板</a>
           <a href="/t/">研究清單</a>
           <a href="/dd-screener/">DD Screener</a>
           <a href="/screeners.html">RS 排行</a>
           <a href="/canslim/">CAN SLIM 選股</a>
           <a href="/leaders/">大跌領導股</a>
+          <a href="/stock-dash/">個股儀表板</a>
           <a href="/etf-dash/">ETF 儀表板</a>
           <a href="/active-etf/">主動式 ETF</a>
           <a href="/id/">產業研究</a>
@@ -304,16 +326,18 @@ footer.imq-foot a{color:var(--text-secondary)}
 
 <div class="wrap">
   <div class="hero">
-    <div class="overline">Market Monitor · Describer</div>
+    <div class="overline">每日盤後追蹤</div>
     <h1>市場監測</h1>
-    <p>本頁提供全球指數、美股產業、因子與風險偏好、利率／通膨／期限溢價、波動情緒、信用（含 CCC 金絲雀）、外匯、商品與資金管路（SOFR−IORB、Fed 資產負債表、STLFSI）近 100 條 series 的日更明細，並以統計規則（變動 z-score、一年歷史高低位、結構事件）標出異常；資料來源 Yahoo Finance／FRED／CNN；每日美股收盤後更新。本頁為描述器（describer），衡量「今天什麼東西落在統計異常區」，非擇時訊號、不構成買賣指令。</p>
+    <p>每天美股收盤後追蹤全球股市、債市、信用利差（高收益債／投資級債多付的利息）、匯率與資金流動性近百項關鍵指標，用顏色標出正在升溫或出現異常波動的市場。這是衡量市場緊張程度的溫度計，不是買賣訊號。</p>
     <div class="asof" id="asof">載入中…</div>
-    <p style="margin-top:.7rem;font-size:.8rem;color:var(--text-muted)">整體市況一頁看：<a href="/market/" style="color:var(--accent);font-weight:600">市況主控台 →</a> · <a href="/ai-credit/" style="color:var(--accent);font-weight:600">AI 信用風險監測 →</a></p>
+    <p style="margin-top:.65rem;font-size:.82rem;color:var(--text-muted)">相關頁面：<a href="/market/" style="color:var(--accent);font-weight:600">市況主控台 →</a> · <a href="/ai-credit/" style="color:var(--accent);font-weight:600">AI 信用風險監測 →</a></p>
   </div>
 
   <section id="sec-score" style="display:none">
-    <h2>跨資產壓力分數<span class="en">Cross-Asset Stress Score</span></h2>
+    <h2>跨資產壓力分數</h2>
+    <p class="sec-help">怎麼看：分數 0 到 100 代表目前市場壓力在過去 3 年中的相對位置；60 分以上進入「緊張」區間，80 分以上為「極端」。</p>
     <div class="score-hero">
+      <div class="score-takeaway" id="score-takeaway" style="display:none"></div>
       <div class="score-main">
         <div class="score-num mono" id="score-num">—</div>
         <div class="band-chip" id="score-band">—</div>
@@ -323,83 +347,100 @@ footer.imq-foot a{color:var(--text-secondary)}
       <div class="score-velobreadth" id="score-velobreadth"></div>
       <div class="score-internals" id="score-internals"></div>
     </div>
-    <div class="score-disclaim">本分數為環境描述器，非擇時訊號——衡量當下跨資產壓力在歷史中的分位位置，不構成進出場指令。與首頁風險儀表同家族；方法論見下方摺疊。</div>
     <div class="score-chart-card">
       <div class="range-toggle" id="score-range">
-        <button type="button" data-range="1y">1年</button>
-        <button type="button" data-range="3y" class="sel">3年</button>
-        <button type="button" data-range="10y">10年</button>
+        <button type="button" data-range="1y">1 年</button>
+        <button type="button" data-range="3y" class="sel">3 年</button>
+        <button type="button" data-range="10y">10 年</button>
         <button type="button" data-range="all">全部</button>
       </div>
       <div class="score-chart-host" id="score-chart-host"></div>
       <div class="score-legend">
         <span><i style="background:var(--accent)"></i>跨資產壓力分數（左軸 0–100）</span>
         <span><i style="background:var(--text-muted)"></i>S&amp;P 500（右軸，對數刻度，僅供對照）</span>
-        <span id="score-legend-internals" style="display:none"><i style="background:var(--internals)"></i>市場內部（3 年，長窗）</span>
-        <span id="score-legend-internals-short" style="display:none"><i style="background:var(--internals-short);background-image:linear-gradient(90deg,var(--internals-short) 60%,transparent 60%);background-size:4px 100%"></i>市場內部（3 月，短窗，高＝內部 risk-off）</span>
+        <span id="score-legend-internals" style="display:none"><i style="background:var(--internals)"></i>股市內部輪動（3 年）</span>
+        <span id="score-legend-internals-short" style="display:none"><i style="background:var(--internals-short);background-image:linear-gradient(90deg,var(--internals-short) 60%,transparent 60%);background-size:4px 100%"></i>股市內部輪動（近一季，越高越偏向防禦）</span>
       </div>
     </div>
-    <details class="method score-details">
-      <summary>方法論<span class="en" style="margin-left:.5rem">Score Methodology</span></summary>
-      <p style="margin-top:.5rem">分數為 756 個交易日（約 3 年）滾動視窗的百分位合成：每條成分 series 先各自算出現值在視窗內的分位，桶內依方向（rising／falling，見下）轉為「愈高愈壓力」口徑後等權平均，5 桶再等權合成總分。每條成分需在視窗內累積 ≥252 個觀測值（約一年）才開始出分，避免上市初期樣本過薄的百分位失真。桶需 ≥2 個成員出分（利率桶 ≥1 個）才計入；總分需 ≥3 桶到齊才發布，coverage 為可得成員數 ÷ 21。</p>
+    <details class="fold-sec method score-details">
+      <summary>壓力分數計算方式與成分指標</summary>
+      <p style="margin-top:.2rem">總分採過去 756 個交易日（約 3 年）的滾動百分位合成。每項成分指標先算出目前數值在 3 年內的相對位置，依方向轉換成「數值越高代表壓力越大」後，先在五大面向內各自取平均，再將五大面向等權合成 0 到 100 的總分。單項指標須累積滿 252 個交易日（約 1 年）才計分，每個面向須至少 2 項指標齊備（利率面向至少 1 項），總分須至少 3 大面向齊備才發布。</p>
       <div class="score-method-list" id="score-bucket-detail"></div>
-      <p>分級帶固定為 0–20 平靜／20–40 常態／40–60 升溫／60–80 緊張／80–100 極端，已凍結、不隨校準調整。</p>
-      <p>coverage 誠實協議：信用桶自 2008-04 起才點亮（ICE BofA HY／IG／CCC OAS 系列受 FRED 免費端點約 3 年滾動窗限制，僅自 2024 年年中暖機後才對總分有貢獻；信用桶的長史錨為 Baa10Y〔Moody's Baa 級與 10Y 公債利差〕，全史可回溯）。DXY／黃金／通膨預期／殖利率曲線斜率等雙向語意 series 明文排除於合成之外，不納入任一桶。</p>
-      <p><b>動能</b>：分數與 20 交易日前之差，衡量壓力正在加速累積還是逐漸熄火。</p>
-      <p><b>廣度</b>：5 桶中達「緊張」帶（≥60）的桶數，衡量當下壓力是單點還是系統性；動能與廣度皆為描述器、非訊號，不構成進出場指令。</p>
-      <p><b>市場內部（定義）</b>：獨立於合成壓力分數的另一描述器，量的不是大盤整體漲跌，而是「股市內部誰在領導」——進攻／風險偏好族群相對防禦族群的強弱。取 5 條股票內部比值：半導體（費半 SOX／Nasdaq-100）、高 beta（SPHB／低波 SPLV）、成長（VUG／價值 VTV）、小型（IWM／大型 SPY）、循環消費（XLY／必需消費 XLP）。每條分子＝進攻端、分母＝防禦或大盤端；比值上升＝進攻端領先＝內部健康，比值下跌＝進攻端落後、資金轉守＝內部 risk-off。把 5 條各自的現值在滾動窗內取百分位、定向成「高＝risk-off」後等權平均（≥3／5 條才出值），得 0–100 分數，與壓力分數同軸（例：分數 80 表示當前內部偏 risk-off 的程度高於窗內約 80% 的交易日）。不進合成、非訊號。「領跌族群」＝短窗下這 5 條中分數最高（最偏 risk-off）者，指名此刻哪些進攻端落後最多。</p>
-      <p><b>市場內部（雙窗）</b>：以兩個百分位窗並列——長窗（756 個交易日，約 3 年）衡量持續性輪動，其與系統性分數的分歧（int−s）是核心讀法（2022 全年成長／科技熊市 int−s 峰約 +21.2〔2022-12〕；2023 年中窄基 mega-cap 領軍、breadth 極差時峰約 +23.9〔2023-05〕——兩者皆為內部先行、合成未及的例子。2023-03 SVB 屬系統性資金事件，合成分數自身已抓到，內部分歧當週僅約 +1~+4 且旋即轉負，並非內部先行）；短窗（63 個交易日，約一季）反映較新鮮的輪動，長窗百分位對數日級的回落太鈍，短窗會先亮，但也較敏感、雜訊較高。兩窗皆為描述器、非擇時訊號。</p>
-      <p class="score-disclaim">本分數為環境描述器，非擇時訊號——衡量當下跨資產壓力在歷史中的分位位置，不構成進出場指令。與首頁風險儀表同家族。單「日」等級的急跌仍看今日異常層（z-score）；市場內部長窗／短窗二者皆為描述器、非訊號，不構成進出場指令；短窗較敏感、雜訊亦較高。</p>
+      <p>分數區間固定不變：0–20 平靜、20–40 常態、40–60 升溫、60–80 緊張、80–100 極端。</p>
+      <p>資料覆蓋說明：信用面向自 2008 年 4 月起納入，長史基準為穆迪 Baa 級公司債與 10 年期公債利差，ICE 高收益債／投資級債／CCC 級信用利差於 2024 年年中起加入。美元指數、黃金、通膨預期與殖利率曲線斜率因方向具雙面解讀，不納入壓力總分。</p>
+      <p><b>動能（20 日）</b>：目前總分與 20 個交易日前的差值，用來觀察壓力正在快速累積還是逐步降溫。</p>
+      <p><b>緊張面向</b>：五大面向中達到「緊張」門檻（60 分以上）的類別數量，用來分辨目前壓力集中在單一市場，還是已經擴散至多數資產。</p>
+      <p><b>股市內部輪動</b>：獨立於壓力總分之外，衡量股市內部進攻族群（半導體、高波動股、成長股、小型股、非必需消費）相對防禦族群的強弱。3 年長窗反映中長期資金輪動，近一季（63 個交易日）短窗對短期轉弱更敏感，但雜訊也較高。</p>
     </details>
   </section>
 
   <section id="sec-alerts">
-    <h2>今日異常<span class="en">Today's Anomalies</span></h2>
+    <h2>今日異常</h2>
+    <p class="sec-help">怎麼看：自動挑出單日波動過大、創近一年高低點或出現結構反轉的指標；紅色代表極端異常，黃色代表偏離常態。</p>
     <div class="alert-strip" id="alerts"><div class="loading">載入中…</div></div>
   </section>
 
   <section id="sec-status">
-    <h2>結構狀態<span class="en">Structural Status</span></h2>
+    <h2>五大面向結構狀態</h2>
+    <p class="sec-help">怎麼看：綠字代表結構正常，黃字代表中性或偏熱，紅字代表短期避險需求升溫、結構倒掛或市場極端恐懼。</p>
     <div class="status-grid" id="status"></div>
   </section>
 
   <section id="sec-timeline">
-    <h2>近 30 個交易日異常留痕<span class="en">Anomaly Log</span></h2>
+    <h2>近 30 個交易日異常紀錄</h2>
+    <p class="sec-help">怎麼看：每一格代表一個交易日，圓點顏色標示當日最高警戒級別，點選任一天可查看當日完整異常明細。</p>
     <div class="timeline" id="timeline"></div>
     <div class="timeline-detail" id="timeline-detail"></div>
   </section>
 
   <section id="sec-detail">
-    <h2>全資產明細<span class="en">All Series</span></h2>
+    <h2>全資產明細</h2>
+    <p class="sec-help">怎麼看：表格涵蓋近百項市場指標，黃底與紅底代表單日波動明顯放大；可用下方按鈕篩選異常或按類別檢視。</p>
+    <div class="filter-bar" id="series-filter-bar">
+      <div class="filter-pills" id="series-filter-pills">
+        <button type="button" class="filter-pill active" data-filter="all">全部</button>
+        <button type="button" class="filter-pill" data-filter="anom">僅看異常</button>
+        <button type="button" class="filter-pill" data-filter="equity">股市</button>
+        <button type="button" class="filter-pill" data-filter="rates">利率</button>
+        <button type="button" class="filter-pill" data-filter="credit">信用</button>
+        <button type="button" class="filter-pill" data-filter="vol">波動</button>
+        <button type="button" class="filter-pill" data-filter="fx">外匯</button>
+        <button type="button" class="filter-pill" data-filter="commodities">商品</button>
+        <button type="button" class="filter-pill" data-filter="liquidity">流動性</button>
+      </div>
+      <div class="filter-right">
+        <input type="search" id="series-search" class="filter-search" placeholder="搜尋指標，例如 台幣、VIX、高收益債" aria-label="搜尋市場指標">
+        <span class="filter-count" id="series-count"></span>
+      </div>
+    </div>
     <div id="categories"><div class="loading">載入中…</div></div>
   </section>
 
   <section id="sec-gaps" style="display:none">
-    <h2>資料缺口<span class="en">Gaps</span></h2>
-    <div class="gaps" id="gaps"></div>
-  </section>
-
-  <section id="sec-editorial" style="display:none">
-    <h2>解讀<span class="en">Editorial Read</span></h2>
-    <div class="edit-box" id="editorial"></div>
+    <details class="fold-sec">
+      <summary>資料缺口</summary>
+      <div class="gaps" id="gaps"></div>
+    </details>
   </section>
 
   <section class="method">
-    <h2>方法論<span class="en">Methodology</span></h2>
-    <p>所有異常皆為統計描述，規則與閾值如下；閾值寫死在 <span class="mono">scripts/build_monitor.py</span>，改動需過 commit。z-score 以該 series 過去一年的變動分布為基準（日頻 252 筆、週頻 52 筆）；歷史高低位為現值在一年區間內的百分位。週頻 series（NFCI、TGA、銀行準備金、STLFSI、Fed 資產負債表、初領失業金）不參與連漲跌規則。</p>
-    <div class="tbl-wrap"><table>
-      <tr><th>規則</th><th>條件</th><th>級別</th></tr>
-      <tr><td>單日變動 z-score</td><td>|z| ≥ 2 ／ |z| ≥ 3</td><td>黃 ／ 紅</td></tr>
-      <tr><td>歷史高位（壓力型 series：VIX 家族、MOVE、SKEW、HY／IG／CCC OAS、NFCI、STLFSI、SOFR−IORB、實質利率、期限溢價、金銀比、初領失業金；通膨預期雙向）</td><td>一年分位 ≥ 98</td><td>黃</td></tr>
-      <tr><td>歷史低位（HYG/LQD 信用比；風險偏好比：道氏運輸、區域銀行、住宅營建、XLY/XLP、SPHB/SPLV；通膨預期雙向）</td><td>一年分位 ≤ 2</td><td>黃</td></tr>
-      <tr><td>一年新低（主要股指）</td><td>收盤觸及 252 日最低</td><td>紅</td></tr>
-      <tr><td>連漲跌</td><td>同方向連續 ≥ 5 日</td><td>黃</td></tr>
-      <tr><td>殖利率曲線翻轉</td><td>10Y−2Y 利差正負號單日翻轉</td><td>紅</td></tr>
-      <tr><td>VIX 短天期比長天期貴</td><td>VIX9D／VIX &gt; 1（新轉倒掛＝紅，持續中＝黃）</td><td>紅／黃</td></tr>
-      <tr><td>股市漲但信用市場不買單</td><td>S&amp;P 500 上漲且 HYG/LQD 日變動 z ≤ −2</td><td>黃</td></tr>
-      <tr><td>Fear &amp; Greed 極端</td><td>≤ 10（極端恐懼）或 ≥ 90（極端貪婪）</td><td>黃</td></tr>
-    </table></div>
-    <p style="margin-top:.6rem">利率曲線與信用 OAS 走 FRED 日更（落後一個交易日屬預期）；流動性四項（RRP／TGA／銀行準備金／NFCI）沿用本站早報時期的方向慣例合成單一評估。資料缺口誠實列出，不以舊值填充；落後超過時效門檻的 series 標灰、不參與異常判定。</p>
+    <details class="fold-sec">
+      <summary>異常判定規則與資料說明</summary>
+      <p>所有異常皆依固定統計規則自動判定。單日波動倍數以該指標過去 1 年的變動分布為基準（日資料取 252 筆，週資料取 52 筆）；一年分位為目前數值在過去 1 年區間內的相對位置。每週更新一次的指標（金融狀況指數、美國財政部帳戶、銀行準備金、金融壓力指數、聯準會資產負債表、初領失業金）不套用連漲跌規則。</p>
+      <div class="tbl-wrap"><table>
+        <tr><th>判定規則</th><th>觸發條件</th><th>警示級別</th></tr>
+        <tr><td>單日波動倍數</td><td>達過去 1 年平均波動的 2 倍以上 ／ 3 倍以上</td><td>黃 ／ 紅</td></tr>
+        <tr><td>近一年高檔（壓力型指標：VIX 家族、公債波動 MOVE、信用利差、金融狀況與壓力指數、隔夜資金利差、實質利率、期限溢價、金銀比、初領失業金；通膨預期雙向計入）</td><td>位於過去 1 年前 2% 高檔（分位 98 以上）</td><td>黃</td></tr>
+        <tr><td>近一年低檔（高收益對投資級債比值、道氏運輸、區域銀行、住宅營建、消費風險偏好比、高低波比；通膨預期雙向計入）</td><td>位於過去 1 年後 2% 低檔（分位 2 以下）</td><td>黃</td></tr>
+        <tr><td>創近一年新低（主要股市指數）</td><td>收盤觸及過去 252 個交易日最低點</td><td>紅</td></tr>
+        <tr><td>連續漲跌</td><td>同方向連續 5 個交易日以上</td><td>黃</td></tr>
+        <tr><td>殖利率曲線翻轉</td><td>美國 10 年減 2 年期公債利差單日由正轉負或由負轉正</td><td>紅</td></tr>
+        <tr><td>VIX 短天期高於長天期</td><td>VIX9D 除以 VIX 大於 1（今日新轉倒掛為紅，持續中為黃）</td><td>紅 ／ 黃</td></tr>
+        <tr><td>股市上漲但信用市場走弱</td><td>S&amp;P 500 上漲，但高收益對投資級債比值單日下跌超過 2 倍標準差</td><td>黃</td></tr>
+        <tr><td>恐懼與貪婪指數極端</td><td>10 分以下（極端恐懼）或 90 分以上（極端貪婪）</td><td>黃</td></tr>
+      </table></div>
+      <p style="margin-top:.65rem">公債利率曲線與信用利差取自美國聯準會 FRED 資料庫，通常落後 1 個交易日屬正常現象。資金流動性綜合評估由隔夜逆回購、美國財政部帳戶、銀行準備金與金融狀況指數四項指標合成。資料缺口會如實列出，不以舊值補齊；延遲超過時效門檻的指標會以淡色顯示，不納入異常判定。</p>
+    </details>
   </section>
 </div>
 
@@ -411,6 +452,10 @@ footer.imq-foot a{color:var(--text-secondary)}
 <script>
 (function () {
   "use strict";
+
+  if (window.self !== window.top || location.search.indexOf("embed=1") !== -1) {
+    document.body.classList.add("is-embed");
+  }
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -424,7 +469,86 @@ footer.imq-foot a{color:var(--text-secondary)}
     });
   }
 
+  // 將 raw 機械異常訊息轉為白話繁體中文
+  function plainAlertMsg(msg) {
+    if (!msg) return "";
+    var s = String(msg);
+
+    // 1. 單日漲跌幅 + 標準差倍數
+    s = s.replace(
+      /單日漲幅\s*▲\s*([0-9.]+%)，為一年日波動的\s*([0-9.]+)\s*倍標準差/,
+      "單日大漲 $1（波動達近一年平均的 $2 倍）"
+    );
+    s = s.replace(
+      /單日跌幅\s*▼\s*([0-9.]+%)，為一年日波動的\s*([0-9.]+)\s*倍標準差/,
+      "單日大跌 $1（波動達近一年平均的 $2 倍）"
+    );
+
+    // 2. 一年歷史高位 / 水位
+    s = s.replace(
+      /現值\s*([^\s]+)\s*進入一年(?:歷史高位|水位)前\s*([0-9.]+)%（分位\s*[0-9.]+）/,
+      function (_, val, pct) {
+        if (parseFloat(pct) === 0) return "目前 " + val + "，創近一年最高點";
+        return "目前 " + val + "，位在近一年前 " + pct + "% 高檔";
+      }
+    );
+
+    // 3. 一年歷史低位
+    s = s.replace(
+      /現值\s*([^\s]+)\s*落到一年歷史低位後\s*([0-9.]+)%（低分位警示）/,
+      function (_, val, pct) {
+        if (parseFloat(pct) === 0) return "目前 " + val + "，創近一年最低點";
+        return "目前 " + val + "，位在近一年後 " + pct + "% 低檔";
+      }
+    );
+
+    // 4. CNN Fear & Greed 極端
+    s = s.replace(
+      /CNN Fear & Greed 進入極端恐懼區：([0-9.]+)/,
+      "CNN 恐懼與貪婪指數落入「極端恐懼」區間（$1 分）"
+    );
+    s = s.replace(
+      /CNN Fear & Greed 進入極端貪婪區：([0-9.]+)/,
+      "CNN 恐懼與貪婪指數落入「極端貪婪」區間（$1 分）"
+    );
+
+    // 5. VIX 倒掛
+    s = s.replace(
+      /VIX 短天期比長天期貴（([^）]+)）：VIX9D\/VIX\s*=\s*([0-9.]+)\s*>\s*1/,
+      "VIX 短期避險需求高於中期（$1，比值 $2）"
+    );
+
+    // 6. 股市漲但信用不買單
+    s = s.replace(
+      /股市漲但信用市場不買單：S&P 500\s*▲\s*([0-9.]+%)\s*上漲，但 HYG\/LQD 信用比 z\s*=\s*(-?[0-9.]+)\s*大幅走弱/,
+      "股市上漲但信用市場走弱：S&P 500 上漲 $1，但高收益對投資級債比值單日波動達 $2 倍"
+    );
+
+    // 7. 清理任何殘留的雙破折號或生硬術語
+    s = s.replace(/——/g, "，");
+    return s;
+  }
+
+  var FG_RATING_ZH = {
+    "extreme fear": "極端恐懼",
+    "fear": "恐懼",
+    "neutral": "中性",
+    "greed": "貪婪",
+    "extreme greed": "極端貪婪"
+  };
+
   var CAT_LABELS = {};
+  var FILTER_GROUPS = {
+    equity: ["indices", "sectors", "factors"],
+    rates: ["rates"],
+    credit: ["credit"],
+    vol: ["vol"],
+    fx: ["fx"],
+    commodities: ["commodities", "crypto"],
+    liquidity: ["liquidity"]
+  };
+  var filterState = { group: "all", query: "" };
+  var latestDataCache = null;
 
   // ── 今日異常 ──────────────────────────────────────────────
   function renderAlerts(data) {
@@ -434,19 +558,19 @@ footer.imq-foot a{color:var(--text-secondary)}
     if (!alerts.length) {
       box.appendChild(el("div", "alert-calm",
         "今日無異常" +
-        '<span class="sub">全部 series 落在正常統計區間（規則見下方方法論）</span>'));
+        '<span class="sub">所有指標皆落在正常統計區間</span>'));
       return;
     }
     alerts.forEach(function (a) {
       var row = el("div", "alert-row");
-      row.appendChild(el("span", "sev " + a.sev, a.sev === "red" ? "紅色" : "黃色"));
+      row.appendChild(el("span", "sev " + a.sev, a.sev === "red" ? "紅色警戒" : "黃色提醒"));
       row.appendChild(el("span", "alert-cat", esc(CAT_LABELS[a.cat] || a.cat)));
-      row.appendChild(el("span", "", esc(a.msg)));
+      row.appendChild(el("span", "", esc(plainAlertMsg(a.msg))));
       box.appendChild(row);
     });
   }
 
-  // ── 解讀層（editorial）— 判斷層，與機械層分離；過期自動標示 ──
+  // ── 市場白話解讀（editorial） ─────────────────────────────
   function renderEditorial(ed, data) {
     if (!ed || !ed.headline) return;
     var sec = document.getElementById("sec-editorial");
@@ -457,37 +581,38 @@ footer.imq-foot a{color:var(--text-secondary)}
     if (stale) {
       box.classList.add("is-stale");
       box.appendChild(el("div", "edit-stale",
-        "⚠ 此解讀基於 " + esc(ed.as_of) + " 的資料，資料層已更新至 " +
-        esc(data.as_of) + "——內容可能過期，僅供回溯參考。"));
+        "注意：此解讀對應 " + esc(ed.as_of) + " 的資料，目前數據已更新至 " +
+        esc(data.as_of) + "，內容僅供回溯參考。"));
     }
     box.appendChild(el("div", "edit-meta",
-      "基於資料日 " + esc(ed.as_of) + " · 寫於 " +
-      esc((ed.written_at || "").slice(0, 10)) + " · 判斷層（editorial），與機械層分離"));
-    box.appendChild(el("div", "edit-headline", esc(ed.headline)));
+      "資料日 " + esc(ed.as_of) + " · 撰寫日 " +
+      esc((ed.written_at || "").slice(0, 10))));
+    box.appendChild(el("div", "edit-headline", esc(String(ed.headline).replace(/——/g, "，"))));
     (ed.sections || []).forEach(function (s) {
       var d = el("div", "edit-sec");
-      d.appendChild(el("h4", "", esc(s.title)));
-      d.appendChild(el("p", "", esc(s.body)));
+      d.appendChild(el("h4", "", esc(String(s.title || "").replace(/——/g, "，"))));
+      d.appendChild(el("p", "", esc(String(s.body || "").replace(/——/g, "，"))));
       box.appendChild(d);
     });
     if (ed.trigger_scan) {
       var tsc = ed.trigger_scan;
       var tw = el("div", "edit-watch");
-      tw.appendChild(el("span", "lbl", "證偽觸發掃描（異常 × 站內已寫下的 kill 條件）"));
+      tw.appendChild(el("span", "lbl", "風險警戒條件檢查"));
       if (tsc.hits && tsc.hits.length) {
         var ulh = el("ul");
         tsc.hits.forEach(function (h) {
           ulh.appendChild(el("li", "",
             '<span class="sev ' + (h.sev || "yellow") + '">' +
-            ((h.sev || "yellow") === "red" ? "觸發" : "接近") + "</span> " + esc(h.text)));
+            ((h.sev || "yellow") === "red" ? "已觸發" : "接近") + "</span> " +
+            esc(String(h.text || "").replace(/——/g, "，"))));
         });
         tw.appendChild(ulh);
       } else {
-        tw.appendChild(el("p", "", "今日零觸發——已對照 " + esc(String(tsc.checked || 0)) +
-          " 條站內 kill 條件（ID kill_metrics／用戶殺手假設），無一被當日異常碰到。"));
+        tw.appendChild(el("p", "", "今日無條件觸發。已核對 " + esc(String(tsc.checked || 0)) +
+          " 條預先設定的風險檢查條件，目前皆未觸及。"));
       }
       if (tsc.note) {
-        var tn = el("p", "", esc(tsc.note));
+        var tn = el("p", "", esc(String(tsc.note).replace(/——/g, "，")));
         tn.style.cssText = "font-size:12px;color:var(--text-muted);margin-top:.45rem";
         tw.appendChild(tn);
       }
@@ -495,17 +620,15 @@ footer.imq-foot a{color:var(--text-secondary)}
     }
     if (ed.watch && ed.watch.length) {
       var w = el("div", "edit-watch");
-      w.appendChild(el("span", "lbl", "接下來盯什麼"));
+      w.appendChild(el("span", "lbl", "接下來觀察重點"));
       var ul = el("ul");
-      ed.watch.forEach(function (x) { ul.appendChild(el("li", "", esc(x))); });
+      ed.watch.forEach(function (x) { ul.appendChild(el("li", "", esc(String(x).replace(/——/g, "，")))); });
       w.appendChild(ul);
       box.appendChild(w);
     }
-    box.appendChild(el("div", "edit-note",
-      "解讀為環境判讀與情境準備，錨定當日機械層數字與站內研究，非擇時訊號、不構成買賣指令。"));
   }
 
-  // ── 結構狀態 tiles ────────────────────────────────────────
+  // ── 五大面向結構狀態 tiles ────────────────────────────────
   function renderStatus(data) {
     var grid = document.getElementById("status");
     grid.innerHTML = "";
@@ -513,48 +636,52 @@ footer.imq-foot a{color:var(--text-secondary)}
 
     if (s.vix_term) {
       var inv = s.vix_term.state === "backwardation";
-      var vtSt = inv ? "倒掛（短期恐慌訂價高於中期）" : "正常 contango";
+      var vtSt = inv ? "倒掛（短期避險需求高於中期）" : "正常（遠期高於近期）";
       var vtCls = inv ? "bad" : "ok";
       if (s.vix_term.stale) {
-        vtSt += "（成分資料滯後，as of " + esc(s.vix_term.date || "") + "，降權讀）";
+        vtSt += "（資料延遲，截至 " + esc(s.vix_term.date || "") + "）";
         vtCls = "mid";
       }
-      grid.appendChild(tile("VIX 期限結構（VIX9D/VIX）", s.vix_term.val.toFixed(3), vtSt, vtCls));
+      grid.appendChild(tile("VIX 期限結構（短天期／中天期）", s.vix_term.val.toFixed(3), vtSt, vtCls));
     }
     if (s.curve_10y2y) {
       var neg = s.curve_10y2y.state === "inverted";
-      grid.appendChild(tile("殖利率曲線 10Y−2Y", s.curve_10y2y.val.toFixed(2) + "%",
-        neg ? "倒掛中" : "正斜率", neg ? "bad" : "ok"));
+      grid.appendChild(tile("美國公債殖利率曲線（10 年減 2 年）", s.curve_10y2y.val.toFixed(2) + "%",
+        neg ? "倒掛中（短率高於長率）" : "正斜率（正常）", neg ? "bad" : "ok"));
     }
     if (s.liquidity) {
       var cls = s.liquidity.score >= 2 ? "ok" : (s.liquidity.score <= -2 ? "bad" : "mid");
-      grid.appendChild(tile("流動性合成（RRP／TGA／準備金／NFCI）",
+      grid.appendChild(tile("資金流動性綜合評估",
         (s.liquidity.score > 0 ? "+" : "") + s.liquidity.score,
-        s.liquidity.label, cls));
+        s.liquidity.label, cls,
+        "綜合隔夜逆回購、美國財政部帳戶、銀行準備金、金融狀況指數"));
     }
     if (data.fear_greed) {
       var fg = data.fear_greed;
       var fgCls = fg.score <= 25 ? "bad" : (fg.score >= 75 ? "mid" : "ok");
-      grid.appendChild(tile("CNN Fear & Greed", String(fg.score),
-        esc(fg.rating) + "（前值 " + fg.prev + "）", fgCls));
+      var ratingKey = String(fg.rating || "").toLowerCase();
+      var ratingZh = FG_RATING_ZH[ratingKey] || fg.rating;
+      grid.appendChild(tile("CNN 恐懼與貪婪指數", String(fg.score),
+        esc(ratingZh) + "（前一日 " + fg.prev + "）", fgCls));
     }
   }
-  function tile(lbl, val, st, cls) {
+  function tile(lbl, val, st, cls, hint) {
     var t = el("div", "tile");
     t.appendChild(el("div", "lbl", esc(lbl)));
     t.appendChild(el("div", "val mono", esc(val)));
     t.appendChild(el("div", "st " + cls, st));
+    if (hint) t.appendChild(el("div", "sub-hint", esc(hint)));
     return t;
   }
 
-  // ── 30 日異常時間軸 ───────────────────────────────────────
+  // ── 近 30 個交易日異常紀錄 ────────────────────────────────
   function renderTimeline(log) {
     var box = document.getElementById("timeline");
     var detail = document.getElementById("timeline-detail");
     box.innerHTML = "";
     var days = Object.keys((log && log.days) || {}).sort().slice(-30);
     if (!days.length) {
-      box.appendChild(el("div", "loading", "尚無留痕資料（隨每日更新累積）"));
+      box.appendChild(el("div", "loading", "尚無異常紀錄（隨每日更新累積）"));
       return;
     }
     days.forEach(function (d) {
@@ -562,7 +689,7 @@ footer.imq-foot a{color:var(--text-secondary)}
       var sev = alerts.some(function (a) { return a.sev === "red"; }) ? "red"
         : (alerts.length ? "yellow" : "");
       var cell = el("div", "day " + sev);
-      cell.title = d + "：" + alerts.length + " 條異常";
+      cell.title = d + "：" + alerts.length + " 筆異常";
       cell.appendChild(el("span", "dot"));
       cell.appendChild(el("span", "n", String(alerts.length || "")));
       cell.appendChild(el("span", "d", d.slice(5).replace("-", "/")));
@@ -570,20 +697,19 @@ footer.imq-foot a{color:var(--text-secondary)}
         Array.prototype.forEach.call(box.children, function (c) { c.classList.remove("sel"); });
         cell.classList.add("sel");
         detail.innerHTML = "";
-        detail.appendChild(el("div", "hd", d + " · " + alerts.length + " 條"));
+        detail.appendChild(el("div", "hd", d + " · 共 " + alerts.length + " 筆異常"));
         if (!alerts.length) detail.appendChild(el("div", "", "當日無異常。"));
         alerts.forEach(function (a) {
           detail.appendChild(el("div", "",
-            '<span class="sev ' + a.sev + '">' + (a.sev === "red" ? "紅" : "黃") + "</span> " + esc(a.msg)));
+            '<span class="sev ' + a.sev + '">' + (a.sev === "red" ? "紅" : "黃") + "</span> " +
+            esc(plainAlertMsg(a.msg))));
         });
       });
       box.appendChild(cell);
     });
   }
 
-  // ── sparkline（單序列，免 legend；線色走 --spark token）──
-  // endColor：末點顏色。預設走漲綠跌紅（價格語意，如分類表）；壓力型序列（漲＝
-  // 惡化）應傳中性色避免綠紅誤讀（見內部近窗 sparkline）。
+  // ── sparkline（近 30 日走勢縮圖） ─────────────────────────
   function sparkline(vals, endColor) {
     if (!vals || vals.length < 2) return "";
     var w = 110, h = 26, pad = 2;
@@ -602,31 +728,69 @@ footer.imq-foot a{color:var(--text-secondary)}
       '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="2.4" fill="' + endCol + '"/></svg>';
   }
 
-  // ── 分類明細表 ────────────────────────────────────────────
+  // ── 全資產明細表（含互動篩選與關鍵字搜尋） ────────────────
+  function isItemAnomalous(it, alertKeySet) {
+    var absZ = it.z === null ? 0 : Math.abs(it.z);
+    if (absZ >= 2) return true;
+    if (it.hi52 || it.lo52) return true;
+    if (Math.abs(it.streak || 0) >= 5) return true;
+    if (alertKeySet && it.key && alertKeySet[it.key]) return true;
+    return false;
+  }
+
   function renderCategories(data) {
+    latestDataCache = data;
     var host = document.getElementById("categories");
+    var countEl = document.getElementById("series-count");
     host.innerHTML = "";
+
+    var alertKeySet = {};
+    (data.alerts_today || []).forEach(function (a) {
+      if (a.key) alertKeySet[a.key] = true;
+    });
+
+    var q = (filterState.query || "").trim().toLowerCase();
+    var grp = filterState.group || "all";
+    var totalShown = 0;
+    var totalAll = 0;
+
     (data.categories || []).forEach(function (cat) {
       if (!cat.items || !cat.items.length) return;
+      totalAll += cat.items.length;
+
+      if (grp !== "all" && grp !== "anom") {
+        var allowed = FILTER_GROUPS[grp] || [];
+        if (allowed.indexOf(cat.key) === -1) return;
+      }
+
+      var items = cat.items.filter(function (it) {
+        if (grp === "anom" && !isItemAnomalous(it, alertKeySet)) return false;
+        if (q) {
+          var hay = ((it.label || "") + " " + (it.key || "") + " " + (cat.label || "")).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (!items.length) return;
+      totalShown += items.length;
+
       var block = el("div", "cat-block");
       block.appendChild(el("h3", "cat",
-        esc(cat.label) + '<span class="cnt">' + cat.items.length + " series</span>"));
+        esc(cat.label) + '<span class="cnt">' + items.length + " 項指標</span>"));
       var wrap = el("div", "tbl-wrap");
       var t = el("table");
       t.appendChild(el("tr", "",
-        "<th>名稱</th><th>現值</th><th>日變動</th><th>z</th><th>一年分位</th>" +
-        "<th>分位軌跡 3M→1M→今</th><th>52週</th><th>連續</th><th>近 30 日</th>"));
-      cat.items.forEach(function (it) {
+        "<th>指標名稱</th><th>最新數值</th><th>單日變動</th><th>單日波動倍數</th><th>近一年分位</th>" +
+        "<th>分位變化（3 月→1 月→今）</th><th>52 週</th><th>連漲跌</th><th>近 30 日走勢</th>"));
+      items.forEach(function (it) {
         var absZ = it.z === null ? 0 : Math.abs(it.z);
         var rowCls = it.stale ? "stale" : (absZ >= 3 ? "hl-red" : (absZ >= 2 ? "hl-yellow" : ""));
         var tr = el("tr", rowCls);
 
         var lag = it.lag_days || 0;
         var name = esc(it.label);
-        // stale（lag > 門檻）已整列淡化；lag 1~門檻 之間的列先前全彩顯示、看起來像今日
-        // 數據（2026-07 亞歐指數在美股收盤時窗慢 1~4 根 bar 的實例）——這裡對 lag≥1
-        // 一律標「as of 日期」並把日變動欄淡化，讓「這格其實是前一交易日」對使用者可見。
-        if (it.stale || lag >= 1) name += ' <span class="stale-note">as of ' + it.date + "</span>";
+        if (it.stale || lag >= 1) name += ' <span class="stale-note">截至 ' + esc(it.date) + "</span>";
         if (it.roll_note) name += ' <span class="stale-note" title="' + esc(it.roll_note) + '">換月調整</span>';
         tr.appendChild(el("td", "", name));
         tr.appendChild(el("td", "mono", esc(it.val)));
@@ -635,7 +799,7 @@ footer.imq-foot a{color:var(--text-secondary)}
 
         var zCls = absZ >= 3 ? "huge" : (absZ >= 2 ? "big" : "");
         tr.appendChild(el("td", "", it.z === null ? '<span class="z-chip">—</span>'
-          : '<span class="z-chip ' + zCls + '">' + (it.z > 0 ? "+" : "") + it.z.toFixed(2) + "</span>"));
+          : '<span class="z-chip ' + zCls + '">' + (it.z > 0 ? "+" : "") + it.z.toFixed(2) + "x</span>"));
 
         tr.appendChild(el("td", "", it.pctile === null ? "—"
           : '<span class="pct-cell"><span class="pct-bar"><i style="width:' + it.pctile +
@@ -657,7 +821,7 @@ footer.imq-foot a{color:var(--text-secondary)}
 
         var st = it.streak || 0;
         tr.appendChild(el("td", "mono " + (Math.abs(st) >= 5 ? (st > 0 ? "pos" : "neg") : "neu"),
-          st ? (st > 0 ? "+" : "") + st + "日" : "—"));
+          st ? (st > 0 ? "+" : "") + st + " 日" : "—"));
 
         var sp = el("td", "spark-td", sparkline(it.spark));
         tr.appendChild(sp);
@@ -667,18 +831,51 @@ footer.imq-foot a{color:var(--text-secondary)}
       block.appendChild(wrap);
       host.appendChild(block);
     });
+
+    if (!totalShown) {
+      host.appendChild(el("div", "empty-filter", "目前篩選條件下沒有符合的指標，請切換分類或清除關鍵字。"));
+    }
+    if (countEl) {
+      countEl.textContent = (grp === "all" && !q)
+        ? "共 " + totalAll + " 項指標"
+        : "顯示 " + totalShown + " / " + totalAll + " 項指標";
+    }
   }
+
+  function initFilterBar() {
+    var pillsHost = document.getElementById("series-filter-pills");
+    var searchEl = document.getElementById("series-search");
+    if (pillsHost) {
+      Array.prototype.forEach.call(pillsHost.querySelectorAll(".filter-pill"), function (btn) {
+        btn.addEventListener("click", function () {
+          Array.prototype.forEach.call(pillsHost.querySelectorAll(".filter-pill"), function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          filterState.group = btn.getAttribute("data-filter") || "all";
+          if (latestDataCache) renderCategories(latestDataCache);
+        });
+      });
+    }
+    if (searchEl) {
+      searchEl.addEventListener("input", function () {
+        filterState.query = searchEl.value || "";
+        if (latestDataCache) renderCategories(latestDataCache);
+      });
+    }
+  }
+  initFilterBar();
 
   function renderGaps(data) {
     var gaps = data.gaps || [];
     if (!gaps.length) return;
     document.getElementById("sec-gaps").style.display = "";
     document.getElementById("gaps").innerHTML =
-      "本次更新未取得：" + gaps.map(function (g) { return esc(g.label); }).join("、") +
-      "。缺口誠實列出，不以舊值或估值填充。";
+      "本次更新未取得以下指標：" + gaps.map(function (g) { return esc(g.label); }).join("、") +
+      "。系統不以舊值或估值填充。";
   }
 
-  // ── 載入 ─────────────────────────────────────────────────
+  // ── 載入主資料 ───────────────────────────────────────────
   function twStamp(iso) {
     if (!iso) return "";
     var d = new Date(iso);
@@ -691,17 +888,15 @@ footer.imq-foot a{color:var(--text-secondary)}
   }
   Promise.all([
     fetch("data/latest.json").then(function (r) { return r.json(); }),
-    fetch("data/alerts.json").then(function (r) { return r.json(); }).catch(function () { return null; }),
-    fetch("data/editorial.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch("data/alerts.json").then(function (r) { return r.json(); }).catch(function () { return null; })
   ]).then(function (res) {
-    var data = res[0], log = res[1], ed = res[2];
+    var data = res[0], log = res[1];
     (data.categories || []).forEach(function (c) { CAT_LABELS[c.key] = c.label; });
     CAT_LABELS.rates = CAT_LABELS.rates || "利率與債券";
     document.getElementById("asof").textContent =
-      "資料日 " + data.as_of + " · 產出 " + twStamp(data.generated_at) +
+      "資料日 " + data.as_of + " · 更新於 " + twStamp(data.generated_at) +
       " · 每日美股收盤後更新";
     renderAlerts(data);
-    renderEditorial(ed, data);
     renderStatus(data);
     renderTimeline(log);
     renderCategories(data);
@@ -711,17 +906,17 @@ footer.imq-foot a{color:var(--text-secondary)}
       '<div class="loading">資料載入失敗：' + esc(e.message) + "</div>";
   });
 
-  // ── 跨資產壓力分數（獨立 fetch；資料缺失或格式不符則整段隱藏，不影響其餘頁面）──
+  // ── 跨資產壓力分數 ───────────────────────────────────────
   var BAND_LABELS = { calm: "平靜", normal: "常態", warming: "升溫", tense: "緊張", extreme: "極端" };
   var BUCKET_LABELS = { vol: "波動", credit: "信用", liq: "流動性", app: "風險偏好", rates: "利率" };
   var BUCKET_ORDER = ["vol", "credit", "liq", "app", "rates"];
   var MEMBER_LABELS = {
-    move: "MOVE（公債波動）", skew: "SKEW（尾端偏態）", vix: "VIX", vix_ts: "VIX 期限結構", vvix: "VVIX",
-    baa10y: "Baa10Y 利差", ccc_oas: "ICE CCC OAS", hy_oas: "ICE HY OAS", hyg_lqd: "HYG/LQD 比值", ig_oas: "ICE IG OAS",
-    nfci: "NFCI", sofr_iorb: "SOFR−IORB", stlfsi: "STLFSI",
-    real10y: "實質 10Y 殖利率", tp10y: "10Y 期限溢價",
-    copper_gold: "銅金比", djt_dji: "道瓊運輸/工業比", itb_spy: "住宅營建/大盤比",
-    kre_xlf: "區域銀行/金融比", sphb_splv: "高 Beta/低波比", xly_xlp: "非必需/必需消費比"
+    move: "公債波動指數 (MOVE)", skew: "尾端風險偏態 (SKEW)", vix: "美股波動率指數 (VIX)", vix_ts: "VIX 期限結構", vvix: "VIX 波動率 (VVIX)",
+    baa10y: "穆迪 Baa 級公司債利差", ccc_oas: "ICE CCC 級信用利差", hy_oas: "ICE 高收益債信用利差", hyg_lqd: "高收益／投資級債比值 (HYG/LQD)", ig_oas: "ICE 投資級債信用利差",
+    nfci: "芝加哥聯準會金融狀況指數 (NFCI)", sofr_iorb: "隔夜資金利差 (SOFR−IORB)", stlfsi: "聖路易聯準會金融壓力指數 (STLFSI)",
+    real10y: "美國 10 年期實質殖利率", tp10y: "美國 10 年期期限溢價",
+    copper_gold: "銅金比", djt_dji: "道瓊運輸／工業比", itb_spy: "住宅營建／大盤比",
+    kre_xlf: "區域銀行／金融比", sphb_splv: "高波動／低波動股比", xly_xlp: "非必需／必需消費比"
   };
   var RANGE_YEARS = { "1y": 1, "3y": 3, "10y": 10 };
   var scoreChartState = null;
@@ -742,12 +937,37 @@ footer.imq-foot a{color:var(--text-secondary)}
   function renderScoreHero(sd) {
     var last = sd.series[sd.series.length - 1];
     var band = bandOfScore(sd.bands, last.s);
+    var bandZh = BAND_LABELS[band] || band;
     document.getElementById("score-num").textContent = last.s.toFixed(1);
     var chip = document.getElementById("score-band");
     chip.className = "band-chip b-" + band;
-    chip.textContent = BAND_LABELS[band] || band;
+    chip.textContent = bandZh;
     document.getElementById("score-asof").textContent =
       "資料日 " + last.d + " · 成分覆蓋 " + Math.round((last.cov || 0) * 100) + "%";
+
+    // 一句話白話摘要
+    var takeawayEl = document.getElementById("score-takeaway");
+    if (takeawayEl) {
+      var tenseBound = sd.bands.tense[0];
+      var litList = BUCKET_ORDER.map(function (k) {
+        return { k: k, name: BUCKET_LABELS[k], v: last.b ? last.b[k] : null };
+      }).filter(function (x) {
+        return typeof x.v === "number" && x.v >= tenseBound;
+      }).sort(function (a, b) { return b.v - a.v; });
+
+      var summaryText = "目前跨資產壓力為 " + last.s.toFixed(1) + " 分，處於「" + bandZh + "」區間。";
+      if (litList.length >= 3) {
+        summaryText += "主要壓力集中在「" + litList[0].name + "」與「" + litList[1].name + "」等 " + litList.length + " 大面向。";
+      } else if (litList.length === 2) {
+        summaryText += "主要壓力集中在「" + litList[0].name + "」與「" + litList[1].name + "」兩大面向。";
+      } else if (litList.length === 1) {
+        summaryText += "主要壓力集中在「" + litList[0].name + "」面向，其餘四大類別相對平穩。";
+      } else {
+        summaryText += "五大面向目前均未達緊張門檻，整體市場環境相對平穩。";
+      }
+      takeawayEl.textContent = summaryText;
+      takeawayEl.style.display = "";
+    }
 
     var host = document.getElementById("score-buckets");
     host.innerHTML = "";
@@ -770,7 +990,7 @@ footer.imq-foot a{color:var(--text-secondary)}
     renderScoreInternals(sd, last);
   }
 
-  // ── 動能／廣度：純前端由已載入的 series 算出，不另發 fetch ──
+  // ── 動能／緊張面向 ───────────────────────────────────────
   function fmtSignedScore(v) {
     var r = Math.round(v * 10) / 10;
     var sign = r < 0 ? "−" : "+";
@@ -792,12 +1012,11 @@ footer.imq-foot a{color:var(--text-secondary)}
     var host = document.getElementById("score-velobreadth");
     if (!host) return;
 
-    // 動能（20 交易日 Δ）：以 hero 同一批「分數非 null」列為準，index-based 回看 20 列
     var scored = sd.series.filter(function (r) { return typeof r.s === "number"; });
     var m = scored.length;
     var veloHtml;
     if (m < 21) {
-      veloHtml = '<div class="vb-item"><span class="vb-label">動能（20 日）</span><b>—</b></div>';
+      veloHtml = '<div class="vb-item"><span class="vb-label">動能（近 20 日）</span><b>—</b></div>';
     } else {
       var prev = scored[m - 21];
       var curr = scored[m - 1];
@@ -805,12 +1024,11 @@ footer.imq-foot a{color:var(--text-secondary)}
       var glyph = Math.abs(delta) <= 0.1 ? "→" : (delta > 0 ? "▲" : "▼");
       var tag = scoreVeloTag(delta);
       var color = scoreVeloColor(delta);
-      veloHtml = '<div class="vb-item"><span class="vb-label">動能（20 日）</span>' +
+      veloHtml = '<div class="vb-item"><span class="vb-label">動能（近 20 日）</span>' +
         '<b style="color:' + color + '">' + glyph + " " + fmtSignedScore(delta) + '</b>' +
         '<span style="color:' + color + '">' + esc(tag) + '</span></div>';
     }
 
-    // 廣度：5 桶中達「緊張」帶（sd.bands.tense[0]，非硬編 60）的桶數
     var LIT = sd.bands.tense[0];
     var nMembers = 0, nLit = 0, litNames = [];
     BUCKET_ORDER.forEach(function (k) {
@@ -819,14 +1037,14 @@ footer.imq-foot a{color:var(--text-secondary)}
       nMembers++;
       if (v >= LIT) { nLit++; litNames.push(BUCKET_LABELS[k]); }
     });
-    var breadthText = "廣度 " + nLit + "/" + nMembers + " 桶";
-    breadthText += nLit === 0 ? " · 無桶達緊張" : " · " + litNames.join("、");
+    var breadthText = "緊張面向 " + nLit + " / " + nMembers + " 類";
+    breadthText += nLit === 0 ? " · 五大面向皆未達緊張" : " · " + litNames.join("、");
     var breadthHtml = '<div class="vb-item"><b>' + esc(breadthText) + '</b></div>';
 
     host.innerHTML = veloHtml + breadthHtml;
   }
 
-  // ── 市場內部（3 年長窗 / 3 月短窗）：獨立於合成壓力分數的描述器 ──
+  // ── 股市內部輪動（3 年 / 近一季） ─────────────────────────
   function renderScoreInternals(sd, last) {
     var host = document.getElementById("score-internals");
     if (!host) return;
@@ -845,19 +1063,19 @@ footer.imq-foot a{color:var(--text-secondary)}
 
     var html = "";
 
-    html += '<div class="si-note" style="margin:0 0 .4rem">' +
-      '<b>市場內部</b>＝進攻族群（半導體／高 beta／成長／小型／循環）相對防禦族群的強弱在窗內的分位；高＝內部 risk-off（資金轉守）。與大盤漲跌不同——可在指數平靜時先反映內部輪動。詳見下方方法論。</div>';
+    html += '<div class="si-note" style="margin:0 0 .35rem">' +
+      '<b>股市內部輪動</b>：比較半導體、高波動股、成長股、小型股與非必需消費等進攻族群相對防禦族群的強弱。分數越高代表資金越偏向防禦，往往比大盤指數更早出現轉折。</div>';
 
-    html += '<div class="si-col"><div class="si-lbl">內部（3 年，長窗）</div>' +
+    html += '<div class="si-col"><div class="si-lbl">股市內部（3 年）</div>' +
       '<div class="si-val"><b style="color:' + bandColorVar(bandInt) + '">' + intVal.toFixed(1) + '</b>' +
       '<span class="band-chip b-' + bandInt + '">' + esc(BAND_LABELS[bandInt] || bandInt) + '</span></div>' +
-      '<div class="si-sub">vs 系統性 ' + fmtSignedScore(intVal - sVal) + '</div></div>';
+      '<div class="si-sub">與大盤壓力差 ' + fmtSignedScore(intVal - sVal) + '</div></div>';
 
     if (intSVal !== null) {
-      html += '<div class="si-col"><div class="si-lbl">內部（3 月，短窗）</div>' +
+      html += '<div class="si-col"><div class="si-lbl">股市內部（近一季）</div>' +
         '<div class="si-val"><b style="color:' + bandColorVar(bandIntS) + '">' + intSVal.toFixed(1) + '</b>' +
         '<span class="band-chip b-' + bandIntS + '">' + esc(BAND_LABELS[bandIntS] || bandIntS) + '</span></div>' +
-        '<div class="si-sub">vs 長線 ' + fmtSignedScore(intSVal - intVal) + '</div></div>';
+        '<div class="si-sub">與 3 年水準差 ' + fmtSignedScore(intSVal - intVal) + '</div></div>';
     }
 
     var ms = il.members_short || {};
@@ -866,8 +1084,8 @@ footer.imq-foot a{color:var(--text-secondary)}
     var top = entries.filter(function (e) { return e.v >= tenseBound; }).slice(0, 3);
     var leadText = top.length
       ? top.map(function (e) { return esc(labels[e.k] || e.k); }).join("、")
-      : "無明顯領跌族群";
-    html += '<div class="si-col"><div class="si-lbl">領跌族群（近窗）</div>' +
+      : "無明顯偏弱族群";
+    html += '<div class="si-col"><div class="si-lbl">近一季相對偏弱族群</div>' +
       '<div class="si-val"><b>' + leadText + '</b></div></div>';
 
     var sparkVals = sd.series
@@ -875,14 +1093,14 @@ footer.imq-foot a{color:var(--text-secondary)}
       .slice(-120)
       .map(function (r) { return r.int_s; });
     if (sparkVals.length >= 2) {
-      html += '<div class="si-col"><div class="si-lbl">近窗走勢（近 ' + sparkVals.length + ' 個交易日）</div>' +
+      html += '<div class="si-col"><div class="si-lbl">近一季走勢（近 ' + sparkVals.length + ' 個交易日）</div>' +
         '<div class="si-spark">' + sparkline(sparkVals, "var(--internals)") + '</div></div>';
     }
 
-    var synth = "系統性 " + esc(BAND_LABELS[bandS] || bandS) + " · 內部長線 " + esc(BAND_LABELS[bandInt] || bandInt);
-    if (bandIntS !== null) synth += " · 近窗 " + esc(BAND_LABELS[bandIntS] || bandIntS);
+    var synth = "跨資產總分：" + esc(BAND_LABELS[bandS] || bandS) + " · 股市內部 3 年：" + esc(BAND_LABELS[bandInt] || bandInt);
+    if (bandIntS !== null) synth += " · 近一季：" + esc(BAND_LABELS[bandIntS] || bandIntS);
     if (intSVal !== null && intSVal >= tenseBound && sVal < tenseBound) {
-      synth += " · 內部近窗已入緊張帶、系統性尚在" + esc(BAND_LABELS[bandS] || bandS);
+      synth += " · 股市內部近一季已進入緊張區間，跨資產總分目前仍在" + esc(BAND_LABELS[bandS] || bandS);
     }
     html += '<div class="si-note">' + synth + '</div>';
 
@@ -898,12 +1116,12 @@ footer.imq-foot a{color:var(--text-secondary)}
       var bk = buckets[k];
       if (!bk) return;
       var box = el("div", "bk");
-      box.appendChild(el("h5", "", esc(BUCKET_LABELS[k]) + "桶（成員需 ≥" + bk.min_members + " 出分）"));
+      box.appendChild(el("h5", "", esc(BUCKET_LABELS[k]) + "面向（至少 " + bk.min_members + " 項指標齊備才計分）"));
       var ul = el("ul");
       Object.keys(bk.members || {}).forEach(function (m) {
         var dir = bk.members[m];
         ul.appendChild(el("li", "", esc(MEMBER_LABELS[m] || m) +
-          "（" + (dir === "rising" ? "數值上升＝壓力升高" : "數值下降＝壓力升高") + "）"));
+          "（" + (dir === "rising" ? "數值上升代表壓力升高" : "數值下降代表壓力升高") + "）"));
       });
       box.appendChild(ul);
       host.appendChild(box);
@@ -970,7 +1188,6 @@ footer.imq-foot a{color:var(--text-secondary)}
       spxPath += (spxPath === "" ? "M" : "L") + xAt(i).toFixed(1) + "," + ySpx(p.spx).toFixed(1) + " ";
     });
 
-    // 市場內部（長窗，756td）：僅在 int != null 處繪製，null 處斷線
     var intPath = "", intBreak = true, hasIntLine = false;
     pts.forEach(function (p, i) {
       if (typeof p.int !== "number") { intBreak = true; return; }
@@ -981,7 +1198,6 @@ footer.imq-foot a{color:var(--text-secondary)}
     var intLegend = document.getElementById("score-legend-internals");
     if (intLegend) intLegend.style.display = hasIntLine ? "" : "none";
 
-    // 市場內部（短窗，63td）：僅在 int_s != null 處繪製，null 處斷線
     var intShortPath = "", intShortBreak = true, hasIntShortLine = false;
     pts.forEach(function (p, i) {
       if (typeof p.int_s !== "number") { intShortBreak = true; return; }
@@ -1039,12 +1255,12 @@ footer.imq-foot a{color:var(--text-secondary)}
       chCircle.setAttribute("cx", x); chCircle.setAttribute("cy", yScore(p.s));
       crosshair.style.display = "";
       var b = bandOfScore(sd.bands, p.s);
-      tip.innerHTML = "<b>" + esc(p.d) + "</b><br>分數 " + p.s.toFixed(1) + "（" + esc(BAND_LABELS[b] || b) + "）<br>內部長線 " +
-        (typeof p.int === "number" ? p.int.toFixed(1) : "—") + "<br>內部近窗 " +
+      tip.innerHTML = "<b>" + esc(p.d) + "</b><br>壓力分數 " + p.s.toFixed(1) + "（" + esc(BAND_LABELS[b] || b) + "）<br>股市內部 3 年 " +
+        (typeof p.int === "number" ? p.int.toFixed(1) : "—") + "<br>股市內部近一季 " +
         (typeof p.int_s === "number" ? p.int_s.toFixed(1) : "—") + "<br>S&amp;P 500 " + (p.spx ? p.spx.toFixed(1) : "—");
       var hostRect = host.getBoundingClientRect();
       var tipX = (x / W) * hostRect.width;
-      tip.style.left = Math.min(Math.max(tipX + 8, 4), Math.max(hostRect.width - 150, 4)) + "px";
+      tip.style.left = Math.min(Math.max(tipX + 8, 4), Math.max(hostRect.width - 160, 4)) + "px";
       tip.style.top = "6px";
       tip.style.opacity = "1";
     }
