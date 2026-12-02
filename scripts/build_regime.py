@@ -141,29 +141,29 @@ def rnd(v, d):
 # ═══════════════════════════════════════════════════════════════════════════
 
 AXES = [
-    dict(key="rates", name="利率／久期", sub="Rates / Duration", pos=0.56,
-         trail=None, pill="中性偏暖", pillcls="warm", short="升息路徑降溫，久期逆風轉緩",
-         reading="10Y 4.47%（7/2），弱非農後由 4.53% 回落；9 月升息機率 64%→55%。COT 公債各天期仍淨空（10Y 5y 第 24.6、30Y 20.8 百分位），升息路徑降溫、久期逆風轉緩。",
+    dict(key="rates", name="利率／久期", sub="公債殖利率與升息預期", pos=0.56,
+         trail=None, pill="中性偏暖", pillcls="warm", short="升息預期降溫，長債壓力轉輕",
+         reading="10 年期美債殖利率 4.47%（7/2），弱非農後由 4.53% 回落，9 月升息機率從 64% 降至 55%。期貨大額部位（COT）公債各天期仍淨空（10 年期近 5 年第 24.6 百分位、30 年期第 20.8 百分位），升息預期降溫，長債壓力轉輕。",
          src="10Y CNBC/dshort 2026-07-02 · CFTC COT 2026-06-23 · TLT/IEF yfinance 2026-07-05"),
-    dict(key="usd", name="美元", sub="US Dollar", pos=0.62, trail=0.38,
-         pill="轉暖／翻向", pillcls="turn", short="擁擠做多，翻向回落",
-         reading="COT 美元淨多 4 週暴增 +21.5pp 至 6/23（擁擠做多），7/2 弱非農後 DXY 由 101.5 跌破 101（100.8）翻向回落。UUP 2y 動能第 98 百分位為全資產最延伸——極端多頭遇催化劑正在鬆動，對非美／EM／商品由逆風轉順風。",
+    dict(key="usd", name="美元", sub="美元指數與期貨部位", pos=0.62, trail=0.38,
+         pill="轉暖／翻向", pillcls="turn", short="多頭擁擠，翻向回落",
+         reading="期貨美元淨多單 4 週大增 21.5 個百分點至 6/23（多頭擁擠），7/2 弱非農後美元指數（DXY）由 101.5 跌破 101（100.8）翻向回落。美元 ETF（UUP）近 2 年動能排第 98 百分位，極端多頭遇催化劑正在鬆動，對非美市場、新興市場與商品由逆風轉順風。",
          src="COT DX 2026-06-23（Δ4w +21.53）· DXY tradingeconomics 2026-07-03 · UUP yfinance 2026-07-05"),
-    dict(key="credit", name="信用", sub="Credit (HY vs IG)", pos=0.78,
-         trail=None, pill="偏暖", pillcls="warm", short="HY spread 偏緊，風險偏好完好",
-         reading="HY OAS 2.78%（6/25），落在 10 年區間第 17 百分位（歷史性偏緊）；IG OAS ~80bp。HYG 站上 52 週均線 +1.9%，信用風險偏好完好——本表最明確的 risk-on 軸；惟 spread 已現微幅走闊的早警。",
+    dict(key="credit", name="信用", sub="高收益債與投資等級債利差", pos=0.78,
+         trail=None, pill="偏暖", pillcls="warm", short="高收益債利差偏緊，風險偏好完好",
+         reading="高收益債利差（HY OAS）為 2.78%（6/25），落在近 10 年區間第 17 百分位（歷史偏緊），投資等級債利差約 80 基點。HYG 站上 52 週均線 1.9%，信用風險偏好完好，是六軸中最偏多的一軸，但利差已微幅走闊需留意。",
          src="ICE BofA HY OAS FRED 2026-06-25 · HYG/LQD yfinance 2026-07-05"),
-    dict(key="growth", name="成長 vs 恐慌", sub="Growth vs Fear", pos=0.64,
-         trail=None, pill="偏暖", pillcls="warm", short="循環／小型領先，中段偏暖",
-         reading="銅金比 2y 第 56 百分位、近 13 週上行（成長訊號回溫）；小型股領先大型（IWM +34.8% vs SPY +20.4%，12m）。但黃金 COT 第 86 百分位同步偏多——再通脹與避險同時被買，屬「什麼都漲」的晚週期形狀。",
+    dict(key="growth", name="成長 vs 恐慌", sub="銅金比與小型股強弱", pos=0.64,
+         trail=None, pill="偏暖", pillcls="warm", short="景氣循環與小型股領先，中段偏暖",
+         reading="銅金比在近 2 年第 56 百分位、近 13 週上行（成長訊號回溫），小型股領先大型股（IWM 近 12 個月 +34.8% 對照 SPY +20.4%）。但黃金期貨部位也在第 86 百分位同步偏多，再通膨與避險同時被買，呈現晚週期特徵。",
          src="銅金比 yfinance 2y 週線 2026-07-06 · IWM/SPY yfinance 2026-07-05 · Gold COT 2026-06-23"),
-    dict(key="equity", name="股票風險偏好", sub="Equity Risk Appetite", pos=0.50,
-         trail=None, pill="中性", pillcls="mid", short="皮平靜、骨防禦",
-         reading="表面平靜——VIX 偏低、VIX 期貨淨空（5y 第 29.6 百分位）；但水面下偏防禦：Nasdaq-100 COT 淨空落在 5y 第 8.1 百分位（極端偏空），IBIT 12m −43.9% 高 β 投機軌已斷。平靜的皮、防禦的骨。",
+    dict(key="equity", name="股票風險偏好", sub="波動率與科技股部位", pos=0.50,
+         trail=None, pill="中性", pillcls="mid", short="表面平靜，資金偏防禦",
+         reading="表面平靜，波動率指數（VIX）偏低、VIX 期貨淨空（近 5 年第 29.6 百分位）。但資金面偏防禦，Nasdaq-100 期貨淨空落在近 5 年第 8.1 百分位（極端偏空），比特幣 ETF（IBIT）近 12 個月跌 43.9%，高波動投機已轉弱。",
          src="Nasdaq/VIX COT 2026-06-23 · IBIT yfinance 2026-07-05"),
-    dict(key="commod", name="商品", sub="Commodities", pos=0.70,
-         trail=None, pill="偏暖但擁擠", pillcls="warmx", short="金屬買盤沉重但擁擠",
-         reading="金屬買盤沉重但擁擠：銅 COT 5y 第 96.9 百分位（極端做多、觸旗）、黃金 86.2、白銀 48.5；WTI 原油僅第 10.4 百分位（能源被落下）。再通脹由金屬與 AI 電氣化主導，非廣度能源——多頭已高度擁擠，去化風險升。",
+    dict(key="commod", name="商品", sub="金屬與原油期貨部位", pos=0.70,
+         trail=None, pill="偏暖但擁擠", pillcls="warmx", short="金屬買盤集中，部位偏擁擠",
+         reading="金屬買盤集中且偏擁擠：銅期貨部位在近 5 年第 96.9 百分位（極端做多）、黃金第 86.2、白銀第 48.5，WTI 原油僅第 10.4 百分位（能源落後）。再通膨由金屬與 AI 電氣化帶動，並非全面能源行情，多頭擁擠度高、回吐風險上升。",
          src="Copper/Gold/Silver/WTI COT 2026-06-23 · USO yfinance 2026-07-05"),
 ]
 
@@ -487,7 +487,7 @@ def svg_scorecard():
     rx0 = tx0 + tw + 24
     p = [f'<svg viewBox="0 0 {W} {H}" width="100%" xmlns="http://www.w3.org/2000/svg" '
          f'font-family="system-ui,-apple-system,sans-serif" role="img" '
-         f'aria-label="六軸 regime 記分卡">']
+         f'aria-label="六軸市場環境記分卡">']
     p.append('<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="0">'
              f'<stop offset="0" stop-color="{_C["roff"]}"/>'
              f'<stop offset="0.5" stop-color="{_C["rmid"]}"/>'
@@ -497,13 +497,13 @@ def svg_scorecard():
     # legend
     hy = 34
     p.append(f'<text x="{tx0}" y="{hy}" fill="{_C["ink3"]}" '
-             f'font-size="10" font-family="ui-monospace,monospace" text-anchor="start">◄ RISK-OFF</text>')
+             f'font-size="10" font-family="ui-monospace,monospace" text-anchor="start">◄ 避險偏空</text>')
     p.append(f'<text x="{tx0+tw/2:.0f}" y="{hy}" fill="{_C["ink3"]}" '
              f'font-size="10" font-family="ui-monospace,monospace" text-anchor="middle">中性</text>')
     p.append(f'<text x="{tx0+tw:.0f}" y="{hy}" fill="{_C["ink3"]}" '
-             f'font-size="10" font-family="ui-monospace,monospace" text-anchor="end">RISK-ON ►</text>')
+             f'font-size="10" font-family="ui-monospace,monospace" text-anchor="end">風險偏好 ►</text>')
     p.append(f'<text x="0" y="{hy}" fill="{_C["ink2"]}" font-size="10" font-weight="700" '
-             f'font-family="ui-monospace,monospace">REGIME 軸</text>')
+             f'font-family="ui-monospace,monospace">觀察面向</text>')
     p.append(f'<text x="{rx0}" y="{hy}" fill="{_C["ink2"]}" font-size="10" font-weight="700" '
              f'font-family="ui-monospace,monospace">狀態 · 讀數</text>')
     p.append(f'<line x1="0" y1="{hy+10}" x2="{W}" y2="{hy+10}" stroke="{_C["border"]}" stroke-width="1"/>')
@@ -543,7 +543,7 @@ def svg_scorecard():
     p.append(f'<text x="{lx}" y="{by+7:.0f}" fill="{_C["ink1"]}" font-size="13.5" '
              f'font-weight="800" text-anchor="end">綜合判讀</text>')
     p.append(f'<text x="{lx}" y="{by+22:.0f}" fill="{_C["ink3"]}" font-size="9" '
-             f'font-family="ui-monospace,monospace" text-anchor="end">Composite（定性）</text>')
+             f'font-family="ui-monospace,monospace" text-anchor="end">綜合（定性判讀）</text>')
     p.append(f'<rect x="{tx0}" y="{by+2:.0f}" width="{tw}" height="12" rx="6" fill="url(#rg)"/>')
     p.append(f'<line x1="{tx0+tw/2:.0f}" y1="{by-3:.0f}" x2="{tx0+tw/2:.0f}" y2="{by+19:.0f}" '
              f'stroke="{_C["ink3"]}" stroke-width="1.2" opacity="0.55"/>')
@@ -553,7 +553,7 @@ def svg_scorecard():
     p.append(f'<text x="{rx0}" y="{by+2:.0f}" fill="{_C["ink1"]}" font-size="13" '
              f'font-weight="800">{_esc(COMPOSITE["label_zh"])}</text>')
     p.append(f'<text x="{rx0}" y="{by+18:.0f}" fill="{_C["ink3"]}" font-size="10" '
-             f'font-family="ui-monospace,monospace">risk-on 傾斜 · late-cycle reflation</text>')
+             f'font-family="ui-monospace,monospace">偏風險偏好 · 晚週期再通膨</text>')
     p.append('</svg>')
     return "".join(p)
 
@@ -586,7 +586,7 @@ def render_dashboard(payload):
         if v is not None:
             txt += f' {v:.6f}'
         if pv is not None:
-            txt += f'（近兩年週樣本分位 {pv:.0f}）'
+            txt += f'（近 2 年週線排第 {pv:.0f}%）'
         # 2026-09-13：價格比、OAS 與百分位分開標示，避免把代理當信用利差。
         spec = next(x for x in RATIOS_EDITORIAL if x["key"] == r["key"])
         txt += f' · {spec["num"]}/{spec["den"]} · 週線標記 {m.get("as_of") or "缺資料"}'
@@ -596,7 +596,7 @@ def render_dashboard(payload):
     ratio_chips = chips(rchips, "#1e2a3a", "#a9c7f0")
 
     # 2026-09-13：完整部位列保留日期、方向、四週變化，避免極端清單被當方向預測。
-    cot_table = '<div style="overflow-x:auto"><table style="width:100%;min-width:560px;text-align:left"><thead><tr><th>市場</th><th>淨部位</th><th>5 年分位</th><th>4 週變化（占 OI 百分點）</th><th>觀測日</th></tr></thead><tbody>'
+    cot_table = '<div style="overflow-x:auto"><table style="width:100%;min-width:560px;text-align:left"><thead><tr><th>市場</th><th>淨部位</th><th>5 年歷史百分位</th><th>4 週變化（占未平倉量百分點）</th><th>觀測日</th></tr></thead><tbody>'
     for c in cot:
         delta = c.get("delta_4w_pp_oi")
         change = f"{delta:+.2f}" if delta is not None else "—"
@@ -607,19 +607,19 @@ def render_dashboard(payload):
         f'<div style="{st}">'
         f'<div style="font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.14em;'
         f'text-transform:uppercase;color:#5b9bff;margin-bottom:12px">'
-        f'大類資產 Regime · 自動儀表</div>'
+        f'大類資產環境 · 週度自動儀表</div>'
         f'<p id="regime-weekly-status" data-as-of="{_esc(payload["meta"].get("data_as_of") or "")}">最舊有效觀測 {_esc(payload["meta"].get("data_as_of") or "部分資料缺漏")}</p>'
-        f'<p>週度部位與相對價格。每日六軸觀測與市場判讀見上方。</p>'
+        f'<p>週度期貨部位與相對價格。每日六軸觀測與市場判讀見上方。</p>'
         f'<details style="margin:12px 0"><summary>2026-07-06 歷史評分（非本期判讀）</summary>'
         f'<div style="overflow-x:auto">{svg_scorecard()}</div></details>'
-        f'<div style="margin-bottom:8px"><b>COT 極端偏多（5y ≥ 90）：</b><br>{cot_hot}</div>'
-        f'<div style="margin-bottom:8px"><b>COT 極端偏空（5y ≤ 10）：</b><br>{cot_cold}</div>'
-        f'<details style="margin:12px 0"><summary>全部 COT 市場 · 分位高低不等於未來漲跌</summary>{cot_table}</details>'
-        f'<div style="margin:10px 0 6px"><b>成長 vs 防禦比率</b>（價格比；不是信用利差）</div>{ratio_chips}'
+        f'<div style="margin-bottom:8px"><b>COT 期貨部位極端偏多（近 5 年高於 90% 歷史水準）：</b><br>{cot_hot}</div>'
+        f'<div style="margin-bottom:8px"><b>COT 期貨部位極端偏空（近 5 年低於 10% 歷史水準）：</b><br>{cot_cold}</div>'
+        f'<details style="margin:12px 0"><summary>全部 COT 期貨市場 · 部位高低不等於未來漲跌</summary>{cot_table}</details>'
+        f'<div style="margin:10px 0 6px"><b>成長與防禦資產比率</b>（價格比，非信用利差）</div>{ratio_chips}'
         f'<div style="margin-top:12px;font-family:ui-monospace,monospace;font-size:11px;'
-        f'color:{_C["ink3"]}">COT as-of {_esc(payload["meta"].get("cot_as_of") or "—")} · '
+        f'color:{_C["ink3"]}">COT 部位觀測日 {_esc(payload["meta"].get("cot_as_of") or "—")} · '
         f'比率週線標記 {_esc(payload["meta"].get("ratio_as_of") or "—")} · '
-        f'產物更新 {payload["generated_at"][:10]} · 週線標記不代表確定收盤日</div>'
+        f'更新日期 {payload["generated_at"][:10]} · 週線標記不代表確定收盤日</div>'
         f'</div>\n{DASH_END}'
     )
 

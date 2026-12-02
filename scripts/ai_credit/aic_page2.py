@@ -224,7 +224,7 @@ def avgo_block(units: dict, inds: list[dict]) -> str:
     rows.append(["Broadcom", usd(a["guarantee"]), f"{usd(a['convertible'])}（客戶可向 Broadcom 發行的可轉換本票額度，" + ("目前未動用）" if not a.get("drawn") else f"已動用 {usd(a['drawn'])}）"), usd(num),
                  usd(a["rev_ttm"]), f"{r * 100:.1f}%", a["guarantee_date"]])
     tbl = _table(["公司", "對客戶的保證（最大可能損失）", "承諾與額度", "合計", "近四季營收", "合計 ÷ 近四季營收", "資料日"], rows, {1, 3, 4, 5}, wrap=True)
-    txt = (f"Broadcom 在 {esc(a['report_date'])} 季報揭露兩項：為客戶的 AI 機架租約對金融夥伴出具後盾（backstop），全部機架部署後的最大可能責任約 {usd(a['guarantee'])}（客戶違約時，補足租約未付金額的 85% 與機架處分價值之間的差額）；"
+    txt = (f"Broadcom 在 {esc(a['report_date'])} 季報揭露兩項：為客戶的 AI 機架租約對金融夥伴提供履約擔保，全部機架部署後的最大可能責任約 {usd(a['guarantee'])}（客戶違約時，補足租約未付金額的 85% 與機架處分價值之間的差額）；"
            f"客戶在特定條件下可向 Broadcom 發行最多 {usd(a['convertible'])}的可轉換本票，只能用於清償該租約義務，" + ("目前未動用。" if not a.get("drawn") else f"已動用 {usd(a['drawn'])}。") + f"兩項加總占近四季營收 {r * 100:.1f}%，只顯示，不計入第 12 條。"
            f"財報沒有點名客戶。未履約合約（RPO）為 {usd(a['rpo'])}（{esc(a['rpo_date'])}）。")
     src = f'<p class="src">來源：{link(a["url"], "Broadcom " + a["form"] + "（" + a["report_date"] + "）")}、{link(FACTS_URL.format(cik=cik_of("AVGO")), "XBRL 資料")}。Nvidia 數字見第 12 條。</p>'
@@ -282,7 +282,7 @@ def openai_block(units: dict, events: list[dict]) -> str:
             extra = f"；至 {a['report_date']} 累計已投資 {usd(p['invested_total'])}"
         if p.get("invested_after"):
             extra += f"，期後再投 {usd(p['invested_after'])}"
-        add("Amazon", "Amazon 對 OpenAI 的投資（Series C 特別股）", f"首筆 {usd(p['invested_first'])}；另承諾 {usd(p['commitment'])}{extra}", a["report_date"], a)
+        add("Amazon", "Amazon 對 OpenAI 的投資（C 輪特別股）", f"首筆 {usd(p['invested_first'])}；另承諾 {usd(p['commitment'])}{extra}", a["report_date"], a)
     d = top("AMD")
     p = (d or {}).get("parsed")
     if p:
@@ -363,8 +363,8 @@ def pik_block(units: dict, charts: Charts) -> str:
            "各家對 PIK 的定義與計算口徑不同，所以只看各家自己的趨勢，不比水平高低。")
     return (f'<div class="imq-card blk"><h3>BDC 實物付息占總投資收益（近 8 季）<span class="imq-badge">只顯示</span></h3>{"".join(_stale(units.get(f"pik:{t}")) for t in R.BDC_ALL)}'
             f'<p class="plain">{txt}</p><div class="mini-grid">{"".join(cells)}</div>'
-            f'<details><summary>明細與各家口徑</summary>{tbl}<p class="fine">分母為總投資收益（GrossInvestmentIncomeOperating）；ARCC、GBDC、BBDC 的分子含股利的實物付息。'
-            f'OBDC 的合併 tag 季值不可靠，改用利息實物付息；BXSL 與 MAIN 的 companyfacts 沒有值，改解析內嵌 XBRL。季別為日曆季末，GBDC、OCSL 的財年在 9 月結。</p>'
+            f'<details><summary>明細與各家計算基準</summary>{tbl}<p class="fine">分母為總投資收益；ARCC、GBDC、BBDC 的分子含股利的實物付息。'
+            f'OBDC 的合併欄位季值不可靠，改用利息實物付息；BXSL 與 MAIN 的標準財報介面缺值，改從申報檔原文解析。季別為日曆季末，GBDC、OCSL 的財年在 9 月結。</p>'
             f'<p class="src">來源：{sec_sources(units, R.BDC_ALL)}</p></details></div>')
 
 
@@ -489,7 +489,7 @@ def gpu_block(units: dict, rows: list[dict], charts: Charts) -> str:
     txt = ("GPU 的二手租價反映這批設備的剩餘價值：租價若快速下滑，用 GPU 當抵押的貸款與帳上折舊年限都會被質疑。"
            "這裡每日記錄 H100、H200、B200、B300、A100 的每 GPU 每小時租價。")
     note = ("<p class=\"fine\">vast.ai 是點對點市集，價格由出租者自訂，「可租」是目前未被租走的報價，「含已租」另含已租出者的標價；單一查詢回傳上限 64 筆，程式依價格區間切段取全。"
-            "Shadeform 為標價而非成交價（hourly_price 單位為美分，已除以 GPU 數與 100），有庫存指任一地區可立即部署。"
+            "Shadeform 為標價而非成交價（原報價單位為美分，已除以 GPU 數與 100），有庫存指任一地區可立即部署。"
             "兩者都是非官方公開端點，抓取失敗時沿用上次值並標日期。H100 含 SXM、PCIe、NVL，A100 含各版本，型號內規格不同價格有差。</p>")
     return (f'<div class="imq-card blk"><h3>GPU 租價（每日快照）<span class="imq-badge">只顯示</span></h3>{_stale(uv)}{_stale(us)}<p class="plain">{txt}</p>{tbl}'
             f'<div class="ex-src">{esc("；".join(dates)) or "資料尚無可用值"}；單位：美元每 GPU 每小時。</div>{chart}{note}'

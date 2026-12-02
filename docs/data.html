@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>公開資料端點 · Data API — InvestMQuest Research</title>
-  <meta name="description" content="InvestMQuest Research 公開 JSON 資料端點文件——DD screener、產業輪動、擁擠交易、精選清單、市場監測、大類資產 regime 與全站搜尋索引的 schema、更新頻率與穩定性說明。">
+  <meta name="description" content="InvestMQuest Research 公開 JSON 資料端點文件：DD 選股、產業輪動、資金擁擠度、精選清單、市場監測、大類資產市場環境與全站搜尋索引的欄位結構、更新頻率與穩定性說明。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -168,8 +168,8 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
 <main class="dt-wrap">
   <div class="dt-overline">PUBLIC DATA · 公開資料端點</div>
   <h1 class="dt-title">公開資料端點文件</h1>
-  <p class="dt-sub">本站選股與跨資產監測底層由一組公開 JSON 端點驅動，供程式化讀取。以下逐一說明每個端點的用途、更新頻率（來源 GitHub Actions workflow）、<code>as_of</code> 時效欄位語意與 schema。所有端點皆為靜態檔，直接 GET 即可，無需驗證、無速率限制。</p>
-  <p class="dt-terms"><b>使用條款</b>：資料僅供研究，無擔保（as-is, no warranty），來源請註明「InvestMQuest Research」。端點為靜態快照，時效以各檔 <code>as_of</code> / <code>generated_at</code> 為準。</p>
+  <p class="dt-sub">本站選股與跨資產監測底層由一組公開 JSON 端點驅動，供程式直接讀取。以下逐一列出每個端點的用途、更新頻率（來源為 GitHub Actions workflow）、<code>as_of</code> 時效欄位定義與欄位結構。所有端點皆為靜態檔，直接 GET 即可，不需驗證、無速率限制。</p>
+  <p class="dt-terms"><b>使用條款</b>：資料僅供研究，不提供擔保（as-is, no warranty），引用請註明「InvestMQuest Research」。端點為靜態快照，時效以各檔 <code>as_of</code> / <code>generated_at</code> 為準。</p>
 
   <div class="dt-toc">
     <a href="#dd-screener">dd-screener</a>
@@ -196,8 +196,8 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
 
   <!-- ══ DD SCREENER ══ -->
   <section class="dt-ep" id="dd-screener">
-    <div class="dt-ep-head"><h2>DD 選股宇宙</h2><span class="dt-path">/dd-screener/latest.json</span></div>
-    <p class="dt-purpose">全站個股 DD 宇宙的機器可讀快照——約 240 檔已寫過 DD 報告的個股，帶基本面訊號（FCF／ROIC／EPS 成長／PEG／負債）、護城河評分、統一裁決（dca_verdict）、五年情境價與 EPS 估計。是 <code>/dd-screener/</code>、<code>/cockpit/</code>、<code>/t/</code> 三頁的共同資料源。</p>
+    <div class="dt-ep-head"><h2>DD 選股名單</h2><span class="dt-path">/dd-screener/latest.json</span></div>
+    <p class="dt-purpose">全站個股深度研究（DD）名單的機器可讀快照，收錄約 240 檔已寫過 DD 報告的個股，包含基本面指標（自由現金流／ROIC／EPS 成長／PEG／負債）、護城河評分、統一裁決（<code>dca_verdict</code>）、五年情境價與 EPS 估計。本檔為 <code>/dd-screener/</code>、<code>/cockpit/</code>、<code>/t/</code> 三頁的共同資料源。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（Tue–Sat 09:00 台北）· workflow <code>daily-taipei-morning</code> 跑 <code>build_dd_screener.py</code>；每份新 DD 發布時亦即時重建</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 快照交易日；<code>eps_estimates_source.snapshot_date</code> = EPS 估計 Excel 快照日</span></div>
@@ -241,7 +241,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ RS TURN ══ -->
   <section class="dt-ep" id="rs-turn">
     <div class="dt-ep-head"><h2>轉強觀察（美股）</h2><span class="dt-path">/rs-turn/data/latest.json</span></div>
-    <p class="dt-purpose">曾經明顯回檔、相對強度（vs QQQ）剛翻上來的美股觀察名單——與 RS+VCP Screener 並列的另一支純技術結構雷達，看「從弱轉強」而非「已經領先」。母體為 <code>data/engine/universe.json</code> 聯集 Russell 1000。<b>非收斂面</b>——不進 picks／GRP／dd-screener 任何名單，只回答「看誰」。</p>
+    <p class="dt-purpose">曾經明顯回檔、相對強度（對比 QQQ）剛翻揚的美股觀察名單。與 RS+VCP 排行並列為純技術結構雷達，找的是剛從弱轉強的個股，不重複抓已經領先的標的。母體為 <code>data/engine/universe.json</code> 聯集 Russell 1000。<b>只作觀察名單</b>，不併入 picks／GRP／dd-screener 任何名單，只回答「看誰」。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（Mon–Fri 21:45 UTC，美股收盤帶）· workflow <code>daily-us-close</code> 跑 <code>build_rs_turn.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 價格資料最後交易日；<code>run_timestamp</code> = 產生時戳</span></div>
@@ -275,7 +275,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ RS TURN HISTORY ══ -->
   <section class="dt-ep" id="rs-turn-history">
     <div class="dt-ep-head"><h2>轉強觀察・寬度長歷史</h2><span class="dt-path">/rs-turn/data/history.json</span></div>
-    <p class="dt-purpose">轉強觀察每日符合家數（n_full／n_soft／n_eligible／pct_full）與 QQQ 收盤的逐日序列，每次執行整段重算最近 250 個交易日；窗口外舊列保留，<code>version_by_date</code> 記錄每一天套用的定義版本。<b>描述器非擇時</b>——只說明有多少檔同時轉強，不預測轉折時點。</p>
+    <p class="dt-purpose">轉強觀察每日符合家數（n_full／n_soft／n_eligible／pct_full）與 QQQ 收盤的逐日指標序列，每次執行整段重算最近 250 個交易日；窗口外舊列保留，<code>version_by_date</code> 記錄每一天套用的定義版本。<b>環境指標，非買賣訊號</b>：只記錄有多少檔同時轉強，不預測轉折時點。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">與 latest.json 同一 workflow、同一 run 產生</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>updated</code> = 本次重算涵蓋到的最後交易日</span></div>
@@ -294,7 +294,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ STAGES ══ -->
   <section class="dt-ep" id="stages">
     <div class="dt-ep-head"><h2>個股階段雷達（美股）</h2><span class="dt-path">/stages/data/latest.json</span></div>
-    <p class="dt-purpose">與 RS+VCP Screener、轉強觀察同家族的發現層描述器——把美股約 1,400 檔母體每天各放進弱勢／轉強／築底／高檔整理／收縮完成／領先其中一段（S0/S1/S2/S5/S3/S4），並附過去 250 個交易日「進了這一段的名字後來去了哪」的轉場基率。<b>非收斂面</b>——不跨階段排名、不合成分數，只回答「看誰」。</p>
+    <p class="dt-purpose">與 RS+VCP 排行、轉強觀察同屬發現層環境指標，每天把美股約 1,400 檔分進弱勢／轉強／築底／高檔整理／收縮完成／領先其中一段（S0/S1/S2/S5/S3/S4），並附上過去 250 個交易日「進了這一段的股票後來去了哪」的轉場比例。<b>只作觀察名單</b>，不跨階段排名、不合成分數，只回答「看誰」。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（Mon–Fri 21:45 UTC，美股收盤帶，緊接轉強觀察之後）· workflow <code>daily-us-close</code> 跑 <code>build_stages.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 價格資料最後交易日；<code>run_timestamp</code> = 產生時戳</span></div>
@@ -330,7 +330,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ STAGES HISTORY ══ -->
   <section class="dt-ep" id="stages-history">
     <div class="dt-ep-head"><h2>個股階段雷達・階段歷史</h2><span class="dt-path">/stages/data/history.json</span></div>
-    <p class="dt-purpose">每檔個股過去 250 個交易日（隨執行日累積增長）的逐日階段碼字串，與 S0/S1/S2/S5/S3/S4 每日家數、QQQ 收盤序列。每次執行整段重算最近 250 個交易日；窗口外舊列保留。<b>描述器非擇時</b>——只回算「這一段的名字後來去了哪」，不預測轉折時點。</p>
+    <p class="dt-purpose">每檔個股過去 250 個交易日（隨執行日累積增長）的逐日階段碼字串，以及 S0/S1/S2/S5/S3/S4 每日家數與 QQQ 收盤指標序列。每次執行整段重算最近 250 個交易日，窗口外舊列保留。<b>環境指標，非買賣訊號</b>：只回算「這一段的股票後來去了哪」，不預測轉折時點。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">與 latest.json 同一 workflow、同一 run 產生</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>updated</code> = 本次重算涵蓋到的最後交易日</span></div>
@@ -350,7 +350,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ ROTATION LATEST ══ -->
   <section class="dt-ep" id="rotation">
     <div class="dt-ep-head"><h2>產業輪動（RRG 主題）</h2><span class="dt-path">/rotation/data/latest.json</span></div>
-    <p class="dt-purpose">64 個站內主題於週線宇宙的相對輪動位置（RRG：相對強度比值 × 動能），含四象限分類、產業時鐘相位、修正寬度與廣度。<b>描述器非擇時</b>——相對排名於本站宇宙內，非市場絕對輪動。</p>
+    <p class="dt-purpose">64 個站內主題在週線資料中的相對輪動位置（RRG：相對強度比值 × 動能），含四象限分類、產業時鐘相位、修正寬度與廣度。<b>環境指標，非買賣訊號</b>：相對排名限於本站追蹤清單內，不代表全市場絕對輪動。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每週（週日 22:30 UTC＝台北週一 06:30）· workflow <code>intel-2-daily</code> 週日段跑 <code>build_rotation.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> / <code>data_asof_weekly</code> = 週線資料截止日；<code>generated_at</code> = 產生時戳</span></div>
@@ -404,8 +404,8 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
 
   <!-- ══ CROWDING ══ -->
   <section class="dt-ep" id="crowding">
-    <div class="dt-ep-head"><h2>擁擠交易監測</h2><span class="dt-path">/crowding/data/latest.json</span></div>
-    <p class="dt-purpose">三層交叉驗證（COT 部位／ETF 動能／主題擁擠分數，互相對照）的資料層：15 個期貨市場的 COT（CFTC 大戶持倉報告）部位極端、15 檔跨資產 ETF 的動能／偏離、64 個主題的五維擁擠分數（漲多了嗎／齊漲齊跌程度／分析師在追嗎／成交量異常度／站內看多程度）。<b>描述器非擇時</b>——衡量部位集中與下方緩衝，不預測轉折時點。</p>
+    <div class="dt-ep-head"><h2>資金擁擠度監測</h2><span class="dt-path">/crowding/data/latest.json</span></div>
+    <p class="dt-purpose">三層交叉驗證（COT 部位／ETF 動能／主題擁擠分數，互相對照）的資料層：15 個期貨市場的 COT（CFTC 大戶持倉報告）部位極端、15 檔跨資產 ETF 的動能與偏離度、64 個主題的五維擁擠分數（漲幅偏高／齊漲齊跌程度／分析師追捧程度／成交量異常度／站內看多程度）。<b>市場溫度計，非買賣訊號</b>：衡量部位集中度與下方緩衝，不預測轉折時點。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每週（週日 22:30 UTC＝台北週一 06:30）· workflow <code>intel-2-daily</code> 週日段跑 <code>build_crowding.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>cot_as_of</code> = CFTC COT 報告日（常滯後數日）；<code>generated_at</code> = 產生時戳；ETF 時效見 <code>meta</code></span></div>
@@ -427,9 +427,9 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ PICKS ══ -->
   <section class="dt-ep" id="picks">
     <div class="dt-ep-head"><h2>精選清單（候選 + 正式榜）</h2><span class="dt-path">/picks/candidates.json</span></div>
-    <p class="dt-purpose">由 <code>build_picks.py</code> 規則自動判定的爆發軌清單（循環形狀＋站上年線＋非過熱）。含正式榜（official）與候選，兩者互斥；持有人保留 veto。<b>本檔只收三閘評分（GRP）席位規格外的名字</b>——三閘評分結構線（甲線）長抱名單見 <code>/engine/arena.json</code>（長熬組已於 2026-07-29 退役，職能與三閘評分席位重疊）。</p>
+    <p class="dt-purpose">由 <code>build_picks.py</code> 規則自動判定的爆發軌清單（循環形狀＋站上年線＋非過熱）。含正式榜（official）與候選，兩者互斥；持有人保留否決權。<b>本檔只收三條件評分（GRP）席位規格外的股票</b>：結構線（甲線）長抱名單見 <code>/engine/arena.json</code>（長熬組已於 2026-07-29 停用，因功能與席位重疊）。</p>
     <div class="dt-facts">
-      <div class="dt-fact"><span class="k">更新頻率</span><span class="v">事件驅動——每份 DD 發布／同步時經 <code>update_dd_index.py</code> 連鎖 <code>build_picks.py</code></span></div>
+      <div class="dt-fact"><span class="k">更新頻率</span><span class="v">事件驅動：每份 DD 發布或同步時，由 <code>update_dd_index.py</code> 連鎖觸發 <code>build_picks.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 判定基準交易日；<code>generated_at</code> = 產生時戳</span></div>
     </div>
     <div class="dt-tablewrap"><table class="dt-schema">
@@ -460,7 +460,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ MONITOR ══ -->
   <section class="dt-ep" id="monitor">
     <div class="dt-ep-head"><h2>全資產市場監測</h2><span class="dt-path">/monitor/data/latest.json</span></div>
-    <p class="dt-purpose">近百條跨資產序列（指數／類股／因子／利率／波動／信用／匯率／商品／加密／流動性）的日更明細＋統計異常偵測，含當日 alerts。schema=<code>monitor-v1</code>。<b>描述器非擇時</b>。</p>
+    <p class="dt-purpose">近百條跨資產指標序列（指數／類股／因子／利率／波動／信用／匯率／商品／加密／流動性）的每日明細與統計異常偵測，含當日異常警示。欄位格式版本為 <code>monitor-v1</code>。<b>市場溫度計，非買賣訊號。</b></p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（Mon–Fri 21:45 UTC，美股收盤帶）· workflow <code>daily-us-close</code> 跑 <code>build_monitor.py</code>；<code>monitor-daily</code> 於次日 07:00 UTC 補跑亞歐收盤列</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 資料交易日；部分序列自帶 stale 旗標</span></div>
@@ -484,7 +484,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ MONITOR SCORE HISTORY ══ -->
   <section class="dt-ep" id="score-history">
     <div class="dt-ep-head"><h2>跨資產壓力分數・長歷史</h2><span class="dt-path">/monitor/data/score_history.json</span></div>
-    <p class="dt-purpose">跨資產壓力分數自 1994 年起的完整逐日序列（約 7,900 個交易日），含五段區間（calm／normal／warming／tense／extreme）定義、bucket 拆解（vol／credit／liq／app／rates）與市場內部廣度（internals）。是站內壓力分數唯一的歷史回溯來源，也是 <code>/monitor/</code> headline 與 <code>/intel/</code> 對帳表「跨資產壓力分數」欄位的機械層依據。</p>
+    <p class="dt-purpose">跨資產壓力分數自 1994 年起的完整逐日指標序列（約 7,900 個交易日），含五段區間（calm／normal／warming／tense／extreme）定義、五大面向拆解（vol／credit／liq／app／rates）與市場內部廣度（internals）。這是站內壓力分數唯一的歷史回溯來源，也是 <code>/monitor/</code> 標題與 <code>/intel/</code> 對帳表「跨資產壓力分數」欄位的機械層依據。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（Tue–Sat 07:00 UTC＝台北 15:00）· workflow <code>monitor-daily</code> 跑 <code>build_monitor_score.py</code>；<code>intel-2-daily</code> 鏈亦於每日晨跑重算一次</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 最新交易日；<code>series[]</code> 逐日 additive 累積，早期年份因序列覆蓋不足 <code>cov</code>（涵蓋率）偏低屬預期</span></div>
@@ -505,7 +505,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
       <tbody>
         <tr><td class="f">d</td><td class="ty">string</td><td>日期 YYYY-MM-DD</td></tr>
         <tr><td class="f">s</td><td class="ty">number</td><td>當日綜合壓力分數（0–100）</td></tr>
-        <tr><td class="f">b</td><td class="ty">object</td><td>五個 bucket 各自分數：vol／credit／liq／app／rates（缺資料為 null）</td></tr>
+        <tr><td class="f">b</td><td class="ty">object</td><td>五個面向各自分數：vol／credit／liq／app／rates（缺資料為 null）</td></tr>
         <tr><td class="f">int / int_s</td><td class="ty">number</td><td>當日市場內部廣度讀數／短窗版本（早期歷史多為 null）</td></tr>
         <tr><td class="f">cov</td><td class="ty">number</td><td>當日納入計算的序列涵蓋率（0–1）</td></tr>
         <tr><td class="f">spx</td><td class="ty">number</td><td>當日 SPX 收盤參照值</td></tr>
@@ -516,8 +516,8 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
 
   <!-- ══ REGIME ══ -->
   <section class="dt-ep" id="regime">
-    <div class="dt-ep-head"><h2>大類資產 Regime</h2><span class="dt-path">/regime/data/latest.json</span></div>
-    <p class="dt-purpose">六軸記分卡（利率／成長／通脹／信用／美元／波動）的機械＋editorial 兩層讀數，收斂成單一 regime 綜合定位（0–1）。<b>非可交易指數</b>——環境判讀而非擇時訊號。</p>
+    <div class="dt-ep-head"><h2>大類資產市場環境</h2><span class="dt-path">/regime/data/latest.json</span></div>
+    <p class="dt-purpose">六軸記分卡（利率／成長／通膨／信用／美元／波動）的機械與人工判讀兩層讀數，收斂成單一市場環境綜合定位（0–1）。<b>非可交易指數</b>：提供市場環境判讀，不作為買賣訊號。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每週（週日 22:30 UTC＝台北週一 06:30）· workflow <code>intel-2-daily</code> 週日段跑 <code>build_regime.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v">各軸 <code>reading</code> 內含來源日期；<code>meta</code> 帶 cot_as_of／etf_as_of；<code>generated_at</code> = 產生時戳</span></div>
@@ -529,7 +529,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
         <tr><td class="f">axes</td><td class="ty">array</td><td>六軸：key／name／pos（0–1）／pill（狀態標籤）／reading（敘述含來源）／src</td></tr>
         <tr><td class="f">cot_percentile_5y</td><td class="ty">object</td><td>各市場 COT 部位 5 年百分位</td></tr>
         <tr><td class="f">growth_defense_ratios</td><td class="ty">object</td><td>成長／防禦相對比值</td></tr>
-        <tr><td class="f">triggers</td><td class="ty">array/obj</td><td>證偽／狀態轉換觸發條件</td></tr>
+        <tr><td class="f">triggers</td><td class="ty">array/obj</td><td>推翻假設條件／狀態轉換觸發條件</td></tr>
         <tr><td class="f">meta / gaps</td><td class="ty">object/array</td><td>時效註記、未取得資料點</td></tr>
       </tbody>
     </table></div>
@@ -539,7 +539,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ DETECTIVE ══ -->
   <section class="dt-ep" id="detective">
     <div class="dt-ep-head"><h2>偵測警報網</h2><span class="dt-path">/detective/data/latest.json</span></div>
-    <p class="dt-purpose">全站偵測層機械層完整快照——當前約 76 條偵測訊號的狀態機（active／cooling／escalated／new）、複合規則（composites）、綜合警戒度 <code>alert_level</code> 與逐項 driver 拆解。是 <code>/detective/</code> 頁面、<code>/intel/change.html</code> 對帳表與 <code>pm/flags.json</code> 的共同上游。</p>
+    <p class="dt-purpose">全站偵測層機械層完整快照：收錄當前約 76 條偵測訊號的狀態機（active／cooling／escalated／new）、複合規則（composites）、綜合警戒度 <code>alert_level</code> 與逐項推高原因拆解。這是 <code>/detective/</code> 頁面、<code>/intel/change.html</code> 對帳表與 <code>pm/flags.json</code> 的共同上游。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（intel-2-daily 鏈 06:30 台北主跑）＋ workflow <code>detective-daily</code> 平日備援／週六週報班次跑 <code>build_detective.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>alert_level.as_of</code> = 綜合警戒度判定基準日；<code>crowding_as_of</code>／<code>kill_as_of</code>／<code>monitor_as_of</code>／<code>regime_as_of</code>／<code>radar_as_of</code>／<code>variance_as_of</code> 分別標注各上游子系統各自時效（可能不同日）</span></div>
@@ -548,7 +548,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
       <thead><tr><th>欄位</th><th>型別</th><th>意義</th></tr></thead>
       <tbody>
         <tr><td class="f">schema</td><td class="ty">string</td><td>"detective-v2"</td></tr>
-        <tr><td class="f">alert_level</td><td class="ty">object</td><td>警戒度（0-100）：as_of／band／band_label／score／drivers[]（label+points 拆解分數怎麼來）。2026-10-06 起只算「有東西在壞」的壓力面訊號與壓力面複合規則（R1-R5、R8），同一條底層序列只算一次；擁擠、動能、急漲這類過熱面訊號與研究報告的否證指標都不在分數裡。權重與 5 檔分段沒變，歷史分數已用新算法重算</td></tr>
+        <tr><td class="f">alert_level</td><td class="ty">object</td><td>警戒度（0–100）：as_of／band／band_label／score／drivers[]（label+points 拆解分數來源）。2026-10-06 起只計「有東西在壞」的壓力面訊號與壓力面複合規則（R1–R5、R8），同一條底層指標序列只算一次；擁擠、動能、急漲這類過熱面訊號與研究報告的警戒線都不在分數裡。權重與 5 檔分段不變，歷史分數已用新算法重算</td></tr>
         <tr><td class="f">heat_level</td><td class="ty">object</td><td>熱度（2026-10-06 新增）：count（漲太熱、大家擠在同一邊的訊號，去重後亮了幾盞）／composites_fired（已成立的過熱面複合規則 id：R6、R7、R9）／as_of。只計數，沒有分數、沒有權重；「平常大約幾盞」由讀取端取 <code>alert_history.json</code> 第 5 欄的中位數</td></tr>
         <tr><td class="f">counts</td><td class="ty">object</td><td>訊號計數：active／cooling／escalated／new／red／yellow／total</td></tr>
         <tr><td class="f">composites</td><td class="ty">array</td><td>跨訊號複合規則（多條件同時成立才觸發）</td></tr>
@@ -567,16 +567,16 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
         <tr><td class="f">escalations / context / composite_members / muted_until</td><td class="ty">array/string</td><td>升級歷史、補充脈絡、複合規則成員、靜音至（若有）</td></tr>
       </tbody>
     </table></div>
-    <p class="dt-note"><b>穩定性</b>：<code>signals[]</code> 是跨日追蹤的狀態機，不是每日全量重算的快照——同一 <code>key</code> 的 <code>state</code> 會隨天數演變；<code>sev</code> 分級 red 高於 yellow。</p>
+    <p class="dt-note"><b>穩定性</b>：<code>signals[]</code> 是跨日追蹤的狀態機，非每日全量重算的快照。同一 <code>key</code> 的 <code>state</code> 會隨天數演變，<code>sev</code> 分級 red 高於 yellow。</p>
   </section>
 
   <!-- ══ INTEL STATUS SNAPSHOT ══ -->
   <section class="dt-ep" id="intel-status">
     <div class="dt-ep-head"><h2>情報監視器・現況彙整</h2><span class="dt-path">/intel/data/status_snapshot.json</span></div>
-    <p class="dt-purpose">把 <code>/intel/</code> 儀表、變化、產業時鐘、kill-watch 等分頁各自的頭條數字序列化成單一輕量檔，供跨頁（含首頁市場現況四磚）直接引用而不必各自重算。是站內「威脅指針」「跨資產壓力分數」「市場風險儀表」三個描述器現值的單一真相來源。</p>
+    <p class="dt-purpose">把 <code>/intel/</code> 儀表、變化、產業時鐘、kill-watch 等分頁各自的重點數字整理成單一輕量檔，供跨頁（含首頁市場現況四磚）直接引用而不必各自重算。這是站內「威脅指針」「跨資產壓力分數」「市場風險儀表」三個市場溫度計現值的單一真相來源。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每日（週一至週五台北 06:30，對應資料日週日至週四）· workflow <code>intel-2-daily</code> 跑 <code>scripts/intel/render.py</code></span></div>
-      <div class="dt-fact"><span class="k">as_of 語意</span><span class="v">無單一全域 <code>as_of</code>——<code>alert_date</code>／<code>stress_date</code>／<code>risk_gauge_date</code> 分帶各自資料日</span></div>
+      <div class="dt-fact"><span class="k">as_of 語意</span><span class="v">無單一全域 <code>as_of</code>，由 <code>alert_date</code>／<code>stress_date</code>／<code>risk_gauge_date</code> 分別標註各自資料日</span></div>
     </div>
     <div class="dt-tablewrap"><table class="dt-schema">
       <thead><tr><th>欄位</th><th>型別</th><th>意義</th></tr></thead>
@@ -586,20 +586,20 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
         <tr><td class="f">stress_band / stress_band_key / stress_date / stress_score / stress_int</td><td class="ty">string/number</td><td>跨資產壓力分數：分級、分級鍵、資料日、分數、市場內部廣度讀數</td></tr>
         <tr><td class="f">risk_gauge_label / risk_gauge_score / risk_gauge_date</td><td class="ty">string/number</td><td>市場風險儀表：分級標籤、分數、資料日</td></tr>
         <tr><td class="f">clock_quadrant</td><td class="ty">string</td><td>產業時鐘目前象限</td></tr>
-        <tr><td class="f">regime_label</td><td class="ty">string</td><td>大類資產 regime 當期敘述</td></tr>
-        <tr><td class="f">kill_breached / kill_near</td><td class="ty">int</td><td>kill-watch 已觸發／接近閾值的指標數</td></tr>
+        <tr><td class="f">regime_label</td><td class="ty">string</td><td>大類資產市場環境當期敘述</td></tr>
+        <tr><td class="f">kill_breached / kill_near</td><td class="ty">int</td><td>警戒線已觸發／接近門檻的指標數</td></tr>
         <tr><td class="f">radar_top3</td><td class="ty">string</td><td>輪動雷達前三名文字摘要</td></tr>
       </tbody>
     </table></div>
-    <p class="dt-note"><b>穩定性</b>：零改動寫入（zero-churn）——內容不變不重寫。是首頁四磚與 /intel/ 各分頁頭條數字的單一真相來源，不建議繞過此檔各自重算。</p>
+    <p class="dt-note"><b>穩定性</b>：零改動寫入（zero-churn），內容不變不重寫。此檔為首頁四磚與 /intel/ 各分頁重點數字的單一真相來源，不建議繞過此檔各自重算。</p>
   </section>
 
   <!-- ══ TRACK RECORD ══ -->
   <section class="dt-ep" id="track-record">
     <div class="dt-ep-head"><h2>裁決實績</h2><span class="dt-path">/track-record/data/latest.json</span></div>
-    <p class="dt-purpose">裁決實績的回顧性統計資料層——依 DD schema 版本（v1.2 / v1.3+）分表的分季 cohort 統計（30／90／180 日與迄今報酬中位數、對 SPY 勝率、正報酬占比）、極值案例與排除樣本留痕。驅動 <a href="/track-record/">系統主控台・裁決實績</a>分頁。</p>
+    <p class="dt-purpose">裁決實績的回顧性統計資料層：依 DD schema 版本（v1.2 / v1.3+）分表的分季統計（30／90／180 日與迄今報酬中位數、對 SPY 勝率、正報酬占比），以及極值案例與排除樣本留痕。驅動 <a href="/track-record/">系統主控台・裁決實績</a>分頁。</p>
     <div class="dt-facts">
-      <div class="dt-fact"><span class="k">更新頻率</span><span class="v">事件驅動——每份 DD 發布經 <code>update_dd_index.py</code> 連鎖 <code>build_track_record.py</code> 即時重建；週日 <code>intel-2-daily</code> 週日段／<code>weekly-fundamental-refresh</code> 亦會觸發</span></div>
+      <div class="dt-fact"><span class="k">更新頻率</span><span class="v">事件驅動：每份 DD 發布經 <code>update_dd_index.py</code> 連鎖 <code>build_track_record.py</code> 即時重建；週日 <code>intel-2-daily</code> 週日段／<code>weekly-fundamental-refresh</code> 亦會觸發</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>meta.data_as_of</code> = 還原股價資料截止日；<code>meta.built_at</code> = 產生時戳</span></div>
     </div>
     <div class="dt-tablewrap"><table class="dt-schema">
@@ -612,13 +612,13 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
         <tr><td class="f">excluded_examples / uncovered_price</td><td class="ty">array</td><td>排除樣本留痕、缺價格覆蓋的 ticker</td></tr>
       </tbody>
     </table></div>
-    <p class="dt-note"><b>穩定性</b>：回顧性描述統計，非可外推期望值——樣本仍在成長中（2026-03 起）；還原股價週線，非美股僅計絕對報酬。</p>
+    <p class="dt-note"><b>穩定性</b>：回顧性描述統計，不可直接外推為未來期望值。樣本仍在成長中（2026-03 起），還原股價採週線，非美股僅計絕對報酬。</p>
   </section>
 
   <!-- ══ PM FLAGS ══ -->
   <section class="dt-ep" id="pm-flags">
     <div class="dt-ep-head"><h2>持倉監控旗標</h2><span class="dt-path">/pm/flags.json</span></div>
-    <p class="dt-purpose">持倉自動監控的旗標流——掃描全部持倉（指數部＋個股部），把偵測警報網訊號、kill-watch 門檻、輪動象限翻轉比對到持有 ticker，標出值得人工複審的項目。原本驅動持倉週掃，週掃已於 2026-10-19 停止。</p>
+    <p class="dt-purpose">持倉自動監控的旗標流：掃描全部持倉（指數部＋個股部），把偵測警報網訊號、警戒線門檻、輪動象限翻轉比對到持有標的，標出值得人工複審的項目。原本驅動持倉週掃，週掃已於 2026-10-19 停止。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">2026-10-19 起停止更新（<code>build_pm_flags.py</code> 已從 <code>intel-2-daily</code> 與 <code>detective-daily</code> 拿掉），檔案停在最後一版</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = 本檔產生日；<code>detective_as_of</code>／<code>kill_watch_as_of</code>／<code>holdings_as_of</code> 分別標注三個上游各自時效（可能不同日）</span></div>
@@ -632,13 +632,13 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
         <tr><td class="f">flags</td><td class="ty">array</td><td>逐條旗標：ticker／sleeve／source／key／label／fact／sev／cat／first_seen／last_seen／status</td></tr>
       </tbody>
     </table></div>
-    <p class="dt-note"><b>穩定性</b>：<code>sev</code> 分 yellow／red；<code>status</code> 分 active／cleared——旗標解除不會被刪除，只轉 cleared 留痕。</p>
+    <p class="dt-note"><b>穩定性</b>：<code>sev</code> 分 yellow／red；<code>status</code> 分 active／cleared，旗標解除不會刪除，只轉為 cleared 留痕。</p>
   </section>
 
   <!-- ══ PM HOLDINGS ══ -->
   <section class="dt-ep" id="pm-holdings">
     <div class="dt-ep-head"><h2>實單持倉組合</h2><span class="dt-path">/pm/holdings.json</span></div>
-    <p class="dt-purpose">實單持倉組合的機器可讀快照——指數部（實單當前目標曝險與各成分）＋個股部席位擂台在席者與候選挑戰者。驅動 <a href="/cockpit/#seats">選股主控台・席位排序</a>，每日早報也讀它來對照持倉。持倉週掃已於 2026-10-19 停止，本檔仍每週更新。</p>
+    <p class="dt-purpose">實單持倉組合的機器可讀快照：包含指數部（實單當前目標曝險與各成分）與個股部席位擂台在席者與候選挑戰者。驅動 <a href="/cockpit/#seats">選股主控台・席位排序</a>，每日早報也讀它來對照持倉。持倉週掃已於 2026-10-19 停止，本檔仍每週更新。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每週（Sat 03:00 UTC＝台北週六 11:00）· workflow <code>weekly-engine</code> 跑 <code>build_holdings.py</code></span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>index_sleeve.as_of</code>／<code>stock_sleeve.as_of</code> 分別標注兩個 sleeve 各自結算日</span></div>
@@ -658,7 +658,7 @@ table.dt-schema td.ty{font-family:var(--mono);font-size:11px;color:var(--gold-de
   <!-- ══ ENGINE UNIVERSE BOARD ══ -->
   <section class="dt-ep" id="engine-universe-board">
     <div class="dt-ep-head"><h2>選股引擎・研究母體</h2><span class="dt-path">/engine/universe_board.json</span></div>
-    <p class="dt-purpose">選股引擎全母體（DD 池美股 ∪ QGM 品質池 ∪ 可選但先不入席候選，即 <code>arena.json</code> 的 <code>universe_n</code> 計數同一份 ~276 檔）攤平成單一陣列——供 <a href="/cockpit/">選股主控台</a>「品質 × 時機矩陣」的「研究母體」欄使用。<code>own_board</code>（擁有層分前 60）只是這份母體的子集；本檔不新增排序或資格邏輯，直接複用 <code>arena.json</code> 已算好的品質閘／裁決／軌別。</p>
+    <p class="dt-purpose">選股引擎全母體（DD 池美股 ∪ QGM 品質池 ∪ 可選但先不入席候選，即 <code>arena.json</code> 的 <code>universe_n</code> 計數同一份 ~276 檔）攤平成單一陣列，供 <a href="/cockpit/">選股主控台</a>「品質 × 時機矩陣」的「研究母體」欄使用。<code>own_board</code>（擁有層分前 60）只是這份母體的子集；本檔不新增排序或資格邏輯，直接沿用 <code>arena.json</code> 已算好的品質條件、裁決與軌別。</p>
     <div class="dt-facts">
       <div class="dt-fact"><span class="k">更新頻率</span><span class="v">每週（Sat 03:00 UTC＝台北週六 11:00）· workflow <code>weekly-engine</code> 跑 <code>build_arena.py</code>（與 <code>arena.json</code> 同一次 build 產出）</span></div>
       <div class="dt-fact"><span class="k">as_of 語意</span><span class="v"><code>as_of</code> = dd-screener latest.json 的基準日（與 <code>arena.json</code> 同源）</span></div>

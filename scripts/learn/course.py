@@ -229,9 +229,10 @@ def cmd_index(_):
         out.append(f'  <div class="map-part">{bi(esc(part["en"]), esc(part["zh"]))}</div>')
         out.append('  <div class="course-map">')
         for m in [x for x in MODS if x["part"] == key]:
+            zh_title = m["zh"].replace("——", "｜")
             out.append(f'''    <a class="module-card" href="{m["file"]}">
       <span class="module-card-num">{m["num"]}</span>
-      <div class="module-card-title">{bi(esc(m["en"]), esc(m["zh"]))}</div>
+      <div class="module-card-title">{bi(esc(m["en"]), esc(zh_title))}</div>
       <div class="module-card-meta"><span class="module-card-time lang-en">~{m["min"]} min</span><span class="module-card-time lang-zh" style="display:none">約 {m["min"]} 分鐘</span></div>
     </a>''')
         out.append('  </div>')

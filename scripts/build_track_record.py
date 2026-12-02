@@ -516,7 +516,7 @@ def render_dist_table(groups, order, title, us_only_note=True):
             sub = (f'<div class="mono {medcls}" style="font-weight:600">'
                    f'{("+" if (med is not None and med>0) else "")}{med:.1f}%</div>'
                    if med is not None else '<div class="mono mut">—</div>')
-            iqrline = f'<div class="mut mono" style="font-size:10.5px">IQR {iqr}</div>' if med is not None else ''
+            iqrline = f'<div class="mut mono" style="font-size:10.5px">中段區間 {iqr}</div>' if med is not None else ''
             posline = (f'<div class="mono" style="font-size:10.5px">正報酬 {posp:.0f}%'
                        + (f' · 勝 SPY {beat:.0f}%' if beat is not None else '')
                        + '</div>') if n else ''
@@ -525,7 +525,7 @@ def render_dist_table(groups, order, title, us_only_note=True):
                          f'{sub}{iqrline}{posline}</td>')
         rows.append("<tr>" + "".join(cells) + "</tr>")
     head = ('<tr><th class="lab">裁決</th><th>報告數</th>'
-            + "".join(f'<th>{lab}<br>中位／IQR／勝率</th>' for _, lab in wins) + "</tr>")
+            + "".join(f'<th>{lab}<br>中位／中段區間／勝率</th>' for _, lab in wins) + "</tr>")
     return (f'<div class="tr-tablewrap"><table class="tr"><caption>{title}</caption>'
             f'<thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>')
 
@@ -564,7 +564,7 @@ def render_cohort(cohort_tbl):
     head = ('<tr><th class="lab">發布季度</th><th>報告數</th>'
             '<th>+30 日<br>中位</th><th>+90 日<br>中位</th><th>+180 日<br>中位</th><th>至今<br>中位</th></tr>')
     return (f'<div class="tr-tablewrap"><table class="tr">'
-            f'<caption>依發布季度分組（全體，跨裁決系統合併——僅供時點觀察，非裁決比較）</caption>'
+            f'<caption>依發布季度分組（跨版本合併，僅觀察不同時點的市場環境，不作裁決比較）</caption>'
             f'<thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
@@ -575,13 +575,13 @@ def render_html(payload, tables, extr, cohort_tbl, latest_tbl):
     as_of = meta["data_as_of"]
 
     main_v13 = render_dist_table(tables["v13plus"], ["進場", "觀望", "迴避"],
-                                 "v13／v14 era — 統一裁決（進場／觀望／迴避）× 前瞻窗口")
+                                 "現行版（v13／v14）：行動裁決（進場／觀望／迴避）各期報酬")
     main_v12 = render_dist_table(tables["v12"], ["A+", "A", "B", "C", "X"],
-                                 "legacy v12 era — 基本面評級（A+／A／B／C／X，非行動裁決）× 前瞻窗口")
+                                 "早期版（v12）：基本面評級（A+／A／B／C／X，非買賣裁決）各期報酬")
     latest_v13 = render_dist_table(latest_tbl["v13plus"], ["進場", "觀望", "迴避"],
-                                   "每檔最新裁決去重 — v13／v14 era")
+                                   "每檔只取最新一筆：現行版（v13／v14）")
     latest_v12 = render_dist_table(latest_tbl["v12"], ["A+", "A", "B", "C", "X"],
-                                   "每檔最新裁決去重 — legacy v12 era")
+                                   "每檔只取最新一筆：早期版（v12）")
 
     doc = f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -589,8 +589,8 @@ def render_html(payload, tables, extr, cohort_tbl, latest_tbl):
   <meta name="robots" content="noindex,nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>裁決實績 Track Record · 回顧性統計 — InvestMQuest Research</title>
-  <meta name="description" content="本站個股 DD 裁決的回顧性前瞻報酬統計——每個裁決都計入、無挑選、雙裁決系統分era 呈現。描述器語言，非績效宣傳。">
+  <title>個股裁決實績 · 歷史報酬統計 — InvestMQuest Research</title>
+  <meta name="description" content="本站個股研究報告裁決的歷史報酬統計。每份報告都計入、不挑選、不事後刪除，並區分現行裁決版與早期評級版呈現。僅作歷史紀錄，非績效宣傳。">
   {fonts_tokens}
 {PAGE_CSS}
   </style>
@@ -598,12 +598,12 @@ def render_html(payload, tables, extr, cohort_tbl, latest_tbl):
 <body>
 {full_nav_block("research", "tr")}
 <section class="tr-hero">
-  <div class="tr-overline">TRACK RECORD · 回顧性裁決實績</div>
-  <h1 class="tr-title">裁決實績 <em>Track Record</em></h1>
-  <p class="tr-lede">「這些裁決後來兌現了嗎？」——本頁以前瞻報酬統計回答此問。這是<b>回顧性描述，非績效宣傳、非未來報酬預測</b>；每一份帶結構化裁決與價格錨的報告都計入，無挑選、無事後刪除。贏家與輸家永遠並列呈現。報酬以還原股價週線收盤計算，粒度為週。</p>
+  <div class="tr-overline">歷史裁決紀錄</div>
+  <h1 class="tr-title">個股裁決實績</h1>
+  <p class="tr-lede">過去的個股裁決後來表現如何？本頁用事後報酬統計直接對帳。本頁<b>只記錄歷史結果，不做績效宣傳，也不預測未來報酬</b>。只要報告附有結構化裁決與基準價，全部計入，不挑選也不事後刪除，漲得最多與跌得最深的標的永遠並列呈現。報酬以還原股價週線收盤計算。</p>
   <div class="tr-statline">
-    <span><b>{meta['n_reports_total']}</b> 份 DD 報告</span><span class="sep">·</span>
-    <span><b>{meta['n_observations']}</b> 個裁決觀察納入</span><span class="sep">·</span>
+    <span><b>{meta['n_reports_total']}</b> 份研究報告</span><span class="sep">·</span>
+    <span><b>{meta['n_observations']}</b> 筆裁決紀錄納入</span><span class="sep">·</span>
     <span><b>{meta['n_tickers']}</b> 檔標的</span><span class="sep">·</span>
     <span>資料截至 <b>{as_of}</b>（週線）</span>
   </div>
@@ -612,62 +612,62 @@ def render_html(payload, tables, extr, cohort_tbl, latest_tbl):
 <div class="tr-wrap">
 
   <section class="tr-sec" id="method">
-    <div class="tr-sec-head"><span class="num">01</span>方法論</div>
-    <div class="tr-sec-sub">如何計算、窗口定義、基準、覆蓋率與已知侷限——全部明說。</div>
+    <div class="tr-sec-head"><span class="num">01</span>計算方法與限制</div>
+    <div class="tr-sec-sub">計算方式、觀察期間、比較基準、涵蓋範圍與已知限制，全部攤開說明。</div>
     <div class="tr-note">
-      <b>報酬計算：</b>全程採 <b>還原股價</b>（auto_adjust，含股息／拆股還原）以確保基期與前瞻端在同一價格尺度。基期＝發布日「當日或之前最近一根週線收盤」（＝發布時點的已知還原收盤價）；<b>不直接採報告內的原始成交價 <span class="mono">price_at_dd</span></b>，因為若標的在發布後發生拆股（如 KLAC／CRWD），原始價與還原收盤價將不同尺度而使報酬嚴重失真。前瞻報酬取發布日 +30／+90／+180 日曆日目標日「當日或之後最近一根週線收盤」，另加「至今」（最新週線收盤，{as_of}）。其中 {meta['n_split_rebased']} 個觀察偵測到發布後拆股／大額股息，已自動改以還原基期計算。
+      <b>報酬計算：</b>全程採用<b>還原股價</b>（含股息與拆股還原），確保起點與終點在同一基準。起點取報告發布日當日或之前最近一根週線收盤價，<b>不直接使用報告內寫的原始成交價</b>，避免標的在發布後拆股（例如 KLAC、CRWD）造成報酬失真。後續報酬分別取發布後 30 天、90 天、180 天當日或之後最近一根週線收盤價，另加計算至最新週線收盤（{as_of}）的「至今」報酬。其中有 {meta['n_split_rebased']} 筆紀錄在發布後遇到拆股或大額股息，系統已自動改用還原起點計算。
       <ul>
-        <li><b>窗口尚未走完即排除：</b>若某窗口目標日超過資料截止日，該觀察不計入該窗口——各窗口只呈現「可觀察 N」。<b>本 DD 語料自 2026-03 才起步、多數報告發布於近月</b>，故 +90／+180 日窗口在全語料層級皆尚未走完、可觀察樣本極少（v13／v14 era 更全數落在近月，+30 日窗口亦尚未走完，僅「至今」可觀察）。目前訊號主要由「至今」與 legacy +30 日承載；請勿以個位數樣本外推，隨時間經過本表 N 值會自然充實。</li>
-        <li><b>基準（僅美股）：</b>美股標的以同窗口 SPY 還原報酬計超額；勝率＝該組超額為正的比例。<b>非美股（.TW／.T／.AX／.SW 等）僅報絕對報酬，不強套 SPY 超額</b>（基準錯配已標註）。</li>
-        <li><b>週線粒度侷限：</b>基期為 price_at_dd（發布時點價），前瞻端為週線收盤，兩者非同一交易時點；SPY 基期取發布日之後最近週線收盤。此為週粒度近似，非逐日精算。</li>
-        <li><b>覆蓋：</b>{meta['n_reports_total']} 份報告中 {meta['n_with_meta']} 份帶結構化 dd-meta 與價格錨（納入）；{meta['n_excluded_nometa']} 份早期 v9 版無結構化 metadata／無價格錨（<b>排除並在此揭露</b>，非事後刪除輸家）。價格覆蓋：{meta['n_price_covered']} 個觀察取得歷史價，{meta['n_price_uncovered']} 個因價格資料缺失排除報酬計算（多為海外冷門標的）。</li>
+        <li><b>未滿期不計入：</b>如果觀察期間的目標日超過資料截止日，該筆紀錄不計入該欄位，各欄只列出已滿期的樣本數（N）。<b>個股研究語料從 2026 年 3 月開始累積，多數報告集中在近幾個月</b>，因此 90 天與 180 天欄位的已滿期樣本仍少（現行版 v13／v14 更幾乎都在近月發布）。現階段主要看「至今」與早期版 30 天數據，樣本數只有個位數的欄位切勿過度解讀。</li>
+        <li><b>比較基準（僅限美股）：</b>美股標的以同期間美國標普 500 ETF（SPY）的還原報酬計算超額表現，勝率代表該組跑贏 SPY 的比例。<b>非美股（如 .TW、.T、.AX、.SW）只報絕對報酬，不硬套 SPY 比較</b>。</li>
+        <li><b>週線近似限制：</b>週線收盤與報告發布當下的盤中價並非同一交易時點，SPY 起點也取週線收盤。這是週線層級的近似統計，不是逐日精算。</li>
+        <li><b>涵蓋範圍：</b>全部 {meta['n_reports_total']} 份報告中，{meta['n_with_meta']} 份附有結構化裁決資料與基準價，全數納入統計。另有 {meta['n_excluded_nometa']} 份早期 v9 報告沒有結構化欄位，<b>因此排除並在此說明</b>，絕非事後刪掉輸家。價格覆蓋方面，{meta['n_price_covered']} 筆成功取得歷史週線，{meta['n_price_uncovered']} 筆因缺少價格資料未計入報酬。</li>
       </ul>
     </div>
   </section>
 
   <section class="tr-sec" id="main">
-    <div class="tr-sec-head"><span class="num">02</span>主表：裁決 × 窗口 分布統計</div>
-    <div class="tr-sec-sub">每格呈現該窗口的可觀察 N、報酬中位數、IQR（p25～p75）、正報酬比例，美股另附勝 SPY 比例。中位數與 IQR 比平均數更抗離群值。</div>
+    <div class="tr-sec-head"><span class="num">02</span>主表：各裁決在不同期間的報酬分布</div>
+    <div class="tr-sec-sub">每格列出已滿期樣本數（N）、報酬中位數、中段區間（第 25 至第 75 百分位）與正報酬比例，美股另附跑贏 SPY 比例。中位數與中段區間不易被單一極端值拉偏。</div>
     {main_v13}
     <div class="tr-note" style="border-left-color:var(--accent)">
-      <b>兩套裁決系統不可混比。</b>v13／v14 era（2026-06-22 起）輸出<b>統一行動裁決</b>：進場／觀望／迴避。legacy v12 era 的 <span class="mono">signal</span> 是 <b>A+／A／B／C／X 基本面評級</b>（餵 screener 的品質分級），<b>語義完全不同、不是買賣裁決</b>。兩者分表呈現，不合併、不跨系統排名。
+      <b>兩套裁決版本不可混在一起比。</b>現行版（v13／v14，2026-06-22 起）給的是<b>行動裁決</b>（進場／觀望／迴避）。早期版（v12）的欄位是 <b>A+／A／B／C／X 基本面評級</b>（用於篩選清單的品質分級），<b>意義完全不同，不是買賣指令</b>。兩者分開列表，不合併也不跨版本排名。
     </div>
     {main_v12}
   </section>
 
   <section class="tr-sec" id="extremes">
-    <div class="tr-sec-head"><span class="num">03</span>最佳與最差（永遠並列）</div>
-    <div class="tr-sec-sub">依「至今」報酬排序，每個 era 各列最高 5 與最低 5——贏家與輸家一起看，不單獨秀贏家。</div>
-    {render_extremes(extr['v13plus'], 'v13／v14')}
-    {render_extremes(extr['v12'], 'legacy v12')}
+    <div class="tr-sec-head"><span class="num">03</span>最佳與最差表現（永遠並列）</div>
+    <div class="tr-sec-sub">依「至今」報酬排序，每個版本各列出最高 5 檔與最低 5 檔，贏家與輸家一起看。</div>
+    {render_extremes(extr['v13plus'], '現行版（v13／v14）')}
+    {render_extremes(extr['v12'], '早期版（v12）')}
   </section>
 
   <section class="tr-sec" id="cohort">
-    <div class="tr-sec-head"><span class="num">04</span>依發布季度分組（cohort）</div>
-    <div class="tr-sec-sub">不同時點發布的報告面對不同的後續市場環境；此表僅供時點效應觀察，跨裁決系統合併故不代表裁決品質比較。</div>
+    <div class="tr-sec-head"><span class="num">04</span>依發布季度分組</div>
+    <div class="tr-sec-sub">不同季度發布的報告會遇到不同的大盤環境。此表把跨版本報告合併，僅用來觀察發布時點對報酬的影響，不代表裁決品質比較。</div>
     {render_cohort(cohort_tbl)}
   </section>
 
   <section class="tr-sec" id="dedup">
-    <div class="tr-sec-head"><span class="num">05</span>每檔最新裁決去重（次表）</div>
-    <div class="tr-sec-sub">同一標的可能有多份報告；此表每檔只取最新一份裁決，避免高頻覆蓋標的在主表中被重複計數。</div>
+    <div class="tr-sec-head"><span class="num">05</span>每檔只取最新一筆（去重表）</div>
+    <div class="tr-sec-sub">同一檔股票可能寫過多份報告。此表每檔標的只保留最新一份裁決，避免高頻追蹤的個股在主表裡重複計數。</div>
     {latest_v13}
     {latest_v12}
   </section>
 
   <section class="tr-sec" id="calibration">
-    <div class="tr-sec-head"><span class="num">06</span>誠實校準紀錄——裁決函數的演進</div>
+    <div class="tr-sec-head"><span class="num">06</span>誠實校準紀錄：裁決規則的演進</div>
     <div class="tr-cal">
       <h4>為什麼公開這一段</h4>
-      <p>裁決系統會犯錯，把錯誤攤在陽光下、並記錄如何修正，是本頁存在的理由之一。</p>
-      <p style="margin-top:12px"><b>2026-07 內部校準發現：</b>legacy 裁決在約 60 日窗口曾呈現<b>倒序</b>傾向——較保守的裁決在部分名字上錯過了尾部大漲，較樂觀的裁決則在另一些名字上躲掉了尾部大跌。換言之，當時的僵化閘門（如 MA 軟否決、AR≥4、動能過熱這類）共同的缺陷是<b>不可證偽</b>：沒有人追蹤它們擋掉的名字後來如何，所以錯誤能安穩存活。</p>
-      <p style="margin-top:12px"><b>修正：</b>此發現促成 v14.6 裁決規則重構與數條僵化閘門退役，並確立「判斷類規則必須登記 kill condition、加一提刪一、每輪校準回填審計」的治理鐵律。門檻於上線時凍結（PREREG）至下一輪校準，避免因單一案例臨時調參過擬合。</p>
-      <p style="margin-top:12px" class="mut">教條與紀律的分界＝可證偽性。本頁的統計本身，就是讓現行裁決函數持續可被證偽的公開帳本。</p>
+      <p>裁決規則會犯錯。把錯誤攤開來檢視，並記錄怎麼修正，是保留這個頁面的核心原因。</p>
+      <p style="margin-top:12px"><b>2026 年 7 月內部校準發現：</b>早期版裁決在 60 天左右的觀察期曾出現<b>報酬倒掛</b>，較保守的評級錯過了部分個股的大漲，較樂觀的評級反而避開了部分大跌。問題出在當時幾條僵化的攔截條件（例如均線否決、動能過熱過濾）<b>無法事後驗收</b>：沒有追蹤被擋掉的標的後來怎麼走，錯誤規則就一直留著。</p>
+      <p style="margin-top:12px"><b>修正做法：</b>這項發現促成 v14.6 規則重構，退役了幾條僵化條件，並立下明確紀律：所有判斷規則都必須先寫明失效條件、新增一條就提議刪減一條，每輪校準都要回頭對帳。所有門檻在上線時就先鎖定到下一輪校準，避免看到單一個案就臨時改參數。</p>
+      <p style="margin-top:12px" class="mut">教條與紀律的差別，在於能不能事後驗收對錯。這份統計頁就是讓現行裁決規則持續接受檢驗的公開帳本。</p>
     </div>
   </section>
 
   <div class="tr-foot-disc">
-    <b>免責：</b>本頁為回顧性統計描述，非投資建議、非績效保證、非未來報酬預測。過往裁決的前瞻報酬不預示任何標的的未來表現，亦不構成任何買賣指示。報酬以週線收盤近似計算，非可交易之實際成交價。完整方法論與揭露見 <a href="/disclosures.html">方法論與揭露</a>。
+    <b>免責聲明：</b>本頁僅為歷史報酬統計，不構成投資建議、績效保證或未來報酬預測。過往裁決的後續報酬不代表未來表現，也不是買賣指示。報酬以週線收盤近似計算，非實際可交易成交價。完整方法論與揭露見 <a href="/disclosures.html">方法論與揭露</a>。
   </div>
 
 </div>
@@ -731,7 +731,7 @@ def main():
             "n_tickers": len({o["ticker"] for o in obs}),
             "n_split_rebased": sum(1 for o in obs if o.get("split_rebased")),
             "windows_days": {w: d for w, d in WINDOWS},
-            "note": "回顧性描述統計；還原股價週線；非美股僅絕對報酬；描述器語言非投資建議。",
+            "note": "歷史報酬統計；還原股價週線；非美股僅報絕對報酬；非投資建議。",
         },
         "tables": tables,
         "extremes": extr,

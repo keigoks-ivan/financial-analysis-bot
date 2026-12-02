@@ -197,7 +197,7 @@ def calc_components(px):
     gap = last((spx / ma200 - 1) * 100)
     add('trend', 'Equity trend', '股指趨勢', s,
         'n/a' if gap is None else f"S&P 500 {gap:+.1f}% vs 200DMA",
-        'n/a' if gap is None else f"標普500 對200日線 {gap:+.1f}%")
+        'n/a' if gap is None else f"標普 500 對 200 日線 {gap:+.1f}%")
 
     # 2. Volatility — VIX level + term structure (VIX3M aligned to VIX days)
     vix = px['^VIX'].dropna()
@@ -212,19 +212,19 @@ def calc_components(px):
     else:
         contango = v3l is not None and v < v3l
         backward = v3l is not None and v > v3l
-        ts_en = ' · contango' if contango else (' · backwardation' if backward else '')
-        ts_zh = '，期限結構正價差' if contango else ('，期限結構逆價差' if backward else '')
+        ts_en = ' · normal curve' if contango else (' · inverted curve' if backward else '')
+        ts_zh = '，近月低於遠月（常態）' if contango else ('，近月高於遠月（緊張）' if backward else '')
         val_en, val_zh = f"VIX {v:.1f}{ts_en}", f"VIX {v:.1f}{ts_zh}"
     add('vol', 'Volatility', '波動率', s, val_en, val_zh)
 
     # 3-5. Pairwise 63-day relative returns (inner-joined native calendars)
     for key, a, b, w, ne, nz, fe, fz in [
         ('credit', 'HYG', 'IEF', 1.0, 'Credit appetite', '信用偏好',
-         'HYG−IEF 3M {v:+.1f}%', 'HYG−IEF 三個月相對 {v:+.1f}%'),
+         'HYG−IEF 3M {v:+.1f}%', '高收益債減美債三個月 {v:+.1f}%'),
         ('commod', 'HG=F', 'GC=F', 3.0, 'Copper / Gold', '銅金比',
-         'Copper−Gold 3M {v:+.1f}%', '銅−金 三個月相對 {v:+.1f}%'),
+         'Copper−Gold 3M {v:+.1f}%', '銅減金三個月相對 {v:+.1f}%'),
         ('sector', 'XLY', 'XLP', 2.0, 'Offense / defense', '攻守類股',
-         'XLY−XLP 3M {v:+.1f}%', '可選消費−必需 三個月 {v:+.1f}%'),
+         'XLY−XLP 3M {v:+.1f}%', '非必需消費減必需消費三個月 {v:+.1f}%'),
     ]:
         pair = pd.concat([px[a], px[b]], axis=1, join='inner').dropna()
         sa, sb = pair.iloc[:, 0], pair.iloc[:, 1]
@@ -244,7 +244,7 @@ def calc_components(px):
     gap = last((aj / ajma - 1) * 100)
     add('fx', 'FX carry', '套息貨幣', s,
         'n/a' if gap is None else f"AUD/JPY {gap:+.1f}% vs 200DMA",
-        'n/a' if gap is None else f"澳幣兌日圓 對200日線 {gap:+.1f}%")
+        'n/a' if gap is None else f"澳幣兌日圓對 200 日線 {gap:+.1f}%")
 
     # union calendar; a score computed on its own last trading day persists
     # up to 5 sessions so mixed holidays don't drop components
@@ -255,13 +255,13 @@ def calc_components(px):
 def composite_label(score):
     """Map composite score [-1, +1] to (label_en, label_zh, color)."""
     if score >= 0.67:
-        return 'STRONG RISK-ON', '強風險偏好', 'var(--pos)'
+        return 'STRONG RISK-SEEKING', '強風險偏好', 'var(--pos)'
     if score >= 0.34:
-        return 'RISK-ON', '風險偏好', 'var(--pos)'
+        return 'RISK-SEEKING', '風險偏好', 'var(--pos)'
     if score <= -0.67:
-        return 'STRONG RISK-OFF', '強風險趨避', 'var(--neg)'
+        return 'STRONG DEFENSIVE', '強風險趨避', 'var(--neg)'
     if score <= -0.34:
-        return 'RISK-OFF', '風險趨避', 'var(--neg)'
+        return 'DEFENSIVE', '風險趨避', 'var(--neg)'
     return 'NEUTRAL', '中性', 'var(--warn)'
 
 
@@ -318,29 +318,29 @@ def render_block(score, label_en, label_zh, color, comps, as_of, prev):
     .rg-note{{font-size:10px;color:var(--muted);margin-top:12px;line-height:1.5}}
     </style>
     <div class="section-hdr" style="margin-bottom:12px">
-      <span class="section-title lang-en">RISK ON / RISK OFF GAUGE</span>
-      <span class="section-title lang-zh">風險偏好儀表</span>
+      <span class="section-title lang-en">MARKET RISK APPETITE GAUGE</span>
+      <span class="section-title lang-zh">市場風險偏好儀表</span>
       <span class="section-desc lang-en">6 market-based signals · updated {as_of}</span>
       <span class="section-desc lang-zh">六個市場訊號綜合 · 更新於 {as_of}</span>
     </div>
     <div class="rg-card">
       <div class="rg-head">
         <span class="rg-label" style="color:{color}"><span class="lang-en">{label_en}</span><span class="lang-zh">{label_zh}</span></span>
-        <span class="rg-score"><span class="lang-en">composite {score:+.2f} (−1 ~ +1)</span><span class="lang-zh">綜合分數 {score:+.2f}（−1 ~ +1）</span></span>
+        <span class="rg-score"><span class="lang-en">composite {score:+.2f} (−1 ~ +1)</span><span class="lang-zh">綜合分數 {score:+.2f}（−1 至 +1）</span></span>
         {prev_html}
       </div>
       <div class="rg-bar-wrap">
         <div class="rg-needle" style="left:{pos:.1f}%"></div>
-        <span class="rg-bar-lbl" style="left:0">RISK-OFF</span>
+        <span class="rg-bar-lbl" style="left:0"><span class="lang-en">DEFENSIVE</span><span class="lang-zh">風險趨避</span></span>
         <span class="rg-bar-lbl" style="left:50%;transform:translateX(-50%)"><span class="lang-en">NEUTRAL</span><span class="lang-zh">中性</span></span>
-        <span class="rg-bar-lbl" style="right:0">RISK-ON</span>
+        <span class="rg-bar-lbl" style="right:0"><span class="lang-en">RISK-SEEKING</span><span class="lang-zh">風險偏好</span></span>
       </div>
       <div class="rg-chips">
         {''.join(chips)}
       </div>
       <div class="rg-note">
-        <span class="lang-en">Each signal scores +1 / 0 / −1: S&amp;P 500 vs 200DMA · VIX level &amp; term structure · HYG−IEF 3-month relative return · copper−gold 3-month · XLY−XLP 3-month · AUD/JPY vs 200DMA. Composite = average. Auto-updated daily after the US close; the market tables below still refresh weekly (Sat). Not investment advice.</span>
-        <span class="lang-zh">每個訊號各打 +1／0／−1 分：標普500 對200日線、VIX 水位與期限結構、HYG−IEF 三個月相對報酬、銅金比三個月、可選消費−必需消費三個月、澳幣兌日圓對200日線。綜合分數＝六者平均。每日美股收盤後自動更新；下方市場表格仍為每週六更新。非投資建議。</span>
+        <span class="lang-en">Each signal scores +1 / 0 / −1: S&amp;P 500 vs 200DMA · VIX level &amp; term structure · HYG−IEF 3-month relative return · copper−gold 3-month · XLY−XLP 3-month · AUD/JPY vs 200DMA. Composite = average. Auto-updated daily after the US close. Not investment advice.</span>
+        <span class="lang-zh">六項訊號各自給 +1、0 或 −1 分：標普 500 對 200 日線、波動率指數（VIX）水位與遠近月結構、高收益債減美債三個月相對報酬、銅金比三個月、非必需消費減必需消費三個月、澳幣兌日圓對 200 日線。綜合分數為六項平均。每日美股收盤後自動更新，僅供研究參考，不構成投資建議。</span>
       </div>
     </div>
   </div>
