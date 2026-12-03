@@ -232,6 +232,66 @@ def stale_provisional(state, bench_dates, start):
             if r.get('provisional') and start < r['date'] <= cutoff]
 
 
+# ── 換倉時點（持有人 2026-12-03 拍板）─────────────────────────────────────
+# 2026-12 以前：每月第一次週六完整建置時換倉，排名與成交都用前一個交易日的收盤。
+# 2027-01 起：每月第一個交易日換倉（遇假日順延到下一個交易日，美股看 SPY、台股看
+# 0050 有成交的日子）。排名與資格用上個月最後一個交易日的收盤算，成交用每月第一個
+# 交易日的收盤。2026-12-05 那次照舊規則換，不補記、不跳過。
+FIRSTDAY_FROM_MONTH = '2027-01'
+
+
+class RebalanceDue(Exception):
+    """每日更新（--mark-only）發現新規則的換倉日已到：主程式改跑完整建置，
+    收盤只用到 exec_date；latest 比 exec_date 晚時，換完再用每日更新補到 latest。"""
+
+    def __init__(self, exec_date, latest):
+        super().__init__(f"rebalance due at {exec_date} close (latest close {latest})")
+        self.exec_date = exec_date
+        self.latest = latest
+
+
+def settled_cap(tz_name, settle_hhmm, now=None):
+    """最晚可用的收盤日（交易所當地日期 YYYY-MM-DD）。當地時間還沒到 settle_hhmm
+    時當天那根是盤中價，只能用到前一天。起因：2026-12-02 美股每日排程被 GitHub
+    延後 19 小時、美東 12:40 才跑，把盤中價當成 12-02 收盤寫進淨值。"""
+    from datetime import datetime, timedelta, timezone
+    from zoneinfo import ZoneInfo
+    local = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(tz_name))
+    hh, mm = (int(x) for x in settle_hhmm.split(':'))
+    if (local.hour, local.minute) < (hh, mm):
+        local = local - timedelta(days=1)
+    return local.strftime('%Y-%m-%d')
+
+
+def firstday_plan(state, trading, px_date):
+    """新規則下這次要換倉就回傳 (換倉日, 訊號日)，否則 None。
+    換倉日＝px_date 所在月份的第一個交易日；訊號日＝它前一個交易日。
+    trading 是基準有成交的日子（trading_days()），要涵蓋上個月最後一個交易日。"""
+    if not state:
+        return None
+    month = px_date[:7]
+    if month < FIRSTDAY_FROM_MONTH or month == state.get('last_rebalance_month'):
+        return None
+    in_month = [d for d in trading if d[:7] == month and d <= px_date]
+    if not in_month:
+        return None
+    exec_date = in_month[0]
+    before = [d for d in trading if d < exec_date]
+    if not before:
+        raise ValueError(f"no trading day before {exec_date} in the price data")
+    return exec_date, before[-1]
+
+
+def old_rule_due(state, as_of):
+    """舊規則（2026-12 以前）：本次執行的日曆月份 ≠ last_rebalance_month 就換倉。"""
+    return as_of[:7] < FIRSTDAY_FROM_MONTH and as_of[:7] != state.get('last_rebalance_month')
+
+
+def cap_frame(df, upto):
+    """只留 index 日期 ≤ upto 的列（DataFrame 或 Series）。"""
+    return df[df.index.strftime('%Y-%m-%d') <= upto]
+
+
 def gh_annotate(level, title, msg):
     import os
     if os.environ.get('GITHUB_ACTIONS'):

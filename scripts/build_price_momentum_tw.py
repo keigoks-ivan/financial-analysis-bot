@@ -181,6 +181,23 @@ exactly on that day (unadjusted for dividends); a missing close is refetched,
 then carried forward with the row flagged `provisional` until a later run
 finds it. A rebalance needs this close for every held name and buy, or it
 aborts. See scripts/p10_price_integrity.py.
+
+FIRST-TRADING-DAY REBALANCE (2026-12-03, owner's call — timing only)
+--------------------------------------------------------------------
+From 2027-01 the monthly rebalance happens on the first trading day of the
+month (a holiday rolls it to the next trading day; trading days = benchmark
+bars with volume). Ranks, eligibility (and the TW liquidity top 300) use the
+previous trading day's close — the last session of the prior month; the
+outgoing holdings are marked to the rebalance day's close and the new ones
+bought at it. Whichever run first sees that close does it: the daily
+`--mark-only` raises PI.RebalanceDue and main() switches to a full build
+capped at that day; the Saturday build does it itself when the day was a
+Friday or earlier runs were missed. A late run rebalances at the right close,
+then marks the days after it on the new holdings. Through 2026-12 the old
+trigger (first Saturday build of a calendar month) still applies, so the
+2026-12-05 rebalance is unchanged. Every run also caps prices at the last
+settled close (PI.settled_cap, MARKET_TZ / SETTLE_LOCAL): a run that starts
+during the session never records the intraday bar as a close.
 """
 
 import io
@@ -245,6 +262,17 @@ N_SEATS = 10
 TURNOVER_WINDOW = 12         # trailing rebalances for turnover_12m_annualized
 TURNOVER_KILL_PCT = 300.0    # kill condition #3 watch threshold, same for both lines
 LINE_KEYS = ('L12', 'L6')
+# 2026-12-03: 收盤定稿時間（交易所當地）。還沒到就只用到前一天的收盤（PI.settled_cap）。
+MARKET_TZ = 'Asia/Taipei'
+SETTLE_LOCAL = '14:30'
+DEPLOY_NOTE_20261203 = (
+    "2026-12-03 換倉時點改變（持有人 12-03 拍板，不是依績效挑選）：2027-01 起每月第一個交易日換倉，"
+    "遇假日順延到下一個交易日；排名與資格用上個月最後一個交易日的收盤算，成交用每月第一個交易日的收盤。"
+    "2026-12 那次照舊規則（第一次週六建置、前一個交易日收盤排名並成交），不補記、不跳過。"
+    "同日加收盤定稿檢查：交易所當地時間還沒過定稿時刻，當天那根視為盤中價不用（12-02 美股每日排程"
+    "被延到美東 12:40 才跑，盤中價被當成收盤寫入；下一次執行整段重算時自動改正）。選股、資格、"
+    "緩衝、等權、記帳規則都不變。"
+)
 
 # ── TW-specific universe thresholds (design spec §五 — the "換掉的三樣東西"
 #    part of the spec, not a tuning of the frozen thresholds above) ──
@@ -366,7 +394,7 @@ PREREG = {
     "nav_accounting": {
         "inception": "Inception：首次執行日 = 首次 rebalance，NAV = 100.0；nav_bench 同日以 0050.TW 收盤 normalize 至 100。",
         "mark_to_market": "每次執行（週更）mark to market：NAV = cash + Σ units × 該檔最新收盤；0050.TW 同步。",
-        "rebalance_trigger": "Rebalance 觸發：本次執行的日曆月份 ≠ last_rebalance_month → 先 mark to market，再以當日收盤執行 rebalance。",
+        "rebalance_trigger": "Rebalance 觸發：2026-12 以前，本次執行的日曆月份 ≠ last_rebalance_month → 先 mark to market，再以當日收盤執行 rebalance。2027-01 起（2026-12-03 改）：每月第一個交易日換倉，遇台股休市順延到下一個交易日；排名、資格與流動性前 300 名用上個月最後一個交易日的收盤，先以舊持股 mark to market 到換倉日收盤，再以換倉日收盤成交。",
         "idempotency": "同日重跑冪等：nav_series 同日期覆蓋不重複 append；同日重跑 rebalance 則以確定性結果覆蓋當日那筆 rebalance_history。",
         "rebalance_history_fields": "rebalance_history 每筆記：date、sells、buys、期末 holdings（ticker/name/rank/score/units）、eligible 數、現金席位數。",
     },
@@ -974,7 +1002,7 @@ def process_line_update(line_key, elig, price_now, as_of, is_new_month, line_sta
     return nav_now, event
 
 
-def build():
+def build(upto=None):
     now = datetime.now(timezone.utc)
     as_of = now.strftime('%Y-%m-%d')
     print(f"=== Price-Momentum TW (P10-TW) Build: {as_of} ===")
@@ -1003,8 +1031,24 @@ def build():
     print(f"combined universe (TWSE ∪ TPEx) 4-digit codes: {len(tickers)}")
 
     px, bench = download_prices_with_retry(tickers)
+    # 2026-12-03: only settled closes (upto); in a first-trading-day rebalance month,
+    # also cap at the rebalance day and rank on the signal day (PI.firstday_plan).
+    plan, roll_forward = None, False
+    if upto:
+        px, bench = PI.cap_frame(px, upto), PI.cap_frame(bench, upto)
+        if bench.empty:
+            raise FailSafeAbort(f"no {BENCH_TICKER} close on or before {upto}")
+    px_date = PI.day(bench.index[-1])
+    plan = PI.firstday_plan(load_state(), PI.trading_days(px, BENCH_TICKER, bench), px_date)
+    if plan:
+        exec_date, signal_date = plan
+        if px_date > exec_date:
+            px, bench = PI.cap_frame(px, exec_date), PI.cap_frame(bench, exec_date)
+            px_date, roll_forward = exec_date, True
+        as_of = exec_date  # the rebalance is recorded on the day it trades
+        print(f"  · 每月第一個交易日換倉：{signal_date} 收盤排名，{exec_date} 收盤成交")
+    sig_px = PI.cap_frame(px, plan[1]) if plan else px  # ranks/eligibility on the signal day
     bench_close = float(bench.iloc[-1])
-    px_date = bench.index[-1].strftime('%Y-%m-%d')  # nav rows are dated by close, not by run (2026-10-30)
 
     price_now = {}
     price_sufficient = []
@@ -1017,6 +1061,8 @@ def build():
         p = _close_on_or_before(c, px_date)  # same close date as the benchmark (2026-10-30)
         if p is not None:
             price_now[t] = p
+        if plan:
+            c = sig_px[t]['Close'].dropna()
         if len(c) < MIN_CLOSES:
             continue
         n_price_sufficient_all += 1
@@ -1035,7 +1081,7 @@ def build():
     liq_rows = []
     for t in price_sufficient:  # already alphabetical (derived from sorted codes)
         try:
-            dv = (px[t]['Close'] * px[t]['Volume']).dropna()
+            dv = (sig_px[t]['Close'] * sig_px[t]['Volume']).dropna()
         except Exception:
             continue
         if dv.empty:
@@ -1048,7 +1094,7 @@ def build():
     rows_l12 = {}
     rows_l6 = {}
     for t in universe:
-        c = px[t]['Close'].dropna()
+        c = sig_px[t]['Close'].dropna()
         base, sig_l12, sig_l6 = compute_ticker(c)
         if sig_l12 is not None:
             row = dict(base)
@@ -1092,7 +1138,7 @@ def build():
     # candidates must have this close's own price, never an older one.
     pre_rows, raw = [], {}
     if state:
-        is_new_month = month_of(as_of) != state.get('last_rebalance_month')
+        is_new_month = bool(plan) or PI.old_rule_due(state, as_of)
         start = PI.window_start(state, LINE_KEYS)
         held = sorted({h['ticker'] for lk in LINE_KEYS for h in state['lines'][lk]['holdings']})
         cands = (sorted({t for lk in LINE_KEYS for t in elig[lk].head(2 * N_SEATS).index} - set(held))
@@ -1147,7 +1193,7 @@ def build():
         }
     else:
         # ── WEEKLY UPDATE (both lines, shared last_rebalance_month trigger) ──
-        is_new_month = month_of(as_of) != state.get('last_rebalance_month')
+        is_new_month = bool(plan) or PI.old_rule_due(state, as_of)
         changelog_events = []
         for lk in LINE_KEYS:
             nav, event = process_line_update(
@@ -1162,6 +1208,9 @@ def build():
             if lacking:
                 raise FailSafeAbort(f"rebalance needs {trade_date} closes; missing for buys {lacking}")
             state['last_rebalance_month'] = month_of(as_of)
+            if plan:
+                for lk in LINE_KEYS:
+                    state['lines'][lk]['rebalance_history'][-1]['signal_date'] = plan[1]
             for event in changelog_events:
                 state['changelog'].append({'date': as_of, 'event': event})
 
@@ -1199,6 +1248,9 @@ def build():
         print(f"    {lk}: cash={ls['cash']:.2f}  holdings={[h['ticker'] for h in ls['holdings']]}  "
               f"flags={ls['flags']}")
 
+    if plan:
+        coverage['rebalance'] = {'signal_date': plan[1], 'exec_date': plan[0]}
+        coverage['roll_forward'] = roll_forward
     if pre_rows:
         coverage['stale_provisional'] = PI.stale_provisional(state, [r['date'] for r in pre_rows], start)
         coverage['provisional'] = nav_entry.get('provisional')
@@ -1207,7 +1259,8 @@ def build():
 
 def _add_deploy_notes(state):
     log = state.setdefault('changelog', [])
-    for d, note in (('2026-10-30', DEPLOY_NOTE_20261030), ('2026-11-03', DEPLOY_NOTE_20261103)):
+    for d, note in (('2026-10-30', DEPLOY_NOTE_20261030), ('2026-11-03', DEPLOY_NOTE_20261103),
+                    ('2026-12-03', DEPLOY_NOTE_20261203)):
         if not any(e.get('event') == note for e in log):
             log.append({'date': d, 'event': note})
 
@@ -1242,7 +1295,11 @@ def build_mark_only(upto=None):
         raise FailSafeAbort(f"latest {BENCH_TICKER} close {px_date} is older than the last nav row {last_date}")
 
     start = PI.window_start(state, LINE_KEYS)
-    dates = PI.plan_dates(state, PI.trading_days(px, BENCH_TICKER, bench), start, px_date)
+    trading = PI.trading_days(px, BENCH_TICKER, bench)
+    plan = PI.firstday_plan(state, trading, px_date)
+    if plan:
+        raise PI.RebalanceDue(plan[0], px_date)  # main() runs the full build capped at that close
+    dates = PI.plan_dates(state, trading, start, px_date)
     split_events = apply_splits(state, px_date)
     closes = {t: _close_series(px, t) for t in held}
     closes = PI.ensure_exact(closes, held, [d for d, _ in dates], MARK_ONLY_PERIOD, False, 'P10-TW')
@@ -1301,6 +1358,12 @@ def _emit_gh_skip_warning(reason):
             pass
 
 
+def _write_track(state):
+    TRACK_JSON.parent.mkdir(parents=True, exist_ok=True)
+    TRACK_JSON.write_text(json.dumps(state, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f"  ✓ wrote {TRACK_JSON.relative_to(ROOT)}")
+
+
 def main():
     # Exit codes (2026-11-03; previously always 0, so a skipped build showed as
     # a green run): 0 ok · PI.EXIT_ABORT nothing written, the workflow retries
@@ -1309,21 +1372,41 @@ def main():
     args = sys.argv[1:]
     mark_only = '--mark-only' in args
     upto = args[args.index('--upto') + 1] if '--upto' in args else None
+    # 2026-12-03: never take an intraday bar as a close, whatever time the
+    # (often delayed) scheduled run actually starts.
+    cap = PI.settled_cap(MARKET_TZ, SETTLE_LOCAL)
+    if upto is None or upto > cap:
+        print(f"  · 收盤用到 {cap}（當地 {SETTLE_LOCAL} 以後才算當天收盤）")
+        upto = cap
+    wrote = False
     try:
-        result = build_mark_only(upto) if mark_only else build()
+        try:
+            result = build_mark_only(upto) if mark_only else build(upto)
+            roll = bool(result[1].get('roll_forward'))
+        except PI.RebalanceDue as rd:
+            # first trading day of the month: rank on the previous close, trade on this one
+            print(f"  · {rd} — 改跑完整建置，收盤用到 {rd.exec_date}")
+            result = build(rd.exec_date)
+            roll = rd.latest > rd.exec_date
+        if roll:
+            # the run came late: write the rebalance, then mark the days after it on the new holdings
+            _write_track(result[0])
+            wrote = True
+            print(f"  · 換倉日之後還有收盤，用新持股補到 {upto}")
+            result = build_mark_only(upto)
     except FailSafeAbort as e:
-        print(f"  ✗ fail-safe triggered: {e} — track.json left unchanged")
+        left = '換倉已寫入、之後的每日淨值沒補' if wrote else 'track.json left unchanged'
+        print(f"  ✗ fail-safe triggered: {e} — {left}")
         _emit_gh_skip_warning(f"fail-safe triggered: {e}")
         sys.exit(PI.EXIT_ABORT)
     except Exception as e:
-        print(f"  ✗ build failed ({type(e).__name__}: {e}) — track.json left unchanged")
+        left = '換倉已寫入、之後的每日淨值沒補' if wrote else 'track.json left unchanged'
+        print(f"  ✗ build failed ({type(e).__name__}: {e}) — {left}")
         _emit_gh_skip_warning(f"build failed ({type(e).__name__}: {e})")
         sys.exit(PI.EXIT_ABORT)
 
     state, coverage = result
-    TRACK_JSON.parent.mkdir(parents=True, exist_ok=True)
-    TRACK_JSON.write_text(json.dumps(state, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f"  ✓ wrote {TRACK_JSON.relative_to(ROOT)}")
+    _write_track(state)
     print(f"    coverage: {coverage}")
     for lk in LINE_KEYS:
         ls = state['lines'][lk]

@@ -1,8 +1,11 @@
 name: Daily Price-Momentum NAV (P10 US + TW)
 
 # 每個交易日收盤後只重算 P10 兩頁的淨值（--mark-only）：只抓持股和基準的收盤價，
-# 持股、單位數、現金、排名都不動，也不換股。換股仍由週六的完整建置負責：
+# 持股、單位數、現金、排名都不動。2026-12 以前換股由週六的完整建置負責：
 # 美股在 weekly-market-update.yml，台股在 weekly-price-momentum-tw.yml。
+# 2027-01 起每月第一個交易日換股：那天的每日排程會自己改跑完整建置（上月最後一個交易日收盤排名、
+# 當天收盤成交）；那天是週五（美股沒有每日排程）或排程沒跑到，就由之後第一個執行的排程補換。
+# 收盤只用到交易所當地定稿時刻以前的那一根（美股 16:30、台股 14:30），排程延到盤中也不會記到盤中價。
 # 美股只排週一～週四：週五收盤由週六完整建置記錄，避免兩邊同時推同一份 track.json。
 # 每次執行把上次換股以來的每一列整段重算，只用當天的收盤；缺價先標「暫估」，資料出來自動補正，
 # 所以排程延遲、跳過或 Yahoo 晚出資料都不會留洞（2026-11-03，scripts/p10_price_integrity.py）。
@@ -47,7 +50,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "yfinance>=0.2.40"
+        # requests、lxml：換倉日改跑完整建置時要抓成分股名單（美股維基百科表格、台股證交所／櫃買名冊）
+        run: pip install "yfinance>=0.2.40" requests lxml
 
       - name: Mark P10 NAV to the latest close
         id: p10
