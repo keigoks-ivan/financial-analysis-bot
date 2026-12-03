@@ -60,12 +60,18 @@ table.data tbody tr:hover td{background:#fbf8f1}
 .tag.heat{background:#fbf3df;color:var(--warn)}
 .tag.ineligible{background:#fffaf1;color:var(--warn,#a16207);border:1px solid var(--warn,#c8873b)}
 .tag.cash{background:var(--line-soft);color:var(--muted)}
+.tag.new{background:#eafaef;color:var(--pos);border:1px solid var(--pos)}
+/* 持股表：代號後的標記可換行、欄距收窄，兩欄並排時不用左右捲 */
+#sec-holdings table.data{min-width:560px}
+#sec-holdings table.data th,#sec-holdings table.data td{padding-left:.45rem;padding-right:.45rem}
+#sec-holdings table.data td:first-child{white-space:normal;line-height:1.75}
+#sec-holdings .nm,#sec-holdings .tag{white-space:nowrap}
 .tag.line{background:var(--line-soft);color:var(--accent)}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 
 /* dual-line layout */
-.dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-@media(max-width:860px){.dual-grid{grid-template-columns:1fr}}
+.dual-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+@media(max-width:860px){.dual-grid{grid-template-columns:minmax(0,1fr)}}
 .line-panel h4{font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--ink);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
 .line-panel .line-tag{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.05em;padding:.14rem .55rem;border-radius:5px;background:var(--line-soft);color:var(--accent)}
 
@@ -278,7 +284,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         <div class="tbl-wrap">
           <table class="data" id="holdings-tbl-L12">
             <thead>
-              <tr><th style="text-align:left">Ticker</th><th>排名</th><th>Score</th><th>進場日</th><th>進場價</th><th>最新價</th><th>進場以來</th><th>現重</th></tr>
+              <tr><th style="text-align:left">Ticker</th><th>排名</th><th>Score</th><th title="這一段連續持有的第一次買進日">首次進場</th><th title="本期換倉日收盤價；每次月度換倉重設">起算價</th><th>最新價</th><th title="從本期換倉日收盤算到最新收盤">本期以來</th><th>現重</th></tr>
             </thead>
             <tbody id="holdings-body-L12">
               <tr><td colspan="8" class="loading">持股資料載入中…</td></tr>
@@ -292,7 +298,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         <div class="tbl-wrap">
           <table class="data" id="holdings-tbl-L6">
             <thead>
-              <tr><th style="text-align:left">Ticker</th><th>排名</th><th>Score</th><th>進場日</th><th>進場價</th><th>最新價</th><th>進場以來</th><th>現重</th></tr>
+              <tr><th style="text-align:left">Ticker</th><th>排名</th><th>Score</th><th title="這一段連續持有的第一次買進日">首次進場</th><th title="本期換倉日收盤價；每次月度換倉重設">起算價</th><th>最新價</th><th title="從本期換倉日收盤算到最新收盤">本期以來</th><th>現重</th></tr>
             </thead>
             <tbody id="holdings-body-L6">
               <tr><td colspan="8" class="loading">持股資料載入中…</td></tr>
@@ -302,7 +308,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         <p class="foot-note" id="holdings-desc-L6"></p>
       </div>
     </div>
-    <p class="foot-note">最新價、進場以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
+    <p class="foot-note"><span class="tag new" style="margin-left:0">新進</span> 標示這次月度換倉才買進的股票，沒標的是上期留下來的。每次換倉所有持股重新等權，「起算價」重設為換倉日收盤，所以「本期以來」只算這一期的漲跌；留下來的股票從哪天開始持有，看「首次進場」。最新價、本期以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
   </div>
 </section>
 
@@ -611,6 +617,20 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
       var navLatest = last ? last['nav_'+lk] : null;
       var hb = $('holdings-body-'+lk);
       hb.innerHTML = '';
+      // 2026-12-03: 本期新進／首次進場。builder 每次換倉把所有持股的 entry_date
+      // 重設為換倉日，所以新舊要從 rebalance_history 判斷：本期事件＝日期等於
+      // 持股 entry_date 的那一筆換倉；成立那一期全部都是新買，不標。
+      var hist = line.rebalance_history || [];
+      var periodDate = holdings.length ? holdings[0].entry_date : null;
+      var periodEv = null;
+      for(var hi = hist.length - 1; hi >= 0; hi--){ if(hist[hi].date === periodDate){ periodEv = hist[hi]; break; } }
+      var newSet = {};
+      if(periodEv && periodEv.event !== 'inception') (periodEv.buys || []).forEach(function(t){ newSet[t] = 1; });
+      function firstEntry(t){
+        for(var i = hist.length - 1; i >= 0; i--){ if((hist[i].buys || []).indexOf(t) >= 0) return hist[i].date; }
+        return null;
+      }
+      var nNew = 0;
       holdings.slice().sort(function(a,b){ return (a.rank||999)-(b.rank||999); }).forEach(function(h){
         var ret = (h.last_price!=null && h.entry_price) ? (h.last_price/h.entry_price - 1)*100 : null;
         var weight = (navLatest && h.units!=null && h.last_price!=null) ? (h.units*h.last_price/navLatest*100) : null;
@@ -622,12 +642,16 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         var ineligibleTag = (h.eligible === false)
           ? '<span class="tag ineligible" title="已不符合資格（跌破 200DMA 或動能轉負）；排名／Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出）">⚠ 已不合格</span>'
           : '';
+        var isNew = !!newSet[h.ticker];
+        if(isNew) nNew++;
+        var newTag = isNew ? '<span class="tag new" title="'+esc(periodDate)+' 換倉新買進">新進</span>' : '';
+        var fe = firstEntry(h.ticker) || h.entry_date;
         var tr = document.createElement('tr');
         tr.innerHTML =
-          '<td>'+esc(h.ticker)+heatTag+ineligibleTag+'</td>'+
+          '<td><span class="nm">'+esc(h.ticker)+'</span>'+newTag+heatTag+ineligibleTag+'</td>'+
           '<td>#'+(h.rank!=null?h.rank:'—')+'</td>'+
           '<td>'+fmtNum(h.score,2)+'</td>'+
-          '<td style="text-align:left">'+esc(h.entry_date||'—')+'</td>'+
+          '<td style="text-align:left">'+esc(fe||'—')+'</td>'+
           '<td>'+fmtNum(h.entry_price,2)+'</td>'+
           '<td>'+fmtNum(h.last_price,2)+'</td>'+
           '<td class="'+pnClass(ret)+'">'+fmtPct(ret)+'</td>'+
@@ -642,7 +666,10 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         hb.appendChild(tr2);
       }
       var descEl = $('holdings-desc-'+lk);
-      if(descEl) descEl.textContent = LINE_LABEL[lk]+'　目前 '+holdings.length+' 席'+(cashSeats>0?'，'+cashSeats+' 席現金':'');
+      var periodTxt = '';
+      if(periodEv && periodEv.event !== 'inception') periodTxt = '。本期 '+periodDate+' 換倉：新進 '+nNew+' 檔、留任 '+(holdings.length-nNew)+' 檔';
+      else if(periodDate) periodTxt = '。本期從 '+periodDate+' 成立日起算';
+      if(descEl) descEl.textContent = LINE_LABEL[lk]+'　目前 '+holdings.length+' 席'+(cashSeats>0?'，'+cashSeats+' 席現金':'')+periodTxt;
     });
 
     // ── kill conditions (shared §8 text; applicability note is static HTML above) ──
