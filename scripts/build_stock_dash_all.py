@@ -58,6 +58,7 @@ BUILD_SCRIPT = SCRIPTS_DIR / "build_stock_dash.py"
 DD_SCREENER_LATEST = ROOT / "docs" / "dd-screener" / "latest.json"
 DD_SCREENER_TW_LATEST = ROOT / "docs" / "dd-screener" / "tw" / "latest.json"
 OUT_DIR = ROOT / "docs" / "stock-dash" / "data"
+RESEARCH_INDEX = ROOT / "docs" / "stock-dash" / "research" / "index.json"
 BUILD_REPORT_PATH = OUT_DIR / "_build_report.json"
 
 DEFAULT_WORKERS = 2          # bounded parallelism — kept deliberately low: workers=6 got the
@@ -125,6 +126,13 @@ def load_tickers():
             tickers |= {str(s["ticker"]).strip() for s in tw.get("stocks", []) if s.get("ticker")}
         except Exception as e:  # noqa: BLE001
             print(f"[build_stock_dash_all] FAILED to parse {DD_SCREENER_TW_LATEST}: {e}", file=sys.stderr)
+    # 2026-12-04（持有人拍板）：有精簡版研究（research/index.json）的股票也上儀表板，
+    # 即使不在 dd-screener 名單（例：OKTA、RIVN）；頁首照舊標「不在名單」。讀不到就略過。
+    if RESEARCH_INDEX.exists():
+        try:
+            tickers |= {str(t).strip() for t in json.loads(RESEARCH_INDEX.read_text(encoding="utf-8")) if str(t).strip()}
+        except Exception as e:  # noqa: BLE001
+            print(f"[build_stock_dash_all] FAILED to parse {RESEARCH_INDEX}: {e}", file=sys.stderr)
     return sorted(tickers), d.get("as_of")
 
 
