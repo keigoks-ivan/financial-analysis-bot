@@ -269,6 +269,10 @@ FAR_IDX_L6 = -127            # L6 (fast line) far anchor — 6-1 momentum (§11)
 TOP_BUY = 10                 # buy zone (documented; buys are drawn from the
                               # eligible ranking generally, see do_rebalance)
 TOP_HOLD = 40                # hold zone / sell buffer (§4)
+# 2026-12-04 持有人拍板：L6（快線）自 2026-12 換倉起，持有區改為全部合格名單（6-1 報酬 > 0 且收盤在
+# 200 日線上就續抱），不再限前 40 名；買進、等權重置、換倉時點不變。L12 與台股不變。理由是降低換手
+# （回放 2010–2026：每席每年賣出 4.07 → 1.48 次），不是績效。
+L6_HOLD_ALL_FROM = '2026-12'
 N_SEATS = 10
 MIN_CONSTITUENTS = 400       # fail-safe floor on raw Wikipedia scrape (§7)
 MIN_PRICE_COVERAGE = 400     # fail-safe floor on >=253-close ticker count (§7), shared by both lines
@@ -285,6 +289,14 @@ DEPLOY_NOTE_20261203 = (
     "同日加收盤定稿檢查：交易所當地時間還沒過定稿時刻，當天那根視為盤中價不用（12-02 美股每日排程"
     "被延到美東 12:40 才跑，盤中價被當成收盤寫入；下一次執行整段重算時自動改正）。選股、資格、"
     "緩衝、等權、記帳規則都不變。"
+)
+DEPLOY_NOTE_20261204 = (
+    "2026-12-04 快線（L6）續抱條件改變（持有人 12-04 拍板，理由是降低換手，不是績效）：2026-12 換倉起，"
+    "快線已持有的股票只要還在合格名單內（6-1 報酬大於 0、收盤在 200 日均線上）就續抱，不再限前 40 名。"
+    "買進、等權重置、換倉時點都不變。慢線（L12）不變。歷史回放（2010 年至 2026-10，扣成本）："
+    "原規則年化 21.2%、最大跌幅 −36.8%、每席每年賣出 4.07 次；新規則 20.9%、−34.0%、1.48 次。"
+    "2010–2017 年新規則報酬較低（15.4% 對 19.7%），兩者月報酬差在統計上分不開。不設退回條件，"
+    "關閉條件 ①②③ 照舊適用。"
 )
 
 # One-time changelog note for the 2026-09-07 fetch-resilience + failure-
@@ -418,6 +430,11 @@ PREREG = {
             "kill ③ 門檻兩線同為 300%——這是成本可行性判準不是公平性判準，若 6-1 天生活不過 300% "
             "換手，那本身就是結論（快動能在此席位數/緩衝帶下不可投資）。kill ②（vs shadow line C）"
             "亦逐線對帳。"
+        ),
+        "l6_hold_change": (
+            "2026-12-04 修改（持有人拍板，2026-12 換倉起生效）：L6 持有區改為全部合格名單——已持有的股票只要 "
+            "ret_6_1 > 0 且收盤在 200DMA 上就續抱，不再限 top 40；買進區、等權重置、換倉時點、記帳不變。L12 不變。"
+            "自此兩線差異為回看窗口加 L6 的持有區。理由是降低換手（kill ③），不是績效；不設退回條件，kill ①②③ 照舊。"
         ),
         "blend_clause": (
             "50/50 混合 NAV 是事後衍生物：隨時可從兩條 nav_series 直接計算，不另立第三條線、"
@@ -757,13 +774,14 @@ def mark_to_market(cash, holdings, price_now):
     return total, stale
 
 
-def do_rebalance(nav, holdings, elig, price_now, as_of):
-    """Sell anything not in this month's eligible top-40; backfill empty
+def do_rebalance(nav, holdings, elig, price_now, as_of, hold_all=False):
+    """Sell anything not in this month's eligible top-40 (hold_all=True: not
+    eligible at all — L6 from L6_HOLD_ALL_FROM, 2026-12-04); backfill empty
     seats with the highest-ranked unheld eligible names; reset the WHOLE
     resulting holding set to equal weight NAV/N_SEATS (PREREG §4). Shared
     code path for both lines — the caller passes in that line's own elig
     ranking."""
-    top40 = set(elig.head(TOP_HOLD).index)
+    top40 = set(elig.index) if hold_all else set(elig.head(TOP_HOLD).index)
     held_tickers = [h['ticker'] for h in holdings]
     survivors = [t for t in held_tickers if t in top40]
     sells = [t for t in held_tickers if t not in top40]
@@ -842,7 +860,8 @@ def process_line_update(line_key, elig, price_now, as_of, is_new_month, line_sta
             data_gaps_out.append({'date': as_of, 'line': line_key,
                                   'reason': 'stale price pre-rebalance', 'tickers': stale})
         new_holdings, new_cash, sells, buys, cash_seats = do_rebalance(
-            nav_pre, holdings, elig, price_now, as_of)
+            nav_pre, holdings, elig, price_now, as_of,
+            hold_all=(line_key == 'L6' and month_of(as_of) >= L6_HOLD_ALL_FROM))
         for h in new_holdings:
             h['eligible'] = True  # rebalance-fresh holdings are always eligible by construction (§1c, 2026-09-08)
         rebalance_entry = {
@@ -1103,7 +1122,7 @@ def build(upto=None):
 def _add_deploy_notes(state):
     log = state.setdefault('changelog', [])
     for d, note in (('2026-10-30', DEPLOY_NOTE_20261030), ('2026-11-03', DEPLOY_NOTE_20261103),
-                    ('2026-12-03', DEPLOY_NOTE_20261203)):
+                    ('2026-12-03', DEPLOY_NOTE_20261203), ('2026-12-04', DEPLOY_NOTE_20261204)):
         if not any(e.get('event') == note for e in log):
             log.append({'date': d, 'event': note})
 
