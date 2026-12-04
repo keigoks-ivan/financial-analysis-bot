@@ -588,6 +588,12 @@ def main() -> int:
     date_str = args.date or datetime.now().strftime("%Y%m%d")
 
     if args.scrape:
+        # 2026-12-04: first add P10 holdings / manual-list names missing from every Koyfin
+        # watchlist to dd_screener, so this scrape already carries them. Best effort: a
+        # failure here only warns and never blocks the scrape.
+        sync = subprocess.run(["python3", str(SCRIPTS_DIR / "koyfin_watchlist_sync.py")], cwd=str(ROOT))
+        if sync.returncode != 0:
+            print(f"WARN: koyfin_watchlist_sync.py exit {sync.returncode}; scraping anyway", file=sys.stderr)
         cmd = ["python3", str(SCRIPTS_DIR / "koyfin_scrape.py"), "--all"]
         proc = subprocess.run(cmd, cwd=str(ROOT))
         if proc.returncode != 0:
