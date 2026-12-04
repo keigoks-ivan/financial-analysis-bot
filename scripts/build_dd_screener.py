@@ -195,6 +195,34 @@ TW_SCREENER_LATEST = ROOT / "docs" / "screener" / "tw_latest.json"
 # _output_dir()/_snapshot_dir()-style mode switch needed).
 LARGECAP_XLSX_FAMILY = "DD_largecap_EPS_estimates_"
 
+# 2026-12-04：第四個母體來源＝手動名單（見 Step 1-2e）。
+MANUAL_UNIVERSE_PATH = ROOT / "knowledge" / "dd_screener_manual.json"
+
+
+def _manual_universe_entries(existing_tickers: set[str]) -> list[dict]:
+    """手動名單 → 非 DD 列（同 _smallcap_universe_entries 的列格式）。
+    檔案格式：{"tickers": [{"ticker": "OKTA", "added": "2026-12-04", "reason": "..."}]}。
+    已在母體（DD／品質池／大市值）的跳過；讀不到或格式錯回空清單。"""
+    if not MANUAL_UNIVERSE_PATH.exists():
+        return []
+    try:
+        rows = json.loads(MANUAL_UNIVERSE_PATH.read_text(encoding="utf-8")).get("tickers", [])
+        tickers = sorted({str(r["ticker"]).strip() for r in rows if str(r.get("ticker", "")).strip()})
+    except Exception as e:  # noqa: BLE001
+        print(f"  Step 1-2e manual universe: 讀取 {MANUAL_UNIVERSE_PATH} 失敗（{e}），跳過")
+        return []
+    return [
+        {
+            "ticker": t, "name": t, "sector": "",
+            **{f: None for f in _DD_ONLY_FIELDS},
+            "dd_status": "none",
+            "universe_source": "manual",
+            "qgm_seed": None,
+        }
+        for t in tickers
+        if grp_market_ok(t) and t not in existing_tickers
+    ]
+
 
 def _ma_uses_cache() -> bool:
     """data/weekly_cache is the US DD pool's weekly-bar store; two readers glob
@@ -4821,6 +4849,17 @@ def build(top_n: int | None, skip_ma: bool, dry_run: bool, workers: int,
             universe = universe + largecap_universe
             print(f"  Step 1-2d largecap universe (xlsx family={LARGECAP_XLSX_FAMILY}): "
                   f"+{len(largecap_universe)} tickers → total {len(universe)}")
+
+        # Step 1-2e (2026-12-04 持有人拍板，knowledge/rule_ledger.md 同日條): 第四個
+        # 母體來源＝手動名單 knowledge/dd_screener_manual.json，給沒有完整 DD、
+        # 也不在品質池與 Koyfin 大市值篩選裡、但持有人要追蹤的股票（第一檔 OKTA）。
+        # 列格式同 largecap（非 DD 列、只加不重複）。EPS 不在 Koyfin 表裡就照既有
+        # 路徑改用 yfinance。讀不到檔或格式錯就跳過，母體不變。
+        manual_universe = _manual_universe_entries({e["ticker"] for e in universe})
+        if manual_universe:
+            universe = universe + manual_universe
+            print(f"  Step 1-2e manual universe ({MANUAL_UNIVERSE_PATH.name}): "
+                  f"+{len(manual_universe)} tickers → total {len(universe)}")
 
         # Step 1-2b: P1 — 補機器抽取的 v12 舊 DD 裁決（失敗安全；overlay 缺檔則行為回到現狀）
         ov = apply_verdict_overlay(universe)

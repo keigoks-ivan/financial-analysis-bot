@@ -2476,11 +2476,13 @@ def main() -> int:
     # 補 _src 標籤（QGM 列由 load_qgm_rows() 標 "qgm"；一般 DD 池列靠 row_dict() 的
     # `or "dd-pool"` 預設——這批列兩者皆非，不補標籤會被誤標成 dd-pool，故在此就地
     # 補上，不改 row_dict() 本身）。
+    # 2026-12-04：手動名單（universe_source=="manual"，knowledge/dd_screener_manual.json）
+    # 比照 largecap-koyfin 放行，持有人拍板要進席位母體。
     for s in stocks:
-        if s.get("universe_source") == "largecap-koyfin":
-            s.setdefault("_src", "largecap-koyfin")
+        if s.get("universe_source") in ("largecap-koyfin", "manual"):
+            s.setdefault("_src", s["universe_source"])
     stocks = [s for s in stocks if s.get("dd_status") != "none"
-              or s.get("universe_source") == "largecap-koyfin"]
+              or s.get("universe_source") in ("largecap-koyfin", "manual")]
     # 2026-09-02 持有人拍板：v2 先只做美股（含 ADR），台股另建獨立系統——母體排除 .TW
     stocks = [s for s in stocks if market_ok(s["ticker"])]
     try:
