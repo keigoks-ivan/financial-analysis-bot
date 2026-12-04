@@ -2477,12 +2477,14 @@ def main() -> int:
     # `or "dd-pool"` 預設——這批列兩者皆非，不補標籤會被誤標成 dd-pool，故在此就地
     # 補上，不改 row_dict() 本身）。
     # 2026-12-04：手動名單（universe_source=="manual"，knowledge/dd_screener_manual.json）
-    # 比照 largecap-koyfin 放行，持有人拍板要進席位母體。
+    # 比照 largecap-koyfin 放行，持有人拍板要進席位母體；同日 P10 動能現任持股
+    # （"momentum-p10"）也放行，持有人知情改掉 P10 事前登記「不進任何清單」。
+    _direct_sources = ("largecap-koyfin", "manual", "momentum-p10")
     for s in stocks:
-        if s.get("universe_source") in ("largecap-koyfin", "manual"):
+        if s.get("universe_source") in _direct_sources:
             s.setdefault("_src", s["universe_source"])
     stocks = [s for s in stocks if s.get("dd_status") != "none"
-              or s.get("universe_source") in ("largecap-koyfin", "manual")]
+              or s.get("universe_source") in _direct_sources]
     # 2026-09-02 持有人拍板：v2 先只做美股（含 ADR），台股另建獨立系統——母體排除 .TW
     stocks = [s for s in stocks if market_ok(s["ticker"])]
     try:

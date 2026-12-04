@@ -224,6 +224,36 @@ def _manual_universe_entries(existing_tickers: set[str]) -> list[dict]:
     ]
 
 
+# 2026-12-04：第五個母體來源＝P10 價格動能兩條線（L12、L6）的現任持股（見 Step 1-2f）。
+P10_TRACK_PATH = ROOT / "docs" / "research" / "price-momentum" / "track.json"
+
+
+def _p10_universe_entries(existing_tickers: set[str]) -> list[dict]:
+    """P10 track.json 各線 holdings 的 ticker → 非 DD 列（universe_source="momentum-p10"）。
+    換倉後自動跟著變。已在母體的跳過；讀不到或格式錯回空清單。"""
+    if not P10_TRACK_PATH.exists():
+        return []
+    try:
+        lines = json.loads(P10_TRACK_PATH.read_text(encoding="utf-8")).get("lines", {})
+        tickers = sorted({str(h["ticker"]).strip()
+                          for ln in lines.values() for h in (ln.get("holdings") or [])
+                          if str(h.get("ticker", "")).strip()})
+    except Exception as e:  # noqa: BLE001
+        print(f"  Step 1-2f P10 universe: 讀取 {P10_TRACK_PATH} 失敗（{e}），跳過")
+        return []
+    return [
+        {
+            "ticker": t, "name": t, "sector": "",
+            **{f: None for f in _DD_ONLY_FIELDS},
+            "dd_status": "none",
+            "universe_source": "momentum-p10",
+            "qgm_seed": None,
+        }
+        for t in tickers
+        if grp_market_ok(t) and t not in existing_tickers
+    ]
+
+
 def _ma_uses_cache() -> bool:
     """data/weekly_cache is the US DD pool's weekly-bar store; two readers glob
     the whole directory (build_pipeline_page 回看鏡, build_dd_verdict_base_rates
@@ -4860,6 +4890,15 @@ def build(top_n: int | None, skip_ma: bool, dry_run: bool, workers: int,
             universe = universe + manual_universe
             print(f"  Step 1-2e manual universe ({MANUAL_UNIVERSE_PATH.name}): "
                   f"+{len(manual_universe)} tickers → total {len(universe)}")
+
+        # Step 1-2f (2026-12-04 持有人拍板，rule_ledger 同日條): 第五個來源＝P10 價格
+        # 動能兩條線的現任持股（docs/research/price-momentum/track.json），換倉後自動
+        # 進出。持有人知情改掉 P10 事前登記「不進任何清單」那一條。
+        p10_universe = _p10_universe_entries({e["ticker"] for e in universe})
+        if p10_universe:
+            universe = universe + p10_universe
+            print(f"  Step 1-2f P10 momentum holdings ({P10_TRACK_PATH.name}): "
+                  f"+{len(p10_universe)} tickers → total {len(universe)}")
 
         # Step 1-2b: P1 — 補機器抽取的 v12 舊 DD 裁決（失敗安全；overlay 缺檔則行為回到現狀）
         ov = apply_verdict_overlay(universe)
