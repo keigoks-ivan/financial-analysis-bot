@@ -61,6 +61,7 @@ table.data tbody tr:hover td{background:#fbf8f1}
 .tag.ineligible{background:#fffaf1;color:var(--warn,#a16207);border:1px solid var(--warn,#c8873b)}
 .tag.cash{background:var(--line-soft);color:var(--muted)}
 .tag.new{background:#eafaef;color:var(--pos);border:1px solid var(--pos)}
+.tag.hold{background:var(--line-soft);color:var(--muted);border:1px solid var(--line)}
 /* 持股表：代號後的標記可換行、欄距收窄，兩欄並排時不用左右捲 */
 #sec-holdings table.data{min-width:560px}
 #sec-holdings table.data th,#sec-holdings table.data td{padding-left:.45rem;padding-right:.45rem}
@@ -308,7 +309,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         <p class="foot-note" id="holdings-desc-L6"></p>
       </div>
     </div>
-    <p class="foot-note"><span class="tag new" style="margin-left:0">新進</span> 標示這次月度換倉才買進的股票，沒標的是上期留下來的。每次換倉所有持股重新等權，「起算價」重設為換倉日收盤，所以「本期以來」只算這一期的漲跌；留下來的股票從哪天開始持有，看「首次進場」。最新價、本期以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
+    <p class="foot-note"><span class="tag new" style="margin-left:0">新進</span> 標示這次月度換倉才買進的股票，沒標的是上期留下來的。<span class="tag hold">合格續抱</span> 只出現在快線：排名已在前 40 名外，但仍在合格名單內，照快線規則續抱。每次換倉所有持股重新等權，「起算價」重設為換倉日收盤，所以「本期以來」只算這一期的漲跌；留下來的股票從哪天開始持有，看「首次進場」。最新價、本期以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
   </div>
 </section>
 
@@ -631,7 +632,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         for(var i = hist.length - 1; i >= 0; i--){ if((hist[i].buys || []).indexOf(t) >= 0) return hist[i].date; }
         return null;
       }
-      var nNew = 0;
+      var nNew = 0, nHold = 0;
       holdings.slice().sort(function(a,b){ return (a.rank||999)-(b.rank||999); }).forEach(function(h){
         var ret = (h.last_price!=null && h.entry_price) ? (h.last_price/h.entry_price - 1)*100 : null;
         var weight = (navLatest && h.units!=null && h.last_price!=null) ? (h.units*h.last_price/navLatest*100) : null;
@@ -646,10 +647,14 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         var isNew = !!newSet[h.ticker];
         if(isNew) nNew++;
         var newTag = isNew ? '<span class="tag new" title="'+esc(periodDate)+' 換倉新買進">新進</span>' : '';
+        // 快線只要合格就續抱、不看名次：排名在前 40 名外的持股標出來，免得被當成資料錯
+        var isHold = (lk === 'L6' && h.eligible !== false && h.rank != null && h.rank > 40);
+        if(isHold) nHold++;
+        var holdTag = isHold ? '<span class="tag hold" title="排名在前 40 名外，但仍在合格名單內（6 個月動能為正、收盤在 200 日均線上），照快線規則續抱">合格續抱</span>' : '';
         var fe = firstEntry(h.ticker) || h.entry_date;
         var tr = document.createElement('tr');
         tr.innerHTML =
-          '<td><span class="nm">'+esc(h.ticker)+'</span>'+newTag+heatTag+ineligibleTag+'</td>'+
+          '<td><span class="nm">'+esc(h.ticker)+'</span>'+newTag+holdTag+heatTag+ineligibleTag+'</td>'+
           '<td>#'+(h.rank!=null?h.rank:'—')+'</td>'+
           '<td>'+fmtNum(h.score,2)+'</td>'+
           '<td style="text-align:left">'+esc(fe||'—')+'</td>'+
@@ -670,6 +675,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
       var periodTxt = '';
       if(periodEv && periodEv.event !== 'inception') periodTxt = '。本期 '+periodDate+' 換倉：新進 '+nNew+' 檔、留任 '+(holdings.length-nNew)+' 檔';
       else if(periodDate) periodTxt = '。本期從 '+periodDate+' 成立日起算';
+      if(nHold > 0) periodTxt += '；其中 '+nHold+' 檔排名在前 40 名外，仍合格而續抱';
       if(descEl) descEl.textContent = LINE_LABEL[lk]+'　目前 '+holdings.length+' 席'+(cashSeats>0?'，'+cashSeats+' 席現金':'')+periodTxt;
     });
 
