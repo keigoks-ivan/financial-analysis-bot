@@ -200,6 +200,30 @@ def yf_oi(df, col):
     return None, False
 
 
+ASREP_JUMP = 0.03  # As Reported 比 Yahoo 數字高出營收 3% 以上：多半含處分利益或權益法收益（例：ENR.DE FY2024、TME 2025）
+
+
+def asrep_jumps(df, ncols=4):
+    """近 ncols 個年度裡 As Reported 比 Yahoo Operating Income 高出營收 3% 以上的欄位，回傳 [(年度欄日期字串, 差額)]。數字不改，只給缺口提醒用。"""
+    out = []
+    for c in list(getattr(df, "columns", []))[:ncols]:
+        try:
+            a, o, r = (float(df.loc[k, c]) for k in (OI_ASREP, OI_YAHOO, "Total Revenue"))
+        except Exception:
+            continue
+        if a == a and o == o and r == r and r > 0 and (a - o) > ASREP_JUMP * r:
+            out.append((str(c.date()), a - o))
+    return out
+
+
+def asrep_gap(t, df, ncols=4):
+    j = asrep_jumps(df, ncols)
+    if not j:
+        return None
+    return "{0} 營業利益財報原始值比 Yahoo 剔除特殊項目的數字高出營收 3% 以上（{1}）：原始值含處分或權益法利益，引用前查年報".format(
+        t, "、".join("{0} 年度高 {1:,.0f} 百萬".format(d, v / 1e6) for d, v in j))
+
+
 def _adj_note(rows):
     ys = sorted(y for y, r in (rows or {}).items() if r.get("oi_adj"))
     return "；{0} 年營業利益為{1}（財報原始值缺）".format("、".join(str(y) for y in ys), OI_ADJ_TAG) if ys else ""

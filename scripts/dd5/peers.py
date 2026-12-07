@@ -73,7 +73,7 @@ def company(t):
     fin = is_financial(info)
     if fin:
         _pb(val, info, bs)
-    return {"years": out, "val": val, "fin": fin}
+    return {"years": out, "val": val, "fin": fin, "asrep_gap": ml_.asrep_gap(t, inc, 3)}
 
 
 def is_financial(info):
@@ -300,6 +300,7 @@ def build(ticker, peers, extra_gaps=None):
             data[t] = company(t)
         except Exception as e:
             gaps.append("同業 {0} 抓不到（{1}），略過".format(t, str(e)[:60]))
+    gaps += [g for g in (d.pop("asrep_gap", None) for d in data.values()) if g]  # 原始值含處分或權益法利益的同業年度（數字不改）
     fin_mode = bool(data.get(ticker.upper(), {}).get("fin"))  # 本檔是銀行／保險／券商才換欄位；非金融股輸出不變
     eff_any = any(y["eff"] is not None for d in data.values() for y in d["years"])
     if fin_mode:

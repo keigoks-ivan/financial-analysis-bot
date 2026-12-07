@@ -185,6 +185,9 @@ def fin_tables(pk, yt):
         return hdr, rows
 
     hdr, rows = block(inc, cf, bs, 4)
+    g = ml_.asrep_gap(pk.t, inc, 4)
+    if g:
+        pk.gap(g)
     pk.add("fin_annual", "年度損益、現金流、資產負債（近 4 個會計年度，yfinance）", md_table(hdr, rows) + "\n" + oi_note,
            "yfinance", asof=str(inc.columns[0].date()))
     if qinc is not None and len(qinc.columns):
