@@ -874,7 +874,15 @@ def edgar(pk):
 def transcript(pk):
     c = pk.t if (DRIVE / pk.t).is_dir() else ym.dash(pk.t)  # 有 Yahoo 代號資料夾的優先（SU 資料夾是 Suncor，施耐德在 SU.PA）
     d = DRIVE / c
-    fs = sorted(glob.glob(str(d / "{0}_Q*_Earnings_Call_*.md".format(c))), key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
+    fs = glob.glob(str(d / "{0}_Q*_Earnings_Call_*.md".format(c)))
+    # 半年報的歐股（LVMH、RMS、SU.PA）沒有季別：全年「LVMH_2025_Earnings_Call_20260127.md」、半年「LVMH_2026_20260727.md」；
+    # 檔頭標「| Earnings Calls |」才算法說，依檔名日期跟季別格式一起排
+    for f in glob.glob(str(d / "{0}_20[0-9][0-9]_*.md".format(c))):
+        if re.fullmatch(re.escape(c) + r"_\d{4}(_Earnings_Call)?_\d{8}\.md", Path(f).name):
+            with open(f, encoding="utf-8") as fh:
+                if "| Earnings Calls |" in fh.read(600):
+                    fs.append(f)
+    fs = sorted(fs, key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
     fs = [f for f in fs if re.search(r"(\d{8})\.md$", f).group(1) <= pk.date]
     # 財報與投資人日合開的公司（例如 CLS 2026-10-27）只有投資人日逐字稿；比最新一季法說還新才採用
     iv = [f for f in glob.glob(str(d / "{0}_Analyst_Investor_Day_*.md".format(c)))
