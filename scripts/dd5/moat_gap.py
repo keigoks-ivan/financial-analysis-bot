@@ -9,6 +9,7 @@
 規則（2026-11-26 持有人選「程式算差距＋模型挑上限」，規格見記憶 project-dd5-moat-grading-1126）：
   - 主指標：一般公司用投入資本報酬率；金融業用股東權益報酬率；
     本檔任一年投入資本報酬率超過 60%（資本基數太小、資產輕）或拿不到時，改用營業利益率。
+    有專屬金融子公司的（moat_long.CAPTIVE：GM、F、DE、CAT、HOG、PCAR）也改用營業利益率，這幾家也不進別家的投入資本報酬率同業中位數（2026-12-07）。
   - 差距＝本檔減同業中位數（百分點），同一年序對齊（最新、前一年、前兩年；各家會計年度結束月不同，不再對日期）。
     某一年有值的同業不到 2 家，那一年不算。
   - 初判寬度：三年都有值、平均 ≥10 且每年為正 → 寬；平均 3～10 → 窄；不到 3 → 無（份額第一且報酬為正時模型可改窄）；
@@ -26,6 +27,8 @@ import statistics
 import sys
 from pathlib import Path
 
+import moat_long as ml_
+
 METRIC_NAME = {"roic": "投入資本報酬率", "roe": "股東權益報酬率", "om": "營業利益率"}
 
 
@@ -36,9 +39,11 @@ def _val(years, i, key):
     return float(v) if isinstance(v, (int, float)) else None
 
 
-def pick_metric(me, others):
+def pick_metric(me, others, ticker=None):
     if me.get("fin"):
         return "roe", "金融業用股東權益報酬率"
+    if ml_.is_captive(ticker):  # 2026-12-07 持有人拍板：有專屬金融子公司的不套投入資本報酬率門檻
+        return "om", "有專屬金融子公司（合併負債含融資），投入資本報酬率門檻不適用，改用營業利益率"
     ys = me.get("years") or []
     rs = [r for r in (_val(ys, i, "roic") for i in range(3)) if r is not None]
     if not rs:
@@ -60,7 +65,9 @@ def compute(ticker, peers_json):
     if not me or not me.get("years"):
         return None
     others = {k: v for k, v in data.items() if k != ticker and v.get("years")}
-    metric, why = pick_metric(me, others)
+    metric, why = pick_metric(me, others, ticker)
+    if metric == "roic":  # 有專屬金融子公司的同業（合併負債含融資、報酬率偏低）不進投入資本報酬率的同業中位數
+        others = {k: v for k, v in others.items() if not ml_.is_captive(k)}
     rows = []
     for i in range(3):
         mine = _val(me["years"], i, metric)

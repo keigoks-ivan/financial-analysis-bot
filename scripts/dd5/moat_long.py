@@ -122,6 +122,7 @@ def us_annual(t):
     eqs = [inst(n) for n in ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")]
     dnames = ("LongTermDebt", "LongTermDebtNoncurrent", "DebtCurrent", "LongTermDebtCurrent", "ShortTermBorrowings", "CommercialPaper")
     debts = {n: inst(n) for n in dnames}
+    alts = {n: inst(n) for n in ALT_TOT + ALT_NC + ALT_CUR + ALT_CONV_NC + ALT_CONV_CUR}
     cash = inst("CashAndCashEquivalentsAtCarryingValue")
     cash2 = inst("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")  # 沒標上一個科目的公司（例如 GEV）用含受限現金的合計
     rows = {}
@@ -139,11 +140,142 @@ def us_annual(t):
             + max(d.get("DebtCurrent", 0) - d.get("LongTermDebtCurrent", 0), 0) + d.get("ShortTermBorrowings", 0) + d.get("CommercialPaper", 0)
         e = next((v for v in (at(x, end) for x in eqs) if v is not None), None)
         cs = at(cash, end)
-        ic = e + dsum - (cs if cs is not None else (at(cash2, end) or 0)) if e is not None else None
+        dsum, dsrc = _sec_debt(d, {n: at(alts[n], end) for n in alts}, dsum)
         rows[y] = {"rev": rev[y], "gm": g / rev[y] * 100 if g is not None else None, "om": o / rev[y] * 100 if o is not None else None,
-                   "roic": (o * (1 - TAX) / ic * 100) if (o is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi_proxy": proxy, "oi": o, "ic": ic, "end": end, **_roe(ni.get(y), e)}
+                   "oi_proxy": proxy, "oi": o, "end": end, "_cash": cs if cs is not None else (at(cash2, end) or 0),
+                   "debt": dsum, "debt_src": dsrc, **_roe(ni.get(y), e)}
+    # 一個負債科目都沒標的年度（GM 只標公司自訂科目、SEC companyfacts 不收）：不再當 0（2026-12-07 修）
+    # yfinance 同年「Total Debt－Capital Lease Obligations」有值就用它（0 也算，真的沒借錢）；yfinance 沒有那一年時，
+    # 年報利息費用超過營收 0.1%（有借錢的跡象）標「有息負債缺」、投入資本與報酬率不算，沒有利息費用的照舊當 0（META、MNST 早年沒借錢）
+    for y, r in rows.items():
+        if r["debt_src"] is not None:
+            continue
+        v = yf_debt_at(t, r["end"])
+        if v is not None:
+            r["debt"], r["debt_src"] = v, ("yf" if v > 0 else "std")
+        elif (intx.get(y) or 0) > 0.001 * r["rev"]:
+            r["debt"], r["debt_src"] = None, "missing"
+        else:
+            r["debt_src"] = "std"
+    for r in rows.values():
+        e, cs, dbt, o = r["eq"], r.pop("_cash"), r["debt"], r["oi"]
+        ic = e + dbt - cs if (e is not None and dbt is not None) else None
+        r.update({"roic": (o * (1 - TAX) / ic * 100) if (o is not None and ic and ic > 0) else None,
+                  "ic_neg": bool(ic is not None and ic <= 0), "ic": ic})
     return _roe_fill(rows) or None
+
+
+# 有息負債科目（2026-12-07 修）：六個標準科目之外，很多公司只標合計類科目（ATI、EHC、CSX 用「長期負債及融資租賃」，
+# ORCL 用 LongTermNotesPayable，DXCM、SNOW 只標可轉債，LYV 用長短期合計）。取標準科目加總與合計科目較大者；
+# 名稱有 CapitalLease 的科目含融資租賃（金額通常小），用到時在輸出註明
+ALT_TOT = ("DebtLongtermAndShorttermCombinedAmount", "DebtAndCapitalLeaseObligations",
+           "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities")
+ALT_NC = ("LongTermDebtAndCapitalLeaseObligations", "LongTermNotesPayable")
+ALT_CUR = ("LongTermDebtAndCapitalLeaseObligationsCurrent", "NotesPayableCurrent")
+ALT_CONV_NC = ("ConvertibleDebtNoncurrent", "ConvertibleLongTermNotesPayable", "OtherLongTermDebtNoncurrent")
+ALT_CONV_CUR = ("ConvertibleDebtCurrent", "ConvertibleNotesPayableCurrent")
+
+
+def _sec_debt(d, a, std):
+    """d：六個標準科目（只留有值的），a：合計類科目在同一結帳日的值，std：標準科目加總。
+    回傳 (有息負債, 來源)：來源 "std"＝標準科目、"alt"＝合計科目、"lease"＝合計科目含融資租賃、None＝一個負債科目都沒標。"""
+    a = {k: v for k, v in a.items() if v is not None}
+    lease = lambda n: "CapitalLease" in n  # noqa: E731
+    cands = [(a[n], lease(n)) for n in ALT_TOT if n in a]
+    cur = max([(d.get("DebtCurrent", 0), False), (d.get("LongTermDebtCurrent", 0) + d.get("ShortTermBorrowings", 0) + d.get("CommercialPaper", 0), False),
+               (sum(a.get(n, 0) for n in ALT_CONV_CUR), False)] + [(a[n], lease(n)) for n in ALT_CUR if n in a], key=lambda x: x[0])
+    ncs = [(a[n], lease(n)) for n in ALT_NC if n in a]
+    if any(n in a for n in ALT_CONV_NC):
+        ncs.append((sum(a.get(n, 0) for n in ALT_CONV_NC), False))
+    if ncs:
+        nc = max(ncs + [(d.get("LongTermDebtNoncurrent", 0), False)], key=lambda x: x[0])
+        cands.append((nc[0] + cur[0], nc[1] or cur[1]))
+    elif any(n in a for n in ALT_CUR + ALT_CONV_CUR):
+        cands.append((d.get("LongTermDebtNoncurrent", 0) + cur[0], cur[1]))
+    best = max(cands, key=lambda x: x[0]) if cands else None
+    if best and best[0] > std:
+        return best[0], "lease" if best[1] else "alt"
+    if d or cands:
+        return std, "std"
+    return 0.0, None
+
+
+_yfd = {}
+
+
+def yf_debt(t):
+    """yfinance 年度資產負債表的有息負債（Total Debt－Capital Lease Obligations），{結帳日: 值}。
+    Yahoo 沒借錢的年度 Total Debt 留空（MNST 2022、2023、2025）：同一欄有股東權益或總資產時當 0；整欄都空的不放。"""
+    if t not in _yfd:
+        out = {}
+        try:
+            import yfinance as yf
+            b = yf.Ticker(t).balance_sheet
+            for c in getattr(b, "columns", []):
+                td = _bval(b, "Total Debt", c)
+                if td is None:
+                    if _bval(b, "Stockholders Equity", c) is None and _bval(b, "Total Assets", c) is None:
+                        continue
+                    td = 0.0
+                try:
+                    cl = float(b.loc["Capital Lease Obligations", c])
+                except Exception:
+                    cl = 0.0
+                out[str(c.date())] = max(td - (cl if cl == cl else 0.0), 0.0)
+        except Exception:
+            pass
+        _yfd[t] = out
+    return _yfd[t]
+
+
+def _bval(b, name, c):
+    try:
+        v = float(b.loc[name, c])
+        return None if v != v else v
+    except Exception:
+        return None
+
+
+def yf_debt_at(t, end):
+    """yfinance 同一結帳日（容許差 10 天）的有息負債；沒有那一年回傳 None。"""
+    import datetime as _dt
+    if not end:
+        return None
+    e = _dt.date.fromisoformat(str(end)[:10])
+    for k, v in yf_debt(t).items():
+        if abs((_dt.date.fromisoformat(k) - e).days) <= 10:
+            return v
+    return None
+
+
+# 有專屬金融子公司的公司（2026-12-07 持有人拍板）：投入資本用合併負債（含金融子公司融資），輸出加註；
+# 投入資本報酬率門檻一律不套（small_base、cyclical_hint 的報酬率條件、[p:moat_gap] 改用營業利益率、判準卡報酬率檢查記「不適用」）。
+# 名單在這裡增減（代號去掉交易所後綴比對）
+CAPTIVE = ("GM", "F", "DE", "CAT", "HOG", "PCAR")
+CAPTIVE_NOTE = "合併負債含金融子公司融資，報酬率偏低"
+CAPTIVE_NA = "不適用（含金融子公司融資）"
+
+
+def is_captive(t):
+    return bool(t) and t.split(".")[0].upper() in CAPTIVE
+
+
+def debt_note(rows, t=None):
+    """投入資本裡有息負債的來源註（給 moat_long.md 與 [p:roic]）：合計科目含融資租賃、改用 yfinance、有息負債缺、金融子公司。年份標財年。"""
+    def ys(k):
+        return "、".join(str(fy_end(r["end"])[0] if r.get("end") else y) for y, r in sorted((rows or {}).items()) if r.get("debt_src") == k)
+    out = []
+    if ys("lease"):
+        out.append("{0} 年有息負債用年報合計科目，含融資租賃（金額通常小）".format(ys("lease")))
+    if ys("yf"):
+        out.append("{0} 年年報沒有可用的負債科目，有息負債改用 yfinance 總債務減租賃".format(ys("yf")))
+    if ys("yf_tw"):
+        out.append("{0} 年 FinMind 借款科目比 yfinance 總債務減租賃少一成以上（FinMind 沒有一年內到期長期借款），有息負債改用 yfinance".format(ys("yf_tw")))
+    if ys("missing"):
+        out.append("{0} 年有息負債缺（年報沒標負債科目、yfinance 也沒有那一年），投入資本報酬率不算".format(ys("missing")))
+    if is_captive(t):
+        out.append(CAPTIVE_NOTE)
+    return "；".join(out)
 
 
 def tw_annual(t):
@@ -177,14 +309,18 @@ def tw_annual(t):
             continue
         gp = float(s.loc["GrossProfit", "v"]) if "GrossProfit" in s.index else None
         oi = float(s.loc["OperatingIncome", "v"]) if "OperatingIncome" in s.index else None
-        ic = None
+        ic, dsrc = None, None
         if b is not None and y in b.index:
             r = b.loc[y].fillna(0)
-            ic = float(r.get("Equity", 0) + r.get("ShorttermBorrowings", 0) + r.get("LongtermBorrowings", 0) + r.get("BondsPayable", 0)
-                       - r.get("CashAndCashEquivalents", 0))
+            dbt, dsrc = float(r.get("ShorttermBorrowings", 0) + r.get("LongtermBorrowings", 0) + r.get("BondsPayable", 0)), "std"
+            # FinMind 沒有「一年內到期長期借款」科目（2026-12-07 修）：yfinance 同年總債務減租賃比 FinMind 加總多一成以上就改用（國巨 2025 少算約 776 億）
+            yv = yf_debt_at(t, "{0}-12-31".format(int(y)))
+            if yv is not None and yv > dbt * 1.1 and yv > 0:
+                dbt, dsrc = yv, "yf_tw"
+            ic = float(r.get("Equity", 0) + dbt - r.get("CashAndCashEquivalents", 0))
         rows[int(y)] = {"rev": rv, "gm": gp / rv * 100 if gp is not None else None, "om": oi / rv * 100 if oi is not None else None,
                         "roic": oi * (1 - TAX) / ic * 100 if (oi is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                        "oi": oi, "ic": ic, "end": "{0}-12-31".format(int(y))}
+                        "oi": oi, "ic": ic, "debt_src": dsrc, "end": "{0}-12-31".format(int(y))}
     return rows or None
 
 
@@ -309,16 +445,24 @@ def yf_annual(t):
         y = c.year if c.month >= 6 else c.year - 1
         # 投入資本跟 SEC 版同口徑：權益＋有息負債（不含租賃）－現金
         e = bv("Stockholders Equity", c) if b is not None else None
-        ic = None
+        ic, dsrc = None, None
         if e is not None:
-            ic = e + (bv("Long Term Debt", c) or 0) + (bv("Current Debt", c) or 0) - (bv("Cash And Cash Equivalents", c) or 0)
+            ltd, cd = bv("Long Term Debt", c), bv("Current Debt", c)
+            if ltd is None and cd is None:  # 兩欄都缺（2026-12-07 修）：改用 Total Debt 減租賃（VACN.SW 原本少算）；
+                # Total Debt 也空白時，這一欄有股東權益，是 Yahoo 對沒借錢年度的寫法（MNST），當 0
+                td = bv("Total Debt", c)
+                dbt, dsrc = (max(td - (bv("Capital Lease Obligations", c) or 0), 0.0), "std") if td is not None else (0.0, "std")
+            else:
+                dbt, dsrc = (ltd or 0) + (cd or 0), "std"
+            if dbt is not None:
+                ic = e + dbt - (bv("Cash And Cash Equivalents", c) or 0)
         try:
             ni = float(i.loc["Net Income", c])
         except Exception:
             ni = None
         rows[y] = {"rev": rv, "gm": gp / rv * 100 if gp == gp else None, "om": oi / rv * 100 if oi == oi else None,
                    "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "end": str(c.date()), **_roe(ni if ni == ni else None, e)}
+                   "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "debt_src": dsrc, "end": str(c.date()), **_roe(ni if ni == ni else None, e)}
     return _roe_fill(rows) or None
 
 
@@ -502,15 +646,22 @@ def compute(t, peers):
     ro = [(y, me[y].get(key)) for y in yrs if me[y].get(key) is not None]
     last10 = [v for y, v in ro if y >= 2016]
     hint = False
-    if last10 and not fin:  # 報酬率波動條件是投入資本報酬率專用，金融業不套用
+    cap = is_captive(t) and not fin
+    if last10 and not fin and not cap:  # 報酬率波動條件是投入資本報酬率專用，金融業、有金融子公司的不套用
         hint = (max(last10) - min(last10) > 25) or (min(last10) < 0 and max(last10) > 15)
     hint = hint or sum(1 for d in down if d["self_fell"]) >= 3
     r1 = {"by_year": [[y, _r(v)] for y, v in ro], "avg_2016_2025": _r(sum(last10) / len(last10)) if last10 else None,
           "min_2016_2025": _r(min(last10)) if last10 else None, "n_years": len(last10),
-          "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")] if not fin else [], "small_base": bool(last10 and min(last10) > 60) and not fin,
+          "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")] if not fin else [], "small_base": bool(last10 and min(last10) > 60) and not fin and not cap,
           "metric": key, **({"roe_end_years": roe_end_years({y: me[y] for y in yrs})} if fin else {}),
           "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率" if not fin else
           "金融業（銀行、券商、保險、健康保險）：" + ROE_NOTE + "。投入資本報酬率專用的門檻（small_base：最低超過 60% 改看營益率；cyclical_hint 的報酬率波動條件）不套用"}
+    if cap:
+        r1["captive"], r1["returns_check"] = True, CAPTIVE_NA
+        r1["note"] += "。" + CAPTIVE_NOTE + "；投入資本報酬率專用的門檻（small_base、cyclical_hint 的報酬率波動條件）不套用，判準卡的報酬率檢查記「" + CAPTIVE_NA + "」"
+    dn = "" if fin else debt_note({y: me[y] for y in yrs}, t)
+    if dn:
+        r1["debt_note"] = dn  # 有息負債來源註（合計科目含融資租賃、改用 yfinance、有息負債缺、金融子公司），已標財年
     # 虧損後轉盈的公司：最後一個營業虧損年之後的年度另算（判準卡「轉盈年份」條用，11-30 持有人選）
     # 2026-12-07 持有人拍板：中途小賺也算（HOOD 2020 小賺、2021～2023 虧、2024 起賺）——最近一段虧損連續兩年以上、
     # 而且這段之前（2016 起）的獲利年數不多於這段虧損年數，就從之後第一個獲利年起算。
@@ -582,6 +733,10 @@ def to_md(r):
     elif sp:
         L.append(("- 最近一年" + ("淨利" if pn == "淨利" else "營業利益") + "仍為負（最後" + pn + "虧損年 {0}）").format(sp["last_loss_year"]))
     L.append("- 逐年" + nm + "：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
+    if r1.get("debt_note"):
+        L.append("- 投入資本的有息負債：" + r1["debt_note"])
+    if r1.get("captive"):
+        L.append("- 本檔有專屬金融子公司，投入資本報酬率門檻不套用：報酬率檢查記「" + CAPTIVE_NA + "」，不記紅燈")
     if capped(r)["R1_roic"].get("cap_note"):
         L.append("- " + ROIC_CAP_NOTE)
     L.append("- 直接對手：" + "、".join(r["rivals"]) + "；下行年比較的同業：" + "、".join(r["peer_group_for_downturn"]))

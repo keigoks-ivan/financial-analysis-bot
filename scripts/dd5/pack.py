@@ -316,6 +316,7 @@ def roic_section(pk, yt):
             "這是全篇唯一一套投入資本報酬率：逐年數字與護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同，不要另找別的口徑。"
             "營業利益若含一次性費用（例如收購研發、減損、訴訟和解），當年的報酬率會被壓低，引用時要講。"
             + ("{0} 年報沒標營業利益，用稅前淨利加回利息費用近似。".format("、".join(proxy)) if proxy else "")
+            + ("投入資本的有息負債：" + ml_.debt_note(src_rows, pk.t) + "。" if ml_.debt_note(src_rows, pk.t) else "")
             + (ml_.fy_note(src_rows) + "，跟 [p:moat_long] 同一套標法。" if ml_.fy_note(src_rows) else "")]
     inc_ = None
     a, b = ok[0], ok[-1]
