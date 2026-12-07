@@ -887,6 +887,32 @@ def edgar(pk):
 
 
 # ---------------------------------------------------------------- 逐字稿
+_MO = re.compile(r"margin|profit|operating (income|result)|EBIT|recurring operating|outlook|guidance|second half|full[- ]year|expect|target", re.I)
+
+
+def mgmt_margin_outlook(txt):
+    """逐字稿只留檔頭與管理層（Executives）談利潤率、獲利、展望的段落。
+    講者行兩種格式：「**名字** (Executives):」（Koyfin md）與「名字 (Executives)」（PDF 轉檔，內文硬換行，先接回段落）。"""
+    head, *blocks = re.split(r"(?m)^(?=(?:\*\*)?[^\n()*]{1,80}(?:\*\*)? \([A-Za-z ]+\):?[ \t]*$)", txt)
+    out = [head.strip()[:600]]
+    for b in blocks:
+        first, _, body = b.partition("\n")
+        if "(Executives)" not in first:
+            continue
+        paras, cur = [], []
+        for ln in body.split("\n"):
+            if ln.strip():
+                cur.append(ln.strip())
+            if cur and (not ln.strip() or re.search(r"[.?!:\"”)]$", ln.strip())):
+                paras.append(" ".join(cur))
+                cur = []
+        paras += [" ".join(cur)] if cur else []
+        keep = [x for x in paras if _MO.search(x)]
+        if keep:
+            out.append(first.strip() + "\n" + "\n".join(keep))
+    return "\n\n".join(out)
+
+
 def transcript(pk):
     c = pk.t if (DRIVE / pk.t).is_dir() else ym.dash(pk.t)  # 有 Yahoo 代號資料夾的優先（SU 資料夾是 Suncor，施耐德在 SU.PA）
     d = DRIVE / c
@@ -930,6 +956,17 @@ def transcript(pk):
            "Koyfin 逐字稿（磁碟）", asof=cd)
     if rev:
         pk.gap("最新一場（{0}）是營收更新電話會，只有營收、沒有完整損益；利潤率與獲利以最近一次半年報或全年法說和財報為準".format(cd))
+        # 同時放最近一場有完整損益的法說（例如 7 月半年報）；兩場合計不超過 CAPS["call"]，超過就縮較舊那場，營收會不截
+        full = [g for g in fs[:-1] if g not in sales]
+        if full:
+            g = full[-1]
+            old, room = Path(g).read_text(encoding="utf-8"), CAPS["call"] - min(len(txt), CAPS["call"]) - 120  # 120：截斷註的長度
+            note = ""
+            if len(old) > room:
+                old, note = mgmt_margin_outlook(old), "；只留管理層談利潤率、展望的段落"
+            gd = re.search(r"(\d{8})\.md$", g).group(1)
+            pk.add("call_prev", "最近一場有完整損益的法說逐字稿（{0}{1}）".format(Path(g).name, note), clip(old, max(room, 0), "較舊法說"),
+                   "Koyfin 逐字稿（磁碟）", asof=gd)
     pr = pk.extra.get("pr_date", "")
     if pr and pr.replace("-", "") > cd:
         pk.gap("最新逐字稿（{0}）比最新財報新聞稿（{1}）舊".format(cd, pr))
@@ -957,7 +994,7 @@ def main():
             traceback.print_exc()
             pk.gap("步驟 {0} 失敗：{1}".format(name, str(e)[:120]))
     order = ["prior", "news", "price", "fx", "consensus", "capital", "val_hist", "fin_annual", "roic", "fin_quarter", "routine_fin", "routine_holders",
-             "pr", "guidance_history", "call", "q_mda", "biz", "risk", "mda"]
+             "pr", "guidance_history", "call", "call_prev", "q_mda", "biz", "risk", "mda"]
     pk.sections.sort(key=lambda s: order.index(s[0]) if s[0] in order else 99)
     md = pk.md()
     limit, shrunk = 170 * 1000, []
