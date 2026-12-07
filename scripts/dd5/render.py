@@ -363,7 +363,9 @@ def roic_block(rc):
     if not ys:
         return "<p class='note'>（沒有投入資本報酬率資料，圖略。）</p>"
     W, H, L, R, T, B = 720, 220, 52, 14, 22, 30
-    vals = [y["roic"] * 100 for y in ys]
+    import moat_long as ml_
+    raw = [y["roic"] * 100 for y in ys]
+    vals = [min(v, ml_.ROIC_CAP) for v in raw]  # 超過 100% 的柱子畫到 100%、標「>100%」
     lo, hi = min(0.0, min(vals)), max(0.0, max(vals))
     pad = (hi - lo) * 0.12 or 5
     lo, hi = (lo - pad if lo < 0 else 0.0), hi + pad
@@ -381,14 +383,14 @@ def roic_block(rc):
         s.append('<line x1="{0}" x2="{1}" y1="{2:.1f}" y2="{2:.1f}" class="grid"/><text x="{3}" y="{4:.1f}" class="ax" text-anchor="end">{5:.0f}%</text>'.format(L, W - R, y(v), L - 6, y(v) + 4, v))
         v += step
     s.append('<line x1="{0}" x2="{1}" y1="{2:.1f}" y2="{2:.1f}" style="stroke:var(--mut);stroke-width:1"/>'.format(L, W - R, y(0)))
-    for i, (yy, v) in enumerate(zip(ys, vals)):
+    for i, (yy, v, rv) in enumerate(zip(ys, vals, raw)):
         cx = L + (W - L - R) * (i + 0.5) / n
         top, bot = (y(v), y(0)) if v >= 0 else (y(0), y(v))
         last = i == n - 1
         s.append('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" rx="2" style="fill:{4}"/>'.format(
             cx - bw / 2, top, bw, max(bot - top, 1), "var(--acc)" if last else "var(--mut)"))
         ty = top - 6 if v >= 0 else bot + 14
-        s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2:.1f}%</text>'.format(cx, ty, v))
+        s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2}</text>'.format(cx, ty, ml_.roic_pct(rv)))
         s.append('<text x="{0:.1f}" y="{1}" class="ax" text-anchor="middle">{2}</text>'.format(cx, H - 10, yy["fy"][:4]))
     s.append("</svg>")
     cur = rc.get("currency") or ""
@@ -396,23 +398,27 @@ def roic_block(rc):
     def p(v):
         return "—" if v is None else "{0:.1f}%".format(v * 100)
 
+    def pr(v):
+        return "—" if v is None else ml_.roic_pct(v * 100)
+
     def m(v):
         return "—" if v is None else "{0:,.0f}".format(v / 1e6)
     rows = [[yy["fy"][:4], m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
-             "—" if yy.get("turnover") is None else "{0:.2f}".format(yy["turnover"]), p(yy.get("roic"))] for yy in rc["years"]]
+             "—" if yy.get("turnover") is None else "{0:.2f}".format(yy["turnover"]), pr(yy.get("roic"))] for yy in rc["years"]]
     tbl = table_html(["年度", "稅後營業利益（百萬{0}）".format(cur), "投入資本（百萬{0}）".format(cur), "稅後營業利益率", "投入資本周轉（次）", "投入資本報酬率"], rows)
     inc = rc.get("incremental") or {}
     extra = ""
     if inc.get("incremental_roic") is not None or inc.get("reinvest_rate") is not None:
         bits = []
         if inc.get("incremental_roic") is not None:
-            bits.append("增量投入資本報酬率 {0}".format(p(inc["incremental_roic"])))
+            bits.append("增量投入資本報酬率 {0}".format(pr(inc["incremental_roic"])))
         if inc.get("reinvest_rate") is not None:
             bits.append("再投資率 {0}".format(p(inc["reinvest_rate"])))
         if inc.get("incremental_roic") is not None and (inc.get("reinvest_rate") or 0) > 0:
-            bits.append("相乘 {0}".format(p(inc["incremental_roic"] * inc["reinvest_rate"])))
+            bits.append("相乘 {0}".format(pr(inc["incremental_roic"] * inc["reinvest_rate"])))
         extra = "<p class='note'>{0} 到 {1}：{2}。</p>".format(esc(inc.get("from", "")[:4]), esc(inc.get("to", "")[:4]), "、".join(bits))
-    note = "<p class='note'>程式用 yfinance 年報自算：稅後營業利益÷年底（股東權益＋總債務－現金）；最近一年標藍。</p>"
+    capn = (ml_.ROIC_CAP_NOTE + "。") if any(">100%" in c for r in rows for c in r) or ">100%" in extra else ""
+    note = "<p class='note'>程式自算，跟護城河十年數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{0}</p>".format(capn)
     return "".join(s) + tbl + extra + note
 
 

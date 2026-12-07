@@ -132,7 +132,12 @@ def to_md(res):
          "| 年度（本檔） | 本檔 | 同業中位數 | 可比同業家數 | 差距（百分點） |", "|---|---|---|---|---|"]
     f = lambda x, s="": "—" if x is None else "{0}{1}".format(x, s)
     for r in res["rows"]:
-        L.append("| {0} | {1} | {2} | {3} | {4} |".format(r["fy"] or "—", f(r["mine"], "%"), f(r["peer_median"], "%"), r["n_peers"], f(r["gap"])))
+        if res.get("metric_key") == "roic":  # 顯示用：投入資本報酬率超過 100% 寫「>100%」，判斷用原值
+            import moat_long as ml_
+            g = lambda x: ml_.roic_pct(x, "{0}%")  # noqa: E731
+        else:
+            g = lambda x: f(x, "%")  # noqa: E731
+        L.append("| {0} | {1} | {2} | {3} | {4} |".format(r["fy"] or "—", g(r["mine"]), g(r["peer_median"]), r["n_peers"], f(r["gap"])))
     L += ["", "- 三年平均差距：{0} 個百分點".format(f(res["avg_gap"])),
           "- 初判寬度：{0}（寬＝三年平均 ≥10 且每年為正；窄＝3～10；無＝不到 3 或本檔為負）".format(res["width_initial"] or "無法判斷"),
           "- 初判走勢：{0}（變弱＝差距連兩年縮、每年至少 1 個百分點且至少是原差距的 5%、本檔沒有升；變強＝連兩年擴大，門檻相同、本檔沒有降）".format(res["trend_initial"] or "無法判斷")]

@@ -110,9 +110,13 @@ def _num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
 
 
-def bar_panel(title, items, kind):
-    """items: [(name, value, is_target)]；沒有任何數值回傳空字串；負值往零線左邊畫。"""
+def bar_panel(title, items, kind, cap=None):
+    """items: [(name, value, is_target)]；沒有任何數值回傳空字串；負值往零線左邊畫。
+    cap：超過就畫到 cap、標「>100%」（投入資本報酬率用，2026-12-07）。"""
     items = [i for i in items if _num(i[1]) is not None]
+    raw = {i[0]: i[1] for i in items}
+    if cap is not None:
+        items = [(n, min(v, cap), t) for n, v, t in items]
     if not items:
         return ""
     items.sort(key=lambda i: -i[1])
@@ -130,7 +134,7 @@ def bar_panel(title, items, kind):
     for k, (nm, v, tgt) in enumerate(items):
         yy = padt + rowh * k
         a, b = sorted((zero, X(v)))
-        lab = ("{0:.1f}%".format(v * 100) if kind == "pct" else "{0:.1f} 倍".format(v))
+        lab = (">100%" if cap is not None and raw[nm] > cap else "{0:.1f}%".format(v * 100) if kind == "pct" else "{0:.1f} 倍".format(v))
         s.append('<text x="{0}" y="{1}" class="rn" text-anchor="end">{2}</text>'.format(lw - 8, yy + 17, esc(nm)))
         s.append('<rect x="{0:.1f}" y="{1}" width="{2:.1f}" height="16" rx="3" class="{3}"><title>{4} {5}</title></rect>'.format(a, yy + 4, max(b - a, 1.5), "b-t" if tgt else "b-o", esc(nm), lab))
         if v >= 0:
@@ -146,7 +150,7 @@ def peers_chart(peers, ticker):
     data = peers.get("data") or {}
     if not data:
         return ""
-    panels, fys = [], {}
+    panels, fys, capn = [], {}, False
     for title, key, kind in PEER_METRICS:
         items = []
         for t, d in data.items():
@@ -159,13 +163,16 @@ def peers_chart(peers, ticker):
                 if yrs and yrs[0].get("fy"):
                     fys[t] = str(yrs[0]["fy"])[:4]
             items.append((t, _num(v), t == ticker))
-        panels.append(bar_panel(title, items, kind))
+        cap = 1.0 if key == "roic" else None
+        if cap and any(v is not None and v > cap for _, v, _ in items):
+            capn = True
+        panels.append(bar_panel(title, items, kind, cap))
     panels = [p for p in panels if p]
     if not panels:
         return ""
     fy = "、".join("{0} {1}".format(t, y) for t, y in fys.items())
     return ('<figure class="fig"><figcaption>同業對照</figcaption><div class="pgrid">' + "".join(panels) + "</div>"
-            '<p class="note">各圖是各家最近一個會計年度（{0}）的數字，沒有數字的指標不畫；預估本益比是現價對 yfinance 預估每股盈餘。藍色是 {1}，灰色是同業。</p></figure>').format(esc(fy), esc(ticker))
+            '<p class="note">各圖是各家最近一個會計年度（{0}）的數字，沒有數字的指標不畫；預估本益比是現價對 yfinance 預估每股盈餘。藍色是 {1}，灰色是同業。{2}</p></figure>').format(esc(fy), esc(ticker), "投入資本報酬率超過 100% 寫「>100%」：投入資本過小，數字不具比較意義。" if capn else "")
 
 
 # ------------------------------------------------------------ 獲利三檔圖

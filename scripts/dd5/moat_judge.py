@@ -95,7 +95,7 @@ def facts_prompt(t, run_dir, r):
 ## 輸出
 只輸出一個 ```json 區塊，格式（每格可加 "note"）：
 {fmt}
-""".format(t=t, biz=_biz(run_dir) or "（資料包沒有概況段）", R=json.dumps(r, ensure_ascii=False, indent=1) if r else "（沒有）", fmt=F_FMT)
+""".format(t=t, biz=_biz(run_dir) or "（資料包沒有概況段）", R=json.dumps(_ml_capped(r), ensure_ascii=False, indent=1) if r else "（沒有）", fmt=F_FMT)
 
 
 def _spawn(run_dir, tag, prompt, web, budget, effort):
@@ -225,8 +225,13 @@ def judge_prompt(run_dir, t, chapter, r, F):
 
 ## 原章
 {chapter}
-""".format(t=t, spec=spec, prose=prose, nums=nums, fmt=MOAT_FMT, R=json.dumps(r, ensure_ascii=False, indent=1) if r else "（本檔沒有年度財報資料）",
+""".format(t=t, spec=spec, prose=prose, nums=nums, fmt=MOAT_FMT, R=json.dumps(_ml_capped(r), ensure_ascii=False, indent=1) if r else "（本檔沒有年度財報資料）",
            F=json.dumps({k: v for k, v in F.items() if not k.startswith("_")}, ensure_ascii=False, indent=1), peers=peers_md, chapter=chapter, n=len(re.sub(r"\s", "", chapter)))
+
+
+def _ml_capped(r):
+    import moat_long
+    return moat_long.capped(r)
 
 
 def ensure_long(run):

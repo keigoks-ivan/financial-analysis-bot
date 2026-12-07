@@ -291,6 +291,7 @@ def num(x, d=1):
 
 
 def build(ticker, peers, extra_gaps=None):
+    import moat_long as ml_
     names = [ticker.upper()] + [p.upper() for p in peers if p.upper() != ticker.upper()]
     data, gaps = {}, list(extra_gaps or [])
     for t in names:
@@ -318,7 +319,8 @@ def build(ticker, peers, extra_gaps=None):
             if fin_mode:
                 rows.append([name, y["fy"], pct(y["growth"]), pct(y["roe"]), pct(y["ptm"])] + ([pct(y["eff"])] if eff_any else []))
             else:
-                rows.append([name, y["fy"], pct(y["growth"]), pct(y["gm"]), pct(y["om"]), pct(y["roic"]), pct(y["capex"]), pct(y["rd"])])
+                rows.append([name, y["fy"], pct(y["growth"]), pct(y["gm"]), pct(y["om"]), ml_.roic_pct(None if y["roic"] is None else y["roic"] * 100, none=""),
+                             pct(y["capex"]), pct(y["rd"])])
     s = "| " + " | ".join(hdr) + " |\n|" + "---|" * len(hdr) + "\n" + "\n".join("| " + " | ".join(r) + " |" for r in rows) + "\n"
     vh = ["公司", "市值（百萬，報價幣別）", "過去十二個月本益比", "預估本益比（yfinance 預估 EPS）", "過去十二個月市銷率"]
     if fin_mode:
@@ -338,6 +340,8 @@ def build(ticker, peers, extra_gaps=None):
             vnotes.append("- {0}：報價幣別 {1}、報表幣別 {2}，營收與 EPS 已用該四季平均匯率換成 {1} 再算倍數".format(t, c_, f_))
     note = ("算法：營收成長＝該年度營收÷前一年度營收－1；投入資本報酬率＝營業利益×79%÷（股東權益＋有息負債（不含租賃）－現金），稅率固定 21%，分母用該年度年底餘額，跟 [p:roic]、[p:moat_long] 同一套數字；"
             "各家會計年度結束月不同，年度欄是各家自己的年底。倍數在各家自己的報價幣別內算（過去十二個月本益比＝股價÷最近四季稀釋 EPS，預估本益比＝股價÷yfinance forwardEps，市銷率＝市值÷最近四季營收）；預估與過去十二個月的盈餘定義可能不同；空白＝算不出或落在 3～200 倍之外，程式不估。")
+    if any(">100%" in c for r in rows for c in r):
+        note += ml_.ROIC_CAP_NOTE + "。"
     if fin_mode:
         note = ("算法（金融業欄位）：營收成長＝該年度營收÷前一年度營收－1（營收＝yfinance 的 Total Revenue，銀行多為淨利息收入加非利息收入）；"
                 "股東權益報酬率＝該年度歸屬普通股淨利÷該年度年底普通股權益（用年底餘額、不取平均，成長快的銀行會略低估）；"

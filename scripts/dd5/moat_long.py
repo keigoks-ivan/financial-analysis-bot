@@ -224,6 +224,44 @@ def yf_annual(t):
 
 _cache = {}
 
+# 顯示用：投入資本報酬率超過 100% 一律寫「>100%」（2026-12-07 持有人拍板）。只改給模型看的文字與圖表，計算與門檻用原值。
+ROIC_CAP = 100.0
+ROIC_CAP_NOTE = "投入資本報酬率超過 100% 一律寫「>100%」：投入資本過小，數字不具比較意義"
+
+
+def roic_pct(v, fmt="{0:.1f}%", none="—"):
+    """v 是百分比數值（例如 45.8）。"""
+    if v is None:
+        return none
+    return ">100%" if v > ROIC_CAP else fmt.format(v)
+
+
+def capped(r):
+    """給模型看的 R：R1 裡超過 100% 的年度值、平均、最低換成「>100%」字串，並加 cap_note；原 dict 不動。"""
+    if not r:
+        return r
+    import copy
+    r = copy.deepcopy(r)
+    r1 = r.get("R1_roic") or {}
+    hit = False
+
+    def c(v):
+        nonlocal hit
+        if isinstance(v, (int, float)) and v > ROIC_CAP:
+            hit = True
+            return ">100%"
+        return v
+    r1["by_year"] = [[y, c(v)] for y, v in r1.get("by_year", [])]
+    for k in ("avg_2016_2025", "min_2016_2025"):
+        r1[k] = c(r1.get(k))
+    sp = r1.get("since_profit") or {}
+    for k in ("avg", "min"):
+        if k in sp:
+            sp[k] = c(sp[k])
+    if hit:
+        r1["cap_note"] = ROIC_CAP_NOTE
+    return r
+
 
 def annual(t):
     if t in _cache:
@@ -324,13 +362,16 @@ def compute(t, peers):
 def to_md(r):
     L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{1}～{2}）".format(r["source"], *(r["years"] or ["", ""])), ""]
     r1 = r["R1_roic"]
-    L.append("- 投入資本報酬率 2016～2025 平均 {0}%，最低 {1}%（{2} 年有值）".format(r1["avg_2016_2025"], r1["min_2016_2025"], r1["n_years"]))
+    q = lambda v: roic_pct(v, "{0}%", "None%")  # noqa: E731
+    L.append("- 投入資本報酬率 2016～2025 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"]))
     sp = r1.get("since_profit")
     if sp and not sp.get("still_losing"):
-        L.append("- 轉盈後（最後營業虧損年 {0} 之後）投入資本報酬率：{1} 年有值，平均 {2}%，最低 {3}%".format(sp["last_loss_year"], sp["n_years"], sp["avg"], sp["min"]))
+        L.append("- 轉盈後（最後營業虧損年 {0} 之後）投入資本報酬率：{1} 年有值，平均 {2}，最低 {3}".format(sp["last_loss_year"], sp["n_years"], q(sp["avg"]), q(sp["min"])))
     elif sp:
         L.append("- 最近一年營業利益仍為負（最後營業虧損年 {0}）".format(sp["last_loss_year"]))
-    L.append("- 逐年投入資本報酬率：" + "、".join("{0} 年 {1}%".format(y, v) for y, v in r1["by_year"]))
+    L.append("- 逐年投入資本報酬率：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
+    if capped(r)["R1_roic"].get("cap_note"):
+        L.append("- " + ROIC_CAP_NOTE)
     L.append("- 直接對手：" + "、".join(r["rivals"]) + "；下行年比較的同業：" + "、".join(r["peer_group_for_downturn"]))
     if isinstance(r["R3_downturn"], list):
         for d in r["R3_downturn"]:
