@@ -279,6 +279,29 @@ MIN_PRICE_COVERAGE = 400     # fail-safe floor on >=253-close ticker count (§7)
 TURNOVER_WINDOW = 12         # trailing rebalances for turnover_12m_annualized (§6)
 TURNOVER_KILL_PCT = 300.0    # kill condition #3 watch threshold (§8), same for both lines (§11)
 LINE_KEYS = ('L12', 'L6')
+# 2026-12-07 持有人要求：快線舊規則對照線（只有前 40 名才續抱，即 12-04 改規則前的做法），從 2026-12-05
+# 換倉起跟正式快線分開記帳。用快線同一份排名、同一時點換倉、同一套記帳。存在 track.json 的
+# shadow_lines，不放 lines：dd-screener、Koyfin 自選、自動 DD 讀 lines 的持股，對照線不能混進去。
+SHADOW_KEY = 'L6T40'
+SHADOW_SOURCE = {'L6T40': 'L6'}   # 對照線用哪一條正式線的排名
+
+
+def all_lines(state):
+    """正式線加對照線（對照線還沒建立時只有正式線）。"""
+    out = dict(state['lines'])
+    out.update(state.get('shadow_lines') or {})
+    return out
+
+
+def mark_keys(state):
+    return LINE_KEYS + tuple(state.get('shadow_lines') or {})
+
+
+def lines_view(state):
+    """給 p10_price_integrity 用的唯讀視角：lines 裡多放對照線，算淨值列時一起算。"""
+    v = dict(state)
+    v['lines'] = all_lines(state)
+    return v
 # 2026-12-03: 收盤定稿時間（交易所當地）。還沒到就只用到前一天的收盤（PI.settled_cap）。
 MARKET_TZ = 'America/New_York'
 SETTLE_LOCAL = '16:30'
@@ -297,6 +320,12 @@ DEPLOY_NOTE_20261204 = (
     "原規則年化 21.2%、最大跌幅 −36.8%、每席每年賣出 4.07 次；新規則 20.9%、−34.0%、1.48 次。"
     "2010–2017 年新規則報酬較低（15.4% 對 19.7%），兩者月報酬差在統計上分不開。不設退回條件，"
     "關閉條件 ①②③ 照舊適用。"
+)
+DEPLOY_NOTE_20261207 = (
+    "2026-12-07 加快線舊規則對照線（持有人要求，只供對照，不是第三條正式線）：從 2026-12-05 換倉起，"
+    "另記一條「快線舊規則」，已持有的股票要在合格名單前 40 名內才續抱（12-04 改規則前的做法），"
+    "其餘跟快線完全相同（同一份 6-1 排名、同一時點換倉、等權重置、記帳）。12-05 以前兩者是同一條，"
+    "淨值相同。對照線不進任何清單，也不套用關閉條件。"
 )
 
 # One-time changelog note for the 2026-09-07 fetch-resilience + failure-
@@ -700,8 +729,8 @@ def apply_splits(state, upto_date):
     pre-reduction share count. Returns changelog lines."""
     events = []
     cache = {}
-    for lk in LINE_KEYS:
-        for h in state['lines'][lk]['holdings']:
+    for lk, line in all_lines(state).items():
+        for h in line['holdings']:
             t = h['ticker']
             if t not in cache:
                 try:
@@ -992,7 +1021,7 @@ def build(upto=None):
     if state:
         is_new_month = bool(plan) or PI.old_rule_due(state, as_of)
         start = PI.window_start(state, LINE_KEYS)
-        held = sorted({h['ticker'] for lk in LINE_KEYS for h in state['lines'][lk]['holdings']})
+        held = sorted({h['ticker'] for ln in all_lines(state).values() for h in ln['holdings']})
         cands = (sorted({t for lk in LINE_KEYS for t in elig[lk].head(2 * N_SEATS).index} - set(held))
                  if is_new_month else [])
         rpx, rspy = download_holdings_prices(held + cands)
@@ -1011,7 +1040,7 @@ def build(upto=None):
                 price_now[t] = p
             elif t in price_now:
                 del price_now[t]  # never mark or trade on an older close
-        pre_rows = PI.mark_rows(state, LINE_KEYS, raw, rspy, rdates, KEYS) if rdates else []
+        pre_rows = PI.mark_rows(lines_view(state), mark_keys(state), raw, rspy, rdates, KEYS) if rdates else []
         if is_new_month and pre_rows and pre_rows[-1].get('provisional'):
             raise FailSafeAbort(f"rebalance needs {trade_date} closes; missing for held {pre_rows[-1]['provisional']}")
 
@@ -1050,15 +1079,22 @@ def build(upto=None):
             nav_now[lk] = nav
             if event:
                 changelog_events.append(event)
+        for sk, ls in (state.get('shadow_lines') or {}).items():
+            src = SHADOW_SOURCE[sk]
+            nav, event = process_line_update(
+                sk, elig[src], price_now, as_of, is_new_month, ls, coverage[src]['eligible'], data_gaps)
+            nav_now[sk] = nav
+            if event:
+                changelog_events.append(event)
         if is_new_month:
-            lacking = sorted({h['ticker'] for lk in LINE_KEYS for h in state['lines'][lk]['holdings']
+            lacking = sorted({h['ticker'] for ln in all_lines(state).values() for h in ln['holdings']
                               if PI.close_on(raw.get(h['ticker']), trade_date) is None})
             if lacking:
                 raise FailSafeAbort(f"rebalance needs {trade_date} closes; missing for buys {lacking}")
             state['last_rebalance_month'] = month_of(as_of)
             if plan:
-                for lk in LINE_KEYS:
-                    state['lines'][lk]['rebalance_history'][-1]['signal_date'] = plan[1]
+                for ln in all_lines(state).values():
+                    ln['rebalance_history'][-1]['signal_date'] = plan[1]
             for event in changelog_events:
                 state['changelog'].append({'date': as_of, 'event': event})
 
@@ -1069,6 +1105,9 @@ def build(upto=None):
         'date': px_date, 'nav_L12': round(nav_now['L12'], 2), 'nav_L6': round(nav_now['L6'], 2),
         'nav_spy': nav_spy, 'spy_close': round(spy_close, 2),
     }
+    for sk in (state.get('shadow_lines') or {}):
+        if sk in nav_now:
+            nav_entry[f'nav_{sk}'] = round(nav_now[sk], 2)
     # A row dated after this build's close can only come from a daily
     # mark-only run that saw a newer close (Yahoo's latest bar can lag at
     # build time). Drop it so the next daily run re-marks it on the holdings
@@ -1076,7 +1115,7 @@ def build(upto=None):
     # marked on the outgoing holdings.
     state['nav_series'] = [r for r in state['nav_series'] if r['date'] <= px_date]
     if pre_rows:
-        PI.merge_rows(state, pre_rows, LINE_KEYS, 'nav_spy')
+        PI.merge_rows(state, pre_rows, mark_keys(state), 'nav_spy')
         PI.add_gaps(state, PI.provisional_gaps(pre_rows, 'price not yet published (full build)'))
         nav_entry = pre_rows[-1]
     else:
@@ -1122,7 +1161,8 @@ def build(upto=None):
 def _add_deploy_notes(state):
     log = state.setdefault('changelog', [])
     for d, note in (('2026-10-30', DEPLOY_NOTE_20261030), ('2026-11-03', DEPLOY_NOTE_20261103),
-                    ('2026-12-03', DEPLOY_NOTE_20261203), ('2026-12-04', DEPLOY_NOTE_20261204)):
+                    ('2026-12-03', DEPLOY_NOTE_20261203), ('2026-12-04', DEPLOY_NOTE_20261204),
+                    ('2026-12-07', DEPLOY_NOTE_20261207)):
         if not any(e.get('event') == note for e in log):
             log.append({'date': d, 'event': note})
 
@@ -1143,7 +1183,7 @@ def build_mark_only(upto=None):
     state = load_state()
     if state is None or not state.get('nav_series'):
         raise FailSafeAbort("no track.json yet — inception needs a full build")
-    held = sorted({h['ticker'] for lk in LINE_KEYS for h in state['lines'][lk]['holdings']})
+    held = sorted({h['ticker'] for ln in all_lines(state).values() for h in ln['holdings']})
     print(f"=== Price-Momentum (P10) mark-only: {len(held)} held tickers + SPY ===")
 
     px, spy = download_holdings_prices(held)
@@ -1165,10 +1205,10 @@ def build_mark_only(upto=None):
     split_events = apply_splits(state, px_date)
     closes = {t: _close_series(px, t) for t in held}
     closes = PI.ensure_exact(closes, held, [d for d, _ in dates], MARK_ONLY_PERIOD, False, 'P10')
-    rows = PI.mark_rows(state, LINE_KEYS, closes, spy, dates, KEYS)
-    changes = PI.merge_rows(state, rows, LINE_KEYS, 'nav_spy')
-    for lk in LINE_KEYS:
-        for h in state['lines'][lk]['holdings']:
+    rows = PI.mark_rows(lines_view(state), mark_keys(state), closes, spy, dates, KEYS)
+    changes = PI.merge_rows(state, rows, mark_keys(state), 'nav_spy')
+    for ln in all_lines(state).values():
+        for h in ln['holdings']:
             p = PI.close_on(closes.get(h['ticker']), dates[-1][0]) if dates else None
             if p is not None:
                 h['last_price'] = p

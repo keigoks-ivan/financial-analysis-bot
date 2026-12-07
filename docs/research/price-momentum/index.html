@@ -72,6 +72,10 @@ table.data tbody tr:hover td{background:#fbf8f1}
 
 /* dual-line layout */
 .dual-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+.shadow-grid{margin-top:1.4rem}
+.shadow-why{font-size:.86rem;line-height:1.75;color:var(--ink-2,var(--ink));align-self:start;padding-top:2rem}
+.shadow-why p+p{margin-top:.6rem}
+.line-panel .line-tag.shadow{color:#7a4fb5}
 @media(max-width:860px){.dual-grid{grid-template-columns:minmax(0,1fr)}}
 .line-panel h4{font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--ink);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
 .line-panel .line-tag{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.05em;padding:.14rem .55rem;border-radius:5px;background:var(--line-soft);color:var(--accent)}
@@ -239,6 +243,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
       <span class="chip">SPY 成立收盤：<b id="m-spy0">—</b></span>
       <span class="perf-badge flat" id="m-perf-l12">L12 績效載入中…</span>
       <span class="perf-badge flat" id="m-perf-l6">L6 績效載入中…</span>
+      <span class="perf-badge flat" id="m-perf-l6t40">快線舊規則對照載入中…</span>
       <a class="chip" href="#sec-rules"><b>選股規則</b></a>
       <a class="chip" href="/research/price-momentum/backtest.html"><b>歷史回放報告</b></a>
     </div>
@@ -249,22 +254,22 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
   <div class="wrap">
     <div class="sec-hdr">
       <span class="sec-eyebrow">NAV Comparison</span>
-      <span class="sec-title">NAV 對照（L12 / L6 / SPY）</span>
+      <span class="sec-title">NAV 對照（L12 / L6 / SPY，另附快線舊規則對照）</span>
       <span class="sec-desc">紙上 NAV，成立時各自基準化為 100，無交易成本、無滑價；每個交易日收盤後更新</span>
     </div>
     <div class="chart-bar" role="group" aria-label="圖表切換">
       <button type="button" class="on" data-mode="nav" aria-pressed="true">淨值</button>
       <button type="button" data-mode="rel" aria-pressed="false">對 SPY 超額（點）</button>
     </div>
-    <div class="chart-box"><canvas id="nav-chart" role="img" aria-label="L12、L6 與 SPY 淨值走勢，數字見下表"></canvas></div>
-    <p class="foot-note chart-note">虛線是 SPY，灰色直線是月度換股日。2026-10-23 以前的每日淨值是依換股紀錄的股數補算，週六的正式紀錄保留原值。淨值只用當天的收盤；標「暫估」的那天有持股收盤還沒出來，先用前一天的價格，資料出來後自動改正。下表只列最近 10 筆。</p>
+    <div class="chart-box"><canvas id="nav-chart" role="img" aria-label="L12、L6、快線舊規則對照與 SPY 淨值走勢，數字見下表"></canvas></div>
+    <p class="foot-note chart-note">虛線是 SPY，紫線是快線舊規則對照（前 40 名才續抱），從 2026-12-05 換倉跟快線分開後才畫，之前兩條是同一條；灰色直線是月度換股日。2026-10-23 以前的每日淨值是依換股紀錄的股數補算，週六的正式紀錄保留原值。淨值只用當天的收盤；標「暫估」的那天有持股收盤還沒出來，先用前一天的價格，資料出來後自動改正。下表只列最近 10 筆。</p>
     <div class="tbl-wrap">
       <table class="data" id="nav-tbl">
         <thead>
-          <tr><th style="text-align:left">日期</th><th>L12 NAV</th><th>L6 NAV</th><th>SPY NAV</th><th>SPY 收盤</th><th>L12−SPY</th><th>L6−SPY</th><th>L12−L6</th></tr>
+          <tr><th style="text-align:left">日期</th><th>L12 NAV</th><th>L6 NAV</th><th title="快線舊規則對照：前 40 名才續抱">L6 舊規則</th><th>SPY NAV</th><th>SPY 收盤</th><th>L12−SPY</th><th>L6−SPY</th><th>L12−L6</th><th title="快線減快線舊規則對照">L6−舊規則</th></tr>
         </thead>
         <tbody id="nav-body">
-          <tr><td colspan="8" class="loading">NAV 序列載入中…</td></tr>
+          <tr><td colspan="10" class="loading">NAV 序列載入中…</td></tr>
         </tbody>
       </table>
     </div>
@@ -309,7 +314,27 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
         <p class="foot-note" id="holdings-desc-L6"></p>
       </div>
     </div>
-    <p class="foot-note"><span class="tag new" style="margin-left:0">新進</span> 標示這次月度換倉才買進的股票，沒標的是上期留下來的。<span class="tag hold">合格續抱</span> 只出現在快線：排名已在前 40 名外，但仍在合格名單內，照快線規則續抱。每次換倉所有持股重新等權，「起算價」重設為換倉日收盤，所以「本期以來」只算這一期的漲跌；留下來的股票從哪天開始持有，看「首次進場」。最新價、本期以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
+    <div class="dual-grid shadow-grid">
+      <div class="shadow-why">
+        <p><b>快線舊規則對照</b>：快線 2026-12 換倉起改成只要合格就續抱，為了降低換手。右邊這張表照改之前的做法另外記帳：已持有的股票要在合格名單前 40 名內才續抱，掉出去就在月度換倉時賣掉，換排名最前、還沒持有的股票。</p>
+        <p>排名、合格名單、換倉日、等權重置都跟快線相同，只差續抱條件，所以兩條淨值的差距就是改規則的效果。12-05 以前兩條是同一條。這條只供對照，不是正式線，不進任何清單，也不套用關閉條件。</p>
+      </div>
+      <div class="line-panel">
+        <h4><span class="line-tag shadow">L6 舊規則</span>快線對照・前 40 名才續抱</h4>
+        <div class="tbl-wrap">
+          <table class="data" id="holdings-tbl-L6T40">
+            <thead>
+              <tr><th style="text-align:left">Ticker</th><th>排名</th><th>Score</th><th title="這一段連續持有的第一次買進日">首次進場</th><th title="本期換倉日收盤價；每次月度換倉重設">起算價</th><th>最新價</th><th title="從本期換倉日收盤算到最新收盤">本期以來</th><th>現重</th></tr>
+            </thead>
+            <tbody id="holdings-body-L6T40">
+              <tr><td colspan="8" class="loading">持股資料載入中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="foot-note" id="holdings-desc-L6T40"></p>
+      </div>
+    </div>
+    <p class="foot-note"><span class="tag new" style="margin-left:0">新進</span> 標示這次月度換倉才買進的股票，沒標的是上期留下來的。<span class="tag hold">合格續抱</span> 只出現在快線：排名已在前 40 名外，但仍在合格名單內，照快線規則續抱；快線舊規則對照不會有這種持股。每次換倉所有持股重新等權，「起算價」重設為換倉日收盤，所以「本期以來」只算這一期的漲跌；留下來的股票從哪天開始持有，看「首次進場」。最新價、本期以來、現重每個交易日收盤後更新，排名與 Score 每週六更新。Score ＝ 該線動能 ÷ 同窗年化波動（L12 用 12-1、L6 用 6-1，見下方 PREREG）；🔥 heat 為純資訊 12M 報酬 &gt;+250% 標記（兩線共用同一定義，不否決、不觸發賣出）。「現重」為按最新收盤反推的持股現值佔該線目前 NAV 之比重（等權重置後會隨價格漂移）。<span class="tag ineligible" style="margin-left:0">⚠ 已不合格</span> 標示該檔已跌破 200DMA 或動能轉負；其排名與 Score 為最後一次合格時的舊值，非最新，將於下一次月度換倉賣出（非立即賣出，賣出時點由月度換倉規則決定）。</p>
   </div>
 </section>
 
@@ -390,7 +415,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var N_SEATS_CONST = 10;
-  var LINE_LABEL = {L12: 'L12（慢線・12-1）', L6: 'L6（快線・6-1）'};
+  var LINE_LABEL = {L12: 'L12（慢線・12-1）', L6: 'L6（快線・6-1）', L6T40: '快線舊規則對照（前 40 名才續抱）'};
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
   function fmtPct(v){ if(v===null||v===undefined) return '—'; return (v>0?'+':'') + v.toFixed(1) + '%'; }
@@ -398,12 +423,13 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
   function fmtNum(v,d){ return (v===null||v===undefined) ? '—' : Number(v).toFixed(d===undefined?2:d); }
 
   function showError(){
-    var tb = $('nav-body'); if(tb) tb.innerHTML = '<tr><td colspan="8" class="errbox" style="border:none">資料載入失敗，稍後再試。</td></tr>';
-    ['L12','L6'].forEach(function(lk){
+    var tb = $('nav-body'); if(tb) tb.innerHTML = '<tr><td colspan="10" class="errbox" style="border:none">資料載入失敗，稍後再試。</td></tr>';
+    ['L12','L6','L6T40'].forEach(function(lk){
       var hb = $('holdings-body-'+lk); if(hb) hb.innerHTML = '<tr><td colspan="8" class="errbox" style="border:none">資料載入失敗，稍後再試。</td></tr>';
     });
     var p1 = $('m-perf-l12'); if(p1){ p1.textContent='L12 績效資料暫無'; p1.className='perf-badge flat'; }
     var p2 = $('m-perf-l6'); if(p2){ p2.textContent='L6 績效資料暫無'; p2.className='perf-badge flat'; }
+    var p3 = $('m-perf-l6t40'); if(p3){ p3.textContent='快線舊規則對照暫無'; p3.className='perf-badge flat'; }
     var kc = $('kill-cards'); if(kc) kc.innerHTML = '<div class="errbox">資料載入失敗，稍後再試。</div>';
     var pb = $('prereg-body'); if(pb) pb.innerHTML = '<div class="errbox">資料載入失敗，稍後再試。</div>';
   }
@@ -411,7 +437,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
   // ── NAV chart (2026-10-30)：x 軸用日數（線性軸），週記錄與每日記錄照實際日期間距 ──
   var NAV_SHOW = 10;
   var BENCH_KEY = 'nav_spy', BENCH_LABEL = 'SPY';
-  var SERIES_COLOR = {L12: '#2a78d6', L6: '#eb6834', bench: '#6b7a92'};
+  var SERIES_COLOR = {L12: '#2a78d6', L6: '#eb6834', L6T40: '#7a4fb5', bench: '#6b7a92'};
   var navChart = null, navData = null, chartMode = 'nav';
   function dayNum(s){ return Math.round(Date.parse(s + 'T00:00:00Z') / 86400000); }
   function dayStr(n){ return new Date(n * 86400000).toISOString().slice(0, 10); }
@@ -479,6 +505,12 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
     }
     function rel(lk){ return function(r){ return (r['nav_' + lk] != null && r[BENCH_KEY] != null) ? +(r['nav_' + lk] - r[BENCH_KEY]).toFixed(2) : null; }; }
     var isRel = chartMode === 'rel';
+    // 對照線 12-05 換倉才跟快線分開：從分岔前最後一列開始畫，之前兩條重疊不重畫
+    var shSince = (((d.shadow_lines || {}).L6T40) || {}).since;
+    var shFrom = null;
+    rows.forEach(function(r){ if(shSince && r.date < shSince) shFrom = r.date; });
+    function shOnly(f){ return function(r){ return (shFrom && r.date >= shFrom) ? f(r) : null; }; }
+    var hasShadow = !!shFrom && rows.some(function(r){ return r.nav_L6T40 != null; });
     var datasets = isRel ? [
       line('L12', pts(rel('L12')), SERIES_COLOR.L12),
       line('L6', pts(rel('L6')), SERIES_COLOR.L6)
@@ -487,6 +519,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
       line('L6', pts(function(r){ return r.nav_L6; }), SERIES_COLOR.L6),
       line(BENCH_LABEL, pts(function(r){ return r[BENCH_KEY]; }), SERIES_COLOR.bench, [5, 4])
     ];
+    if(hasShadow) datasets.splice(2, 0, line('L6 舊規則', pts(shOnly(isRel ? rel('L6T40') : function(r){ return r.nav_L6T40; })), SERIES_COLOR.L6T40));
     if(navChart) navChart.destroy();
     navChart = new Chart(el, {
       type: 'line',
@@ -494,7 +527,7 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,
         interaction: {mode: 'index', intersect: false},
-        layout: {padding: {right: 92}},
+        layout: {padding: {right: 120}},
         scales: {
           x: {type: 'linear', min: first, max: lastDay, grid: {display: false}, border: {color: '#e5dfd0'},
               ticks: {color: '#6b7a92', maxTicksLimit: 8, includeBounds: false, callback: function(v){ return dayStr(Math.round(v)).slice(5); }}},
@@ -559,38 +592,42 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
 
     var navRows = d.nav_series || [];
     var last = navRows.length ? navRows[navRows.length-1] : null;
-    ['L12','L6'].forEach(function(lk){
+    ['L12','L6','L6T40'].forEach(function(lk){
       var badge = $('m-perf-'+lk.toLowerCase());
       if(!badge) return;
+      var nm = lk === 'L6T40' ? 'L6 舊規則' : lk;
       if(last && last['nav_'+lk]!=null && last.nav_spy!=null){
         var alpha = last['nav_'+lk] - last.nav_spy;
         var cls = alpha>0?'pos':(alpha<0?'neg':'flat');
         badge.className = 'perf-badge ' + cls;
-        badge.innerHTML = lk + ' NAV ' + fmtNum(last['nav_'+lk],2) + '　vs　SPY ' + fmtNum(last.nav_spy,2) +
+        badge.innerHTML = nm + ' NAV ' + fmtNum(last['nav_'+lk],2) + '　vs　SPY ' + fmtNum(last.nav_spy,2) +
                           '　·　' + (alpha>0?'超額 +':'超額 ') + alpha.toFixed(2) + ' pt';
       } else {
-        badge.textContent = lk + ' 成立以來績效暫無'; badge.className='perf-badge flat';
+        badge.textContent = nm + ' 成立以來績效暫無'; badge.className='perf-badge flat';
       }
     });
 
     // ── NAV table (most recent first) ──
     var nb = $('nav-body');
     nb.innerHTML = '';
-    if(!navRows.length){ nb.innerHTML = '<tr><td colspan="8" class="loading">尚無 NAV 紀錄</td></tr>'; }
+    if(!navRows.length){ nb.innerHTML = '<tr><td colspan="10" class="loading">尚無 NAV 紀錄</td></tr>'; }
     navRows.slice().reverse().forEach(function(r){
       var relL12 = (r.nav_L12!=null && r.nav_spy!=null) ? (r.nav_L12 - r.nav_spy) : null;
       var relL6 = (r.nav_L6!=null && r.nav_spy!=null) ? (r.nav_L6 - r.nav_spy) : null;
       var relLL = (r.nav_L12!=null && r.nav_L6!=null) ? (r.nav_L12 - r.nav_L6) : null;
+      var relSh = (r.nav_L6!=null && r.nav_L6T40!=null) ? (r.nav_L6 - r.nav_L6T40) : null;
       var tr = document.createElement('tr');
       tr.innerHTML =
         '<td style="text-align:left">'+esc(r.date)+(r.provisional&&r.provisional.length?'<span class="tag ineligible" title="'+esc('缺當天收盤，先用前一天價格：'+r.provisional.join('、'))+'">暫估</span>':'')+'</td>'+
         '<td>'+fmtNum(r.nav_L12,2)+'</td>'+
         '<td>'+fmtNum(r.nav_L6,2)+'</td>'+
+        '<td>'+fmtNum(r.nav_L6T40,2)+'</td>'+
         '<td>'+fmtNum(r.nav_spy,2)+'</td>'+
         '<td>'+fmtNum(r.spy_close,2)+'</td>'+
         '<td class="'+pnClass(relL12)+'">'+(relL12===null?'—':((relL12>0?'+':'')+relL12.toFixed(2)+' pt'))+'</td>'+
         '<td class="'+pnClass(relL6)+'">'+(relL6===null?'—':((relL6>0?'+':'')+relL6.toFixed(2)+' pt'))+'</td>'+
-        '<td class="'+pnClass(relLL)+'">'+(relLL===null?'—':((relLL>0?'+':'')+relLL.toFixed(2)+' pt'))+'</td>';
+        '<td class="'+pnClass(relLL)+'">'+(relLL===null?'—':((relLL>0?'+':'')+relLL.toFixed(2)+' pt'))+'</td>'+
+        '<td class="'+pnClass(relSh)+'">'+(relSh===null?'—':((relSh>0?'+':'')+relSh.toFixed(2)+' pt'))+'</td>';
       nb.appendChild(tr);
     });
 
@@ -612,9 +649,14 @@ details.prereg-full .prereg-body{padding:0 1.2rem 1.2rem}
     navData = d;
     drawNavChart(d);
 
-    // ── current holdings, two lines side by side ──
-    ['L12','L6'].forEach(function(lk){
-      var line = lines[lk] || {};
+    // ── current holdings, two lines side by side (+ 快線舊規則對照, 2026-12-07) ──
+    var shadowLines = d.shadow_lines || {};
+    ['L12','L6','L6T40'].forEach(function(lk){
+      var line = (lk === 'L6T40' ? shadowLines[lk] : lines[lk]) || {};
+      if(lk === 'L6T40' && !shadowLines[lk]){
+        var sb = $('holdings-body-L6T40'); if(sb) sb.innerHTML = '<tr><td colspan="8" class="loading">對照線尚未建立</td></tr>';
+        return;
+      }
       var holdings = line.holdings || [];
       var navLatest = last ? last['nav_'+lk] : null;
       var hb = $('holdings-body-'+lk);
