@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個股燈號：歷史 | InvestMQuest Research</title>
+<meta name="description" content="過去十幾年，每一週有多少檔個股翻多、翻空、剛跌深，以及各燈號的占比變化。">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2233;--mute:#6b7387;--line:#e3e6ee;
+--buy:#c8372d;--hold:#e79a93;--wait:#9aa2b3;--avoid:#2e8b57;--dip:#d99a1c;--accent:#24408e}
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:34px 0 6px;padding-top:14px;border-top:2px solid var(--ink)}
+.sub{color:var(--mute);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+a{color:var(--accent)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.bar2 .sp{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 16px;cursor:pointer;color:var(--ink)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lead{background:#fff;border-left:5px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:10px 0 0;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px}
+canvas{display:block;width:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin:2px 0 0 46px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:rgba(28,34,51,.94);color:#fff;font-size:12px;line-height:1.5;padding:6px 9px;border-radius:6px;display:none;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:640px;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:13px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f0f2f7;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td small{display:block;color:var(--mute);font-size:11px}
+.up{color:#c8372d}.dn{color:#2e8b57}
+.note p{margin:6px 0}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+@media(max-width:800px){.wrap{padding:20px 12px 50px}h1{font-size:22px}.lead{font-size:15px}}
+</style></head><body>
+<style id="imq-nav-style">
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色 */
+:where(a){color:#0d2244}
+.imq-nav-root{background:linear-gradient(135deg,#081832 0%,#173564 100%);padding:.7rem 20px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.12);position:sticky;top:0;z-index:1000;font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.imq-nav-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.imq-logo{font-weight:700;color:#fff !important;text-decoration:none !important;font-size:15px;letter-spacing:-.02em;flex-shrink:0;background:none !important;padding:0 !important}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:#d4b576}
+.imq-menu{display:flex;align-items:center;gap:.15rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.imq-menu > a,.imq-dd-btn{color:rgba(255,255,255,.7) !important;font-size:.8rem;font-weight:500;padding:.42rem .72rem;border-radius:6px;transition:all .15s;background:none;border:0;font-family:inherit;cursor:pointer;text-decoration:none !important;display:inline-flex;align-items:center;gap:.28rem;line-height:1.2;letter-spacing:0}
+.imq-menu > a:hover,.imq-dd-btn:hover{color:#fff !important;background:rgba(255,255,255,.08)}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
+.imq-dd{position:relative;display:inline-block}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;background:#0d2244;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.35rem 0;min-width:180px;box-shadow:0 10px 28px rgba(0,0,0,.3);z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;padding:.55rem 1rem;color:rgba(255,255,255,.75) !important;font-size:.78rem;text-decoration:none !important;white-space:nowrap;transition:all .12s;font-weight:500}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(184,146,74,.20)}
+.imq-dd-menu a.active{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
+.imq-caret{font-size:.6rem;opacity:.7;margin-top:1px}
+.imq-subnav{background:#081832;padding:.45rem 20px;font-family:'Inter','Noto Sans TC',-apple-system,sans-serif}
+.imq-subnav-inner{max-width:1140px;margin:0 auto;display:flex;gap:.3rem;flex-wrap:wrap}
+.imq-subnav a{color:rgba(255,255,255,.55) !important;font-size:.74rem;font-weight:500;padding:.28rem .6rem;border-radius:5px;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:rgba(255,255,255,.08)}
+.imq-subnav a.active{color:#fff !important;background:rgba(184,146,74,.30);font-weight:600}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:768px){
+  .imq-nav-root{padding:.55rem 12px}
+  .imq-nav-inner{gap:.4rem}
+  .imq-menu{width:100%;justify-content:flex-start;gap:.1rem}
+  .imq-menu > a,.imq-dd-btn{font-size:.74rem;padding:.32rem .5rem}
+  .imq-dd-menu{position:static;display:none;min-width:auto;box-shadow:none;background:rgba(255,255,255,.04);border:none;padding:.1rem 0 .3rem 1rem;margin:.1rem 0}
+  .imq-dd.open .imq-dd-menu{display:block}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/" class="active">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<div class="top"><h1>個股燈號・歷史</h1><span><a href="index.html" id="bl">回到個股燈號</a>　<a href="replay.html" id="rl">模擬帳回放</a></span></div>
+<div class="sub" id="dates"></div>
+<div class="sticky"><div class="bar2" id="mk"><button data-m="us">美股</button><button data-m="tw">台股</button><span class="sp"></span>
+<span id="rng"><button data-r="0">全部</button> <button data-r="5">近 5 年</button> <button data-r="2">近 2 年</button> <button data-r="1">近 1 年</button></span></div></div>
+<div class="lead" id="lead"></div>
+<p class="sub" id="pop" style="margin:8px 0 0"></p>
+
+<h2>1. 指數走勢</h2>
+<div class="sub" id="t1"></div>
+<div class="card"><canvas id="c1"></canvas></div>
+
+<h2>2. 五種燈的占比</h2>
+<div class="sub">每週所有成員裡，各種燈號各占多少。</div>
+<div class="card"><canvas id="c2"></canvas><div class="leg" id="leg2"></div></div>
+
+<h2>3. 週線多方比例</h2>
+<div class="sub">買進燈加續抱燈占成員的比例，虛線是 50%。</div>
+<div class="card"><canvas id="c3"></canvas></div>
+
+<h2>4. 每週新跌破的比例</h2>
+<div class="sub">新跌破：這週收盤比 20 週均線低 2.5 個標準差以上（標準差是價格平常上下波動的幅度）、週線在空方，而且前一週還沒有跌到這麼深。深色長條是新跌破檔數占成員 5% 以上的週，稱為大量跌破週。</div>
+<div class="card"><canvas id="c4"></canvas></div>
+
+<h2>5. 每週新亮買進燈的比例</h2>
+<div class="sub">新亮：這週週線由空方翻成多方。</div>
+<div class="card"><canvas id="c5"></canvas></div>
+
+<h2>6. 大量跌破之後</h2>
+<div class="sub" id="s6"></div>
+<div class="scroll" style="margin-top:8px"><table id="t6"></table></div>
+
+<h2>7. 零星跌破與大量跌破</h2>
+<div class="sub" id="s7"></div>
+<div class="scroll" style="margin-top:8px"><table id="t7"></table></div>
+
+<h2>8. 產業熱力圖（近 3 年）</h2>
+<div class="sub" id="s8"></div>
+<div class="card"><canvas id="c8"></canvas></div>
+
+<h2>怎麼讀</h2>
+<div class="note">
+<p><b>圖 1</b>：指數的走勢，淡藍色直條是大量跌破週，看它們落在指數的哪一段。</p>
+<p><b>圖 2</b>：紅色（買進加續抱）越厚，週線在多方的股票越多；琥珀色的抄底觀察平常很薄，大跌後才會變厚。</p>
+<p><b>圖 3</b>：市場廣度。高於 50% 代表過半數股票週線在多方，它描述現況，不是買賣訊號。</p>
+<p><b>圖 4</b>：一週內有多少股票同時剛跌深。深色長條代表大盤層級的下殺，淺色長條是零星個股。</p>
+<p><b>圖 5</b>：有多少股票這週剛翻多。轉強通常是一批一批來的。</p>
+<p><b>表 6</b>：每次大量跌破之後，指數與同一批成員的 4、13、26 週報酬。成員報酬用等權（每檔占一樣的比重）平均，進場價是訊號隔一個交易日的收盤，用還原價（把配息拆股調回去）計算。</p>
+<p><b>表 7</b>：把每一檔的新跌破當成一筆，隔一個交易日收盤買、抱 26 週，並跟同一週同一批成員的平均比。「途中再跌兩成」是持有期間任何一天比買價低 20% 以上的筆數比例。</p>
+<p><b>圖 8</b>：每一列是一個產業，每一格是一週，紅色代表該產業週線多方的股票多、綠色代表空方多，灰白約一半一半；空白是該週成員不到 3 檔。熱力圖固定看近 3 年，不隨上方按鈕改變。</p>
+<p><b>限制一</b>：美股缺已下市公司的價格，被拿掉的都是後來出事的股票，所以數字偏樂觀。</p>
+<p><b>限制二</b>：大量跌破的事件高度相關，同一波下殺裡很多檔同時被算進去，真正獨立的樣本只有十幾二十段，不是幾千筆。</p>
+<p><b>限制三</b>：只算 2010 年以後，沒扣交易成本。</p>
+</div>
+<div id="tip"></div>
+<script>
+const DATA={};
+const jget=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+(async()=>{
+try{await Promise.all(['us','tw'].map(async m=>{DATA[m]=await jget('data/hist_'+m+'.json')}))}
+catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="lead">資料載入失敗，請重新整理頁面。</div>');throw e}
+const LAMPS=[["買進","#c8372d"],["續抱","#e79a93"],["觀望","#9aa2b3"],["避開","#2e8b57"],["抄底觀察","#d99a1c"]];
+const STACK=[0,1,2,3,4];
+const $=s=>document.querySelector(s);
+let M=location.hash==='#tw'?'tw':'us',RG=0,I0=0,I1=0,HV=-1,W=null;
+const NAME={us:{idx:'QQQ',pop:'標普 500 各時點成分股'},tw:{idx:'0050',pop:'各時點成交金額前 150 大'}};
+const sg=(v,d=1)=>v==null?'—':`<span class="${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v*100).toFixed(d)}%</span>`;
+const pc=(v,d=1)=>(v*100).toFixed(d)+'%';
+function fit(c,h){const w=c.parentElement.clientWidth-24,r=window.devicePixelRatio||1;c.style.height=h+'px';c.width=Math.round(w*r);c.height=Math.round(h*r);const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return [x,w,h]}
+const L=46,R=10,B=18,T=8;
+const ymd=s=>s.split('-').map(Number);
+function ticks(w){ // x 軸刻度
+ const n=I1-I0+1,pw=w-L-R,ds=W.dates;let step=1;
+ for(const s of [1,3,6,12,24,36]){step=s;const cnt=n/ (s*4.345);if(pw/Math.max(cnt,1)>=56)break}
+ const out=[];let prev=null;
+ for(let i=I0;i<=I1;i++){const [y,m]=ymd(ds[i]);const k=y*12+m-1;if(k!==prev){prev=k;if(step>=12?(m===1&&y%(step/12)===0):(m%step===0)){out.push([i,step>=12?String(y):`${String(y).slice(2)}/${String(m).padStart(2,'0')}`])}}}
+ return out;
+}
+const X=(i,w)=>L+(i-I0+.5)/(I1-I0+1)*(w-L-R);
+function frame(x,w,h,y0,y1,yt,fmt,log){
+ const Y=v=>log?T+(1-(Math.log(v)-Math.log(y0))/(Math.log(y1)-Math.log(y0)))*(h-T-B):T+(1-(v-y0)/(y1-y0))*(h-T-B);
+ x.font='11px -apple-system,"PingFang TC",sans-serif';x.textBaseline='middle';x.lineWidth=1;
+ for(const v of yt){const y=Y(v);x.strokeStyle='#e3e6ee';x.beginPath();x.moveTo(L,y);x.lineTo(w-R,y);x.stroke();x.fillStyle='#6b7387';x.textAlign='right';x.fillText(fmt(v),L-5,y)}
+ x.textAlign='center';x.textBaseline='top';
+ for(const [i,t] of ticks(w)){const px=X(i,w);x.strokeStyle='#eef0f5';x.beginPath();x.moveTo(px,T);x.lineTo(px,h-B);x.stroke();x.fillStyle='#6b7387';x.fillText(t,px,h-B+3)}
+ return Y;
+}
+function hover(x,w,h){if(HV<I0||HV>I1)return;const px=X(HV,w);x.strokeStyle='rgba(28,34,51,.6)';x.lineWidth=1;x.beginPath();x.moveTo(px,T);x.lineTo(px,h-B);x.stroke()}
+function bands(x,w,h){x.fillStyle='rgba(36,64,142,.14)';const bw=Math.max(2,(w-L-R)/(I1-I0+1));for(let i=I0;i<=I1;i++)if(W.big[i])x.fillRect(X(i,w)-bw/2,T,bw,h-T-B)}
+function niceTicks(lo,hi){const c=[0.5,0.7,1,1.5,2,3,4,5,7,10,15,20,30,50,70,100,150,200];let t=c.filter(v=>v>=lo&&v<=hi);while(t.length>6)t=t.filter((_,i)=>i%2===0);return t}
+function charts(){
+ const n=W.dates.length;
+ // 1
+ let [x,w,h]=fit($('#c1'),230);
+ let lo=1e9,hi=0;for(let i=I0;i<=I1;i++){lo=Math.min(lo,W.idx[i]);hi=Math.max(hi,W.idx[i])}
+ lo*=.92;hi*=1.08;
+ let Y=frame(x,w,h,lo,hi,niceTicks(lo,hi),v=>v+' 倍',true);bands(x,w,h);
+ x.strokeStyle='#24408e';x.lineWidth=1.6;x.beginPath();for(let i=I0;i<=I1;i++){const px=X(i,w),py=Y(W.idx[i]);i===I0?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();hover(x,w,h);
+ // 2
+ [x,w,h]=fit($('#c2'),200);Y=frame(x,w,h,0,100,[0,25,50,75,100],v=>v+'%');
+ const tot=i=>W.lamp[i].reduce((a,b)=>a+b,0)||1;
+ let base=new Array(n).fill(0);
+ for(const l of STACK){x.fillStyle=LAMPS[l][1];x.beginPath();
+  for(let i=I0;i<=I1;i++){const y=Y((base[i]+W.lamp[i][l])/tot(i)*100);i===I0?x.moveTo(X(i,w),y):x.lineTo(X(i,w),y)}
+  for(let i=I1;i>=I0;i--)x.lineTo(X(i,w),Y(base[i]/tot(i)*100));x.closePath();x.fill();
+  for(let i=0;i<n;i++)base[i]+=W.lamp[i][l]}
+ hover(x,w,h);
+ // 3
+ [x,w,h]=fit($('#c3'),150);Y=frame(x,w,h,0,100,[0,25,50,75,100],v=>v+'%');
+ x.setLineDash([5,4]);x.strokeStyle='#6b7387';x.beginPath();x.moveTo(L,Y(50));x.lineTo(w-R,Y(50));x.stroke();x.setLineDash([]);
+ x.strokeStyle='#c8372d';x.lineWidth=1.6;x.beginPath();for(let i=I0;i<=I1;i++){const y=Y((W.lamp[i][0]+W.lamp[i][1])/tot(i)*100);i===I0?x.moveTo(X(i,w),y):x.lineTo(X(i,w),y)}x.stroke();hover(x,w,h);
+ // 4
+ let mx=8;for(let i=I0;i<=I1;i++)mx=Math.max(mx,W.nnew[i]/W.mem[i]*100);mx=Math.ceil(mx/5)*5;
+ [x,w,h]=fit($('#c4'),170);Y=frame(x,w,h,0,mx,[0,5,10,15,20,25,30,40,50,60].filter(v=>v<=mx),v=>v+'%');
+ const bw=Math.max(1,(w-L-R)/(I1-I0+1)*.8);
+ for(let i=I0;i<=I1;i++){const v=W.nnew[i]/W.mem[i]*100;x.fillStyle=W.big[i]?'#1c2233':'#9aa2b3';const y=Y(v);x.fillRect(X(i,w)-bw/2,y,bw,Y(0)-y)}
+ x.setLineDash([5,4]);x.strokeStyle='#c8372d';x.beginPath();x.moveTo(L,Y(5));x.lineTo(w-R,Y(5));x.stroke();x.setLineDash([]);
+ x.fillStyle='#c8372d';x.textAlign='right';x.textBaseline='bottom';x.fillText('5% 門檻',w-R,Y(5)-2);hover(x,w,h);
+ // 5
+ mx=8;for(let i=I0;i<=I1;i++)mx=Math.max(mx,W.newbuy[i]/W.mem[i]*100);mx=Math.ceil(mx/5)*5;
+ [x,w,h]=fit($('#c5'),150);Y=frame(x,w,h,0,mx,[0,10,20,30,40,50,60].filter(v=>v<=mx),v=>v+'%');
+ for(let i=I0;i<=I1;i++){const v=W.newbuy[i]/W.mem[i]*100;x.fillStyle='#c8372d';const y=Y(v);x.fillRect(X(i,w)-bw/2,y,bw,Y(0)-y)}
+ hover(x,w,h);
+}
+function heat(){
+ const H=DATA[M],ks=Object.keys(H.heat);const c=$('#c8');
+ const dts=H.heat_dates,nC=dts.length;
+ ks.sort((a,b)=>{const f=r=>{for(let i=nC-1;i>=0;i--)if(r[i])return r[i][0]/r[i][1];return -1};return f(H.heat[b])-f(H.heat[a])});
+ const lab=window.innerWidth<600?84:120,rh=20;
+ const [x,w,h]=fit(c,ks.length*rh+B+8);
+ x.font='11px -apple-system,"PingFang TC",sans-serif';x.textBaseline='middle';
+ const cw=(w-lab-R)/nC;
+ const col=v=>{ // 0 綠、0.5 白、1 紅
+  const t=Math.max(0,Math.min(1,v));const a=t<.5?[46,139,87]:[200,55,45],k=t<.5?(.5-t)*2:(t-.5)*2;
+  return `rgb(${Math.round(255+(a[0]-255)*k)},${Math.round(255+(a[1]-255)*k)},${Math.round(255+(a[2]-255)*k)})`};
+ ks.forEach((k,r)=>{x.fillStyle='#1c2233';x.textAlign='right';x.fillText(k.length>8?k.slice(0,8)+'…':k,lab-6,8+r*rh+rh/2);
+  H.heat[k].forEach((v,i)=>{if(!v)return;x.fillStyle=col(v[0]/v[1]);x.fillRect(lab+i*cw,8+r*rh,cw+.6,rh-1)})});
+ x.fillStyle='#6b7387';x.textAlign='center';x.textBaseline='top';
+ let prev=-1,last=-100;dts.forEach((d,i)=>{const [y,m]=ymd(d);const k=y*12+m-1;if(k!==prev){prev=k;if((m-1)%6===0){const px=lab+i*cw;if(px-last>=48){x.fillText(`${String(y).slice(2)}/${String(m).padStart(2,'0')}`,px,h-B+3);last=px}}}});
+ c._g={lab,rh,cw,ks,top:8};
+}
+function tip(html,ev){const t=$('#tip');if(!html){t.style.display='none';return}t.innerHTML=html;t.style.display='block';const r=t.getBoundingClientRect();let lx=ev.clientX+14,ly=ev.clientY+14;if(lx+r.width>innerWidth-4)lx=ev.clientX-r.width-14;if(ly+r.height>innerHeight-4)ly=ev.clientY-r.height-14;t.style.left=Math.max(2,lx)+'px';t.style.top=Math.max(2,ly)+'px'}
+function tipHtml(i){
+ const tt=W.lamp[i].reduce((a,b)=>a+b,0)||1,m=W.mem[i];
+ return `<b>${W.dates[i]}</b>　成員 ${m} 檔<br>${NAME[M].idx} ${W.idx[i]} 倍<br>`+LAMPS.map((l,j)=>`<span style="color:${j==1?'#f2b6b0':l[1]}">■</span> ${l[0]} ${(W.lamp[i][j]/tt*100).toFixed(1)}%（${W.lamp[i][j]}）`).join('<br>')+
+  `<br>週線多方 ${((W.lamp[i][0]+W.lamp[i][1])/tt*100).toFixed(1)}%<br>新跌破 ${W.nnew[i]} 檔（${(W.nnew[i]/m*100).toFixed(1)}%）${W.big[i]?'　大量跌破週':''}<br>新亮買進 ${W.newbuy[i]} 檔（${(W.newbuy[i]/m*100).toFixed(1)}%）`}
+function bindHover(){
+ for(const id of ['c1','c2','c3','c4','c5']){const c=$('#'+id);
+  const mv=e=>{const ev=e.touches?e.touches[0]:e;const r=c.getBoundingClientRect(),px=ev.clientX-r.left,w=r.width;
+   let i=Math.round((px-L)/(w-L-R)*(I1-I0+1)-.5)+I0;if(i<I0||i>I1||px<L||px>w-R){HV=-1;charts();tip(null);return}HV=i;charts();tip(tipHtml(i),ev)};
+  c.onmousemove=mv;c.ontouchmove=mv;c.ontouchstart=mv;c.onmouseleave=()=>{HV=-1;charts();tip(null)}}
+ const c=$('#c8');const mv=e=>{const ev=e.touches?e.touches[0]:e;const g=c._g,r=c.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;
+  const i=Math.floor((px-g.lab)/g.cw),k=Math.floor((py-g.top)/g.rh);const H=DATA[M];
+  if(i<0||i>=H.heat_dates.length||k<0||k>=g.ks.length){tip(null);return}
+  const v=H.heat[g.ks[k]][i];tip(`<b>${g.ks[k]}</b>　${H.heat_dates[i]}<br>`+(v?`週線多方 ${v[0]}／${v[1]} 檔（${(v[0]/v[1]*100).toFixed(0)}%）`:'成員不到 3 檔'),ev)};
+ c.onmousemove=mv;c.ontouchmove=mv;c.ontouchstart=mv;c.onmouseleave=()=>tip(null);
+}
+function setRange(){
+ const n=W.dates.length;I1=n-1;
+ if(RG===0)I0=0;else{const [y,m,d]=ymd(W.dates[n-1]);const cut=`${y-RG}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;I0=W.dates.findIndex(s=>s>=cut);if(I0<0)I0=0}
+}
+function tables(){
+ const H=DATA[M],S=H.summ,sg_=H.segs;
+ const lbl={us:'美股',tw:'台股'}[M];
+ const done=sg_.filter(s=>s.fwd['26']);const upn=done.filter(s=>s.fwd['26'].idx>0).length;
+ const avg=a=>a.reduce((p,q)=>p+q,0)/a.length;
+ $('#s6').innerHTML=`${H.start.slice(0,4)} 年以來共有 ${S.segs} 段大量跌破（連續幾週都超過門檻的合併成一段），其中 ${done.length} 段已滿 26 週；這 ${done.length} 段之後 26 週${NAME[M].idx}上漲的有 ${upn} 段，平均 ${sg(avg(done.map(s=>s.fwd['26'].idx)))}，同一批成員等權平均 ${sg(avg(done.map(s=>s.fwd['26'].ew)))}。報酬從第一個超過門檻那週的隔一個交易日收盤起算，「占比」欄是該段最高那週。`;
+ const cell=f=>f?`${sg(f.idx)}<small>成員 ${sg(f.ew)}</small>`:'<span class="sub">未滿</span>';
+ $('#t6').innerHTML=`<tr><th>日期（第一週）</th><th>新跌破占比（最高週）</th><th>之後 4 週<br>${NAME[M].idx}／成員</th><th>之後 13 週<br>${NAME[M].idx}／成員</th><th>之後 26 週<br>${NAME[M].idx}／成員</th></tr>`+
+  sg_.map(s=>`<tr><td>${s.start}${s.weeks>1?`<small>連續 ${s.weeks} 週，到 ${s.end}</small>`:''}</td><td>${pc(s.pct)}<small>${s.peak}・${s.n}／${s.mem} 檔</small></td><td>${cell(s.fwd['4'])}</td><td>${cell(s.fwd['13'])}</td><td>${cell(s.fwd['26'])}</td></tr>`).join('');
+ const E=H.events,nm={all:'全部新跌破',big:'大量跌破週的新跌破',spo:'零星跌破（非大量週）',mbull:'月線多方的新跌破',mbear:'月線空方的新跌破'};
+ $('#s7').innerHTML=`每一檔的新跌破算一筆，隔一個交易日收盤買進、抱 26 週，比較對象是同一週同一批成員的平均。${lbl}大量跌破週的新跌破，26 週後平均 ${sg(E.big.ret)}，零星的平均 ${sg(E.spo.ret)}；月線多方的途中再跌兩成的比例是 ${pc(E.mbull.dd20,0)}，月線空方是 ${pc(E.mbear.dd20,0)}。`;
+ $('#t7').innerHTML=`<tr><th>分組</th><th>筆數</th><th>26 週平均報酬</th><th>比同批成員平均</th><th>途中再跌兩成</th></tr>`+Object.keys(nm).map(k=>{const e=E[k];return `<tr><td>${nm[k]}</td><td>${e.n.toLocaleString('en-US')}</td><td>${sg(e.ret)}</td><td>${sg(e.vs)}</td><td>${pc(e.dd20,0)}</td></tr>`}).join('');
+ $('#s8').textContent=M==='us'?`美股用 Yahoo 的 11 大類；已不在現行名單、對不到大類的成分股略過（共 ${H.heat_skipped} 檔）。每格是該週該產業成員中週線在多方的比例。`:`台股用現行產業分類，只列最新一週成員有 5 檔以上的產業（產業別是現行分類，早年可能不同）。每格是該週該產業成員中週線在多方的比例。`;
+}
+function draw(){
+ W=DATA[M].weekly;const H=DATA[M];
+ document.querySelectorAll('#mk button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
+ document.querySelectorAll('#rng button').forEach(b=>b.classList.toggle('on',+b.dataset.r===RG));
+ $('#dates').textContent=`資料到 ${H.last}（${M==='us'?'美股':'台股'}）。`;
+ $('#bl').href='index.html'+(M==='tw'?'#tw':'');$('#rl').href='replay.html'+(M==='tw'?'#tw':'');
+ const S=H.summ;
+ $('#lead').innerHTML=`${H.start.slice(0,4)} 年以來，${M==='us'?'美股':'台股'}有 ${S.big_weeks} 週的新跌破檔數占成員 5% 以上（大量跌破），占全部 ${W.dates.length} 週的 ${(S.big_weeks/W.dates.length*100).toFixed(0)}%。有新跌破的週數共 ${S.any_weeks} 週，其餘那些週多半只是零星個股。`;
+ $('#pop').innerHTML=M==='us'?`母體：各時點的標普 500 成分股（Nasdaq 100 補進今天燈號表的 15 檔沒有歷史名單，這頁不算）。美股資料到 ${H.last}，最新一週成員 ${H.members_last} 檔。`:
+  `母體：回放用的各時點成交金額前 150 大（每月重排）。台股歷史資料只到 ${H.last}，這是回放用價格資料的終點，比今天的燈號表早。`;
+ $('#t1').textContent=`${NAME[M].idx}，還原價，${H.start.slice(0,4)} 年初＝1，縱軸是對數座標（每一格漲幅相同）。淡藍色直條是大量跌破週。`;
+ $('#leg2').innerHTML=LAMPS.map(l=>`<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join('');
+ setRange();charts();heat();tables();
+}
+document.querySelectorAll('#mk button').forEach(b=>b.onclick=()=>{M=b.dataset.m;history.replaceState(null,'',M==='tw'?'#tw':'#us');draw()});
+document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{RG=+b.dataset.r;draw()});
+window.addEventListener('resize',()=>{if(W){charts();heat()}});
+bindHover();draw();
+})();
+</script></div></body></html>

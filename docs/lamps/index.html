@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個股燈號 | InvestMQuest Research</title>
+<meta name="description" content="標普 500、Nasdaq 100 與台灣 50＋中型 100 成分股的週線趨勢燈號：買進、續抱、觀望、避開、抄底觀察，每個交易日更新。">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2233;--mute:#6b7387;--line:#e3e6ee;
+--buy:#c8372d;--hold:#e79a93;--wait:#9aa2b3;--avoid:#2e8b57;--dip:#d99a1c;--accent:#24408e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:34px 0 10px;padding-top:14px;border-top:2px solid var(--ink)}
+.sub{color:var(--mute);font-size:13px}
+.tabs{margin:14px 0 18px;display:flex;gap:8px}
+.tabs button,.chips button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 16px;cursor:pointer;color:var(--ink)}
+.tabs button.on,.chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:8px;padding:12px 14px;cursor:pointer}
+.tile b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .nm{font-weight:600}
+.tile .ds{color:var(--mute);font-size:12px;line-height:1.45;margin-top:4px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%}
+.lead{background:#fff;border-left:5px solid var(--accent);padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0 0;font-size:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h3{margin:0 0 2px;font-size:15px}
+.box .sub{margin-bottom:8px}
+.item{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.item .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t{color:var(--mute);font-size:12px}
+.item .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.new{background:var(--buy);color:#fff;border-radius:4px;font-size:11px;padding:1px 5px;margin-left:4px}
+.q{border:1px solid var(--accent);color:var(--accent);border-radius:4px;font-size:11px;padding:0 5px;margin-left:4px}
+.up{color:#c8372d}.dn{color:#2e8b57}
+.ind{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;padding:4px 0;font-size:13px}
+.ind .bar{margin:0;height:12px}
+.ind .r{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chips input{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-left:auto;width:200px}
+table{width:100%;min-width:900px;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f0f2f7;cursor:pointer;font-size:13px;user-select:none}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td.c,th.c{text-align:center}
+.pill{display:inline-block;border-radius:10px;padding:1px 10px;color:#fff;font-size:12px;background:var(--c)}
+.tk{color:var(--mute);font-size:12px;margin-left:4px}
+.more{text-align:center;padding:10px;color:var(--accent);cursor:pointer;background:#fff;border:1px solid var(--line);border-top:0}
+.item{flex-wrap:wrap}
+.item .n{flex:1 1 150px}
+details summary{cursor:pointer;color:var(--accent);padding:8px 0;font-size:13px}
+.al{border-radius:4px;color:#fff;font-size:11px;padding:1px 5px;margin-left:4px}
+.alD{background:#2e8b57}.alU{background:#c8372d}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nml{cursor:pointer;border-bottom:1px dotted var(--mute)}.nml:hover{color:var(--accent)}
+.dtl{flex-basis:100%;width:100%;background:#fbfbfd;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0 6px;white-space:normal}
+.dtlw{position:sticky;left:0;width:calc(100vw - 52px);max-width:1040px;white-space:normal;text-align:left}
+tr.dtr td{background:#fbfbfd;text-align:left}
+.dtl canvas{display:block;width:100%}
+.dtl .sub{margin-top:4px}
+.dleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--mute);margin-top:2px}.dleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.grp{margin:10px 0 2px}.grp h3{font-size:15px;margin:0 0 2px}
+.dh{font-size:15px;margin:0 0 6px}
+.note p{margin:6px 0}
+.note b{font-weight:600}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.ind{grid-template-columns:96px 1fr 76px}.chips input{margin-left:0;width:100%}.item .n{white-space:normal;overflow:visible}.wrap{padding:20px 12px 50px}h1{font-size:22px}.box{padding:12px}}
+</style></head><body>
+<style id="imq-nav-style">
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色 */
+:where(a){color:#0d2244}
+.imq-nav-root{background:linear-gradient(135deg,#081832 0%,#173564 100%);padding:.7rem 20px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.12);position:sticky;top:0;z-index:1000;font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.imq-nav-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.imq-logo{font-weight:700;color:#fff !important;text-decoration:none !important;font-size:15px;letter-spacing:-.02em;flex-shrink:0;background:none !important;padding:0 !important}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:#d4b576}
+.imq-menu{display:flex;align-items:center;gap:.15rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.imq-menu > a,.imq-dd-btn{color:rgba(255,255,255,.7) !important;font-size:.8rem;font-weight:500;padding:.42rem .72rem;border-radius:6px;transition:all .15s;background:none;border:0;font-family:inherit;cursor:pointer;text-decoration:none !important;display:inline-flex;align-items:center;gap:.28rem;line-height:1.2;letter-spacing:0}
+.imq-menu > a:hover,.imq-dd-btn:hover{color:#fff !important;background:rgba(255,255,255,.08)}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
+.imq-dd{position:relative;display:inline-block}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;background:#0d2244;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.35rem 0;min-width:180px;box-shadow:0 10px 28px rgba(0,0,0,.3);z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;padding:.55rem 1rem;color:rgba(255,255,255,.75) !important;font-size:.78rem;text-decoration:none !important;white-space:nowrap;transition:all .12s;font-weight:500}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(184,146,74,.20)}
+.imq-dd-menu a.active{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
+.imq-caret{font-size:.6rem;opacity:.7;margin-top:1px}
+.imq-subnav{background:#081832;padding:.45rem 20px;font-family:'Inter','Noto Sans TC',-apple-system,sans-serif}
+.imq-subnav-inner{max-width:1140px;margin:0 auto;display:flex;gap:.3rem;flex-wrap:wrap}
+.imq-subnav a{color:rgba(255,255,255,.55) !important;font-size:.74rem;font-weight:500;padding:.28rem .6rem;border-radius:5px;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:rgba(255,255,255,.08)}
+.imq-subnav a.active{color:#fff !important;background:rgba(184,146,74,.30);font-weight:600}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:768px){
+  .imq-nav-root{padding:.55rem 12px}
+  .imq-nav-inner{gap:.4rem}
+  .imq-menu{width:100%;justify-content:flex-start;gap:.1rem}
+  .imq-menu > a,.imq-dd-btn{font-size:.74rem;padding:.32rem .5rem}
+  .imq-dd-menu{position:static;display:none;min-width:auto;box-shadow:none;background:rgba(255,255,255,.04);border:none;padding:.1rem 0 .3rem 1rem;margin:.1rem 0}
+  .imq-dd.open .imq-dd-menu{display:block}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/" class="active">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>個股燈號</h1>
+<div class="sub" id="dates"></div>
+<div class="sub"><a href="history.html" id="hl" style="color:var(--accent)">看歷史</a>　<a href="replay.html" id="rl" style="color:var(--accent)">模擬帳回放</a></div>
+<div class="tabs"><button data-m="us">美股</button><button data-m="tw">台股</button></div>
+<div class="tiles" id="tiles"></div>
+<div class="bar" id="bar"></div>
+<div class="lead" id="lead"></div>
+
+<h2>這四週轉強、這週轉弱</h2>
+<div class="cols">
+ <div class="box"><h3>買進燈：週線剛翻多</h3><div class="sub">翻多 4 週內，新的排前面。</div><div id="buy"></div></div>
+ <div class="box"><h3>這週轉弱：週線剛翻空</h3><div class="sub">這週收盤跌破停損線，燈號從買進或續抱掉下來。</div><div id="weak"></div>
+  <h3 style="margin-top:16px">週中預警</h3><div class="sub">最新收盤已越過停損線，週收盤才算數。</div><div id="alerts"></div></div>
+</div>
+
+<h2>抄底觀察：這四週剛跌深的</h2>
+<div class="box"><div class="dh" id="diph"></div><div class="sub">週線在空方，最近 4 週（含當週）內曾跌到 20 週均線下方 2.5 個標準差以上（標準差是價格平常上下波動的幅度），現在仍在均線下方。超過 4 週就退回觀望或避開。依跌破的週別排序，新的在前。</div>
+<div class="sub" style="margin-top:6px"><b>怎麼用：</b>一週裡一起亮很多檔，代表大盤在恐慌，這時該看指數，不是看個股。零星亮的，先查這家公司為什麼跌。這個燈只代表剛跌深，不代表止跌，也不是買進建議；要買，等它變成買進燈（週線翻多）。</div>
+<div id="dip"></div></div>
+
+<h2>哪些產業亮燈多</h2>
+<div class="box"><div class="sub" id="indsub"></div><div id="ind"></div></div>
+
+<h2>全部股票</h2>
+<div class="chips" id="chips"></div>
+<div class="scroll"><table><thead><tr id="thead"></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="more" id="more"></div>
+
+<h2>怎麼讀</h2>
+<div class="note">
+<p><b>買進</b>：週線 Supertrend（一條跟著價格往上墊高的停損線，收盤站上它算多方、跌破算空方）翻多 4 週內，趨勢剛轉強。</p>
+<p><b>續抱</b>：週線多方超過 4 週，趨勢還在，但不是新的進場點。</p>
+<p><b>觀望</b>：週線空方、月線還在多方，中期轉弱但長期趨勢沒壞。</p>
+<p><b>避開</b>：週線、月線都在空方。</p>
+<p><b>抄底觀察</b>：週線空方，最近 4 週（含當週）內曾跌到 20 週均線下方 2.5 個標準差以上，現在仍在均線下方。超過 4 週就退回觀望或避開，所以這一格只放剛跌深的股票。</p>
+<p><b>週中預警</b>：燈號每週最後一個交易日收盤才換。週中最新收盤若已跌破（或站上）最近一根完整週 K 的停損線，名單會標「暫時跌破」或「暫時站上」，只是提醒；到週收盤仍在線的另一邊才算數。「收盤」與「今日」兩欄每天更新，收盤是原始價格，今日是還原股息後的單日漲跌。</p>
+<p><b>產業</b>：美股用 Yahoo 的 11 大類加細產業，對不到的標「未分類」；台股用證交所產業別。</p>
+<p><b>離翻轉線</b>：週線多方的股票，這欄是收盤離停損線還有多遠，數字越小越接近翻空；週線空方的股票，這欄是收盤離翻多線還差多少，負得越多代表要漲越多才會翻多。</p>
+<p>「品質」標籤表示這家公司目前通過品質資格（投入資本報酬率 15% 以上、自由現金流為正），只是標記，不影響燈號。沒有標籤可能是沒過，也可能是不在追蹤名單裡。</p>
+<p>燈號描述的是現在的趨勢狀態。照買進燈進出的模擬帳，2010 年以來報酬輸給直接持有指數，數字在<a href="replay.html" style="color:var(--accent)">模擬帳回放頁</a>。</p>
+</div>
+</div>
+<script>
+const DATA={};
+const jget=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+(async()=>{
+let LINKS=new Set();
+try{await Promise.all([...['us','tw'].map(async m=>{DATA[m]=await jget('data/lamps_'+m+'.json')}),jget('data/links.json').then(a=>{LINKS=new Set(a)}).catch(()=>{})])}
+catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="lead">資料載入失敗，請重新整理頁面。</div>');throw e}
+const LAMPS=[["買進","--buy","週線剛翻多"],["續抱","--hold","週線多方延續"],["觀望","--wait","週線空、月線多"],["避開","--avoid","週線、月線都空"],["抄底觀察","--dip","4 週內剛跌深"]];
+const col=l=>`var(${LAMPS.find(x=>x[0]===l)[1]})`;
+const $=s=>document.querySelector(s);
+const pct=(v,d=1)=>v==null?"—":`<span class="${v>=0?'up':'dn'}">${v>=0?'+':'−'}${Math.abs(v*100).toFixed(d)}%</span>`;
+const md=s=>s?s.slice(5).replace('-','/'):"—";
+const tk=s=>s.replace(/\.TWO?$/,'');
+let M='us',F='全部',Q='',SK='lamp',SD=1,LIM=60,IX='全部';
+const nm0=r=>`<span class="nml" data-s="${r.sym}">${r.name||r.sym}</span><span class="tk">${tk(r.sym)}</span>${r.quality===true?'<span class="q">品質</span>':''}`;
+const nm=r=>nm0(r)+(r.alert?`<span class="al ${r.alert==='暫時跌破'?'alD':'alU'}">${r.alert}</span>`:'');
+const zf=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' σ';
+const ind=r=>M==='us'&&r.sector&&r.sector!=='未分類'?`${r.sector}・${r.industry||''}`:(r.industry||'');
+function lim(items,empty,n=12){
+ if(!items.length)return `<div class="item">${empty}</div>`;
+ const f=items.slice(0,n).join('');
+ return items.length>n?f+`<details><summary>再看 ${items.length-n} 檔</summary>${items.slice(n).join('')}</details>`:f;
+}
+function draw(){
+ const D=DATA[M],L=D.lamps,n=L.length;
+ L.forEach(r=>{r.ind=ind(r)});
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
+ $('#dates').textContent=`燈號判定日 ${D.lamp_date}、價格更新到 ${D.price_date}。`;
+ $('#hl').href='history.html'+(M==='tw'?'#tw':'');$('#rl').href='replay.html'+(M==='tw'?'#tw':'');
+ const cnt=Object.fromEntries(LAMPS.map(x=>[x[0],L.filter(r=>r.lamp===x[0]).length]));
+ $('#tiles').innerHTML=LAMPS.map(x=>`<div class="tile" style="--c:var(${x[1]})" data-l="${x[0]}"><span class="nm">${x[0]}</span><b>${cnt[x[0]]}</b><span class="sub">${(cnt[x[0]]/n*100).toFixed(0)}%</span><div class="ds">${x[2]}</div></div>`).join('');
+ document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{F=t.dataset.l;LIM=60;draw();document.getElementById('chips').scrollIntoView({behavior:'smooth'})});
+ $('#bar').innerHTML=LAMPS.map(x=>`<i style="width:${cnt[x[0]]/n*100}%;background:var(${x[1]})" title="${x[0]} ${cnt[x[0]]}"></i>`).join('');
+ const up=cnt['買進']+cnt['續抱'];
+ const flips=L.map(r=>r.flip_date).filter(Boolean).sort();const last=flips[flips.length-1];
+ const newBuy=L.filter(r=>r.lamp==='買進'&&r.flip_date===last),weak=L.filter(r=>r.flip_kind==='翻空'&&r.flip_date===last);
+ const aD=L.filter(r=>r.alert==='暫時跌破'),aU=L.filter(r=>r.alert==='暫時站上');
+ const pre=(aD.length+aU.length)?`週中暫時跌破停損線 ${aD.length} 檔、暫時站上 ${aU.length} 檔，週收盤才算數。`:'目前沒有週中預警。';
+ $('#lead').innerHTML=`截至 ${D.lamp_date} 收盤，${M==='us'?'標普 500 加 Nasdaq 100':'台灣 50 加中型 100'} 共 ${n} 檔，週線在多方的有 ${up} 檔（${(up/n*100).toFixed(0)}%）。這週新亮買進燈 ${newBuy.length} 檔，週線翻空 ${weak.length} 檔。${pre}`;
+ const buys=L.filter(r=>r.lamp==='買進').sort((a,b)=>b.flip_date.localeCompare(a.flip_date)||b.ret26-a.ret26);
+ $('#buy').innerHTML=lim(buys.map(r=>`<div class="item"><span class="n">${nm(r)}${r.flip_date===last?'<span class="new">本週</span>':''}</span><span class="t">${md(r.flip_date)} 翻多</span><span class="v">26 週 ${pct(r.ret26,0)}</span></div>`),'目前沒有。');
+ weak.sort((a,b)=>a.dist_pct-b.dist_pct);
+ $('#weak').innerHTML=lim(weak.map(r=>`<div class="item"><span class="n">${nm(r)}</span><span class="t">現在：${r.lamp}</span><span class="v">要漲 ${(-(r.dist_pct)/(1+r.dist_pct)*100).toFixed(0)}% 才翻多</span></div>`),'這週沒有。');
+ const al=[...aD,...aU].map(r=>`<div class="item"><span class="n">${nm0(r)}<span class="al ${r.alert==='暫時跌破'?'alD':'alU'}">${r.alert}</span></span><span class="t">${r.lamp}</span><span class="v">${r.alert==='暫時跌破'?'低於停損線':'高於翻多線'} ${pct(r.dist_now,1)}</span></div>`);
+ $('#alerts').innerHTML=lim(al,'目前沒有。');
+ const dips=L.filter(r=>r.lamp==='抄底觀察').sort((a,b)=>b.dip_date.localeCompare(a.dip_date)||a.dip_z-b.dip_z);
+ const HH=D.hist,wks=HH.now.weeks,cur=wks[wks.length-1],bigs=wks.filter(w=>w.big);
+ const evt=cur.big?'屬於「大盤事件」（新跌破占成員 5% 以上）':'屬於「零星」（不到 5%）';
+ const rb=bigs.length?`最近 4 週內有 ${bigs.length} 週是大量跌破週：${bigs.map(w=>w.date+' 占 '+(w.n/w.mem*100).toFixed(1)+'%').join('、')}。`:'最近 4 週內沒有出現過大量跌破週。';
+ $('#diph').innerHTML=`這週新跌破 ${cur.n} 檔，占 ${(cur.n/cur.mem*100).toFixed(1)}%（${HH.now.basis} ${cur.mem} 檔），${evt}。${rb}`;
+ const E=HH.ev,lo=E.mbull.dd20,hi=E.mbear.dd20;
+ const cmp=lo<hi-0.08?['較低','較高']:lo<hi?['略低','略高']:['沒有比較低','沒有比較高'];
+ const grp=(t,sub,arr)=>`<div class="grp"><h3>${t}（${arr.length} 檔）</h3><div class="sub">${sub}</div>`+(arr.length?lim(arr.map(r=>`<div class="item"><span class="n">${nm(r)}</span><span class="t">${md(r.dip_date)} 那週跌破</span><span class="v">當時 ${zf(r.dip_z)}，現在 ${zf(r.z)}</span></div>`),'目前沒有。'):'<div class="item">目前沒有。</div>')+'</div>';
+ const dm=dips.filter(r=>r.monthly==='多'),dk=dips.filter(r=>r.monthly!=='多');
+ $('#dip').innerHTML=grp('月線還在多方',`歷史上這類新跌破，買進後 26 週內途中再跌兩成的比例 ${(lo*100).toFixed(0)}%，比月線空方${cmp[0]}。`,dm)+grp('月線已翻空',`歷史上這類新跌破，買進後 26 週內途中再跌兩成的比例 ${(hi*100).toFixed(0)}%，比月線多方${cmp[1]}。`,dk);
+ const g={};L.forEach(r=>{const k=M==='us'?(r.sector||'未分類'):(r.industry||'未分類');(g[k]=g[k]||[]).push(r)});
+ const minN=M==='us'?1:5;
+ const inds=Object.entries(g).filter(e=>e[1].length>=minN&&(M==='us'||e[0]!=='未分類')).map(([k,v])=>({k,n:v.length,c:Object.fromEntries(LAMPS.map(x=>[x[0],v.filter(r=>r.lamp===x[0]).length])),up:v.filter(r=>r.wdir==='多').length/v.length})).sort((a,b)=>b.up-a.up||b.n-a.n);
+ $('#indsub').textContent=M==='us'?'美股用 Yahoo 的 11 大類，全部列出，依週線多方的比例由高到低。':`只列 ${minN} 檔以上的產業，依週線多方的比例由高到低。`;
+ $('#ind').innerHTML=inds.map(d=>`<div class="ind"><span title="${d.k}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.k}</span><div class="bar">${LAMPS.map(x=>`<i style="width:${d.c[x[0]]/d.n*100}%;background:var(${x[1]})" title="${x[0]} ${d.c[x[0]]}"></i>`).join('')}</div><span class="r">多方 ${Math.round(d.up*d.n)}／${d.n}</span></div>`).join('');
+ $('#chips').innerHTML=['全部',...LAMPS.map(x=>x[0])].map(l=>`<button class="${F===l?'on':''}" data-l="${l}">${l}${l==='全部'?'':'（'+cnt[l]+'）'}</button>`).join('')+(M==='us'?`<span style="color:var(--mute);margin-left:10px">指數</span>`+['全部','標普 500','Nasdaq 100'].map(x=>`<button class="${IX===x?'on':''}" data-ix="${x}">${x}</button>`).join(''):'')+`<input id="q" placeholder="找代號或名稱" value="${Q}">`+((D.no_lamp||[]).length?`<div class="sub" style="flex-basis:100%">上市不久、歷史不夠判定，暫時沒有燈：${D.no_lamp.map(x=>(x.name||x.sym)+'（'+x.sym+'）').join('、')}。</div>`:'');
+ document.querySelectorAll('#chips button[data-ix]').forEach(b=>b.onclick=()=>{IX=b.dataset.ix;LIM=60;draw()});
+ document.querySelectorAll('#chips button[data-l]').forEach(b=>b.onclick=()=>{F=b.dataset.l;LIM=60;draw()});
+ $('#q').oninput=e=>{Q=e.target.value;LIM=60;rows();};
+ const H=[['name','名稱'],['ind','產業'],['lamp','燈號','c'],['wdir','週線','c'],['monthly','月線','c'],['flip_date','翻多／翻空日'],['close','收盤'],['chg1d','今日'],['dist_now','離翻轉線'],['z','離 20 週均線'],['ret26','近 26 週']];
+ $('#thead').innerHTML=H.map(h=>`<th class="${h[2]||''}" data-k="${h[0]}">${h[1]}${SK===h[0]?(SD>0?' ▲':' ▼'):''}</th>`).join('');
+ document.querySelectorAll('#thead th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=(k==='name'||k==='ind'||k==='lamp')?1:-1}draw()});
+ rows();
+}
+function rows(){
+ const L=DATA[M].lamps,ord=Object.fromEntries(LAMPS.map((x,i)=>[x[0],i]));
+ let R=L.filter(r=>(F==='全部'||r.lamp===F)&&(M!=='us'||IX==='全部'||r.idx===IX||r.idx==='兩者')&&(!Q||(r.sym+(r.name||'')).toLowerCase().includes(Q.toLowerCase())));
+ const key=r=>SK==='lamp'?ord[r.lamp]:SK==='name'?(r.name||r.sym):r[SK];
+ R.sort((a,b)=>{const x=key(a),y=key(b);if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:(SK==='lamp'?(b.flip_date||'').localeCompare(a.flip_date||''):0))*SD});
+ const fmt=v=>v==null?'—':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('#tb').innerHTML=R.slice(0,LIM).map(r=>`<tr><td>${nm(r)}</td><td title="${r.ind}">${r.ind}</td><td class="c"><span class="pill" style="--c:${col(r.lamp)}">${r.lamp}</span></td><td class="c">${r.wdir}</td><td class="c">${r.monthly}</td><td>${r.flip_kind} ${r.flip_date||''}</td><td>${fmt(r.close)}</td><td>${pct(r.chg1d,1)}</td><td>${pct(r.dist_now)}</td><td>${r.z==null?'—':(r.z>=0?'+':'−')+Math.abs(r.z).toFixed(1)+' σ'}</td><td>${pct(r.ret26,0)}</td></tr>`).join('');
+ $('#more').style.display=R.length>LIM?'':'none';$('#more').textContent=`顯示前 ${LIM} 檔，共 ${R.length} 檔，點這裡看全部`;$('#more').onclick=()=>{LIM=9999;rows()};
+}
+
+async function openDetail(el){
+ const sym=el.dataset.s,host=el.closest('tr')||el.closest('.item');if(!host)return;
+ const nx=host.nextElementSibling;
+ if(nx&&nx.dataset&&nx.dataset.d===sym){nx.remove();return}
+ const mm=M;
+ if(!DATA[mm].sh){DATA[mm].shp=DATA[mm].shp||jget('data/stock_'+mm+'.json');DATA[mm].sh=await DATA[mm].shp}
+ if(host.nextElementSibling&&host.nextElementSibling.dataset&&host.nextElementSibling.dataset.d===sym)return;
+ const r=DATA[mm].lamps.find(r=>r.sym===sym),d=DATA[mm].sh.s[sym];if(!d||!r)return;
+ const dl=LINKS.has(sym)||LINKS.has(sym.replace('-','.'))?`　<a href="/stock-dash/?t=${encodeURIComponent(LINKS.has(sym)?sym:sym.replace('-','.'))}" style="color:var(--accent)">個股儀表板</a>`:'';
+ const inner=`<div class="dtlw"><b>${r.name||sym}</b><span class="tk">${tk(sym)}</span>　<span class="sub">近 3 年週線圖（還原週收盤）</span>${dl}<canvas></canvas><div class="dleg"><span><i style="background:#c8372d"></i>買進</span><span><i style="background:#e79a93"></i>續抱</span><span><i style="background:#9aa2b3"></i>觀望</span><span><i style="background:#2e8b57"></i>避開</span><span><i style="background:#d99a1c"></i>抄底觀察</span><span>▲ 翻多週　▼ 翻空週　紅線＝多方停損線，綠線＝空方翻多線</span></div><div class="sub dtx"></div></div>`;
+ let box;
+ if(host.tagName==='TR'){box=document.createElement('tr');box.className='dtr';box.innerHTML=`<td colspan="11">${inner}</td>`}
+ else{box=document.createElement('div');box.className='dtl';box.innerHTML=inner}
+ box.dataset.d=sym;host.after(box);
+ drawSpark(box.querySelector('canvas'),box.querySelector('.dtx'),DATA[mm].sh.dates,d);
+}
+function drawSpark(c,info,dates,d){
+ const [wc,ln,ls]=d,n=wc.length,w=c.parentElement.clientWidth,h=230,dpr=window.devicePixelRatio||1;
+ c.style.height=h+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const Lm=46,Rm=8,T=8,B=18,lamp=i=>ls[i]==='9'?null:+ls[i],bull=i=>{const l=lamp(i);return l==null?null:(l>=3)};
+ let lo=1e18,hi=-1e18;for(let i=0;i<n;i++){for(const v of [wc[i],ln[i]])if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+ const pad=(hi-lo)*.06||1;lo-=pad;hi+=pad;
+ const X=i=>Lm+(i+.5)/n*(w-Lm-Rm),Y=v=>T+(1-(v-lo)/(hi-lo))*(h-T-B);
+ const cw=(w-Lm-Rm)/n,COL=['#2e8b57','#9aa2b3','#d99a1c','#e79a93','#c8372d'];
+ for(let i=0;i<n;i++){const l=lamp(i);if(l==null)continue;x.fillStyle=COL[l];x.globalAlpha=.16;x.fillRect(X(i)-cw/2,T,cw+.5,h-T-B)}x.globalAlpha=1;
+ x.font='11px -apple-system,"PingFang TC",sans-serif';x.textBaseline='middle';x.textAlign='right';x.lineWidth=1;
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);x.strokeStyle='#e3e6ee';x.beginPath();x.moveTo(Lm,y);x.lineTo(w-Rm,y);x.stroke();x.fillStyle='#6b7387';x.fillText(v>=100?v.toFixed(0):v.toFixed(1),Lm-5,y)}
+ x.textAlign='center';x.textBaseline='top';let last=-99,pm=-1;
+ for(let i=0;i<n;i++){const m=+dates[i].slice(5,7),y=dates[i].slice(2,4);if(m!==pm){pm=m;if(m%3===1&&X(i)-last>=52){x.fillStyle='#6b7387';x.fillText(y+'/'+String(m).padStart(2,'0'),X(i),h-B+3);last=X(i)}}}
+ for(let i=1;i<n;i++){if(ln[i]==null||ln[i-1]==null)continue;const b=bull(i);if(b==null||b!==bull(i-1))continue;x.strokeStyle=b?'#c8372d':'#2e8b57';x.lineWidth=1.8;x.beginPath();x.moveTo(X(i-1),Y(ln[i-1]));x.lineTo(X(i),Y(ln[i]));x.stroke()}
+ x.strokeStyle='#1c2233';x.lineWidth=1.6;x.beginPath();let st=false;for(let i=0;i<n;i++){if(wc[i]==null){st=false;continue}st?x.lineTo(X(i),Y(wc[i])):x.moveTo(X(i),Y(wc[i]));st=true}x.stroke();
+ let buys=0;const fl=[];
+ for(let i=1;i<n;i++){const b0=bull(i-1),b1=bull(i);if(b0!=null&&b1!=null&&b0!==b1)fl.push([i,b1]);if(lamp(i)===4&&lamp(i-1)!==4&&lamp(i-1)!=null)buys++}
+ let lastLab=-99;
+ fl.forEach(([i,b])=>{const px=X(i),py=Y(wc[i]);x.fillStyle=b?'#c8372d':'#2e8b57';x.beginPath();
+  if(b){x.moveTo(px,py+9);x.lineTo(px-5,py+18);x.lineTo(px+5,py+18)}else{x.moveTo(px,py-9);x.lineTo(px-5,py-18);x.lineTo(px+5,py-18)}x.fill();
+  if(px-lastLab>=40){x.font='10px -apple-system,sans-serif';x.textAlign='center';x.textBaseline=b?'top':'bottom';x.fillStyle='#1c2233';x.fillText(dates[i].slice(5).replace('-','/'),px,b?py+19:py-19);lastLab=px}});
+ const cur=lamp(n-1);let j=n-1;while(j>0&&lamp(j-1)===cur)j--;
+ const nmz=['避開','觀望','抄底觀察','續抱','買進'];
+ const base=`近 3 年買進燈亮過 ${buys} 次（每次是燈號從別的狀態變成買進）；目前是${cur==null?'沒有燈':nmz[cur]}，`;
+ info.textContent=base+(j===0?`從圖的起點（${dates[0]} 那週）之前就是這個燈，已超過 ${n} 週。`:`從 ${dates[j]} 那週開始，已 ${n-j} 週。`);
+ c.onmousemove=e=>{const r=c.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-Lm)/(w-Lm-Rm)*n);if(i<0||i>=n)return;const l=lamp(i);info.textContent=`${dates[i]}：週收盤 ${wc[i]}，${l==null?'沒有燈':nmz[l]}，${ln[i]==null?'':(bull(i)?'多方停損線 ':'空方翻多線 ')+ln[i]}`};
+ c.onmouseleave=()=>{info.textContent=base+(j===0?`從圖的起點（${dates[0]} 那週）之前就是這個燈，已超過 ${n} 週。`:`從 ${dates[j]} 那週開始，已 ${n-j} 週。`)};
+}
+document.addEventListener('click',e=>{const el=e.target.closest('.nml');if(el)openDetail(el)});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{M=b.dataset.m;F='全部';Q='';LIM=60;draw()});
+const HS=location.hash.slice(1).split('/');if(HS[0]==='tw')M='tw';
+let OPEN=HS[1]?decodeURIComponent(HS[1]):null;
+if(OPEN)Q=OPEN;
+draw();
+if(OPEN){const r=DATA[M].lamps.find(r=>r.sym===OPEN||tk(r.sym)===OPEN);const el=r&&document.querySelector('#tb .nml[data-s="'+r.sym+'"]');if(el){openDetail(el);el.scrollIntoView({block:'center'})}}
+})();
+</script></body></html>
