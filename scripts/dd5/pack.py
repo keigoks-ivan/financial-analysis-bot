@@ -237,12 +237,12 @@ def _first(df, names, col):
 
 def roe_section(pk, yt):
     """金融業（銀行、券商、保險、健康保險）的 [p:roic] 段：股東權益報酬率逐年（2026-12-07 持有人拍板）。
-    口徑跟 [p:moat_long]、同業表同一套：淨利÷年底股東權益（moat_long.roe_rows）。"""
+    口徑跟 [p:moat_long]、同業表同一套：淨利÷期初期末平均股東權益（moat_long.roe_rows）。"""
     import moat_long as ml_
     rows_, src = ml_.roe_rows(pk.t)
     fin_cur = "USD" if src.startswith("SEC") else "TWD" if src.startswith("FinMind") else currency_info(yt)[0]
     years = [{"fy": r.get("end") or "{0}-12-31".format(fy), "ni": r.get("ni"), "eq": r.get("eq"),
-              "roe": None if r.get("roe") is None else r["roe"] / 100} for fy, r in sorted((rows_ or {}).items())]
+              "roe": None if r.get("roe") is None else r["roe"] / 100, "roe_basis": r.get("roe_basis")} for fy, r in sorted((rows_ or {}).items())]
     if not any(y["roe"] is not None for y in years):
         pk.gap("金融業股東權益報酬率算不出來（年報缺淨利或股東權益）")
         return
@@ -251,7 +251,8 @@ def roe_section(pk, yt):
             md_table(["年度（年底）", "淨利", "年底股東權益", "股東權益報酬率"], rows),
             "算法：" + ml_.ROE_NOTE + "。金融業（銀行、券商、保險、健康保險）的負債是營運的原料（存款、客戶資金、保險準備金），"
             "投入資本報酬率沒有可比的意義，全篇報酬率一律用這一套：逐年數字跟護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同。"
-            "投入資本報酬率專用的判斷門檻（最低超過 60% 改看營益率、報酬率波動判循環股）不套用；稅後營業利益率、投入資本周轉、增量報酬率這類拆解也不適用。"]
+            "投入資本報酬率專用的判斷門檻（最低超過 60% 改看營益率、報酬率波動判循環股）不套用；稅後營業利益率、投入資本周轉、增量報酬率這類拆解也不適用。"
+            + ("{0} 沒有期初股東權益，用年底餘額。".format("、".join(y["fy"] for y in years if y["roe_basis"] == "end")) if any(y["roe_basis"] == "end" for y in years) else "")]
     if ml_.has_cap("\n".join(body)):
         body.append("- " + ml_.ROIC_CAP_NOTE.replace("投入資本報酬率", "股東權益報酬率").replace("投入資本過小", "股東權益過小") + "。")
     pk.extra["roic"] = {"currency": fin_cur, "metric": "roe", "years": years, "incremental": None}

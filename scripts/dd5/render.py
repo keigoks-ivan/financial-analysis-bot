@@ -408,7 +408,9 @@ def roic_block(rc):
     if roe:
         rows = [[yy["fy"][:4], m(yy.get("ni")), m(yy.get("eq")), pr(yy.get("roe"))] for yy in rc["years"]]
         tbl = table_html(["年度", "淨利（百萬{0}）".format(cur), "年底股東權益（百萬{0}）".format(cur), "股東權益報酬率"], rows)
-        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷年底股東權益（歸屬母公司、含特別股，不取平均）；金融業不算投入資本報酬率。最近一年標藍。</p>"
+        e1 = "、".join(yy["fy"][:4] for yy in rc["years"] if yy.get("roe_basis") == "end")
+        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；表上是年底餘額）{0}；金融業不算投入資本報酬率。最近一年標藍。</p>".format(
+            esc("，{0} 年沒有期初，用年底".format(e1)) if e1 else "")
         return "".join(s) + tbl + note
     rows = [[yy["fy"][:4], m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
              "—" if yy.get("turnover") is None else "{0:.2f}".format(yy["turnover"]), pr(yy.get("roic"))] for yy in rc["years"]]

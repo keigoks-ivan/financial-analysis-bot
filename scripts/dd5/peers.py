@@ -61,7 +61,7 @@ def company(t):
                     "capex": abs(capex) / rev if capex is not None and rev else None,
                     "rd": rd / rev if rd is not None and rev else None,
                     # 金融股用：股東權益報酬率（普通股淨利÷年底普通股權益）、效率比（非利息費用÷營收，只有報表有「Non Interest Expense」才算）
-                    # 股東權益報酬率跟 [p:roic]、[p:moat_long] 同一套（淨利÷年底股東權益，2026-12-07）；moat_long 沒有才用普通股淨利÷普通股權益
+                    # 股東權益報酬率跟 [p:roic]、[p:moat_long] 同一套（淨利÷期初期末平均股東權益，2026-12-07）；moat_long 沒有才用普通股淨利÷年底普通股權益
                     "roe": roe_ml / 100 if (roe_ml := (ann.get(c.year if c.month >= 6 else c.year - 1) or {}).get("roe")) is not None
                     else (ni / ceq if ni is not None and ceq and ceq > 0 else None),
                     "eff": nie / rev if nie is not None and rev else None,
@@ -389,7 +389,7 @@ def build(ticker, peers, extra_gaps=None):
         note += "投入資本報酬率用到調整口徑的：" + "、".join(adj_roic) + "。"
     if fin_mode:
         note = ("算法（金融業欄位）：營收成長＝該年度營收÷前一年度營收－1（營收＝yfinance 的 Total Revenue，銀行多為淨利息收入加非利息收入）；"
-                "股東權益報酬率＝淨利÷年底股東權益（歸屬母公司、含特別股；用年底餘額、不取平均，成長快的公司會略低估），跟 [p:roic]、[p:moat_long] 同一套；程式年報沒有淨利的公司改用普通股淨利÷年底普通股權益；"
+                "股東權益報酬率＝淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；第一年沒有期初用年底），跟 [p:roic]、[p:moat_long] 同一套；程式年報沒有淨利的公司改用普通股淨利÷年底普通股權益；"
                 "稅前淨利率＝稅前淨利÷營收（已扣掉利息以外的費用與信用損失，所以比效率比低，兩者不能直接比）；"
                 "效率比＝非利息費用÷營收，只有 yfinance 報表有「Non Interest Expense」這一列才算；沒有這一列時整欄不列、缺口記在資料缺口（目前美國大型銀行 yfinance 都沒有），程式不用其他科目推；"
                 "股價淨值比＝yfinance priceToBook，並用市值÷最近年度年底普通股權益交叉核對，差超過 35% 留空。"

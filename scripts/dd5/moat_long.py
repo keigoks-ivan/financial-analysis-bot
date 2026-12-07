@@ -138,7 +138,7 @@ def us_annual(t):
         rows[y] = {"rev": rev[y], "gm": g / rev[y] * 100 if g is not None else None, "om": o / rev[y] * 100 if o is not None else None,
                    "roic": (o * (1 - TAX) / ic * 100) if (o is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
                    "oi_proxy": proxy, "oi": o, "ic": ic, "end": end, **_roe(ni.get(y), e)}
-    return rows or None
+    return _roe_fill(rows) or None
 
 
 def tw_annual(t):
@@ -231,11 +231,30 @@ def _adj_note(rows):
 
 
 # 金融業（銀行、券商、保險、健康保險）不用投入資本報酬率，改用股東權益報酬率（2026-12-07 持有人拍板）
-ROE_NOTE = "股東權益報酬率＝淨利÷年底股東權益（歸屬母公司、含特別股，用年底餘額、不取期初期末平均）"
+# 2026-12-07 第二版：分母改期初、期末平均（年底餘額會壓低併購年，例如 COF 2025 年併 Discover 後年底權益翻倍）
+ROE_NOTE = "股東權益報酬率＝淨利÷期初與期末股東權益平均（歸屬母公司、含特別股）；第一年沒有期初、或期初不是正數時改用年底餘額"
 
 
 def _roe(ni, eq):
     return {"ni": ni, "eq": eq, "roe": ni / eq * 100 if (ni is not None and eq and eq > 0) else None}
+
+
+def _roe_fill(rows):
+    """股東權益報酬率改用期初（前一年度年底）與期末平均；期初缺或不是正數時用年底，roe_basis 標 "end"（平均標 "avg"）。"""
+    for y, r in (rows or {}).items():
+        ni, e, e0 = r.get("ni"), r.get("eq"), (rows.get(y - 1) or {}).get("eq")
+        if ni is None or not e or e <= 0:
+            r["roe"], r["roe_basis"] = None, None
+        elif e0 and e0 > 0:
+            r["roe"], r["roe_basis"] = ni / ((e0 + e) / 2) * 100, "avg"
+        else:
+            r["roe"], r["roe_basis"] = ni / e * 100, "end"
+    return rows
+
+
+def roe_end_years(rows):
+    """用年底餘額（沒有期初）的年度，給註用。"""
+    return [y for y, r in sorted((rows or {}).items()) if r.get("roe") is not None and r.get("roe_basis") == "end"]
 
 
 def is_fin(t):
@@ -295,7 +314,7 @@ def yf_annual(t):
         rows[y] = {"rev": rv, "gm": gp / rv * 100 if gp == gp else None, "om": oi / rv * 100 if oi == oi else None,
                    "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
                    "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "end": str(c.date()), **_roe(ni if ni == ni else None, e)}
-    return rows or None
+    return _roe_fill(rows) or None
 
 
 _cache = {}
@@ -375,6 +394,7 @@ def recent(t, n=4):
             new = {y: r for y, r in (yf_annual(t) or {}).items() if y > last}
             if new:
                 a.update(new)
+                _roe_fill(a)  # 補上的年度用本機最後一年當期初
                 src += "＋yfinance（{0}）".format("、".join(str(y) for y in sorted(new))) + _adj_note(new)
         _cache[k] = (a, src)
     a, src = _cache[k]  # 快取存全部年度，回傳時才取最近 n 年（原本先呼叫的 n 會被沿用）
@@ -424,7 +444,7 @@ def compute(t, peers):
     r1 = {"by_year": [[y, _r(v)] for y, v in ro], "avg_2016_2025": _r(sum(last10) / len(last10)) if last10 else None,
           "min_2016_2025": _r(min(last10)) if last10 else None, "n_years": len(last10),
           "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")] if not fin else [], "small_base": bool(last10 and min(last10) > 60) and not fin,
-          "metric": key,
+          "metric": key, **({"roe_end_years": roe_end_years({y: me[y] for y in yrs})} if fin else {}),
           "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率" if not fin else
           "金融業（銀行、券商、保險、健康保險）：" + ROE_NOTE + "。投入資本報酬率專用的門檻（small_base：最低超過 60% 改看營益率；cyclical_hint 的報酬率波動條件）不套用"}
     # 虧損後轉盈的公司：最後一個營業虧損年之後的年度另算（判準卡「轉盈年份」條用，11-30 持有人選）
@@ -460,6 +480,8 @@ def to_md(r):
     nm = "股東權益報酬率" if r1.get("metric") == "roe" else "投入資本報酬率"
     if r1.get("metric") == "roe":
         L.append("- 金融業不算投入資本報酬率，報酬率一律是" + ROE_NOTE + "；投入資本報酬率專用的門檻不套用")
+        if r1.get("roe_end_years"):
+            L.append("- " + "、".join(str(y) for y in r1["roe_end_years"]) + " 年沒有期初股東權益，用年底餘額")
     L.append("- {3} 2016～2025 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"], nm))
     sp = r1.get("since_profit")
     if sp and not sp.get("still_losing"):
