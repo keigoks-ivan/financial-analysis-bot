@@ -43,7 +43,7 @@ def company(t):
     for i, c in enumerate(cols[:3]):
         rev = _g(inc, "Total Revenue", c)
         prev = _g(inc, "Total Revenue", cols[i + 1]) if i + 1 < len(cols) else None
-        gp, ebit = _g(inc, "Gross Profit", c), _g(inc, "Operating Income", c)
+        gp, (ebit, ebit_adj) = _g(inc, "Gross Profit", c), ml_.yf_oi(inc, c)  # 營業利益優先財報原始值（2026-12-07）
         rd = _g(inc, "Research And Development", c)
         pti = _g(inc, ["Pretax Income"], c)
         capex = _g(cf, "Capital Expenditure", c)
@@ -56,6 +56,7 @@ def company(t):
                     "growth": (rev / prev - 1) if rev and prev else None,
                     "gm": gp / rev if gp is not None and rev else None,
                     "om": ebit / rev if ebit is not None and rev else None,
+                    "om_adj": bool(ebit_adj and ebit is not None),
                     "roic": roic,
                     "capex": abs(capex) / rev if capex is not None and rev else None,
                     "rd": rd / rev if rd is not None and rev else None,
@@ -319,7 +320,7 @@ def build(ticker, peers, extra_gaps=None):
             if fin_mode:
                 rows.append([name, y["fy"], pct(y["growth"]), pct(y["roe"]), pct(y["ptm"])] + ([pct(y["eff"])] if eff_any else []))
             else:
-                rows.append([name, y["fy"], pct(y["growth"]), pct(y["gm"]), pct(y["om"]), ml_.roic_pct(None if y["roic"] is None else y["roic"] * 100, none=""),
+                rows.append([name, y["fy"], pct(y["growth"]), pct(y["gm"]), pct(y["om"]) + ("＊" if y.get("om_adj") and y["om"] is not None else ""), ml_.roic_pct(None if y["roic"] is None else y["roic"] * 100, none=""),
                              pct(y["capex"]), pct(y["rd"])])
     s = "| " + " | ".join(hdr) + " |\n|" + "---|" * len(hdr) + "\n" + "\n".join("| " + " | ".join(r) + " |" for r in rows) + "\n"
     vh = ["公司", "市值（百萬，報價幣別）", "過去十二個月本益比", "預估本益比（yfinance 預估 EPS）", "過去十二個月市銷率"]
@@ -342,6 +343,12 @@ def build(ticker, peers, extra_gaps=None):
             "各家會計年度結束月不同，年度欄是各家自己的年底。倍數在各家自己的報價幣別內算（過去十二個月本益比＝股價÷最近四季稀釋 EPS，預估本益比＝股價÷yfinance forwardEps，市銷率＝市值÷最近四季營收）；預估與過去十二個月的盈餘定義可能不同；空白＝算不出或落在 3～200 倍之外，程式不估。")
     if any(ml_.has_cap(c) for r in rows for c in r):
         note += ml_.ROIC_CAP_NOTE + "。"
+    note += "營益率與投入資本報酬率的營業利益用財報原始值（含一次性項目，不另調整）。"
+    if not fin_mode and any(y.get("om_adj") and y["om"] is not None for d in data.values() for y in d["years"]):
+        note += "營益率標＊者：財報原始值缺，改用" + ml_.OI_ADJ_TAG + "（Yahoo 剔除特殊項目後的營業利益），跟其他格子口徑不同。"
+    adj_roic = ["{0}（{1}）".format(t, s_.split("；", 1)[1]) for t in data if (s_ := ml_.recent(t, n=10)[1]) and ml_.OI_ADJ_TAG in s_]
+    if not fin_mode and adj_roic:
+        note += "投入資本報酬率用到調整口徑的：" + "、".join(adj_roic) + "。"
     if fin_mode:
         note = ("算法（金融業欄位）：營收成長＝該年度營收÷前一年度營收－1（營收＝yfinance 的 Total Revenue，銀行多為淨利息收入加非利息收入）；"
                 "股東權益報酬率＝該年度歸屬普通股淨利÷該年度年底普通股權益（用年底餘額、不取平均，成長快的銀行會略低估）；"

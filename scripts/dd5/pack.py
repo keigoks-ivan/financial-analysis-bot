@@ -90,7 +90,7 @@ def md_table(header, rows):
 
 # ---------------------------------------------------------------- 財報
 LINES = [
-    ("營收", "Total Revenue"), ("毛利", "Gross Profit"), ("營業利益", "Operating Income"),
+    ("營收", "Total Revenue"), ("毛利", "Gross Profit"), ("營業利益", "OI"),
     ("淨利", "Net Income"), ("稀釋EPS（報表幣別）", "Diluted EPS"), ("稀釋股數（百萬）", "Diluted Average Shares"),
     ("研發費", "Research And Development"), ("利息費用", "Interest Expense"),
 ]
@@ -149,6 +149,10 @@ def fin_tables(pk, yt):
     inc, cf, bs = yt.income_stmt, yt.cashflow, yt.balance_sheet
     qinc, qcf, qbs = yt.quarterly_income_stmt, yt.quarterly_cashflow, yt.quarterly_balance_sheet
 
+    import moat_long as ml_
+    oi_note = ("營業利益＝財報原始值（yfinance「Total Operating Income As Reported」，含一次性項目、不另調整）；"
+               "標＊者原始值缺，改用" + ml_.OI_ADJ_TAG + "（yfinance「Operating Income」，Yahoo 剔除特殊項目後的數字），跟其他年度口徑不同。")
+
     def block(inc_, cf_, bs_, ncols):
         cols = [c for c in list(inc_.columns)[:ncols] if _get(inc_, "Total Revenue", c) is not None][::-1]
         hdr = ["項目（百萬{0}，除EPS）".format(fin_cur)] + [c.strftime("%Y-%m-%d") for c in cols]
@@ -156,6 +160,10 @@ def fin_tables(pk, yt):
         for lab, key in LINES:
             r = [lab]
             for c in cols:
+                if key == "OI":  # 2026-12-07：營業利益優先財報原始值
+                    v, adj = ml_.yf_oi(inc_, c)
+                    r.append("—" if v is None else fmt_m(v) + ("＊" if adj else ""))
+                    continue
                 v = _get(inc_, key, c)
                 if v is None:
                     r.append("—")
@@ -177,12 +185,12 @@ def fin_tables(pk, yt):
         return hdr, rows
 
     hdr, rows = block(inc, cf, bs, 4)
-    pk.add("fin_annual", "年度損益、現金流、資產負債（近 4 個會計年度，yfinance）", md_table(hdr, rows),
+    pk.add("fin_annual", "年度損益、現金流、資產負債（近 4 個會計年度，yfinance）", md_table(hdr, rows) + "\n" + oi_note,
            "yfinance", asof=str(inc.columns[0].date()))
     if qinc is not None and len(qinc.columns):
         hdr, rows = block(qinc, qcf, qbs, 8)
         n = min(8, len(qinc.columns))
-        pk.add("fin_quarter", "單季損益、現金流、資產負債（近 {0} 季，yfinance）".format(n), md_table(hdr, rows),
+        pk.add("fin_quarter", "單季損益、現金流、資產負債（近 {0} 季，yfinance）".format(n), md_table(hdr, rows) + "\n" + oi_note,
                "yfinance", asof=str(qinc.columns[0].date()))
         if n < 8:
             pk.gap("單季報表 yfinance 只回 {0} 季，不足 8 季".format(n))
@@ -192,7 +200,7 @@ def fin_tables(pk, yt):
     rows = []
     for c in cols:
         ni, rev = _get(inc, "Net Income", c), _get(inc, "Total Revenue", c)
-        ebit, intr = _get(inc, "Operating Income", c), _get(inc, "Interest Expense", c)
+        (ebit, ebit_adj), intr = ml_.yf_oi(inc, c), _get(inc, "Interest Expense", c)
         cfo = _get(cf, "Operating Cash Flow", c) if c in cf.columns else None
         sbc = _get(cf, "Stock Based Compensation", c) if c in cf.columns else None
         rep = _get(cf, "Repurchase Of Capital Stock", c) if c in cf.columns else None
@@ -207,12 +215,12 @@ def fin_tables(pk, yt):
                      "{0:.1f}%".format(sbc / rev * 100) if sbc and rev else "—",
                      fmt_m(rep), "{0:,.0f}".format(sh / 1e6) if sh else "—",
                      fmt_m(debt - cash) if debt is not None and cash is not None else "—",
-                     "{0:.1f}x".format(ebit / abs(intr)) if ebit and intr else "—",
+                     "{0:.1f}x".format(ebit / abs(intr)) + ("＊" if ebit_adj else "") if ebit and intr else "—",
                      "{0:.0f}%".format(gw / ta * 100) if gw and ta else "—", fmt_m(acq)])
     pk.add("routine_fin", "例行檢查：獲利品質、股票薪酬、回購、淨負債、利息保障、商譽、併購（年度）",
            md_table(["年度", "營運現金流÷淨利", "股票薪酬÷營收", "回購（百萬，報表幣別）", "稀釋股數（百萬）", "淨負債（百萬，報表幣別）",
                      "利息保障倍數（營業利益÷利息費用）", "商譽÷總資產", "併購支出（百萬，報表幣別）"], rows)
-           + "\n（回購與併購支出為負數代表現金流出；程式依 yfinance 欄位自算。）", "yfinance 自算",
+           + "\n（回購與併購支出為負數代表現金流出；程式依 yfinance 欄位自算。利息保障倍數的營業利益同上表口徑：財報原始值，標＊者為" + ml_.OI_ADJ_TAG + "。）", "yfinance 自算",
            asof=str(inc.columns[0].date()))
 
 

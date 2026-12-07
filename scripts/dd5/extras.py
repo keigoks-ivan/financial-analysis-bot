@@ -138,10 +138,13 @@ def build(ticker, run_dir):
     qrev = _row(qinc, ["Total Revenue", "Operating Revenue"])
     qgp = _row(qinc, ["Gross Profit"])
     qcogs = _row(qinc, ["Cost Of Revenue", "Reconciled Cost Of Revenue"])
-    qop = _row(qinc, ["Operating Income", "Total Operating Income As Reported"])
+    # 營業利益優先財報原始值，個別季度缺才補 Yahoo 調整口徑並記下（2026-12-07）
+    qop_raw = _row(qinc, ["Total Operating Income As Reported"])
+    qop = {**_row(qinc, ["Operating Income"]), **qop_raw}
+    op_adj = {d for d in qop if d not in qop_raw}
     op_label = "營益率"
     if not qop and fin:  # 銀行季報沒有營業利益，改用稅前利潤率
-        qop, op_label = _row(qinc, ["Pretax Income"]), "稅前利潤率"
+        qop, op_label, op_adj = _row(qinc, ["Pretax Income"]), "稅前利潤率", set()
     marg = []
     for d in sorted(qrev):
         r_ = qrev[d]
@@ -157,6 +160,7 @@ def build(ticker, run_dir):
         marg.append({"period": d.strftime("%Y-%m"), "gross_margin_pct": gm, "op_margin_pct": om})
     out["margins"] = marg[-8:]
     out["op_label"] = op_label
+    out["op_adj"] = [r["period"] for r in out["margins"] if r["op_margin_pct"] is not None and any(d.strftime("%Y-%m") == r["period"] for d in op_adj)]
     if fin:
         out["skipped"]["gross_margin"] = "銀行、保險、券商沒有毛利的概念，不列毛利率"
     if not marg:
@@ -429,7 +433,7 @@ def block_margins(ex):
     skip = (ex.get("skipped") or {}).get("gross_margin")
     return ('<div class="xt"><h4>利潤率走勢</h4><p class="xsub">近 {0} 季，每季損益表算出的{5}。{1}</p>{2}{3}<details><summary>看數字</summary>{4}</details>'
             '<p class="src">出處：yfinance 季度損益表；毛利率＝毛利÷營收，{6}。</p></div>').format(
-        n, esc(skip + "。") if skip else "", lg, "".join(p), "".join(t), "毛利率與" + opl if gm else opl, "營益率＝營業利益÷營收" if opl == "營益率" else "稅前利潤率＝稅前利潤÷營收（銀行季報沒有營業利益）")
+        n, esc(skip + "。") if skip else "", lg, "".join(p), "".join(t), "毛利率與" + opl if gm else opl, ("營益率＝營業利益÷營收，營業利益用財報原始值" + ("（{0} 原始值缺，改用 Yahoo 調整口徑）".format("、".join(ex.get("op_adj"))) if ex.get("op_adj") else "")) if opl == "營益率" else "稅前利潤率＝稅前利潤÷營收（銀行季報沒有營業利益）")
 
 
 def block_consensus(ex):

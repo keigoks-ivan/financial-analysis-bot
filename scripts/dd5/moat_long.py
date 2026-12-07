@@ -182,6 +182,29 @@ def tw_annual(t):
     return rows or None
 
 
+# 營業利益口徑（2026-12-07 持有人拍板）：自算的報酬率、營益率、同業差距一律用財報原始值（GAAP／IFRS as reported），
+# yfinance 的「Operating Income」是 Yahoo 剔除特殊項目後的數字，只在原始值缺的時候退回，並標「Yahoo 調整口徑」。一次性項目不另做調整。
+OI_ASREP, OI_YAHOO = "Total Operating Income As Reported", "Operating Income"
+OI_ADJ_TAG = "Yahoo 調整口徑"
+
+
+def yf_oi(df, col):
+    """yfinance 損益表某一欄的營業利益：優先 As Reported，缺才用 Yahoo 調整口徑。回傳 (值或 None, 是否退回調整口徑)。"""
+    for k, adj in ((OI_ASREP, False), (OI_YAHOO, True)):
+        try:
+            v = float(df.loc[k, col])
+        except Exception:
+            continue
+        if v == v:
+            return v, adj
+    return None, False
+
+
+def _adj_note(rows):
+    ys = sorted(y for y, r in (rows or {}).items() if r.get("oi_adj"))
+    return "；{0} 年營業利益為{1}（財報原始值缺）".format("、".join(str(y) for y in ys), OI_ADJ_TAG) if ys else ""
+
+
 def yf_annual(t):
     try:
         import yfinance as yf
@@ -204,7 +227,8 @@ def yf_annual(t):
     for c in getattr(i, "columns", []):
         try:
             rv = float(i.loc["Total Revenue", c])
-            oi = float(i.loc["Operating Income", c])
+            oi, oi_adj = yf_oi(i, c)
+            oi = float("nan") if oi is None else oi
             gp = float(i.loc["Gross Profit", c]) if "Gross Profit" in i.index else float("nan")
         except Exception:
             continue
@@ -218,7 +242,7 @@ def yf_annual(t):
             ic = e + (bv("Long Term Debt", c) or 0) + (bv("Current Debt", c) or 0) - (bv("Cash And Cash Equivalents", c) or 0)
         rows[y] = {"rev": rv, "gm": gp / rv * 100 if gp == gp else None, "om": oi / rv * 100 if oi == oi else None,
                    "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi": oi if oi == oi else None, "ic": ic, "end": str(c.date())}
+                   "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "end": str(c.date())}
     return rows or None
 
 
@@ -281,7 +305,8 @@ def annual(t):
     else:
         a, src = us_annual(t), "SEC 年報"
     if not a:
-        a, src = yf_annual(t), "yfinance 年報（約四年）"
+        a = yf_annual(t)
+        src = "yfinance 年報（約四年）" + _adj_note(a)
     _cache[t] = (a, src)
     return a, src
 
@@ -298,7 +323,7 @@ def recent(t, n=4):
             new = {y: r for y, r in (yf_annual(t) or {}).items() if y > last}
             if new:
                 a.update(new)
-                src += "＋yfinance（{0}）".format("、".join(str(y) for y in sorted(new)))
+                src += "＋yfinance（{0}）".format("、".join(str(y) for y in sorted(new))) + _adj_note(new)
         _cache[k] = ({y: a[y] for y in sorted(a)[-n:]}, src)
     return _cache[k]
 
