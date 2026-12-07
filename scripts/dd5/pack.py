@@ -235,6 +235,29 @@ def _first(df, names, col):
     return None
 
 
+def roe_section(pk, yt):
+    """金融業（銀行、券商、保險、健康保險）的 [p:roic] 段：股東權益報酬率逐年（2026-12-07 持有人拍板）。
+    口徑跟 [p:moat_long]、同業表同一套：淨利÷年底股東權益（moat_long.roe_rows）。"""
+    import moat_long as ml_
+    rows_, src = ml_.roe_rows(pk.t)
+    fin_cur = "USD" if src.startswith("SEC") else "TWD" if src.startswith("FinMind") else currency_info(yt)[0]
+    years = [{"fy": r.get("end") or "{0}-12-31".format(fy), "ni": r.get("ni"), "eq": r.get("eq"),
+              "roe": None if r.get("roe") is None else r["roe"] / 100} for fy, r in sorted((rows_ or {}).items())]
+    if not any(y["roe"] is not None for y in years):
+        pk.gap("金融業股東權益報酬率算不出來（年報缺淨利或股東權益）")
+        return
+    rows = [[y["fy"], fmt_m(y["ni"]), fmt_m(y["eq"]), "—" if y["roe"] is None else ml_.roic_pct(y["roe"] * 100)] for y in years]
+    body = ["### 逐年（程式用{0}自算，金額單位：百萬{1}）".format(src, fin_cur), "",
+            md_table(["年度（年底）", "淨利", "年底股東權益", "股東權益報酬率"], rows),
+            "算法：" + ml_.ROE_NOTE + "。金融業（銀行、券商、保險、健康保險）的負債是營運的原料（存款、客戶資金、保險準備金），"
+            "投入資本報酬率沒有可比的意義，全篇報酬率一律用這一套：逐年數字跟護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同。"
+            "投入資本報酬率專用的判斷門檻（最低超過 60% 改看營益率、報酬率波動判循環股）不套用；稅後營業利益率、投入資本周轉、增量報酬率這類拆解也不適用。"]
+    if ml_.has_cap("\n".join(body)):
+        body.append("- " + ml_.ROIC_CAP_NOTE.replace("投入資本報酬率", "股東權益報酬率").replace("投入資本過小", "股東權益過小") + "。")
+    pk.extra["roic"] = {"currency": fin_cur, "metric": "roe", "years": years, "incremental": None}
+    pk.add("roic", "股東權益報酬率（金融業，逐年）", "\n".join(body), src + "自算（與 [p:moat_long] 同口徑）", asof=pk.date)
+
+
 def roic_section(pk, yt):
     """投入資本報酬率逐年＋拆解＋增量（零 LLM，標籤 [p:roic]）。
     口徑與資料跟護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一套（moat_long.recent，2026-12-07 統一）：
@@ -246,9 +269,12 @@ def roic_section(pk, yt):
         info = yt.info or {}
     except Exception:
         info = {}
-    if pr_.is_financial(info):
-        pk.gap("金融業（銀行、保險、券商）不算投入資本報酬率，資本報酬改看同業表的股東權益報酬率")
-        return
+    try:
+        inc_y = yt.income_stmt
+    except Exception:
+        inc_y = None
+    if pr_.is_financial(info, inc_y):
+        return roe_section(pk, yt)
     src_rows, src = ml_.recent(pk.t)
     src_rows = src_rows or {}
     fin_cur = "USD" if src.startswith("SEC") else "TWD" if src.startswith("FinMind") else currency_info(yt)[0]

@@ -81,7 +81,7 @@ def build(ticker, run_dir):
 
     t = yf.Ticker(ticker)
     info = _safe(lambda: t.info) or {}
-    fin = bool(_safe(lambda: is_financial(info)))
+    fin = bool(_safe(lambda: is_financial(info, t.income_stmt)))
     cur = info.get("financialCurrency") or info.get("currency") or "USD"
     unit = "億" + CUR_NAME.get(cur, cur)
     sc, sc_asof = _screener(ticker)

@@ -152,7 +152,10 @@ def peers_chart(peers, ticker):
     if not data:
         return ""
     panels, fys, capn = [], {}, False
-    for title, key, kind in PEER_METRICS:
+    metrics = PEER_METRICS
+    if (data.get(ticker) or {}).get("fin"):  # 金融業本檔：投入資本報酬率面板換成股東權益報酬率，整張圖同口徑（2026-12-07）
+        metrics = [("股東權益報酬率", "roe", "pct") if k == "roic" else (a, k, b) for a, k, b in PEER_METRICS]
+    for title, key, kind in metrics:
         items = []
         for t, d in data.items():
             d = d or {}

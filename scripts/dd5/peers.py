@@ -61,7 +61,9 @@ def company(t):
                     "capex": abs(capex) / rev if capex is not None and rev else None,
                     "rd": rd / rev if rd is not None and rev else None,
                     # 金融股用：股東權益報酬率（普通股淨利÷年底普通股權益）、效率比（非利息費用÷營收，只有報表有「Non Interest Expense」才算）
-                    "roe": ni / ceq if ni is not None and ceq and ceq > 0 else None,
+                    # 股東權益報酬率跟 [p:roic]、[p:moat_long] 同一套（淨利÷年底股東權益，2026-12-07）；moat_long 沒有才用普通股淨利÷普通股權益
+                    "roe": roe_ml / 100 if (roe_ml := (ann.get(c.year if c.month >= 6 else c.year - 1) or {}).get("roe")) is not None
+                    else (ni / ceq if ni is not None and ceq and ceq > 0 else None),
                     "eff": nie / rev if nie is not None and rev else None,
                     "ptm": pti / rev if pti is not None and rev else None})
     info = {}
@@ -70,16 +72,48 @@ def company(t):
     except Exception:
         pass
     val = _val(yt, info)
-    fin = is_financial(info)
-    if fin:
+    fin = is_financial(info, inc)
+    _fin_cache[t] = fin
+    if fin:  # 金融業不算投入資本報酬率（2026-12-07）：同業表與同業圖的投入資本報酬率欄留空，不混用股東權益報酬率
+        for y in out:
+            y["roic"] = None
         _pb(val, info, bs)
     return {"years": out, "val": val, "fin": fin, "asrep_gap": ml_.asrep_gap(t, inc, 3)}
 
 
-def is_financial(info):
-    """銀行、保險、券商（yfinance 產業 banks-*、insurance-*、capital-markets）。支付、資產管理、交易所不算。"""
+def is_financial(info, inc=None):
+    """金融業（不算投入資本報酬率，改用股東權益報酬率）。用 yfinance 分類判定：
+    - 銀行、保險、券商：產業 banks-*、insurance-*、capital-markets；
+    - 健康保險：產業 healthcare-plans（UNH、ELV、CNC、OSCR…，2026-12-07 持有人拍板納入）；
+    - 信用卡與消費金融銀行：產業 credit-services，而且 Yahoo 用銀行格式的年度損益表（沒有營業利益列），例如 COF、SYF、ALLY、AXP、SOFI；
+      同產業但損益表是一般格式的支付與先買後付（V、MA、PYPL、AFRM、SEZL）不算。沒給損益表 inc 時 credit-services 一律不算。
+    支付、資產管理、交易所不算。"""
     k = info.get("industryKey") or ""
-    return info.get("sector") == "Financial Services" and (k.startswith(("banks-", "insurance")) or k == "capital-markets")
+    if k == "healthcare-plans":
+        return True
+    if info.get("sector") != "Financial Services":
+        return False
+    if k.startswith(("banks-", "insurance")) or k == "capital-markets":
+        return True
+    if k == "credit-services" and inc is not None and not getattr(inc, "empty", True):
+        return not any(n in inc.index for n in ("Operating Income", "Total Operating Income As Reported"))
+    return False
+
+
+_fin_cache = {}
+
+
+def fin_of(t):
+    """依代號判定是否金融業（同 is_financial），有快取；抓不到資料當非金融業。"""
+    if t not in _fin_cache:
+        try:
+            import yfinance as yf
+            yt = yf.Ticker(t)
+            info = yt.info or {}
+            _fin_cache[t] = is_financial(info, yt.income_stmt if info.get("industryKey") == "credit-services" else None)
+        except Exception:
+            _fin_cache[t] = False
+    return _fin_cache[t]
 
 
 def _pb(v, info, bs):
@@ -345,6 +379,9 @@ def build(ticker, peers, extra_gaps=None):
     if any(ml_.has_cap(c) for r in rows for c in r):
         note += ml_.ROIC_CAP_NOTE + "。"
     note += "營益率與投入資本報酬率的營業利益用財報原始值（含一次性項目，不另調整）。"
+    finp = [t for t, d in data.items() if d.get("fin")]
+    if not fin_mode and finp:
+        note += "、".join(finp) + " 是金融業，投入資本報酬率留空（不換成股東權益報酬率，免得同一欄混兩種口徑）。"
     if not fin_mode and any(y.get("om_adj") and y["om"] is not None for d in data.values() for y in d["years"]):
         note += "營益率標＊者：財報原始值缺，改用" + ml_.OI_ADJ_TAG + "（Yahoo 剔除特殊項目後的營業利益），跟其他格子口徑不同。"
     adj_roic = ["{0}（{1}）".format(t, s_.split("；", 1)[1]) for t in data if (s_ := ml_.recent(t, n=10)[1]) and ml_.OI_ADJ_TAG in s_]
@@ -352,7 +389,7 @@ def build(ticker, peers, extra_gaps=None):
         note += "投入資本報酬率用到調整口徑的：" + "、".join(adj_roic) + "。"
     if fin_mode:
         note = ("算法（金融業欄位）：營收成長＝該年度營收÷前一年度營收－1（營收＝yfinance 的 Total Revenue，銀行多為淨利息收入加非利息收入）；"
-                "股東權益報酬率＝該年度歸屬普通股淨利÷該年度年底普通股權益（用年底餘額、不取平均，成長快的銀行會略低估）；"
+                "股東權益報酬率＝淨利÷年底股東權益（歸屬母公司、含特別股；用年底餘額、不取平均，成長快的公司會略低估），跟 [p:roic]、[p:moat_long] 同一套；程式年報沒有淨利的公司改用普通股淨利÷年底普通股權益；"
                 "稅前淨利率＝稅前淨利÷營收（已扣掉利息以外的費用與信用損失，所以比效率比低，兩者不能直接比）；"
                 "效率比＝非利息費用÷營收，只有 yfinance 報表有「Non Interest Expense」這一列才算；沒有這一列時整欄不列、缺口記在資料缺口（目前美國大型銀行 yfinance 都沒有），程式不用其他科目推；"
                 "股價淨值比＝yfinance priceToBook，並用市值÷最近年度年底普通股權益交叉核對，差超過 35% 留空。"

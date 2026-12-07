@@ -113,6 +113,7 @@ def us_annual(t):
     pre = dur(["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"])[0]
     intx = dur(["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"])[0]
+    ni = dur(["NetIncomeLoss", "ProfitLoss"])[0]  # 金融業股東權益報酬率用（2026-12-07）
     eqs = [inst(n) for n in ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")]
     dnames = ("LongTermDebt", "LongTermDebtNoncurrent", "DebtCurrent", "LongTermDebtCurrent", "ShortTermBorrowings", "CommercialPaper")
     debts = {n: inst(n) for n in dnames}
@@ -136,7 +137,7 @@ def us_annual(t):
         ic = e + dsum - (cs if cs is not None else (at(cash2, end) or 0)) if e is not None else None
         rows[y] = {"rev": rev[y], "gm": g / rev[y] * 100 if g is not None else None, "om": o / rev[y] * 100 if o is not None else None,
                    "roic": (o * (1 - TAX) / ic * 100) if (o is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi_proxy": proxy, "oi": o, "ic": ic, "end": end}
+                   "oi_proxy": proxy, "oi": o, "ic": ic, "end": end, **_roe(ni.get(y), e)}
     return rows or None
 
 
@@ -229,6 +230,29 @@ def _adj_note(rows):
     return "；{0} 年營業利益為{1}（財報原始值缺）".format("、".join(str(y) for y in ys), OI_ADJ_TAG) if ys else ""
 
 
+# 金融業（銀行、券商、保險、健康保險）不用投入資本報酬率，改用股東權益報酬率（2026-12-07 持有人拍板）
+ROE_NOTE = "股東權益報酬率＝淨利÷年底股東權益（歸屬母公司、含特別股，用年底餘額、不取期初期末平均）"
+
+
+def _roe(ni, eq):
+    return {"ni": ni, "eq": eq, "roe": ni / eq * 100 if (ni is not None and eq and eq > 0) else None}
+
+
+def is_fin(t):
+    import peers as pr_
+    return pr_.fin_of(t)
+
+
+def roe_rows(t, n=4):
+    """金融業用：跟 recent() 同一份資料；本機 SEC／FinMind 列沒有淨利時（例如台股金控）改用 yfinance。回傳 ({年度: 列}, 來源)。"""
+    rows, src = recent(t, n)
+    if not any((r or {}).get("roe") is not None for r in (rows or {}).values()):
+        y_ = yf_annual(t) or {}
+        if any(r.get("roe") is not None for r in y_.values()):
+            rows, src = {y: y_[y] for y in sorted(y_)[-n:]}, "yfinance 年報（約四年）"
+    return rows, src
+
+
 def yf_annual(t):
     try:
         import yfinance as yf
@@ -264,9 +288,13 @@ def yf_annual(t):
         ic = None
         if e is not None:
             ic = e + (bv("Long Term Debt", c) or 0) + (bv("Current Debt", c) or 0) - (bv("Cash And Cash Equivalents", c) or 0)
+        try:
+            ni = float(i.loc["Net Income", c])
+        except Exception:
+            ni = None
         rows[y] = {"rev": rv, "gm": gp / rv * 100 if gp == gp else None, "om": oi / rv * 100 if oi == oi else None,
                    "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "end": str(c.date())}
+                   "oi": oi if oi == oi else None, "oi_adj": oi_adj, "ic": ic, "end": str(c.date()), **_roe(ni if ni == ni else None, e)}
     return rows or None
 
 
@@ -348,8 +376,9 @@ def recent(t, n=4):
             if new:
                 a.update(new)
                 src += "＋yfinance（{0}）".format("、".join(str(y) for y in sorted(new))) + _adj_note(new)
-        _cache[k] = ({y: a[y] for y in sorted(a)[-n:]}, src)
-    return _cache[k]
+        _cache[k] = (a, src)
+    a, src = _cache[k]  # 快取存全部年度，回傳時才取最近 n 年（原本先呼叫的 n 會被沿用）
+    return {y: a[y] for y in sorted(a)[-n:]}, src
 
 
 def _growth(rows, y):
@@ -366,6 +395,10 @@ def compute(t, peers):
     me, src = annual(t)
     if not me:
         return None
+    fin = is_fin(t)
+    if fin:
+        me, src = roe_rows(t, n=99)
+    key = "roe" if fin else "roic"
     rivals = [p for p in peers if p != t][:2]
     riv = {r: annual(r) for r in rivals}
     grp = {p: annual(p)[0] for p in peers if p != t}
@@ -382,16 +415,18 @@ def compute(t, peers):
                          "gm_prev": _r(gm0), "gm": _r(gm1), "gm_rel_drop_pct": _r((gm0 - gm1) / gm0 * 100) if gm0 and gm1 is not None else None,
                          "om_prev": _r(om0), "om": _r(om1),
                          "om_rel_drop_pct": _r((om0 - om1) / abs(om0) * 100) if om0 and om1 is not None else None})
-    ro = [(y, me[y]["roic"]) for y in yrs if me[y]["roic"] is not None]
+    ro = [(y, me[y].get(key)) for y in yrs if me[y].get(key) is not None]
     last10 = [v for y, v in ro if y >= 2016]
     hint = False
-    if last10:
+    if last10 and not fin:  # 報酬率波動條件是投入資本報酬率專用，金融業不套用
         hint = (max(last10) - min(last10) > 25) or (min(last10) < 0 and max(last10) > 15)
     hint = hint or sum(1 for d in down if d["self_fell"]) >= 3
     r1 = {"by_year": [[y, _r(v)] for y, v in ro], "avg_2016_2025": _r(sum(last10) / len(last10)) if last10 else None,
           "min_2016_2025": _r(min(last10)) if last10 else None, "n_years": len(last10),
-          "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")], "small_base": bool(last10 and min(last10) > 60),
-          "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率"}
+          "ic_negative_years": [y for y in yrs if me[y].get("ic_neg")] if not fin else [], "small_base": bool(last10 and min(last10) > 60) and not fin,
+          "metric": key,
+          "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率" if not fin else
+          "金融業（銀行、券商、保險、健康保險）：" + ROE_NOTE + "。投入資本報酬率專用的門檻（small_base：最低超過 60% 改看營益率；cyclical_hint 的報酬率波動條件）不套用"}
     # 虧損後轉盈的公司：最後一個營業虧損年之後的年度另算（判準卡「轉盈年份」條用，11-30 持有人選）
     loss = [y for y in yrs if 2016 <= y <= 2025 and me[y]["om"] is not None and me[y]["om"] < 0]
     last = max(y for y in yrs if y <= 2025) if any(y <= 2025 for y in yrs) else None
@@ -408,7 +443,7 @@ def compute(t, peers):
                    if v[0] and y in v[0] and v[0][y]["om"] is not None and me[y]["om"] is not None} for y in yrs}
     R5 = {str(y): {r: _r(_growth(me, y) - _growth(v[0], y)) for r, v in riv.items()
                    if _growth(v[0], y) is not None and _growth(me, y) is not None} for y in yrs}
-    return {"ticker": t, "source": src, "rivals": rivals, "rival_sources": {r: v[1] for r, v in riv.items()},
+    return {"ticker": t, "source": src, "fin": fin, "rivals": rivals, "rival_sources": {r: v[1] for r, v in riv.items()},
             "peer_group_for_downturn": sorted(k for k, v in grp.items() if v), "cyclical_hint": bool(hint),
             "years": [yrs[0], yrs[-1]] if yrs else [],
             "R1_roic": r1,
@@ -422,13 +457,16 @@ def to_md(r):
     L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{1}～{2}）".format(r["source"], *(r["years"] or ["", ""])), ""]
     r1 = r["R1_roic"]
     q = lambda v: roic_pct(v, "{0}%", "None%")  # noqa: E731
-    L.append("- 投入資本報酬率 2016～2025 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"]))
+    nm = "股東權益報酬率" if r1.get("metric") == "roe" else "投入資本報酬率"
+    if r1.get("metric") == "roe":
+        L.append("- 金融業不算投入資本報酬率，報酬率一律是" + ROE_NOTE + "；投入資本報酬率專用的門檻不套用")
+    L.append("- {3} 2016～2025 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"], nm))
     sp = r1.get("since_profit")
     if sp and not sp.get("still_losing"):
-        L.append("- 轉盈後（最後營業虧損年 {0} 之後）投入資本報酬率：{1} 年有值，平均 {2}，最低 {3}".format(sp["last_loss_year"], sp["n_years"], q(sp["avg"]), q(sp["min"])))
+        L.append("- 轉盈後（最後營業虧損年 {0} 之後）" + nm + "：{1} 年有值，平均 {2}，最低 {3}".format(sp["last_loss_year"], sp["n_years"], q(sp["avg"]), q(sp["min"])))
     elif sp:
         L.append("- 最近一年營業利益仍為負（最後營業虧損年 {0}）".format(sp["last_loss_year"]))
-    L.append("- 逐年投入資本報酬率：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
+    L.append("- 逐年" + nm + "：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
     if capped(r)["R1_roic"].get("cap_note"):
         L.append("- " + ROIC_CAP_NOTE)
     L.append("- 直接對手：" + "、".join(r["rivals"]) + "；下行年比較的同業：" + "、".join(r["peer_group_for_downturn"]))

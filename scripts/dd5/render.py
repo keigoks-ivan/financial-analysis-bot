@@ -359,12 +359,14 @@ def price_svg(pc):
 
 def roic_block(rc):
     """{{圖:資本報酬}}：逐年投入資本報酬率長條圖（可為負）＋拆解小表。資料來自 pack.json 的 roic（pack.py roic_section）。"""
-    ys = [y for y in (rc or {}).get("years", []) if y.get("roic") is not None]
+    roe = (rc or {}).get("metric") == "roe"  # 金融業：股東權益報酬率（2026-12-07）
+    key, nm = ("roe", "股東權益報酬率") if roe else ("roic", "投入資本報酬率")
+    ys = [y for y in (rc or {}).get("years", []) if y.get(key) is not None]
     if not ys:
-        return "<p class='note'>（沒有投入資本報酬率資料，圖略。）</p>"
+        return "<p class='note'>（沒有{0}資料，圖略。）</p>".format(nm)
     W, H, L, R, T, B = 720, 220, 52, 14, 22, 30
     import moat_long as ml_
-    raw = [y["roic"] * 100 for y in ys]
+    raw = [y[key] * 100 for y in ys]
     vals = [ml_.roic_clip(v) for v in raw]  # 超過 ±100% 的柱子畫到 ±100%、標「>100%」「<−100%」
     lo, hi = min(0.0, min(vals)), max(0.0, max(vals))
     pad = (hi - lo) * 0.12 or 5
@@ -374,10 +376,10 @@ def roic_block(rc):
 
     def y(v):
         return T + (H - T - B) * (1 - (v - lo) / (hi - lo))
-    s = ['<svg viewBox="0 0 {0} {1}" class="chart roic" role="img" aria-label="逐年投入資本報酬率">'.format(W, H)]
+    s = ['<svg viewBox="0 0 {0} {1}" class="chart roic" role="img" aria-label="逐年{2}">'.format(W, H, nm)]
     step = next((st for st in (2, 5, 10, 20, 25, 50, 100, 200) if (hi - lo) / st <= 6), None)
     if step is None:  # 投入資本接近零或為負時報酬率會到上千 %（CRWD FY26），圖沒有意義
-        return "<p class='note'>（投入資本接近零或為負，投入資本報酬率沒有意義，圖略。）</p>"
+        return "<p class='note'>（{0}接近零或為負，{1}沒有意義，圖略。）</p>".format("股東權益" if roe else "投入資本", nm)
     v = math.ceil(lo / step) * step
     while v <= hi:
         s.append('<line x1="{0}" x2="{1}" y1="{2:.1f}" y2="{2:.1f}" class="grid"/><text x="{3}" y="{4:.1f}" class="ax" text-anchor="end">{5:.0f}%</text>'.format(L, W - R, y(v), L - 6, y(v) + 4, v))
@@ -403,6 +405,11 @@ def roic_block(rc):
 
     def m(v):
         return "—" if v is None else "{0:,.0f}".format(v / 1e6)
+    if roe:
+        rows = [[yy["fy"][:4], m(yy.get("ni")), m(yy.get("eq")), pr(yy.get("roe"))] for yy in rc["years"]]
+        tbl = table_html(["年度", "淨利（百萬{0}）".format(cur), "年底股東權益（百萬{0}）".format(cur), "股東權益報酬率"], rows)
+        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷年底股東權益（歸屬母公司、含特別股，不取平均）；金融業不算投入資本報酬率。最近一年標藍。</p>"
+        return "".join(s) + tbl + note
     rows = [[yy["fy"][:4], m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
              "—" if yy.get("turnover") is None else "{0:.2f}".format(yy["turnover"]), pr(yy.get("roic"))] for yy in rc["years"]]
     tbl = table_html(["年度", "稅後營業利益（百萬{0}）".format(cur), "投入資本（百萬{0}）".format(cur), "稅後營業利益率", "投入資本周轉（次）", "投入資本報酬率"], rows)
