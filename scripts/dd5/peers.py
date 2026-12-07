@@ -3,8 +3,8 @@
 
 每家（含本檔）近三個年度：營收成長、毛利率、營益率、投入資本報酬率、資本支出占營收、研發占營收；
 加現在的過去十二個月本益比、預估本益比、市銷率、市值。
-投入資本報酬率 ＝ 稅後營業利益 ÷（股東權益＋有息負債－現金），稅後營業利益＝營業利益×(1－稅率)，
-稅率＝所得稅費用÷稅前淨利（限制在 0～35%，算不出來就留空）；分母用該年度年底餘額。
+投入資本報酬率跟護城河十年數字 [p:moat_long]、資料包 [p:roic] 同一套（moat_long.recent，2026-12-07 統一）：
+營業利益×79%÷（股東權益＋有息負債（不含租賃）－現金），分母用該年度年底餘額；美股 SEC、台股 FinMind、其他 yfinance。
 yfinance 抓不到的格子留空，不估。外國代號抓不到就略過該家並記在缺口。
 
 用法：python3 scripts/dd5/peers.py TICKER PEER1,PEER2,... [--out DIR]
@@ -37,26 +37,21 @@ def company(t):
     if inc is None or inc.empty:
         raise ValueError("沒有年度損益表")
     cols = list(inc.columns)  # 新到舊
+    import moat_long as ml_
+    ann = ml_.recent(t, n=10)[0] or {}
     out = []
     for i, c in enumerate(cols[:3]):
         rev = _g(inc, "Total Revenue", c)
         prev = _g(inc, "Total Revenue", cols[i + 1]) if i + 1 < len(cols) else None
         gp, ebit = _g(inc, "Gross Profit", c), _g(inc, "Operating Income", c)
         rd = _g(inc, "Research And Development", c)
-        tax, pti = _g(inc, "Tax Provision", c), _g(inc, ["Pretax Income"], c)
-        eq = _g(bs, ["Stockholders Equity", "Common Stock Equity"], c)
-        debt = _g(bs, "Total Debt", c)
-        cash = _g(bs, ["Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments"], c)
+        pti = _g(inc, ["Pretax Income"], c)
         capex = _g(cf, "Capital Expenditure", c)
         ni = _g(inc, ["Net Income Common Stockholders", "Net Income"], c)
         ceq = _g(bs, ["Common Stock Equity", "Stockholders Equity"], c)
         nie = _g(inc, "Non Interest Expense", c)
-        roic = None
-        if ebit is not None and tax is not None and pti and eq is not None and debt is not None and cash is not None:
-            tr = min(max(tax / pti, 0.0), 0.35)
-            ic = eq + debt - cash
-            if ic > 0:
-                roic = ebit * (1 - tr) / ic
+        roic = (ann.get(c.year if c.month >= 6 else c.year - 1) or {}).get("roic")  # 會計年度歸年跟 moat_long 一致
+        roic = roic / 100 if roic is not None else None
         out.append({"fy": str(c.date()),
                     "growth": (rev / prev - 1) if rev and prev else None,
                     "gm": gp / rev if gp is not None and rev else None,
@@ -341,7 +336,7 @@ def build(ticker, peers, extra_gaps=None):
         c_, f_ = d["val"].get("cur"), d["val"].get("fin_cur")
         if c_ and f_ and c_ != f_:
             vnotes.append("- {0}：報價幣別 {1}、報表幣別 {2}，營收與 EPS 已用該四季平均匯率換成 {1} 再算倍數".format(t, c_, f_))
-    note = ("算法：營收成長＝該年度營收÷前一年度營收－1；投入資本報酬率＝營業利益×(1－稅率)÷（股東權益＋總債務－現金），稅率＝所得稅費用÷稅前淨利（限制在 0～35%），分母用該年度年底餘額；"
+    note = ("算法：營收成長＝該年度營收÷前一年度營收－1；投入資本報酬率＝營業利益×79%÷（股東權益＋有息負債（不含租賃）－現金），稅率固定 21%，分母用該年度年底餘額，跟 [p:roic]、[p:moat_long] 同一套數字；"
             "各家會計年度結束月不同，年度欄是各家自己的年底。倍數在各家自己的報價幣別內算（過去十二個月本益比＝股價÷最近四季稀釋 EPS，預估本益比＝股價÷yfinance forwardEps，市銷率＝市值÷最近四季營收）；預估與過去十二個月的盈餘定義可能不同；空白＝算不出或落在 3～200 倍之外，程式不估。")
     if fin_mode:
         note = ("算法（金融業欄位）：營收成長＝該年度營收÷前一年度營收－1（營收＝yfinance 的 Total Revenue，銀行多為淨利息收入加非利息收入）；"

@@ -7,6 +7,7 @@
   - 其他市場或本機沒有的代號：退回 yfinance 年報（約四年，報酬率也算），標明來源
 算出（2012～2025）：
   - R1 投入資本報酬率＝營業利益×79%÷(權益＋有息負債－現金)，年底值；十年（2016～2025）平均與最低
+    （全 dd5 只用這一套：資料包 [p:roic]、同業表 [p:peers] 都由 recent() 取同一份數字，2026-12-07 持有人拍板統一）
   - R2 營益率減直接對手（同業名單前兩家），逐年
   - R3 下行年：本檔或同業中位數營收年減 ≥5% 的年度，附本檔毛利率、營益率前後與相對掉幅
   - R5 營收成長減直接對手，逐年
@@ -116,6 +117,7 @@ def us_annual(t):
     dnames = ("LongTermDebt", "LongTermDebtNoncurrent", "DebtCurrent", "LongTermDebtCurrent", "ShortTermBorrowings", "CommercialPaper")
     debts = {n: inst(n) for n in dnames}
     cash = inst("CashAndCashEquivalentsAtCarryingValue")
+    cash2 = inst("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")  # 沒標上一個科目的公司（例如 GEV）用含受限現金的合計
     rows = {}
     for y in sorted(rev):
         if y < 2010 or y > 2025 or not rev[y]:
@@ -130,10 +132,11 @@ def us_annual(t):
         dsum = (d.get("LongTermDebt") or (d.get("LongTermDebtNoncurrent", 0) + d.get("LongTermDebtCurrent", 0))) \
             + max(d.get("DebtCurrent", 0) - d.get("LongTermDebtCurrent", 0), 0) + d.get("ShortTermBorrowings", 0) + d.get("CommercialPaper", 0)
         e = next((v for v in (at(x, end) for x in eqs) if v is not None), None)
-        ic = e + dsum - (at(cash, end) or 0) if e is not None else None
+        cs = at(cash, end)
+        ic = e + dsum - (cs if cs is not None else (at(cash2, end) or 0)) if e is not None else None
         rows[y] = {"rev": rev[y], "gm": g / rev[y] * 100 if g is not None else None, "om": o / rev[y] * 100 if o is not None else None,
                    "roic": (o * (1 - TAX) / ic * 100) if (o is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
-                   "oi_proxy": proxy}
+                   "oi_proxy": proxy, "oi": o, "ic": ic, "end": end}
     return rows or None
 
 
@@ -174,7 +177,8 @@ def tw_annual(t):
             ic = float(r.get("Equity", 0) + r.get("ShorttermBorrowings", 0) + r.get("LongtermBorrowings", 0) + r.get("BondsPayable", 0)
                        - r.get("CashAndCashEquivalents", 0))
         rows[int(y)] = {"rev": rv, "gm": gp / rv * 100 if gp is not None else None, "om": oi / rv * 100 if oi is not None else None,
-                        "roic": oi * (1 - TAX) / ic * 100 if (oi is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0)}
+                        "roic": oi * (1 - TAX) / ic * 100 if (oi is not None and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
+                        "oi": oi, "ic": ic, "end": "{0}-12-31".format(int(y))}
     return rows or None
 
 
@@ -213,7 +217,8 @@ def yf_annual(t):
         if e is not None:
             ic = e + (bv("Long Term Debt", c) or 0) + (bv("Current Debt", c) or 0) - (bv("Cash And Cash Equivalents", c) or 0)
         rows[y] = {"rev": rv, "gm": gp / rv * 100 if gp == gp else None, "om": oi / rv * 100 if oi == oi else None,
-                   "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0)}
+                   "roic": (oi * (1 - TAX) / ic * 100) if (oi == oi and ic and ic > 0) else None, "ic_neg": bool(ic is not None and ic <= 0),
+                   "oi": oi if oi == oi else None, "ic": ic, "end": str(c.date())}
     return rows or None
 
 
@@ -231,6 +236,23 @@ def annual(t):
         a, src = yf_annual(t), "yfinance 年報（約四年）"
     _cache[t] = (a, src)
     return a, src
+
+
+def recent(t, n=4):
+    """[p:roic] 與同業表共用：跟十年數字同一份資料、同一套口徑的最近 n 個會計年度。
+    本機 SEC／FinMind 還沒有的較新年度（快取沒更新、或 2026 會計年度）用 yfinance 照同口徑補在後面。回傳 ({年度: 列}, 來源)。"""
+    k = ("recent", t)
+    if k not in _cache:
+        a, src = annual(t)
+        a = dict(a or {})
+        if a and not src.startswith("yfinance"):
+            last = max(a)
+            new = {y: r for y, r in (yf_annual(t) or {}).items() if y > last}
+            if new:
+                a.update(new)
+                src += "＋yfinance（{0}）".format("、".join(str(y) for y in sorted(new)))
+        _cache[k] = ({y: a[y] for y in sorted(a)[-n:]}, src)
+    return _cache[k]
 
 
 def _growth(rows, y):
