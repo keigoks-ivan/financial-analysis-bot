@@ -346,6 +346,41 @@ def roic_section(pk, yt):
     pk.add("roic", "投入資本報酬率（逐年、拆解、增量）", "\n".join(body), src + "自算（與 [p:moat_long] 同口徑）", asof=pk.date)
 
 
+_ENTITY_RE = re.compile(r"(?:\bL\.?\s?P\.?(?=\W|$)|\bL\.?L\.?C\b|\bTRUST\b|\bHOLDINGS?\b|\bPARTNERS\b|\bFUND\b|\bFOUNDATION\b|"
+                        r"\bCAPITAL\b|\bMANAGEMENT\b|\bINC\b|\bCORP\b|\bLTD\b)", re.I)
+
+
+def joint_filing_dups(d, dcol):
+    """同日、同一句交易描述（含價格）的多筆申報裡，有兩筆股數相同、且其中一筆是持股實體（合夥、公司、信託）或持股超過一成的大股東，
+    或兩筆申報人名字幾乎一樣（同一人重複列或拼法不同），就回傳該組，視為可能的聯合申報重複。
+    Form 4 常見同一批股票由本人（間接持有）、持股實體（直接持有）、上層控股各報一次，yfinance 每份申報一列，直接加總會重複。
+    yfinance 沒有申報編號，直接／間接欄也不準（STZ 2026-11-16 持股實體在 SEC 報直接持有，yfinance 全列間接），無法逐筆配對，
+    所以只給區間：上限＝各筆直接加總，下限＝每組只算股數最大的一筆（實際成交至少有這麼多）。
+    不同主管同日同價賣同樣股數（例如 GILD 兩位主管每月各賣 3,000 股）不算：名字不像、也不是實體或大股東。"""
+    import difflib
+    out = []
+    if len(d) < 2 or "Text" not in d.columns or "Shares" not in d.columns:
+        return out
+    key = d[dcol].dt.strftime("%Y-%m-%d") + "|" + d["Text"].fillna("")
+    for _, g in d.groupby(key):
+        if len(g) < 2:
+            continue
+        rows = [(float(r["Shares"]), str(r.get("Insider", "") or "").upper(), str(r.get("Position", "") or ""))
+                for _, r in g.iterrows() if not pd.isna(r["Shares"])]
+        hit = False
+        for i in range(len(rows)):
+            for j in range(i + 1, len(rows)):
+                (s1, n1, p1), (s2, n2, p2) = rows[i], rows[j]
+                if s1 != s2:
+                    continue
+                big = any(_ENTITY_RE.search(n) or "more than 10%" in p for n, p in ((n1, p1), (n2, p2)))
+                if big or difflib.SequenceMatcher(None, n1, n2).ratio() >= 0.85:
+                    hit = True
+        if hit:
+            out.append(g)
+    return out
+
+
 def holders_insiders(pk, yt):
     body = ""
     try:
@@ -365,7 +400,23 @@ def holders_insiders(pk, yt):
             body += "近 12 個月（至 {0}）內部人申報：賣出 {1} 筆、合計 {2:,.0f} 股、約 {3:,.1f} 百萬美元；買進 {4} 筆、合計 {5:,.0f} 股、約 {6:,.1f} 百萬美元。\n".format(
                 it[dcol].max().date(), len(sale), tot(sale, "Shares"), tot(sale, "Value") / 1e6,
                 len(buy), tot(buy, "Shares"), tot(buy, "Value") / 1e6)
-            body += "（其餘為贈與、選擇權行使等 {0} 筆。）\n\n".format(len(it) - len(sale) - len(buy))
+            body += "（其餘為贈與、選擇權行使等 {0} 筆。）\n".format(len(it) - len(sale) - len(buy))
+            for lab, d in (("賣出", sale), ("買進", buy)):
+                grps = joint_filing_dups(d, dcol)
+                if not grps:
+                    continue
+                top = [g.loc[g["Shares"].fillna(0).idxmax()] for g in grps]
+                x_sh = sum(tot(g, "Shares") for g in grps) - sum(0.0 if pd.isna(r["Shares"]) else float(r["Shares"]) for r in top)
+                x_v = sum(tot(g, "Value") for g in grps) - sum(0.0 if "Value" not in r or pd.isna(r["Value"]) else float(r["Value"]) for r in top)
+                desc = "；".join("{0} {1} 筆「{2}」共 {3:,.0f} 股".format(
+                    g[dcol].iloc[0].date(), len(g), str(g["Text"].iloc[0]).strip(), tot(g, "Shares")) for g in grps)
+                body += ("注意：上面{0}的加總可能含聯合申報重複。{1}。同一天同價、有股數相同的申報，且申報人是持股實體（合夥、公司、信託）、持股超過一成的大股東，或名字幾乎一樣，"
+                         "常見是同一批股票由本人、持股實體、上層控股各自申報一次（Form 4 聯合申報或間接持有）。"
+                         "資料來源沒有申報編號，直接／間接持有欄也不準，無法逐筆去重；"
+                         "每組只算最大一筆時，{0}約 {2:,.0f} 股、{3:,.1f} 百萬美元，實際落在這個數字到上面加總之間。"
+                         "引用時寫區間或先查 SEC Form 4，不要只寫加總。\n").format(
+                    lab, desc, tot(d, "Shares") - x_sh, (tot(d, "Value") - x_v) / 1e6)
+            body += "\n"
             cols = [c for c in ["Insider", "Position", dcol, "Text", "Shares", "Value"] if c in it.columns]
             body += md_table(cols, it.sort_values(dcol, ascending=False).head(12)[cols].astype(str).values.tolist())
         else:
