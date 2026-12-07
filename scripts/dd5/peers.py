@@ -77,6 +77,7 @@ def company(t):
     if fin:  # 金融業不算投入資本報酬率（2026-12-07）：同業表與同業圖的投入資本報酬率欄留空，不混用股東權益報酬率
         for y in out:
             y["roic"] = None
+            y["om"] = None  # 金融業不比營益率（銀行沒有營業利益，SEC／Yahoo 的近似數字沒有意義）
         _pb(val, info, bs)
     return {"years": out, "val": val, "fin": fin, "asrep_gap": ml_.asrep_gap(t, inc, 3)}
 
@@ -381,7 +382,7 @@ def build(ticker, peers, extra_gaps=None):
     note += "營益率與投入資本報酬率的營業利益用財報原始值（含一次性項目，不另調整）。"
     finp = [t for t, d in data.items() if d.get("fin")]
     if not fin_mode and finp:
-        note += "、".join(finp) + " 是金融業，投入資本報酬率留空（不換成股東權益報酬率，免得同一欄混兩種口徑）。"
+        note += "、".join(finp) + " 是金融業，營益率與投入資本報酬率留空（金融業不比營益率；投入資本報酬率不換成股東權益報酬率，免得同一欄混兩種口徑）。"
     if not fin_mode and any(y.get("om_adj") and y["om"] is not None for d in data.values() for y in d["years"]):
         note += "營益率標＊者：財報原始值缺，改用" + ml_.OI_ADJ_TAG + "（Yahoo 剔除特殊項目後的營業利益），跟其他格子口徑不同。"
     adj_roic = ["{0}（{1}）".format(t, s_.split("；", 1)[1]) for t in data if (s_ := ml_.recent(t, n=10)[1]) and ml_.OI_ADJ_TAG in s_]
