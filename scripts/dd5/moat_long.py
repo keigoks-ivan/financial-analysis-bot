@@ -147,8 +147,13 @@ def us_annual(t):
     # 一個負債科目都沒標的年度（GM 只標公司自訂科目、SEC companyfacts 不收）：不再當 0（2026-12-07 修）
     # yfinance 同年「Total Debt－Capital Lease Obligations」有值就用它（0 也算，真的沒借錢）；yfinance 沒有那一年時，
     # 年報利息費用超過營收 0.1%（有借錢的跡象）標「有息負債缺」、投入資本與報酬率不算，沒有利息費用的照舊當 0（META、MNST 早年沒借錢）
+    # 只標部分科目、負債明顯少算的年度（DE 只標短期 138 億、實際約 640 億）：yfinance 同年比年報算出的多 25% 以上、
+    # 而且差額超過營收 0.5%，改用 yfinance（2026-12-07）
     for y, r in rows.items():
         if r["debt_src"] is not None:
+            v = yf_debt_at(t, r["end"])
+            if v is not None and v > r["debt"] * 1.25 and v - r["debt"] > 0.005 * r["rev"]:
+                r["debt"], r["debt_src"] = v, "yf_more"
             continue
         v = yf_debt_at(t, r["end"])
         if v is not None:
@@ -269,6 +274,8 @@ def debt_note(rows, t=None):
         out.append("{0} 年有息負債用年報合計科目，含融資租賃（金額通常小）".format(ys("lease")))
     if ys("yf"):
         out.append("{0} 年年報沒有可用的負債科目，有息負債改用 yfinance 總債務減租賃".format(ys("yf")))
+    if ys("yf_more"):
+        out.append("{0} 年年報只標了部分負債科目，yfinance 總債務減租賃多 25% 以上，改用 yfinance".format(ys("yf_more")))
     if ys("yf_tw"):
         out.append("{0} 年 FinMind 借款科目比 yfinance 總債務減租賃少一成以上（FinMind 沒有一年內到期長期借款），有息負債改用 yfinance".format(ys("yf_tw")))
     if ys("missing"):
