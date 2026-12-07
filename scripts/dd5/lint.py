@@ -70,6 +70,18 @@ def clean(text):
     return text
 
 
+# 行內網址：Markdown 連結 [文字](網址) 的網址、裸 http/https 網址。逐行內容檢查與量級檢查比對前換成等長佔位，
+# 位置與行號不變；不然網址裡的 machine、k12 之類會被當成內部用語（DE 2026-12-07 的 ttnews 連結被擋、lintfix 把出處刪掉）。
+RE_URL_MD = re.compile(r"(?<=\]\()https?://[^)\s]*(?=\))")
+RE_URL_BARE = re.compile(r"https?://[!#$%&'*+,\-./0-9:;=?@A-Z\[\]_a-z~]+")
+
+
+def mask_urls(text):
+    def fill(m):
+        return "▒" * len(m.group(0))
+    return RE_URL_BARE.sub(fill, RE_URL_MD.sub(fill, text))
+
+
 def sentence_at(line, pos):
     """回傳 line 中包含 pos 的那句（以 。！？；分隔）。"""
     start = max([line.rfind(c, 0, pos) for c in "。！？；"] + [-1]) + 1
@@ -115,24 +127,24 @@ def lint_text(raw, pack_text=None, extra_refs=None):
         ln = text.count("\n", 0, m.start()) + 2
         add("blank_run", "block", ln, "連續 {0} 個空行".format(m.group(0).count("\n") - 1))
 
-    # 逐行內容檢查
-    for i, ln in enumerate(lines, 1):
-        for m in RE_PNUM.finditer(ln):
+    # 逐行內容檢查（網址遮掉再比對，snippet 用原文）
+    for i, (ln, mk) in enumerate(zip(lines, mask_urls(text).split("\n")), 1):
+        for m in RE_PNUM.finditer(mk):
             add("internal_para_no", "block", i, snippet(ln, m.start()))
-        for m in RE_KNUM.finditer(ln):
+        for m in RE_KNUM.finditer(mk):
             add("internal_term", "block", i, snippet(ln, m.start()))
-        for m in RE_MACHINE.finditer(ln):
+        for m in RE_MACHINE.finditer(mk):
             add("internal_term", "block", i, snippet(ln, m.start()))
         for w in INTERNAL_WORDS:
             if w == "底稿" and ln.startswith("#") and "公司底稿" in ln:  # 「公司底稿」是正文固定的一節名稱
                 continue
-            for m in re.finditer(re.escape(w), ln):
+            for m in re.finditer(re.escape(w), mk):
                 add("internal_term", "block", i, snippet(ln, m.start()))
-        for m in RE_FIRST.finditer(ln):
+        for m in RE_FIRST.finditer(mk):
             add("first_person", "warn", i, snippet(ln, m.start()))
         for rx in RE_FORBIDDEN:
-            for m in rx.finditer(ln):
-                if NEGATION.search(sentence_at(ln, m.start())):
+            for m in rx.finditer(mk):
+                if NEGATION.search(sentence_at(mk, m.start())):
                     continue
                 add("forbidden_content", "block", i, snippet(ln, m.start()))
     # 引用來源網域：低品質清單（source_domains.json）
@@ -148,7 +160,7 @@ def lint_text(raw, pack_text=None, extra_refs=None):
     # 文章內部：同一串有效數字、同一個單位（例如都是「億」），卻差 10 的整數次方（1,681 億對 168.1 億）。單位不同的不比（150 百萬對 150 億多半是兩件事）。
     # 對照資料包：文章的數字在資料包裡找不到同值，卻找得到有效數字相同、差 10 或 100 倍的英文 billion／million 原文（15.0 billion 寫成 15.0 億），才警示；
     # 差 1000 倍以上不比，資料包裡湊巧的小數字太多（誤報）。
-    amts = amounts(text)
+    amts = amounts(mask_urls(text))
     seen_pairs = set()
     for x in range(len(amts)):
         for y in range(x + 1, len(amts)):
