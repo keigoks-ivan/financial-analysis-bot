@@ -502,25 +502,38 @@ def consensus_section(pk, yt):
         fc, qc = mp.currencies(yf.Ticker(pk.t))
         if fc and qc and fc != qc:  # 跨幣別（ADR）：nx 版沒換算，改用 multiples.py 的換算版
             mu = mp.build(pk.t)
-            parts = []
+            parts, miss = [], []
             for k, lab in [("pe", "trailing 本益比"), ("ps", "trailing 市銷率"), ("evs", "EV／營收")]:
                 st_, now_ = mu["stats"].get(k), (mu.get("now") or {}).get(k)
-                if st_ and now_ is not None:
-                    parts.append("{0}：現值 {1:.2f}、年度取樣高 {2:.2f}、低 {3:.2f}、中位 {4:.2f}（{5} 個年度點；已換成 {6}）".format(
-                        lab, now_, st_["max"], st_["min"], st_["med"], st_["n"], qc))
+                if st_:
+                    parts.append("{0}：現值 {1}、年度取樣高 {2:.2f}、低 {3:.2f}、中位 {4:.2f}（{5} 個年度點；已換成 {6}）".format(
+                        lab, "{0:.2f}".format(now_) if now_ is not None else "—（過去十二個月算不出）", st_["max"], st_["min"], st_["med"], st_["n"], qc))
+                else:
+                    miss.append(lab)
+            fbn = sorted({n for y in mu.get("years", []) for n in y.get("notes", []) if n.startswith("Yahoo 沒有稀釋")})
             if parts:
-                pk.add("val_hist", "估值歷史（年度點，trailing 口徑，已換成股價幣別）", "\n".join("- " + x for x in parts), "yfinance＋匯率自算", asof=pk.date)
+                pk.add("val_hist", "估值歷史（年度點，trailing 口徑，已換成股價幣別）", "\n".join("- " + x for x in parts + fbn), "yfinance＋匯率自算", asof=pk.date)
+            if miss:
+                pk.gap("估值歷史缺{0}：Yahoo 年度財報算不出年度點（營收、股數、EPS 或匯率缺）".format("、".join(miss)))
+            nw = mu.get("now") or {}
+            if parts and nw.get("pe") is None:
+                pk.gap("估值歷史現值（過去十二個月）不完整：{0}".format(nw.get("error") or "、".join(nw.get("notes") or []) or "Yahoo 單季財報缺"))
             return
         vh = nx.compute_valuation_history(pk.t, d)
         tr = vh.get("trailing", {})
-        parts = []
+        parts, miss = [], []
         for k, lab in [("pe", "trailing 本益比"), ("ps", "trailing 市銷率"), ("ev_s", "EV/營收")]:
             v = tr.get(k)
-            if v:
+            if v and not v.get("high"):  # 歐股等 Yahoo 年報缺欄位時沒有年度點：寫明缺什麼，不當成計算失敗
+                miss.append(lab)
+            elif v:
                 parts.append("{0}：現值 {1}、年度取樣高 {2}（{3}）、低 {4}（{5}）、現值在 {6} 個年度點中的分位 {7}%".format(
                     lab, v["current"], v["high"]["value"], v["high"]["date"], v["low"]["value"], v["low"]["date"], v["n_points"], v["current_percentile_within_annual_points"]))
         if parts:
-            pk.add("val_hist", "估值歷史（只有 4 到 5 個年度點，trailing 口徑）", "\n".join("- " + x for x in parts), "yfinance 自算", asof=pk.date)
+            pk.add("val_hist", "估值歷史（只有 4 到 5 個年度點，trailing 口徑）", "\n".join("- " + x for x in parts + ([vh["note"]] if vh.get("note") else [])),
+                   "yfinance 自算", asof=pk.date)
+        if miss:
+            pk.gap("估值歷史缺{0}：Yahoo 年度財報算不出年度點（營收、股數或 EPS 缺；{1}）".format("、".join(miss), vh.get("note") or "無其他說明"))
     except Exception as e:
         pk.gap("估值歷史計算失敗：{0}".format(str(e)[:80]))
 

@@ -182,6 +182,7 @@ def compute_valuation_history(ticker, date_dt):
             pass
 
         points = []
+        fallback_cols = []
         if ais is not None and not ais.empty and "Total Revenue" in ais.index:
             for col in ais.columns:
                 try:
@@ -193,6 +194,14 @@ def compute_valuation_history(ticker, date_dt):
                     if abs_ is not None and not abs_.empty and col in abs_.columns:
                         debt = abs_.loc["Total Debt", col] if "Total Debt" in abs_.index else None
                         cash = abs_.loc["Cash And Cash Equivalents", col] if "Cash And Cash Equivalents" in abs_.index else None
+                    # 歐股（MC.PA、SU.PA、AENA.MC…）Yahoo 年報沒有稀釋 EPS 與稀釋平均股數：改用年底流通股數、歸屬普通股淨利÷股數
+                    if (shares is None or pd.isna(shares)) and abs_ is not None and col in abs_.columns and "Ordinary Shares Number" in abs_.index:
+                        shares = abs_.loc["Ordinary Shares Number", col]
+                        if not pd.isna(shares):
+                            fallback_cols.append(col.strftime("%Y-%m-%d"))
+                    if (eps is None or pd.isna(eps)) and shares is not None and not pd.isna(shares) and float(shares) > 0 \
+                            and "Net Income Common Stockholders" in ais.index and not pd.isna(ais.loc["Net Income Common Stockholders", col]):
+                        eps = float(ais.loc["Net Income Common Stockholders", col]) / float(shares)
                     if rev is None or (hasattr(rev, "__float__") and pd.isna(rev)) or float(rev) == 0:
                         continue
                     pos = close.index.get_indexer([col], method="nearest")[0]
@@ -221,6 +230,10 @@ def compute_valuation_history(ticker, date_dt):
                     })
                 except Exception:
                     continue
+        fb_used = sorted(set(fallback_cols) & {p["fiscal_period_end"] for p in points})
+        if fb_used:
+            out["note"] = ((out["note"] + "；") if out["note"] else "") + (
+                "Yahoo 年報沒有稀釋 EPS／稀釋平均股數的年度（{0}）改用年底流通股數，EPS＝歸屬普通股淨利÷該股數".format("、".join(fb_used)))
 
         # current point
         current_price = float(close.iloc[-1])

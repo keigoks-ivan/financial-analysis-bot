@@ -100,6 +100,20 @@ def _mult(price, eps=None, rev_ps=None, fcf_ps=None, net_debt=None, shares=None,
     return r, n
 
 
+def _eu_fallback(inc, bs, c, sh, eps):
+    """歐股（MC.PA、ABBN.SW…）Yahoo 年報沒有稀釋平均股數與稀釋 EPS：股數改用年底流通股數，EPS＝歸屬普通股淨利÷該股數。
+    回傳 (股數, EPS, 註記或 None)；原本就有的值不動。"""
+    if sh is not None:
+        return sh, eps, None
+    sh = _g(bs, "Ordinary Shares Number", c)
+    if sh is None:
+        return None, eps, None
+    if eps is None:
+        ni = _g(inc, "Net Income Common Stockholders", c)
+        eps = ni / sh if ni is not None else None
+    return sh, eps, "Yahoo 沒有稀釋平均股數，改用年底流通股數（EPS＝歸屬普通股淨利÷股數）"
+
+
 def build(ticker, as_of=None, max_years=5, price_override=None):
     import yfinance as yf
     from src.price_store import get_ohlcv
@@ -117,6 +131,7 @@ def build(ticker, as_of=None, max_years=5, price_override=None):
         p = float(sub.iloc[-1])
         rev, sh = _g(inc, "Total Revenue", c), _g(inc, "Diluted Average Shares", c)
         eps = _g(inc, "Diluted EPS", c)
+        sh, eps, fb = _eu_fallback(inc, bs, c, sh, eps)
         ocf, capex = _g(cf, "Operating Cash Flow", c), _g(cf, "Capital Expenditure", c)
         debt, cash = _g(bs, "Total Debt", c), _g(bs, ["Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments"], c)
         nd = debt - cash if debt is not None and cash is not None else None
@@ -136,6 +151,8 @@ def build(ticker, as_of=None, max_years=5, price_override=None):
         rev_q = rev * fa if rev else None
         m, notes = _mult(p, eps_q, rev_q / sh if rev_q and sh else None, (ocf + capex) * fa / sh if ocf is not None and capex is not None and sh else None,
                          nd * fe if nd is not None else None, sh, rev_q)
+        if fb:
+            notes.append(fb)
         rows.append({"fy_end": str(c.date()), "price": p, "price_date": str(sub.index[-1].date()), "eps": eps_q, "eps_fin": eps, **m, "notes": notes})
     dropped = [r["fy_end"] for r in rows if all(r[k] is None for k, _ in METRICS)]
     rows = [r for r in rows if r["fy_end"] not in dropped]
@@ -155,7 +172,12 @@ def build(ticker, as_of=None, max_years=5, price_override=None):
             eps = sum(_g(qi, "Diluted EPS", c) or 0 for c in qcols) if all(_g(qi, "Diluted EPS", c) is not None for c in qcols) else None
             rev = sum(_g(qi, "Total Revenue", c) for c in qcols)
             sh = _g(qi, "Diluted Average Shares", qcols[0])
-            ocf = sum(_g(qc, "Operating Cash Flow", c) or 0 for c in qcols)
+            if sh is None:  # 歐股：同年度的退路，用最近一季底流通股數、四季歸屬普通股淨利加總÷股數
+                sh = _g(qb, "Ordinary Shares Number", qcols[0])
+                ni = [_g(qi, "Net Income Common Stockholders", c) for c in qcols]
+                if eps is None and sh and all(v is not None for v in ni):
+                    eps = sum(ni) / sh
+            ocf =sum(_g(qc, "Operating Cash Flow", c) or 0 for c in qcols)
             capex = sum(_g(qc, "Capital Expenditure", c) or 0 for c in qcols)
             debt, cash = _g(qb, "Total Debt", qcols[0]), _g(qb, ["Cash And Cash Equivalents", "Cash Cash Equivalents And Short Term Investments"], qcols[0])
             nd = debt - cash if debt is not None and cash is not None else None
