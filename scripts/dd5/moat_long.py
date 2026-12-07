@@ -11,7 +11,8 @@
   - R2 營益率減直接對手（同業名單前兩家），逐年
   - R3 下行年：本檔或同業中位數營收年減 ≥5% 的年度，附本檔毛利率、營益率前後與相對掉幅
   - R5 營收成長減直接對手，逐年
-  - 金融業（peers.is_financial）不比營益率：R2 不算、同業裡的金融業也不進 R2；下行年與逐年改附股東權益報酬率（2026-12-07）
+  - 金融業（peers.is_financial）不比營益率：同業裡的金融業不進非金融業的 R2；下行年與逐年改附股東權益報酬率（2026-12-07）
+    金融業本檔（2026-12-07 第二版，持有人拍板）：R2 改成股東權益報酬率減直接對手；下行年股東權益報酬率 ≥5%（正數且不低於 5%）才算守住，標 roe_held
   - cyclical_hint：十年報酬率最高減最低超過 25 個百分點、或有一年為負另一年超過 15%、或本檔自己營收年減 ≥5% 有三次以上
 年份標法（2026-12-07）：內部用 fy_of（期間重疊最多的日曆年）對齊對手與 2016～2025 視窗；輸出一律標公司自己的財年
 （結束月所在年度，MRVL 2026 年 1 月結束的＝2026），跟 [p:roic]、同業表、圖表一致；非 12 月結帳的公司加註「財年」。
@@ -486,7 +487,8 @@ def compute(t, peers):
             if fin:  # 金融業不比營益率（SEC 路徑對銀行是稅前淨利加回利息費用的近似，沒有意義），改附股東權益報酬率前後
                 e0, e1 = (me.get(y - 1) or {}).get("roe"), me[y].get("roe")
                 down.append({"year": y, "rev_growth": _r(g), "peer_median_growth": _r(pm), "self_fell": bool(g is not None and g <= -5),
-                             "roe_prev": _r(e0), "roe": _r(e1), "roe_change_pt": _r(e1 - e0) if e0 is not None and e1 is not None else None})
+                             "roe_prev": _r(e0), "roe": _r(e1), "roe_change_pt": _r(e1 - e0) if e0 is not None and e1 is not None else None,
+                             "roe_held": (e1 >= 5) if e1 is not None else None})  # 下行年股東權益報酬率 ≥5% 才算守住
                 continue
             gm0, gm1 = (me.get(y - 1) or {}).get("gm"), me[y]["gm"]
             om0, om1 = (me.get(y - 1) or {}).get("om"), me[y]["om"]
@@ -522,6 +524,10 @@ def compute(t, peers):
     riv_om = {} if fin else {r: v for r, v in riv.items() if not is_fin(r)}  # 金融業不比營益率：本檔是金融業不算，對手是金融業也不放
     R2 = {str(y): {r: _r(me[y]["om"] - v[0][y]["om"]) for r, v in riv_om.items()
                    if v[0] and y in v[0] and v[0][y]["om"] is not None and me[y]["om"] is not None} for y in yrs}
+    if fin:  # 金融業的有效規模看股東權益報酬率不長期落後對手：R2 改成股東權益報酬率減直接對手（對手用同一套算法）
+        riv_roe = {r: roe_rows(r, n=99)[0] or {} for r in rivals}
+        R2 = {str(y): {r: _r(me[y]["roe"] - v[y]["roe"]) for r, v in riv_roe.items()
+                       if y in v and v[y].get("roe") is not None and me[y].get("roe") is not None} for y in yrs}
     R5 = {str(y): {r: _r(_growth(me, y) - _growth(v[0], y)) for r, v in riv.items()
                    if _growth(v[0], y) is not None and _growth(me, y) is not None} for y in yrs}
     r1["window"] = ("財年 " if fyn else "") + "{0}～{1}".format(F(2016), F(2025))
@@ -530,7 +536,7 @@ def compute(t, peers):
             "years": [yrs[0], yrs[-1]] if yrs else [],
             "R1_roic": r1,
             "R2_om_minus_rival": {k: v for k, v in R2.items() if v},
-            **({"R2_note": "金融業不比營益率：本檔是金融業，R2 不算"} if fin else
+            **({"R2_metric": "roe", "R2_note": "金融業不比營益率：本檔是金融業，R2 改成股東權益報酬率減直接對手（百分點）"} if fin else
                {"R2_note": "金融業不比營益率：對手 " + "、".join(r for r in riv if r not in riv_om) + " 是金融業，不放進 R2"} if len(riv_om) < len(riv) else {}),
             "R3_downturn": down or "未經下行（{0}～{1} 本檔與同業中位數營收都沒有年減 5% 以上）".format(F(yrs[0]), F(yrs[-1])) if yrs else "沒有年度資料",
             "R5_growth_minus_rival": {k: v for k, v in R5.items() if v},
@@ -564,7 +570,8 @@ def to_md(r):
         for d in r["R3_downturn"]:
             if "roe_prev" in d:
                 L.append("- 下行年 {year}：本檔營收 {rev_growth}%、同業中位數 {peer_median_growth}%；股東權益報酬率 {roe_prev}% → {roe}%"
-                         "（變動 {roe_change_pt} 個百分點；金融業不比營益率）".format(**d))
+                         "（變動 {roe_change_pt} 個百分點；金融業不比營益率）".format(**d)
+                         + {True: "；不低於 5%，守住", False: "；低於 5%，沒守住"}.get(d.get("roe_held"), ""))
                 continue
             L.append("- 下行年 {year}：本檔營收 {rev_growth}%、同業中位數 {peer_median_growth}%；毛利率 {gm_prev}% → {gm}%（相對掉 {gm_rel_drop_pct}%），"
                      "營益率 {om_prev}% → {om}%".format(**d))
@@ -577,7 +584,7 @@ def to_md(r):
     if r.get("R2_note"):
         L.append("- " + r["R2_note"])
     for y, v in r["R2_om_minus_rival"].items():
-        L.append("- {0} 年營益率減對手：".format(y) + "、".join("{0} {1} 個百分點".format(k, x) for k, x in v.items()))
+        L.append("- {0} 年{1}減對手：".format(y, "股東權益報酬率" if r.get("R2_metric") == "roe" else "營益率") + "、".join("{0} {1} 個百分點".format(k, x) for k, x in v.items()))
     return "\n".join(L) + "\n"
 
 
