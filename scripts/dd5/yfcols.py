@@ -9,7 +9,8 @@ install() 把 yfinance 的 Ticker.get_income_stmt 包一層（income_stmt、quar
     前兩個是 Yahoo 自己的恆等式，12-07 以前的資料包逐格對過都等於原 Total Revenue；Operating Revenue 在 V、PAYX、MRNA、FOXA
     這類公司跟 Total Revenue 不同（毛收入、不含利息收入等），所以排最後，只給銀行、保險這種只剩這列的公司用。
   - Diluted EPS、Diluted Average Shares：SEC companyfacts 本機快取（~/v7-backtest/data/edgar/facts，10-K／10-Q 申報人，
-    期末日差 7 天內，同期取最後申報）→ 近似：歸屬普通股淨利÷期末普通股數（Ordinary Shares Number；
+    期末日差 7 天內，同期取最後申報）→ 會計年度最後一季（SEC 沒有單季申報）：10-K 全年減同年度前三季
+    （優先 10-Q 九個月累計，沒有才加總三個單季；股數按天數加權相減，虧損季用基本股數）→ 近似：歸屬普通股淨利÷期末普通股數（Ordinary Shares Number；
     ADR 用 impliedSharesOutstanding 折成上市證券單位，跟 Yahoo 原本口徑一致）。
 補過的格子記在 df.attrs["yfcols"]＝{列名: {欄日期: 來源}}；近似值與取不到的寫進 notes(代號)，由資料包放進缺口清單。
 """
@@ -28,6 +29,7 @@ OSN = "Ordinary Shares Number"
 DATA = Path(os.environ.get("DD5_V7_DATA", str(Path.home() / "v7-backtest" / "data")))
 SEC_TAG = "SEC 年報／季報"
 SEC_DERIVED = "SEC 稀釋股數＋歸屬普通股淨利推算"
+SEC_Q4 = "SEC 年報減前三季推算"
 APPROX_TAG = "近似（歸屬普通股淨利÷期末股數）"
 REV_SRC = {"te_oi": "Total Expenses＋Operating Income", "gp_cor": "Gross Profit＋Cost Of Revenue", "orev": "Operating Revenue"}
 
@@ -123,6 +125,57 @@ def _sec_val(f, names, unit, end, lo, hi):
     return None, None
 
 
+def _sec_rows(f, n, unit):
+    """(起日, 迄日, 值, 申報日) 清單，只取 10-K／10-Q。"""
+    out = []
+    for u in f.get(n, {}).get("units", {}).get(unit, []):
+        if not u.get("start") or (u.get("form") or "")[:4] not in ("10-K", "10-Q") or u.get("val") is None:
+            continue
+        try:
+            out.append((_dt.date.fromisoformat(u["start"]), _dt.date.fromisoformat(u["end"]), float(u["val"]), u.get("filed") or ""))
+        except Exception:
+            continue
+    return out
+
+
+def _latest(rows):
+    """同一期間取最後申報。"""
+    return max(rows, key=lambda r: r[3]) if rows else None
+
+
+def _sec_q4(f, names, unit, end, tk, avg):
+    """會計年度最後一季（SEC 沒有單季申報）：10-K 全年（期末日跟 end 差 7 天內、340–380 天）減同年度前三季。
+    前三季優先用 10-Q 九個月累計（起日跟全年差 7 天內、250–290 天），沒有才加總三個單季（80–100 天、落在全年內、不含最後一季）。
+    avg=False（EPS）直接相減；avg=True（加權平均股數）按天數加權相減。各數字先按自己的申報日做分割調整（EPS 除、股數乘）。
+    回傳值或 None。"""
+    for n in names:
+        rows = _sec_rows(f, n, unit)
+        fy = [r for r in rows if abs((r[1] - end).days) <= 7 and 340 <= (r[1] - r[0]).days <= 380]
+        if not fy:
+            continue
+        gap = min(abs((r[1] - end).days) for r in fy)
+        a = _latest([r for r in fy if abs((r[1] - end).days) == gap])
+        fs, fe = a[0], a[1]
+        ytd = [r for r in rows if abs((r[0] - fs).days) <= 7 and 250 <= (r[1] - r[0]).days <= 290 and r[1] < fe]
+        if ytd:
+            parts = [_latest([r for r in ytd if r[1] == max(x[1] for x in ytd)])]
+        else:
+            qs = [r for r in rows if 80 <= (r[1] - r[0]).days <= 100 and r[0] >= fs - _dt.timedelta(days=7) and (fe - r[1]).days >= 60]
+            ends = sorted({r[1] for r in qs})
+            if len(ends) != 3:
+                continue
+            parts = [_latest([r for r in qs if r[1] == e]) for e in ends]
+        adj = (lambda r: r[2] * _split_factor(tk, r[3])) if avg else (lambda r: r[2] / _split_factor(tk, r[3]))
+        days = lambda r: (r[1] - r[0]).days + 1
+        if not avg:
+            return round(adj(a) - sum(adj(r) for r in parts), 4)  # 去掉浮點尾數（3.2699999…）
+        dq = days(a) - sum(days(r) for r in parts)
+        if not 80 <= dq <= 100:
+            continue
+        return round((adj(a) * days(a) - sum(adj(r) * days(r) for r in parts)) / dq)
+    return None
+
+
 def _split_factor(tk, filed):
     """申報日之後才發生的股票分割倍數（SEC 數字還沒調整、Yahoo 原值有調整）：股數乘它、EPS 除它。"""
     try:
@@ -208,7 +261,7 @@ def fill(tk, df, freq):
         except Exception:
             bs = None
         k = None
-        eps_v, sh_v, eps_s, sh_s, approx, miss = {}, {}, {}, {}, [], []
+        eps_v, sh_v, eps_s, sh_s, approx, miss, q4 = {}, {}, {}, {}, [], [], []
         for c in [c for c in cols if _v(df, REV, c) is not None]:  # 只補有營收的欄（整欄空白的舊年度照舊留空）
             end = c.date()
             e, ef = _sec_val(f, ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"], "USD/shares", end, lo, hi) if f else (None, None)
@@ -218,6 +271,15 @@ def fill(tk, df, freq):
                 e /= _split_factor(tk, ef)
             if s is not None:
                 s *= _split_factor(tk, sf)
+            e_q4 = s_q4 = False
+            if freq == "quarterly" and f and e is None:  # 會計年度最後一季：年報全年減前三季
+                e = _sec_q4(f, ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted"], "USD/shares", end, tk, False)
+                e_q4 = e is not None
+            if freq == "quarterly" and f and s is None:  # 虧損季稀釋股數＝基本股數（潛在股反稀釋不計），用基本股數相減
+                s = _sec_q4(f, (["WeightedAverageNumberOfSharesOutstandingBasic"] if e is not None and e < 0 else
+                                ["WeightedAverageNumberOfDilutedSharesOutstanding"]) + ["WeightedAverageNumberOfShareOutstandingBasicAndDiluted"],
+                            "shares", end, tk, True)
+                s_q4 = s is not None
             o = _osn(bs, c)
             if s is not None and o and not 0.8 <= s / o <= 1.25:  # 跟 Yahoo 期末股數差兩成以上：股別、口徑或分割沒對上，不用
                 e = s = None
@@ -228,19 +290,21 @@ def fill(tk, df, freq):
             else:
                 s_ap = None
             if s is not None:
-                sh_v[c], sh_s[c] = s, SEC_TAG
+                sh_v[c], sh_s[c] = s, SEC_Q4 if s_q4 else SEC_TAG
             elif s_ap:
                 sh_v[c], sh_s[c] = s_ap, APPROX_TAG
             if e is not None:
-                eps_v[c], eps_s[c] = e, SEC_TAG
+                eps_v[c], eps_s[c] = e, SEC_Q4 if e_q4 else SEC_TAG
             else:
                 ni = _v(df, NICS, c)
                 ni = _v(df, "Diluted NI Availto Com Stockholders", c) if ni is None else ni
                 if ni is not None and sh_v.get(c):
                     eps_v[c] = ni / sh_v[c]
-                    eps_s[c] = SEC_DERIVED if sh_s[c] == SEC_TAG else APPROX_TAG
+                    eps_s[c] = SEC_DERIVED if sh_s[c] in (SEC_TAG, SEC_Q4) else APPROX_TAG
             if APPROX_TAG in (sh_s.get(c), eps_s.get(c)):
                 approx.append(str(end))
+            if SEC_Q4 in (sh_s.get(c), eps_s.get(c)):
+                q4.append(str(end))
             if c not in eps_v or c not in sh_v:
                 miss.append(str(end))
         if need_sh:
@@ -249,6 +313,9 @@ def fill(tk, df, freq):
         if need_eps:
             df.loc[EPS] = pd.Series(eps_v, dtype=float).reindex(cols)
             filled[EPS] = {str(c.date()): s for c, s in eps_s.items()}
+        if q4:
+            _note(t, "{0}稀釋 EPS／稀釋股數：{1} 是會計年度最後一季，SEC 沒有單季申報，用 10-K 全年減同年度前三季（10-Q 九個月累計）推算；EPS 可能跟公司公告差 0.01 上下（四捨五入），股數按天數加權相減".format(
+                tag, "、".join(sorted(q4))))
         if approx:
             _note(t, "{0}稀釋 EPS／稀釋股數：Yahoo 沒給、SEC 本機快取沒有（或不是 10-K／10-Q 申報人），{1} 用歸屬普通股淨利÷期末普通股數近似（期末股數不是期間稀釋平均，跟財報 EPS 可能差幾個百分點；表內標≈）".format(
                 tag, "、".join(sorted(approx))))
@@ -277,7 +344,8 @@ def table_note(df):
     out = ["Yahoo 2026-12-08 起不給營收（Total Revenue）、稀釋 EPS、稀釋股數，程式補算：營收用" + "、".join(
         s for s in srcs if s in REV_SRC.values()) + "（Yahoo 自己的加總，等於原營收；Operating Revenue 只用在銀行、保險這種沒有費用總額的公司）。" if m.get(REV) else ""]
     if m.get(EPS) or m.get(SH):
-        out.append("稀釋 EPS、稀釋股數優先用 SEC 年報／季報原值（股票分割已調整）；標≈者為近似：歸屬普通股淨利÷期末普通股數，跟財報 EPS 可能差幾個百分點。")
+        q4 = SEC_Q4 in {s for r in (EPS, SH) for s in (m.get(r) or {}).values()}
+        out.append("稀釋 EPS、稀釋股數優先用 SEC 年報／季報原值（股票分割已調整）；" + ("會計年度最後一季 SEC 沒有單季數字，用年報全年減前三季推算；" if q4 else "") + "標≈者為近似：歸屬普通股淨利÷期末普通股數，跟財報 EPS 可能差幾個百分點。")
     return "\n" + "".join(x for x in out if x)
 
 
