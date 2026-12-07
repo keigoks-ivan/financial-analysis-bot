@@ -23,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import yahoo_map as ym  # noqa: E402
+import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+yfcols.install()
 SCREENER = HERE.parents[1] / "docs" / "dd-screener" / "latest.json"
 
 CUR_NAME = {"USD": "美元", "TWD": "新台幣", "EUR": "歐元", "JPY": "日圓", "HKD": "港幣", "CNY": "人民幣", "KRW": "韓元", "GBP": "英鎊", "CHF": "瑞士法郎", "CAD": "加幣"}

@@ -30,6 +30,9 @@ import warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+yfcols.install()
 DATA = Path(os.environ.get("DD5_V7_DATA", str(Path.home() / "v7-backtest" / "data")))
 TAX = 0.21
 _cik = None

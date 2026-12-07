@@ -27,6 +27,8 @@ for p in (str(SCRIPTS), str(SCRIPTS / "dd2"), str(Path.home() / "v7-backtest")):
 
 import pandas as pd  # noqa: E402
 import yahoo_map as ym  # noqa: E402
+import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+yfcols.install()
 
 PILOT = Path.home() / "dd5-pilot"
 _drive = sorted(glob.glob(str(Path.home() / "Library/CloudStorage/GoogleDrive-*/我的雲端硬碟/007美股")))
@@ -133,6 +135,8 @@ def currency_section(pk, yt):
         pk.gap("匯率取不到（{0}），報表金額未換算：{1}".format(fin + "→" + quote, str(e)[:60]))
     sh = info.get("sharesOutstanding")
     try:
+        if any(r in (yfcols.EPS, yfcols.SH) for r, _ in yfcols.approx_cells(yt.income_stmt)):
+            raise ValueError("稀釋股數是近似值，不拿來驗證 ADR 口徑")
         ni = float(yt.income_stmt.loc["Net Income", yt.income_stmt.columns[0]])
         dil = float(yt.income_stmt.loc["Diluted Average Shares", yt.income_stmt.columns[0]])
         eps = float(yt.income_stmt.loc["Diluted EPS", yt.income_stmt.columns[0]])
@@ -156,6 +160,7 @@ def fin_tables(pk, yt):
 
     def block(inc_, cf_, bs_, ncols):
         cols = [c for c in list(inc_.columns)[:ncols] if _get(inc_, "Total Revenue", c) is not None][::-1]
+        approx = yfcols.approx_cells(inc_)  # 補列時的近似格（Yahoo 沒給、SEC 也沒有），標≈
         hdr = ["項目（百萬{0}，除EPS）".format(fin_cur)] + [c.strftime("%Y-%m-%d") for c in cols]
         rows = []
         for lab, key in LINES:
@@ -166,14 +171,15 @@ def fin_tables(pk, yt):
                     r.append("—" if v is None else fmt_m(v) + ("＊" if adj else ""))
                     continue
                 v = _get(inc_, key, c)
+                ap = "≈" if (key, str(c.date())) in approx else ""
                 if v is None:
                     r.append("—")
                 elif "EPS" in lab:
-                    r.append("{0:.2f}".format(v))
+                    r.append(ap + "{0:.2f}".format(v))
                 elif "股數" in lab:
-                    r.append("{0:,.0f}".format(v / 1e6))
+                    r.append(ap + "{0:,.0f}".format(v / 1e6))
                 else:
-                    r.append(fmt_m(v))
+                    r.append(ap + fmt_m(v))
             rows.append(r)
         for lab, key in [("營運現金流", "Operating Cash Flow"), ("資本支出", "Capital Expenditure"),
                          ("自由現金流", "Free Cash Flow"), ("股票薪酬", "Stock Based Compensation"),
@@ -189,12 +195,12 @@ def fin_tables(pk, yt):
     g = ml_.asrep_gap(pk.t, inc, 4)
     if g:
         pk.gap(g)
-    pk.add("fin_annual", "年度損益、現金流、資產負債（近 4 個會計年度，yfinance）", md_table(hdr, rows) + "\n" + oi_note,
+    pk.add("fin_annual", "年度損益、現金流、資產負債（近 4 個會計年度，yfinance）", md_table(hdr, rows) + "\n" + oi_note + yfcols.table_note(inc),
            "yfinance", asof=str(inc.columns[0].date()))
     if qinc is not None and len(qinc.columns):
         hdr, rows = block(qinc, qcf, qbs, 8)
         n = min(8, len(qinc.columns))
-        pk.add("fin_quarter", "單季損益、現金流、資產負債（近 {0} 季，yfinance）".format(n), md_table(hdr, rows) + "\n" + oi_note,
+        pk.add("fin_quarter", "單季損益、現金流、資產負債（近 {0} 季，yfinance）".format(n), md_table(hdr, rows) + "\n" + oi_note + yfcols.table_note(qinc),
                "yfinance", asof=str(qinc.columns[0].date()))
         if n < 8:
             pk.gap("單季報表 yfinance 只回 {0} 季，不足 8 季".format(n))
@@ -1070,6 +1076,8 @@ def main():
     order = ["prior", "news", "price", "fx", "consensus", "capital", "val_hist", "fin_annual", "roic", "fin_quarter", "routine_fin", "routine_holders",
              "pr", "guidance_history", "call", "call_prev", "q_mda", "biz", "risk", "mda"]
     pk.sections.sort(key=lambda s: order.index(s[0]) if s[0] in order else 99)
+    for g in yfcols.notes(pk.t):  # 損益表缺列補齊的近似與取不到（2026-12-08）
+        pk.gap(g)
     md = pk.md()
     limit, shrunk = 170 * 1000, []
     for tag, f in [("mda", 0.7), ("risk", 0.7), ("biz", 0.7), ("q_mda", 0.7), ("mda", 0.7), ("risk", 0.7)]:

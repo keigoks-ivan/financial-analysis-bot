@@ -16,6 +16,9 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path.home() / "v7-backtest"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+yfcols.install()
 
 METRICS = [("pe", "本益比"), ("ps", "市銷率"), ("evs", "EV／營收"), ("pfcf", "股價／自由現金流")]
 

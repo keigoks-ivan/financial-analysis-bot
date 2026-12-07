@@ -17,6 +17,10 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+yfcols.install()
+
 
 def _g(df, names, col):
     if df is None or col not in df.columns:
@@ -336,6 +340,9 @@ def build(ticker, peers, extra_gaps=None):
         except Exception as e:
             gaps.append("同業 {0} 抓不到（{1}），略過".format(t, str(e)[:60]))
     gaps += [g for g in (d.pop("asrep_gap", None) for d in data.values()) if g]  # 原始值含處分或權益法利益的同業年度（數字不改）
+    yfn = [t for t in names[1:] if t in data and yfcols.notes(t)]  # 損益表缺列補齊的近似或取不到（2026-12-08），合成一行
+    if yfn:
+        gaps.append("同業 {0}：Yahoo 損益表缺稀釋 EPS／稀釋股數（或營收），部分年度、單季的稀釋 EPS 用歸屬普通股淨利÷期末股數近似（可能差幾個百分點），銀行、保險的營收用 Operating Revenue".format("、".join(yfn)))
     fin_mode = bool(data.get(ticker.upper(), {}).get("fin"))  # 本檔是銀行／保險／券商才換欄位；非金融股輸出不變
     eff_any = any(y["eff"] is not None for d in data.values() for y in d["years"])
     if fin_mode:
