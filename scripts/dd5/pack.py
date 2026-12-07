@@ -539,6 +539,22 @@ def consensus_section(pk, yt):
 
 
 # ---------------------------------------------------------------- 上一份 DD
+def prior_close(t, d):
+    """上一份報告日（d，YYYY-MM-DD）當天或之前最近一個交易日的收盤（price_store 未還原股息）；取不到回傳 None。"""
+    if not d:
+        return None
+    try:
+        from src.price_store import get_ohlcv
+        df = get_ohlcv(ym.yahoo(t), start=str(pd.Timestamp(str(d)[:10]) - pd.Timedelta(days=20))[:10])
+        s = df["close"].dropna()
+        s = s[s.index <= pd.Timestamp(str(d)[:10])]
+    except Exception:
+        return None
+    if s.empty:
+        return None
+    return {"date": str(s.index[-1].date()), "close": round(float(s.iloc[-1]), 2)}
+
+
 def prior_section(pk):
     import dd_sections
     files = sorted(glob.glob(str(REPO / "docs/dd/DD_{0}_*.html".format(ym.dash(pk.t)))))
@@ -564,6 +580,12 @@ def prior_section(pk):
         elif isinstance(v, (dict, list)):
             v = json.dumps(v, ensure_ascii=False)
         lines.append("- {0}：{1}".format(name, v))
+    pc = prior_close(pk.t, m.get("date"))  # 跟上一份比的起點價：上一份報告日（或之前最近一個交易日）收盤，不用上一份記載的價格
+    if pc:
+        lines.append("- 上一份報告日收盤價：{0:,.2f}（{1} 收盤，price_store 未還原股息；跟上一份比的股價起點用這個，不用上面的「當時股價」）".format(pc["close"], pc["date"]))
+        pk.extra["prior_close"] = pc
+    elif m.get("date"):
+        pk.gap("上一份報告日收盤價取不到（price_store 沒有 {0} 當天或之前的收盤）".format(m.get("date")))
     pk.add("prior", "上一份 DD 的結論（現行站上版 {0}，舊流程產出）".format(Path(f).name), "\n".join(lines),
            "docs/dd dd-meta", asof=str(m.get("date", "")))
     pk.extra["prior_file"] = f
