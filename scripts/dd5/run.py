@@ -62,7 +62,8 @@ def total_spent():
 
 class Run:
     def __init__(self, ticker, date):
-        self.t, self.date = ticker, date
+        import yahoo_map as ym
+        self.t, self.date = ym.yahoo(ticker), date  # 抓資料用 Yahoo 代號；run 目錄仍用儀表板代號
         self.dir = PILOT / "runs" / "{0}_{1}".format(ticker, date)
         self.mf_path = self.dir / "manifest.json"
         self.mf = json.loads(self.mf_path.read_text(encoding="utf-8")) if self.mf_path.exists() else {"ticker": ticker, "date": date, "calls": []}

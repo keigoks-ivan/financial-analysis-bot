@@ -26,6 +26,7 @@ for p in (str(SCRIPTS), str(SCRIPTS / "dd2"), str(Path.home() / "v7-backtest")):
         sys.path.insert(0, p)
 
 import pandas as pd  # noqa: E402
+import yahoo_map as ym  # noqa: E402
 
 PILOT = Path.home() / "dd5-pilot"
 _drive = sorted(glob.glob(str(Path.home() / "Library/CloudStorage/GoogleDrive-*/我的雲端硬碟/007美股")))
@@ -444,7 +445,7 @@ def consensus_section(pk, yt):
     lines = []
     src = "yfinance"
     try:
-        cr = nx.compute_consensus_revision(pk.t, d)
+        cr = nx.compute_consensus_revision(ym.dash(pk.t), d)  # Koyfin 快照用儀表板代號
         ls = cr.get("latest_snapshot") or {}
         if ls.get("fy1") is not None:
             lines.append("Koyfin 快照 {0}：FY1 EPS {1}、FY2 EPS {2}、FY3 EPS {3}（美元；快照檔 {4}）".format(
@@ -527,7 +528,7 @@ def consensus_section(pk, yt):
 # ---------------------------------------------------------------- 上一份 DD
 def prior_section(pk):
     import dd_sections
-    files = sorted(glob.glob(str(REPO / "docs/dd/DD_{0}_*.html".format(pk.t))))
+    files = sorted(glob.glob(str(REPO / "docs/dd/DD_{0}_*.html".format(ym.dash(pk.t)))))
     files = [f for f in files if re.search(r"_(\d{8})\.html$", f)]
     if not files:
         pk.gap("沒有上一份 DD")
@@ -871,11 +872,12 @@ def edgar(pk):
 
 # ---------------------------------------------------------------- 逐字稿
 def transcript(pk):
-    d = DRIVE / pk.t
-    fs = sorted(glob.glob(str(d / "{0}_Q*_Earnings_Call_*.md".format(pk.t))), key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
+    c = pk.t if (DRIVE / pk.t).is_dir() else ym.dash(pk.t)  # 有 Yahoo 代號資料夾的優先（SU 資料夾是 Suncor，施耐德在 SU.PA）
+    d = DRIVE / c
+    fs = sorted(glob.glob(str(d / "{0}_Q*_Earnings_Call_*.md".format(c))), key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
     fs = [f for f in fs if re.search(r"(\d{8})\.md$", f).group(1) <= pk.date]
     # 財報與投資人日合開的公司（例如 CLS 2026-10-27）只有投資人日逐字稿；比最新一季法說還新才採用
-    iv = [f for f in glob.glob(str(d / "{0}_Analyst_Investor_Day_*.md".format(pk.t)))
+    iv = [f for f in glob.glob(str(d / "{0}_Analyst_Investor_Day_*.md".format(c)))
           if re.search(r"(\d{8})\.md$", f) and re.search(r"(\d{8})\.md$", f).group(1) <= pk.date]
     if iv:
         lv = max(iv, key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
@@ -900,11 +902,11 @@ def main():
     ap.add_argument("--date", default=dt.date.today().strftime("%Y%m%d"))
     a = ap.parse_args()
     import yfinance as yf
-    t = a.ticker.upper()
-    pk = Pack(t, a.date)
+    t = a.ticker.upper()  # 儀表板代號：run 目錄用它；抓資料用 Yahoo 代號（yahoo_tickers.json）
+    pk = Pack(ym.yahoo(t), a.date)
     run = PILOT / "runs" / "{0}_{1}".format(t, a.date)
     run.mkdir(parents=True, exist_ok=True)
-    yt = yf.Ticker(t)
+    yt = yf.Ticker(pk.t)
     steps = [("price", lambda: price_section(pk)), ("fin", lambda: fin_tables(pk, yt)), ("fx", lambda: currency_section(pk, yt)),
              ("holders", lambda: holders_insiders(pk, yt)), ("consensus", lambda: consensus_section(pk, yt)), ("roic", lambda: roic_section(pk, yt)),
              ("prior", lambda: prior_section(pk)), ("edgar", lambda: edgar(pk)), ("call", lambda: transcript(pk))]
@@ -933,11 +935,11 @@ def main():
         pk.gap("pack 超過 170KB，年報／10-Q 分節再截短：" + "、".join(shrunk))
         md = pk.md()
     (run / "pack.md").write_text(md, encoding="utf-8")
-    (run / "pack.json").write_text(json.dumps({"ticker": t, "date": a.date, "tags": pk.tags, "gaps": pk.gaps, **pk.extra},
+    (run / "pack.json").write_text(json.dumps({"ticker": pk.t, "date": a.date, "tags": pk.tags, "gaps": pk.gaps, **pk.extra},
                                               ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     try:  # 零 LLM 加掛模組資料（錢花到哪裡、現金轉換天數、利潤率走勢、共識修正），排版時插入
         import extras
-        extras.build(t, run)
+        extras.build(pk.t, run)
     except Exception as e:
         print("extras 失敗（不影響資料包）：" + str(e)[:120])
     print("{0}: pack.md {1:,} bytes".format(t, len(md.encode())))

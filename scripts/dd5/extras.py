@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import yahoo_map as ym  # noqa: E402
 SCREENER = HERE.parents[1] / "docs" / "dd-screener" / "latest.json"
 
 CUR_NAME = {"USD": "美元", "TWD": "新台幣", "EUR": "歐元", "JPY": "日圓", "HKD": "港幣", "CNY": "人民幣", "KRW": "韓元", "GBP": "英鎊", "CHF": "瑞士法郎", "CAD": "加幣"}
@@ -61,7 +62,7 @@ def _screener(ticker):
     except Exception:
         return {}, None
     for s in d.get("stocks", []):
-        if s.get("ticker") == ticker:
+        if s.get("ticker") == ym.dash(ticker):  # dd-screener 用儀表板代號
             return s, d.get("as_of")
     return {}, d.get("as_of")
 
