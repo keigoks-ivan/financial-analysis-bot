@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """護城河用的十年以上年度財報數字（程式算、零 LLM）。
 
-資料（只讀本機共用資料庫，不上網抓財報）：
+資料（讀本機共用資料庫）：
   - 台股：~/v7-backtest/data/tw_finmind_statements_full（FinMind 單季損益表加總成年，資產負債表取 12 月底）
-  - 美股：~/v7-backtest/data/edgar/facts（SEC companyfacts 快取，取年報約一年期間的數字、依會計年度結帳日；沒標營業利益的用稅前淨利＋利息費用近似）
+  - 美股：~/v7-backtest/data/edgar/facts（SEC companyfacts 快取，取年報約一年期間的數字、依會計年度結帳日；沒標營業利益的用稅前淨利＋利息費用近似，
+    moat_long.md 標明年度）。快取沒有的 CIK 用 v7-backtest 的抓取程式下載一次寫回快取（2026-12-08 起，DD5_NO_EDGAR_FETCH=1 關掉）；
+    改組換 CIK 的公司（PRED_CIK）連舊 CIK 的年報一起讀
   - 其他市場或本機沒有的代號：退回 yfinance 年報（約四年，報酬率也算），標明來源
 算出（2012～2025）：
   - R1 投入資本報酬率＝營業利益×79%÷(權益＋有息負債－現金)，年底值；十年（2016～2025）平均與最低
@@ -51,12 +53,42 @@ def _cik_of(t):
     return _cik.get(t.replace("-", ".")) or _cik.get(t)
 
 
+# 改組換 CIK 的公司（2026-12-08）：SEC 代號表已指向新控股公司，但新 CIK 還沒有年報，舊年報留在原 CIK。
+# 兩份事實合併讀（同一期取最後申報的），名單在這裡增減
+PRED_CIK = {"XOM": (34088,)}  # ExxonMobil Holdings Corp（2115436）改組，2025 年以前年報在 Exxon Mobil Corp（34088）
+
+
+def _facts(c):
+    """CIK 的 SEC companyfacts：先讀共用資料庫快取，沒有就用 v7-backtest 的抓取程式下載並寫回快取（2026-12-08 起；
+    原本缺檔直接退回 yfinance 四年）。設 DD5_NO_EDGAR_FETCH=1 不上網。抓不到回傳 None。"""
+    p = DATA / "edgar" / "facts" / ("CIK%010d.json" % c)
+    if p.exists() and p.stat().st_size > 0:
+        try:
+            return json.loads(p.read_text())
+        except Exception:
+            return None
+    if p.exists() or os.environ.get("DD5_NO_EDGAR_FETCH"):
+        return None  # 空檔＝SEC 回 404（沒有 XBRL 事實），不重抓
+    try:
+        sys.path.insert(0, str(DATA.parent / "src"))
+        from return_driver_backtest import edgar_fetch as ef_
+        return ef_.fetch_companyfacts(c)
+    except Exception:
+        return None
+
+
 def us_annual(t):
     c = _cik_of(t)
-    p = DATA / "edgar" / "facts" / ("CIK%010d.json" % c) if c else None
-    if not p or not p.exists():
+    if not c:
         return None
-    f = json.loads(p.read_text()).get("facts", {}).get("us-gaap", {})
+    f = {}
+    for k in (c,) + PRED_CIK.get(t.split(".")[0].upper(), ()):
+        for n, v in ((_facts(k) or {}).get("facts", {}).get("us-gaap", {}) or {}).items():
+            f.setdefault(n, {"units": {}})
+            for un, us in v.get("units", {}).items():
+                f[n]["units"].setdefault(un, []).extend(us)
+    if not f:
+        return None
     import datetime as _dt
 
     def _d(s):
@@ -106,14 +138,16 @@ def us_annual(t):
                 return v
         return None
 
+    # RevenuesNetOfInterestExpense（2026-12-08 加）：銀行、券商的淨營收（GS 只標這個；SOFI 原本只抓到手續費收入那一小塊）
     revs = [dur([n])[0] for n in ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
-                                  "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet")]
+                                  "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
+                                  "RevenuesNetOfInterestExpense")]
     rev = {}
     for r in revs:
         for y, v in r.items():
             rev[y] = max(rev.get(y, float("-inf")), v)
     _, ends = dur(["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
-                   "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet"])
+                   "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense"])
     gp = dur(["GrossProfit"])[0]
     cogs = dur(["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"])[0]
     oi = dur(["OperatingIncomeLoss"])[0]
@@ -165,6 +199,10 @@ def us_annual(t):
             r["debt"], r["debt_src"] = None, "missing"
         else:
             r["debt_src"] = "std"
+    # us-gaap 年報停在 2021 年以前（改報 IFRS 的外國發行人：VALE 只到 2012、HIMX 只到 2017）：十年視窗幾乎沒數字，
+    # 不用 SEC，退回 yfinance（2026-12-08）
+    if rows and max(rows) < 2022:
+        return None
     for r in rows.values():
         e, cs, dbt, o = r["eq"], r.pop("_cash"), r["debt"], r["oi"]
         ic = e + dbt - cs if (e is not None and dbt is not None) else None
@@ -583,7 +621,7 @@ def _relabel(res, F):
     r1 = res["R1_roic"]
     res["years"] = [F(y) for y in res["years"]]
     r1["by_year"] = [[F(y), v] for y, v in r1["by_year"]]
-    for k in ("ic_negative_years", "roe_end_years"):
+    for k in ("ic_negative_years", "roe_end_years", "oi_proxy_years"):
         if k in r1:
             r1[k] = [F(y) for y in r1[k]]
     sp = r1.get("since_profit") or {}
@@ -669,6 +707,9 @@ def compute(t, peers):
     if cap:
         r1["captive"], r1["returns_check"] = True, CAPTIVE_NA
         r1["note"] += "。" + CAPTIVE_NOTE + "；投入資本報酬率專用的門檻（small_base、cyclical_hint 的報酬率波動條件）不套用，判準卡的報酬率檢查記「" + CAPTIVE_NA + "」"
+    pxy = [y for y in yrs if me[y].get("oi_proxy")] if not fin else []
+    if pxy:  # 年報沒標營業利益的年度用稅前淨利＋利息費用近似（2026-12-08 起在 moat_long.md 標明口徑）
+        r1["oi_proxy_years"] = pxy
     dn = "" if fin else debt_note({y: me[y] for y in yrs}, t)
     if dn:
         r1["debt_note"] = dn  # 有息負債來源註（合計科目含融資租賃、改用 yfinance、有息負債缺、金融子公司），已標財年
@@ -722,6 +763,17 @@ def compute(t, peers):
                             {"rev_growth": _r(_growth(me, y)), "gm": _r(me[y]["gm"]), "om": _r(me[y]["om"])}) for y in yrs}}, F)
 
 
+def _span(ys):
+    """[2012, 2013, 2014, 2016] → 「2012～2014、2016」。"""
+    out, ys = [], sorted(ys)
+    for y in ys:
+        if out and y == out[-1][1] + 1:
+            out[-1][1] = y
+        else:
+            out.append([y, y])
+    return "、".join(str(a) if a == b else "{0}～{1}".format(a, b) for a, b in out)
+
+
 def to_md(r):
     L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{3}{1}～{2}）".format(r["source"], *(r["years"] or ["", ""]), "財年 " if r.get("fy_note") else ""), ""]
     if r.get("fy_note"):
@@ -743,6 +795,13 @@ def to_md(r):
     elif sp:
         L.append(("- 最近一年" + ("淨利" if pn == "淨利" else "營業利益") + "仍為負（最後" + pn + "虧損年 {0}）").format(sp["last_loss_year"]))
     L.append("- 逐年" + nm + "：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
+    w0 = re.search(r"\d{4}", r1.get("window") or "")
+    if w0 and r["years"] and r["years"][0] > int(w0.group()) and not r["source"].startswith("yfinance"):
+        L.append("- 資料缺口：年報數字從 {0} 年起才有（上市或開始申報年報較晚），十年視窗裡 {1} 年沒有資料".format(
+            r["years"][0], _span(list(range(int(w0.group()), r["years"][0])))))
+    if r1.get("oi_proxy_years"):
+        L.append("- 營業利益口徑：" + _span(r1["oi_proxy_years"])
+                 + " 年年報沒標營業利益，改用稅前淨利加回利息費用近似（含業外收支、權益法收益），這些年度的營益率與投入資本報酬率都用這個近似值")
     if r1.get("debt_note"):
         L.append("- 投入資本的有息負債：" + r1["debt_note"])
     if r1.get("captive"):
