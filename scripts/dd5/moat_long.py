@@ -13,6 +13,8 @@
   - R5 營收成長減直接對手，逐年
   - 金融業（peers.is_financial）不比營益率：R2 不算、同業裡的金融業也不進 R2；下行年與逐年改附股東權益報酬率（2026-12-07）
   - cyclical_hint：十年報酬率最高減最低超過 25 個百分點、或有一年為負另一年超過 15%、或本檔自己營收年減 ≥5% 有三次以上
+年份標法（2026-12-07）：內部用 fy_of（期間重疊最多的日曆年）對齊對手與 2016～2025 視窗；輸出一律標公司自己的財年
+（結束月所在年度，MRVL 2026 年 1 月結束的＝2026），跟 [p:roic]、同業表、圖表一致；非 12 月結帳的公司加註「財年」。
 輸出 run 目錄的 moat_long.json（給判定模型）與 moat_long.md（引用標記 [p:moat_long]，也進 lint 參考文字）。
 規格：判準見 cards/moat_card.md（2026-11-27 持有人選「競爭結構版＋十年財報」，試驗紀錄 ~/dd5-pilot/moat_trial/）。
 """
@@ -402,6 +404,45 @@ def recent(t, n=4):
     return {y: a[y] for y in sorted(a)[-n:]}, src
 
 
+def fy_end(end):
+    """財年結束月（年, 月）：結帳日往前推 7 天再取，52／53 週制落在 1 月頭幾天的（例如 2022-01-01）算前一年 12 月、12 月頭幾天的算 11 月。"""
+    import datetime as _dt
+    d = _dt.date.fromisoformat(str(end)[:10]) - _dt.timedelta(days=7)
+    return d.year, d.month
+
+
+def fy_note(rows):
+    """非 12 月結帳的公司：回傳「財年」註（rows 的 end 是結帳日）；12 月結帳回傳空字串。"""
+    ends = [str(r.get("end")) for r in (rows or {}).values() if r.get("end")]
+    ms = sorted({fy_end(e)[1] for e in ends})
+    if not ends or ms == [12]:
+        return ""
+    e = max(ends)
+    return "會計年度在 {0} 月結束，年份一律標財年（結束月所在年度，例如 {1} 結束的＝{2} 財年）".format(
+        "、".join(str(m) for m in ms), e, fy_end(e)[0])
+
+
+def _relabel(res, F):
+    """compute 的輸出改標財年：內部鍵 y（fy_of 對齊用）→ F(y)＝結帳日所在年度。"""
+    r1 = res["R1_roic"]
+    res["years"] = [F(y) for y in res["years"]]
+    r1["by_year"] = [[F(y), v] for y, v in r1["by_year"]]
+    for k in ("ic_negative_years", "roe_end_years"):
+        if k in r1:
+            r1[k] = [F(y) for y in r1[k]]
+    sp = r1.get("since_profit") or {}
+    if "last_loss_year" in sp:
+        sp["last_loss_year"] = F(sp["last_loss_year"])
+    if "years" in sp:
+        sp["years"] = [F(y) for y in sp["years"]]
+    for k in ("R2_om_minus_rival", "R5_growth_minus_rival", "me"):
+        res[k] = {str(F(int(y))): v for y, v in res[k].items()}
+    if isinstance(res["R3_downturn"], list):
+        for d in res["R3_downturn"]:
+            d["year"] = F(d["year"])
+    return res
+
+
 def _growth(rows, y):
     if not rows or y not in rows or y - 1 not in rows or not rows[y - 1]["rev"]:
         return None
@@ -424,6 +465,18 @@ def compute(t, peers):
     riv = {r: annual(r) for r in rivals}
     grp = {p: annual(p)[0] for p in peers if p != t}
     yrs = [y for y in sorted(me) if y >= 2012]
+    lab = {y: fy_end(me[y]["end"])[0] if me[y].get("end") else y for y in yrs}  # 財年＝結束月所在年度
+    if len(set(lab.values())) < len(lab):  # 改過結帳月、兩個年度撞同一年：退回對齊用的年份
+        lab = {y: y for y in yrs}
+    sh = max(set(lab[y] - y for y in yrs), key=list(lab[y] - y for y in yrs).count) if yrs else 0
+
+    def F(y):
+        return lab.get(y, y + sh)
+    fyn = fy_note({y: me[y] for y in yrs})
+    if fyn and sh:
+        fyn += "。十年視窗是財年 {0}～{1}（欄位名 avg_2016_2025 照舊）；判準卡寫的日曆年份（2016～2025、2021～2022 成本大漲年）對應本檔財年要加 {2}".format(F(2016), F(2025), sh)
+    if fyn:
+        fyn += "。跟對手逐年比（R2、R5、下行年）用期間重疊最多的年度對齊"
     down = []
     for y in yrs:
         g = _growth(me, y)
@@ -471,21 +524,24 @@ def compute(t, peers):
                    if v[0] and y in v[0] and v[0][y]["om"] is not None and me[y]["om"] is not None} for y in yrs}
     R5 = {str(y): {r: _r(_growth(me, y) - _growth(v[0], y)) for r, v in riv.items()
                    if _growth(v[0], y) is not None and _growth(me, y) is not None} for y in yrs}
-    return {"ticker": t, "source": src, "fin": fin, "rivals": rivals, "rival_sources": {r: v[1] for r, v in riv.items()},
+    r1["window"] = ("財年 " if fyn else "") + "{0}～{1}".format(F(2016), F(2025))
+    return _relabel({"ticker": t, "source": src, "fin": fin, "fy_note": fyn, "rivals": rivals, "rival_sources": {r: v[1] for r, v in riv.items()},
             "peer_group_for_downturn": sorted(k for k, v in grp.items() if v), "cyclical_hint": bool(hint),
             "years": [yrs[0], yrs[-1]] if yrs else [],
             "R1_roic": r1,
             "R2_om_minus_rival": {k: v for k, v in R2.items() if v},
             **({"R2_note": "金融業不比營益率：本檔是金融業，R2 不算"} if fin else
                {"R2_note": "金融業不比營益率：對手 " + "、".join(r for r in riv if r not in riv_om) + " 是金融業，不放進 R2"} if len(riv_om) < len(riv) else {}),
-            "R3_downturn": down or "未經下行（{0}～{1} 本檔與同業中位數營收都沒有年減 5% 以上）".format(yrs[0], yrs[-1]) if yrs else "沒有年度資料",
+            "R3_downturn": down or "未經下行（{0}～{1} 本檔與同業中位數營收都沒有年減 5% 以上）".format(F(yrs[0]), F(yrs[-1])) if yrs else "沒有年度資料",
             "R5_growth_minus_rival": {k: v for k, v in R5.items() if v},
             "me": {str(y): ({"rev_growth": _r(_growth(me, y)), "roe": _r(me[y].get("roe"))} if fin else
-                            {"rev_growth": _r(_growth(me, y)), "gm": _r(me[y]["gm"]), "om": _r(me[y]["om"])}) for y in yrs}}
+                            {"rev_growth": _r(_growth(me, y)), "gm": _r(me[y]["gm"]), "om": _r(me[y]["om"])}) for y in yrs}}, F)
 
 
 def to_md(r):
-    L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{1}～{2}）".format(r["source"], *(r["years"] or ["", ""])), ""]
+    L = ["## [p:moat_long] 護城河十年財報數字（程式用{0}算，{3}{1}～{2}）".format(r["source"], *(r["years"] or ["", ""]), "財年 " if r.get("fy_note") else ""), ""]
+    if r.get("fy_note"):
+        L.append("- " + r["fy_note"])
     r1 = r["R1_roic"]
     q = lambda v: roic_pct(v, "{0}%", "None%")  # noqa: E731
     nm = "股東權益報酬率" if r1.get("metric") == "roe" else "投入資本報酬率"
@@ -493,7 +549,7 @@ def to_md(r):
         L.append("- 金融業不算投入資本報酬率，報酬率一律是" + ROE_NOTE + "；投入資本報酬率專用的門檻不套用")
         if r1.get("roe_end_years"):
             L.append("- " + "、".join(str(y) for y in r1["roe_end_years"]) + " 年沒有期初股東權益，用年底餘額")
-    L.append("- {3} 2016～2025 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"], nm))
+    L.append("- {3} {4} 平均 {0}，最低 {1}（{2} 年有值）".format(q(r1["avg_2016_2025"]), q(r1["min_2016_2025"]), r1["n_years"], nm, r1.get("window", "2016～2025")))
     sp = r1.get("since_profit")
     pn = "淨利" if r1.get("metric") == "roe" else "營業"  # 金融業用淨利判虧損
     if sp and not sp.get("still_losing"):

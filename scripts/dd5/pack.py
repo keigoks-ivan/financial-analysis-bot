@@ -252,7 +252,8 @@ def roe_section(pk, yt):
             "算法：" + ml_.ROE_NOTE + "。金融業（銀行、券商、保險、健康保險）的負債是營運的原料（存款、客戶資金、保險準備金），"
             "投入資本報酬率沒有可比的意義，全篇報酬率一律用這一套：逐年數字跟護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同。"
             "投入資本報酬率專用的判斷門檻（最低超過 60% 改看營益率、報酬率波動判循環股）不套用；稅後營業利益率、投入資本周轉、增量報酬率這類拆解也不適用。"
-            + ("{0} 沒有期初股東權益，用年底餘額。".format("、".join(y["fy"] for y in years if y["roe_basis"] == "end")) if any(y["roe_basis"] == "end" for y in years) else "")]
+            + ("{0} 沒有期初股東權益，用年底餘額。".format("、".join(y["fy"] for y in years if y["roe_basis"] == "end")) if any(y["roe_basis"] == "end" for y in years) else "")
+            + (ml_.fy_note(rows_) + "，跟 [p:moat_long] 同一套標法。" if ml_.fy_note(rows_) else "")]
     if ml_.has_cap("\n".join(body)):
         body.append("- " + ml_.ROIC_CAP_NOTE.replace("投入資本報酬率", "股東權益報酬率").replace("投入資本過小", "股東權益過小") + "。")
     pk.extra["roic"] = {"currency": fin_cur, "metric": "roe", "years": years, "incremental": None}
@@ -313,7 +314,8 @@ def roic_section(pk, yt):
             "投入資本報酬率＝稅後營業利益÷投入資本＝稅後營業利益率×投入資本周轉，投入資本周轉＝營收÷投入資本。"
             "這是全篇唯一一套投入資本報酬率：逐年數字與護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同，不要另找別的口徑。"
             "營業利益若含一次性費用（例如收購研發、減損、訴訟和解），當年的報酬率會被壓低，引用時要講。"
-            + ("{0} 年報沒標營業利益，用稅前淨利加回利息費用近似。".format("、".join(proxy)) if proxy else "")]
+            + ("{0} 年報沒標營業利益，用稅前淨利加回利息費用近似。".format("、".join(proxy)) if proxy else "")
+            + (ml_.fy_note(src_rows) + "，跟 [p:moat_long] 同一套標法。" if ml_.fy_note(src_rows) else "")]
     inc_ = None
     a, b = ok[0], ok[-1]
     if a is not b and a["ic"] and b["ic"]:

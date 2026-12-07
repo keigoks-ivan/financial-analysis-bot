@@ -366,6 +366,9 @@ def roic_block(rc):
         return "<p class='note'>（沒有{0}資料，圖略。）</p>".format(nm)
     W, H, L, R, T, B = 720, 220, 52, 14, 22, 30
     import moat_long as ml_
+
+    def _fy(d):  # 年度標財年（結束月所在年度，跟 [p:moat_long] 同一套）
+        return str(ml_.fy_end(d)[0]) if d else ""
     raw = [y[key] * 100 for y in ys]
     vals = [ml_.roic_clip(v) for v in raw]  # 超過 ±100% 的柱子畫到 ±100%、標「>100%」「<−100%」
     lo, hi = min(0.0, min(vals)), max(0.0, max(vals))
@@ -393,9 +396,11 @@ def roic_block(rc):
             cx - bw / 2, top, bw, max(bot - top, 1), "var(--acc)" if last else "var(--mut)"))
         ty = top - 6 if v >= 0 else bot + 14
         s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2}</text>'.format(cx, ty, esc(ml_.roic_pct(rv))))
-        s.append('<text x="{0:.1f}" y="{1}" class="ax" text-anchor="middle">{2}</text>'.format(cx, H - 10, yy["fy"][:4]))
+        s.append('<text x="{0:.1f}" y="{1}" class="ax" text-anchor="middle">{2}</text>'.format(cx, H - 10, _fy(yy["fy"])))
     s.append("</svg>")
     cur = rc.get("currency") or ""
+    ms = sorted({ml_.fy_end(yy["fy"])[1] for yy in rc["years"] if yy.get("fy")})  # 非 12 月結帳加註財年（跟 [p:moat_long] 同一套）
+    fyn = "年度是財年（{0} 月結束，標結束那年）。".format("、".join(str(m) for m in ms)) if ms and ms != [12] else ""
 
     def p(v):
         return "—" if v is None else "{0:.1f}%".format(v * 100)
@@ -406,13 +411,13 @@ def roic_block(rc):
     def m(v):
         return "—" if v is None else "{0:,.0f}".format(v / 1e6)
     if roe:
-        rows = [[yy["fy"][:4], m(yy.get("ni")), m(yy.get("eq")), pr(yy.get("roe"))] for yy in rc["years"]]
+        rows = [[_fy(yy["fy"]), m(yy.get("ni")), m(yy.get("eq")), pr(yy.get("roe"))] for yy in rc["years"]]
         tbl = table_html(["年度", "淨利（百萬{0}）".format(cur), "年底股東權益（百萬{0}）".format(cur), "股東權益報酬率"], rows)
-        e1 = "、".join(yy["fy"][:4] for yy in rc["years"] if yy.get("roe_basis") == "end")
-        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；表上是年底餘額）{0}；金融業不算投入資本報酬率。最近一年標藍。</p>".format(
-            esc("，{0} 年沒有期初，用年底".format(e1)) if e1 else "")
+        e1 = "、".join(_fy(yy["fy"]) for yy in rc["years"] if yy.get("roe_basis") == "end")
+        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；表上是年底餘額）{0}；金融業不算投入資本報酬率。最近一年標藍。{1}</p>".format(
+            esc("，{0} 年沒有期初，用年底".format(e1)) if e1 else "", esc(fyn))
         return "".join(s) + tbl + note
-    rows = [[yy["fy"][:4], m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
+    rows = [[_fy(yy["fy"]), m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
              "—" if yy.get("turnover") is None else "{0:.2f}".format(yy["turnover"]), pr(yy.get("roic"))] for yy in rc["years"]]
     tbl = table_html(["年度", "稅後營業利益（百萬{0}）".format(cur), "投入資本（百萬{0}）".format(cur), "稅後營業利益率", "投入資本周轉（次）", "投入資本報酬率"], rows)
     inc = rc.get("incremental") or {}
@@ -425,9 +430,9 @@ def roic_block(rc):
             bits.append("再投資率 {0}".format(p(inc["reinvest_rate"])))
         if inc.get("incremental_roic") is not None and (inc.get("reinvest_rate") or 0) > 0:
             bits.append("相乘 {0}".format(pr(inc["incremental_roic"] * inc["reinvest_rate"])))
-        extra = "<p class='note'>{0} 到 {1}：{2}。</p>".format(esc(inc.get("from", "")[:4]), esc(inc.get("to", "")[:4]), "、".join(bits))
+        extra = "<p class='note'>{0} 到 {1}：{2}。</p>".format(esc(_fy(inc.get("from", ""))), esc(_fy(inc.get("to", ""))), "、".join(bits))
     capn = esc(ml_.ROIC_CAP_NOTE + "。") if any(esc(m) in c for m in ml_.CAP_MARKS for r in rows for c in r) or any(esc(m) in extra for m in ml_.CAP_MARKS) else ""
-    note = "<p class='note'>程式自算，跟護城河十年數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{0}</p>".format(capn)
+    note = "<p class='note'>程式自算，跟護城河十年數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{1}{0}</p>".format(capn, esc(fyn))
     return "".join(s) + tbl + extra + note
 
 

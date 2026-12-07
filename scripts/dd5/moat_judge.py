@@ -316,7 +316,7 @@ def rewrite(run, from_raw=False):
     art_path.write_text(article[:old.start()] + chapter + "\n\n" + article[old.end():], encoding="utf-8")
     if r:
         mo["roic_10y"] = {"avg_2016_2025": r["R1_roic"]["avg_2016_2025"], "min_2016_2025": r["R1_roic"]["min_2016_2025"], "source": r["source"],
-                          "metric": r["R1_roic"].get("metric", "roic")}  # roe＝金融業股東權益報酬率
+                          "metric": r["R1_roic"].get("metric", "roic"), "window": r["R1_roic"].get("window")}  # roe＝金融業股東權益報酬率；window＝十年視窗的財年標法
     mo["rule"] = "結構收緊版 2026-11-30"
     mach["moat"] = mo
     mj.write_text(json.dumps(mach, ensure_ascii=False, indent=1), encoding="utf-8")
