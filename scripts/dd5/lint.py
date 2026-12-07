@@ -184,6 +184,68 @@ def lint_text(raw, pack_text=None, extra_refs=None):
     return hits
 
 
+# 護城河寬度前後不一（2026-12-08）：寫稿模型照程式初判寫了寬度，之後護城河判定（判兩次取多數）只重寫「護城河與競爭」一章
+# 與 machine.json 的 moat，結論、「跟上一份比」、vs_prior 還留著初判（BMO、MDT、PWR 的 2026-12-07 稿）。
+# 這裡抓「護城河與競爭」一章以外寫出的寬度，跟 moat.width 不同就 block，交給 lintfix 改。
+MOAT_CHAPTER = "護城河與競爭"
+RE_WIDTH = re.compile(
+    r"(?:護城河|寬度|判為|列為|判成|列成|定為|改為|改判|降為|升為|降到|升到|調為|判|列|是|為)"
+    r"\s*[：:]?\s*\**\s*[「『“]?(寬|窄|無)(?=[」』”*，。；、：:\s（()）,;]|$)")
+RE_WIDTH_CTX = re.compile(r"護城河|寬度")
+RE_WIDTH_SKIP = re.compile(r"上一份|上一版|上次|前一份|前次|原本|原先|之前|舊|初判|(?:對手|同業)[^，。；]{0,10}護城河")  # 同一子句、寬度字樣之前講上一份、程式初判、別家護城河的，不算
+RE_WIDTH_NEG = re.compile(r"(?:不|未|沒|非|難|若|如果|要|才|夠|否|足以|從)\s*$")  # 「不足以判為寬」「要判為寬」「從窄」
+
+
+def width_claims(s):
+    """回傳一段文字裡寫出的本檔寬度 [(位置, 寬度)]；同一行要有「護城河／寬度」字樣，逐子句看。"""
+    if not RE_WIDTH_CTX.search(s):
+        return []
+    out, pos = [], 0
+    for cl in re.split(r"(?<=[，。；！？,;])", s):
+        for m in RE_WIDTH.finditer(cl):
+            if RE_WIDTH_SKIP.search(cl[:m.start(1)]) or RE_WIDTH_NEG.search(cl[max(0, m.start() - 4):m.start()]):
+                continue
+            out.append((pos + m.start(1), m.group(1)))
+        pos += len(cl)
+    return out
+
+
+def moat_width_hits(raw, machine):
+    """「護城河與競爭」一章以外（正文其他節、one_liner、vs_prior 的護城河列）寫出的寬度跟 moat.width 不同 → block。"""
+    width = ((machine or {}).get("moat") or {}).get("width")
+    if width not in ("寬", "窄", "無"):
+        return []
+    hits = []
+    in_ch = False
+    for i, ln in enumerate(clean(raw).split("\n"), 1):
+        if ln.startswith("## "):
+            in_ch = ln[3:].strip() == MOAT_CHAPTER
+            continue
+        if in_ch or ln.startswith("#"):
+            continue
+        for p, w in width_claims(ln):
+            if w != width:
+                hits.append({"rule": "moat_width_mismatch", "severity": "block", "line": i,
+                             "text": "正文寫護城河「{0}」，定案是「{1}」：{2}".format(w, width, snippet(ln, p))})
+    fields = [("one_liner", machine.get("one_liner"), False)]
+    for k, v in enumerate(machine.get("vs_prior") or []):
+        if isinstance(v, dict) and "護城河" in str(v.get("what", "")):
+            fields.append(("vs_prior[{0}].now".format(k), v.get("now"), True))
+            fields.append(("vs_prior[{0}].effect".format(k), v.get("effect"), False))
+    for name, s, lead in fields:
+        if not isinstance(s, str) or not s:
+            continue
+        ws = [w for _, w in width_claims(s)]
+        m = re.match(r"\s*[「『]?(寬|窄|無)(?=[」』，。；、（(\s,;]|$)", s) if lead else None  # vs_prior 護城河列的 now 常直接以寬度開頭
+        if m:
+            ws.insert(0, m.group(1))
+        bad = [w for w in ws if w != width]
+        if bad:
+            hits.append({"rule": "moat_width_mismatch", "severity": "block", "line": 0, "field": name,
+                         "text": "機器欄位 {0} 寫護城河「{1}」，定案是「{2}」：{3}".format(name, bad[0], width, s[:80])})
+    return hits
+
+
 def lint_run(run_dir):
     run_dir = Path(run_dir)
     raw = (run_dir / "article.md").read_text(encoding="utf-8")
@@ -194,6 +256,12 @@ def lint_run(run_dir):
         if f.exists():
             extra.append(f.read_text(encoding="utf-8"))
     hits = lint_text(raw, pk.read_text(encoding="utf-8") if pk.exists() else None, extra)
+    mj = run_dir / "machine.json"
+    if mj.exists():
+        try:
+            hits.extend(moat_width_hits(raw, json.loads(mj.read_text(encoding="utf-8"))))
+        except ValueError:
+            pass
     out = {"ok": not any(h["severity"] == "block" for h in hits), "hits": hits}
     (run_dir / "lint.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return out

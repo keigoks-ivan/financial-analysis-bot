@@ -673,6 +673,9 @@ LINT_REASON = {
     "forbidden_content": "正文出現這份報告刻意不給的內容（{t}），刪掉或改寫成不給裁決的說法",
     "fake_tool_call": "正文夾帶工具呼叫殘留字串，整段重寫成正常文字",
     "title_missing": "第一行必須是「# 標題」，補上以問句為題的標題",
+    "moat_width_mismatch": "護城河寬度跟定案不一致（{t}）。定案以「護城河與競爭」一章與機器欄位 moat（width、strength、trend、width_basis）為準，"
+                           "那一章不要動；把這裡的寬度改成定案的寬度，理由照 moat.width_basis 改寫，走勢也對齊 moat.trend；"
+                           "是機器欄位就用 machine_patch 改（vs_prior 給完整陣列，只改護城河那一列）",
 }
 
 
@@ -715,6 +718,10 @@ def _lint_reds(art, hits):
         pat = r"P\d{1,3}" if h["rule"] == "internal_para_no" else r"資料包|底稿|上一通|這一通|題目的前提|查證結果|規則卡|機器欄位|主軸沒有被|k\d+|machine"
         m = re.search(pat, h["text"]) if h["rule"] in ("internal_para_no", "internal_term") else None
         t = m.group(0) if m else h["text"]
+        if h["rule"] == "moat_width_mismatch":  # 原句已在 text 裡；機器欄位的沒有段落，指向欄位
+            where = "機器欄位 " + h["field"] if h.get("field") else "P{0}".format(para_of_line(h["line"]))
+            items.append({"item": "lint", "light": "紅", "where": where, "reason": tpl.format(t=h["text"])})
+            continue
         key = (para_of_line(h["line"]), h["rule"], t)
         if key in seen:
             continue
