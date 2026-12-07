@@ -898,6 +898,18 @@ def transcript(pk):
             with open(f, encoding="utf-8") as fh:
                 if "| Earnings Calls |" in fh.read(600):
                     fs.append(f)
+    # 第一、三季營收電話會（2026-12-07 持有人拍板）：半年報歐股（LVMH、RMS、SU.PA）10 月只有營收更新、沒有單季報表，也算最新一場；
+    # 檔名要有季別「_Q3_2026_Sales_Trading_Stat」、檔頭標「| Sales/Trading Statement Calls |」（COST 每月預錄的銷售電話沒有季別，不算）
+    # 只讀比現有最新一場還新的候選檔頭（雲端硬碟檔案沒下載到本機時，逐一讀檔頭很慢）
+    sales, top = set(), max([re.search(r"(\d{8})\.md$", f).group(1) for f in fs if re.search(r"(\d{8})\.md$", f).group(1) <= pk.date] or [""])
+    cand = [f for f in glob.glob(str(d / "{0}_*_Q[1-4]_20[0-9][0-9]_Sales_Trading_Stat*_[0-9]*.md".format(c)))
+            if re.search(r"_(\d{8})\.md$", f) and top < re.search(r"_(\d{8})\.md$", f).group(1) <= pk.date]
+    for f in sorted(cand, key=lambda f: re.search(r"(\d{8})\.md$", f).group(1), reverse=True):
+        with open(f, encoding="utf-8") as fh:
+            if "| Sales/Trading Statement Calls |" in fh.read(600):
+                fs.append(f)
+                sales.add(f)
+                break
     fs = sorted(fs, key=lambda f: re.search(r"(\d{8})\.md$", f).group(1))
     fs = [f for f in fs if re.search(r"(\d{8})\.md$", f).group(1) <= pk.date]
     # 財報與投資人日合開的公司（例如 CLS 2026-10-27）只有投資人日逐字稿；比最新一季法說還新才採用
@@ -913,8 +925,11 @@ def transcript(pk):
     f = fs[-1]
     txt = Path(f).read_text(encoding="utf-8")
     cd = re.search(r"(\d{8})\.md$", f).group(1)
-    pk.add("call", "最新法說逐字稿全文（{0}）".format(Path(f).name), clip(txt, CAPS["call"], "逐字稿"),
+    rev = "；營收更新電話會，只有營收與營運說明、沒有完整損益" if f in sales else ""
+    pk.add("call", "最新法說逐字稿全文（{0}{1}）".format(Path(f).name, rev), clip(txt, CAPS["call"], "逐字稿"),
            "Koyfin 逐字稿（磁碟）", asof=cd)
+    if rev:
+        pk.gap("最新一場（{0}）是營收更新電話會，只有營收、沒有完整損益；利潤率與獲利以最近一次半年報或全年法說和財報為準".format(cd))
     pr = pk.extra.get("pr_date", "")
     if pr and pr.replace("-", "") > cd:
         pk.gap("最新逐字稿（{0}）比最新財報新聞稿（{1}）舊".format(cd, pr))
