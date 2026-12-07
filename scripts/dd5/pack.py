@@ -806,6 +806,9 @@ def edgar(pk):
     import primary_docs as pdocs
     import primary_us as us
     from primary_common import html_to_text
+    if ym.dash(pk.t) != pk.t:  # 對照表裡的海外代號：查 CIK 會去掉後綴，MC.PA 對到 Moelis、SU.PA 對到 Suncor
+        pk.gap("海外上市（{0}），不抓 EDGAR 年報與新聞稿".format(pk.t))
+        return
     d = dt.datetime.strptime(pk.date, "%Y%m%d").date()
     ctx = pdocs._make_ctx(pk.t, "us", pk.t, "", d, PILOT / "runs" / "_tmp")
     cik, sub = us.fetch_submissions(ctx)
