@@ -304,8 +304,11 @@ def prior_table(machine, pack):
     head = ""
     if pm:
         vd = "｜".join(esc(x) for x in (pm.get("dca_verdict"), pm.get("dca_role")) if x not in (None, "", "None"))
-        head = "<p class='note'>上一份（{0}，舊流程）：{1}當時股價 {2}；本份現價 {3:,.2f}。</p>".format(
-            esc(pm.get("date")), "裁決 {0}，".format(vd) if vd else "", esc(pm.get("price_at_dd")), pack.get("last_price", 0))
+        pc = pack.get("prior_close") or {}  # 起點價用上一份報告日收盤（pack.prior_close），跟正文同一個；取不到才退回上一份記載價
+        p0 = "當天收盤 {0:,.2f}".format(pc["close"]) + ("（{0}）".format(esc(pc["date"])) if pc.get("date") != pm.get("date") else "") \
+            if pc.get("close") is not None else "記載價 {0}".format(esc(pm.get("price_at_dd")))
+        head = "<p class='note'>上一份（{0}，舊流程）：{1}{2}；本份現價 {3:,.2f}。</p>".format(
+            esc(pm.get("date")), "裁決 {0}，".format(vd) if vd else "", p0, pack.get("last_price", 0))
     if not vp:
         return head
     return head + table_html(["變了什麼", "上一份", "這一份", "對結論的影響"],
