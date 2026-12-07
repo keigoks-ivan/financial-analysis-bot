@@ -434,6 +434,8 @@ def _relabel(res, F):
     sp = r1.get("since_profit") or {}
     if "last_loss_year" in sp:
         sp["last_loss_year"] = F(sp["last_loss_year"])
+    if "loss_run" in sp:
+        sp["loss_run"] = [F(y) for y in sp["loss_run"]]
     if "years" in sp:
         sp["years"] = [F(y) for y in sp["years"]]
     for k in ("R2_om_minus_rival", "R5_growth_minus_rival", "me"):
@@ -509,15 +511,23 @@ def compute(t, peers):
           "note": "營業利益×79%÷(權益＋有息負債－現金)，年底值；併購商譽大的公司會被壓低，改看營益率" if not fin else
           "金融業（銀行、券商、保險、健康保險）：" + ROE_NOTE + "。投入資本報酬率專用的門檻（small_base：最低超過 60% 改看營益率；cyclical_hint 的報酬率波動條件）不套用"}
     # 虧損後轉盈的公司：最後一個營業虧損年之後的年度另算（判準卡「轉盈年份」條用，11-30 持有人選）
+    # 2026-12-07 持有人拍板：中途小賺也算（HOOD 2020 小賺、2021～2023 虧、2024 起賺）——最近一段虧損連續兩年以上、
+    # 而且這段之前（2016 起）的獲利年數不多於這段虧損年數，就從之後第一個獲利年起算。
+    # 循環股中途虧損照舊不另算：只虧一年（MU 2023），或虧兩年但之前賺了好幾年（UAL 2016～2019 賺、2020～2021 虧）
     pl = "ni" if fin else "om"  # 金融業用淨利判虧損（不比營益率）
     loss = [y for y in yrs if 2016 <= y <= 2025 and me[y].get(pl) is not None and me[y][pl] < 0]
     last = max(y for y in yrs if y <= 2025) if any(y <= 2025 for y in yrs) else None
     early = bool(loss) and not any(2016 <= y < max(loss) and me[y].get(pl) is not None and me[y][pl] >= 0 for y in yrs)
-    if early and last is not None and (me[last].get(pl) or 0) > 0:  # 只限虧損都在前、轉盈後沒再虧（成長股），循環股中途虧一年不算
+    S = max(loss) if loss else None
+    while S is not None and S - 1 in me and me[S - 1].get(pl) is not None and me[S - 1][pl] < 0:
+        S -= 1  # 最近一段連續虧損的第一年
+    mid = bool(loss) and max(loss) - S >= 1 and \
+        sum(1 for y in yrs if 2016 <= y < S and me[y].get(pl) is not None and me[y][pl] >= 0) <= max(loss) - S + 1
+    if (early or mid) and last is not None and (me[last].get(pl) or 0) > 0:
         L = max(loss)
         post = [(y, v) for y, v in ro if L < y <= 2025]
         pv = [v for _, v in post]
-        r1["since_profit"] = {"last_loss_year": L, "years": [y for y, _ in post], "n_years": len(pv),
+        r1["since_profit"] = {"last_loss_year": L, "loss_run": [S, L], "years": [y for y, _ in post], "n_years": len(pv),
                               "avg": _r(sum(pv) / len(pv)) if pv else None, "min": _r(min(pv)) if pv else None}
     elif loss and not (last is not None and (me[last].get(pl) or 0) > 0):  # 看最近一年：還在虧才標仍為負；虧損不連續、最近一年已賺的不另算
         r1["since_profit"] = {"last_loss_year": max(loss), "still_losing": True}
@@ -559,7 +569,9 @@ def to_md(r):
     sp = r1.get("since_profit")
     pn = "淨利" if r1.get("metric") == "roe" else "營業"  # 金融業用淨利判虧損
     if sp and not sp.get("still_losing"):
-        L.append(("- 轉盈後（最後" + pn + "虧損年 {0} 之後）" + nm + "：{1} 年有值，平均 {2}，最低 {3}").format(sp["last_loss_year"], sp["n_years"], q(sp["avg"]), q(sp["min"])))
+        lr = sp.get("loss_run") or [sp["last_loss_year"]] * 2
+        run_ = "{0}～{1} 連續{2}虧損".format(lr[0], lr[1], pn) if lr[0] != lr[1] else "最後" + pn + "虧損年 {0}".format(lr[1])
+        L.append(("- 轉盈後（" + run_ + "之後）" + nm + "：{0} 年有值，平均 {1}，最低 {2}").format(sp["n_years"], q(sp["avg"]), q(sp["min"])))
     elif sp:
         L.append(("- 最近一年" + ("淨利" if pn == "淨利" else "營業利益") + "仍為負（最後" + pn + "虧損年 {0}）").format(sp["last_loss_year"]))
     L.append("- 逐年" + nm + "：" + "、".join("{0} 年 {1}".format(y, q(v)) for y, v in r1["by_year"]))
