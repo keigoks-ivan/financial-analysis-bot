@@ -13,6 +13,7 @@
   - R5 營收成長減直接對手，逐年
   - 金融業（peers.is_financial）不比營益率：同業裡的金融業不進非金融業的 R2；下行年與逐年改附股東權益報酬率（2026-12-07）
     金融業本檔（2026-12-07 第二版，持有人拍板）：R2 改成股東權益報酬率減直接對手；下行年股東權益報酬率 ≥5%（正數且不低於 5%）才算守住，標 roe_held
+    金融業未經下行時（2026-12-07 第三版，持有人拍板）：改看 2023 年（升息、區域銀行危機）股東權益報酬率，同樣 ≥5% 才算守住，標 R3_alt_2023
   - cyclical_hint：十年報酬率最高減最低超過 25 個百分點、或有一年為負另一年超過 15%、或本檔自己營收年減 ≥5% 有三次以上
 年份標法（2026-12-07）：內部用 fy_of（期間重疊最多的日曆年）對齊對手與 2016～2025 視窗；輸出一律標公司自己的財年
 （結束月所在年度，MRVL 2026 年 1 月結束的＝2026），跟 [p:roic]、同業表、圖表一致；非 12 月結帳的公司加註「財年」。
@@ -531,6 +532,11 @@ def compute(t, peers):
                               "avg": _r(sum(pv) / len(pv)) if pv else None, "min": _r(min(pv)) if pv else None}
     elif loss and not (last is not None and (me[last].get(pl) or 0) > 0):  # 看最近一年：還在虧才標仍為負；虧損不連續、最近一年已賺的不另算
         r1["since_profit"] = {"last_loss_year": max(loss), "still_losing": True}
+    alt23 = None
+    if fin and not down and yrs:  # 金融業未經下行：改看 2023 年（升息、區域銀行危機）股東權益報酬率，同樣 ≥5% 才算守住（2026-12-07 持有人拍板）
+        e = (me.get(2023) or {}).get("roe")
+        alt23 = {"year": F(2023), "basis": "未經下行，改看 2023 年升息與銀行危機年", "roe": _r(e),
+                 "roe_held": (e >= 5) if e is not None else None}  # 2023 沒資料：roe_held 為 None，照缺資料處理
     riv_om = {} if fin else {r: v for r, v in riv.items() if not is_fin(r)}  # 金融業不比營益率：本檔是金融業不算，對手是金融業也不放
     R2 = {str(y): {r: _r(me[y]["om"] - v[0][y]["om"]) for r, v in riv_om.items()
                    if v[0] and y in v[0] and v[0][y]["om"] is not None and me[y]["om"] is not None} for y in yrs}
@@ -549,6 +555,7 @@ def compute(t, peers):
             **({"R2_metric": "roe", "R2_note": "金融業不比營益率：本檔是金融業，R2 改成股東權益報酬率減直接對手（百分點）"} if fin else
                {"R2_note": "金融業不比營益率：對手 " + "、".join(r for r in riv if r not in riv_om) + " 是金融業，不放進 R2"} if len(riv_om) < len(riv) else {}),
             "R3_downturn": down or "未經下行（{0}～{1} 本檔與同業中位數營收都沒有年減 5% 以上）".format(F(yrs[0]), F(yrs[-1])) if yrs else "沒有年度資料",
+            **({"R3_alt_2023": alt23} if alt23 else {}),
             "R5_growth_minus_rival": {k: v for k, v in R5.items() if v},
             "me": {str(y): ({"rev_growth": _r(_growth(me, y)), "roe": _r(me[y].get("roe"))} if fin else
                             {"rev_growth": _r(_growth(me, y)), "gm": _r(me[y]["gm"]), "om": _r(me[y]["om"])}) for y in yrs}}, F)
@@ -589,6 +596,10 @@ def to_md(r):
                      "營益率 {om_prev}% → {om}%".format(**d))
     else:
         L.append("- " + r["R3_downturn"])
+        a = r.get("R3_alt_2023")
+        if a:
+            L.append("- " + a["basis"] + "：{0} 年股東權益報酬率 ".format(a["year"])
+                     + ({True: "{0}%；不低於 5%，守住", False: "{0}%；低於 5%，沒守住"}.get(a["roe_held"], "沒有資料").format(a["roe"])))
     if r.get("fin"):
         L.append("- 逐年本檔：" + "；".join("{0} 年營收成長 {1}%、股東權益報酬率 {2}".format(y, v["rev_growth"], q(v["roe"])) for y, v in r["me"].items()))
     else:
