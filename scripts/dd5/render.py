@@ -365,7 +365,7 @@ def roic_block(rc):
     W, H, L, R, T, B = 720, 220, 52, 14, 22, 30
     import moat_long as ml_
     raw = [y["roic"] * 100 for y in ys]
-    vals = [min(v, ml_.ROIC_CAP) for v in raw]  # 超過 100% 的柱子畫到 100%、標「>100%」
+    vals = [ml_.roic_clip(v) for v in raw]  # 超過 ±100% 的柱子畫到 ±100%、標「>100%」「<−100%」
     lo, hi = min(0.0, min(vals)), max(0.0, max(vals))
     pad = (hi - lo) * 0.12 or 5
     lo, hi = (lo - pad if lo < 0 else 0.0), hi + pad
@@ -390,7 +390,7 @@ def roic_block(rc):
         s.append('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" rx="2" style="fill:{4}"/>'.format(
             cx - bw / 2, top, bw, max(bot - top, 1), "var(--acc)" if last else "var(--mut)"))
         ty = top - 6 if v >= 0 else bot + 14
-        s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2}</text>'.format(cx, ty, ml_.roic_pct(rv)))
+        s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2}</text>'.format(cx, ty, esc(ml_.roic_pct(rv))))
         s.append('<text x="{0:.1f}" y="{1}" class="ax" text-anchor="middle">{2}</text>'.format(cx, H - 10, yy["fy"][:4]))
     s.append("</svg>")
     cur = rc.get("currency") or ""
@@ -398,8 +398,8 @@ def roic_block(rc):
     def p(v):
         return "—" if v is None else "{0:.1f}%".format(v * 100)
 
-    def pr(v):
-        return "—" if v is None else ml_.roic_pct(v * 100)
+    def pr(v):  # 「<−100%」要跳脫
+        return "—" if v is None else esc(ml_.roic_pct(v * 100))
 
     def m(v):
         return "—" if v is None else "{0:,.0f}".format(v / 1e6)
@@ -417,7 +417,7 @@ def roic_block(rc):
         if inc.get("incremental_roic") is not None and (inc.get("reinvest_rate") or 0) > 0:
             bits.append("相乘 {0}".format(pr(inc["incremental_roic"] * inc["reinvest_rate"])))
         extra = "<p class='note'>{0} 到 {1}：{2}。</p>".format(esc(inc.get("from", "")[:4]), esc(inc.get("to", "")[:4]), "、".join(bits))
-    capn = (ml_.ROIC_CAP_NOTE + "。") if any(">100%" in c for r in rows for c in r) or ">100%" in extra else ""
+    capn = esc(ml_.ROIC_CAP_NOTE + "。") if any(esc(m) in c for m in ml_.CAP_MARKS for r in rows for c in r) or any(esc(m) in extra for m in ml_.CAP_MARKS) else ""
     note = "<p class='note'>程式自算，跟護城河十年數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{0}</p>".format(capn)
     return "".join(s) + tbl + extra + note
 

@@ -265,7 +265,7 @@ def roic_section(pk, yt):
     def p(v):
         return "—" if v is None else "{0:.1f}%".format(v * 100)
 
-    def pr(v):  # 投入資本報酬率類：超過 100% 寫「>100%」
+    def pr(v):  # 投入資本報酬率類：超過 ±100% 寫「>100%」「<−100%」
         return "—" if v is None else ml_.roic_pct(v * 100)
     rows = [[y["fy"], fmt_m(y["rev"]), fmt_m(y["ebit"]), p(y["tax_rate"]), fmt_m(y["nopat"]), fmt_m(y["ic"]),
              p(y["nopat_margin"]), "—" if y["turnover"] is None else "{0:.2f}".format(y["turnover"]), pr(y["roic"])] for y in years]
@@ -298,7 +298,7 @@ def roic_section(pk, yt):
         if inc_["incremental_roic"] is not None and inc_["reinvest_rate"] is not None and inc_["reinvest_rate"] > 0:
             body.append("- 兩者相乘＝{0}，是「把賺來的錢照這個報酬率再投進去」時稅後營業利益每年能長多少的粗略上限；投入資本靠舉債或增資增加時會高估。".format(
                 pr(inc_["incremental_roic"] * inc_["reinvest_rate"])))
-    if ">100%" in "\n".join(body):
+    if ml_.has_cap("\n".join(body)):
         body.append("- " + ml_.ROIC_CAP_NOTE + "。")
     pk.extra["roic"] = {"currency": fin_cur, "years": years, "incremental": inc_}
     pk.add("roic", "投入資本報酬率（逐年、拆解、增量）", "\n".join(body), src + "自算（與 [p:moat_long] 同口徑）", asof=pk.date)

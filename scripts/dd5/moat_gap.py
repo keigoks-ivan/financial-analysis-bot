@@ -132,7 +132,7 @@ def to_md(res):
          "| 年度（本檔） | 本檔 | 同業中位數 | 可比同業家數 | 差距（百分點） |", "|---|---|---|---|---|"]
     f = lambda x, s="": "—" if x is None else "{0}{1}".format(x, s)
     for r in res["rows"]:
-        if res.get("metric_key") == "roic":  # 顯示用：投入資本報酬率超過 100% 寫「>100%」，判斷用原值
+        if res.get("metric_key") == "roic":  # 顯示用：投入資本報酬率超過 ±100% 寫「>100%」「<−100%」，判斷用原值
             import moat_long as ml_
             g = lambda x: ml_.roic_pct(x, "{0}%")  # noqa: E731
         else:
