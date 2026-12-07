@@ -517,7 +517,7 @@ def compute(t, peers):
         pv = [v for _, v in post]
         r1["since_profit"] = {"last_loss_year": L, "years": [y for y, _ in post], "n_years": len(pv),
                               "avg": _r(sum(pv) / len(pv)) if pv else None, "min": _r(min(pv)) if pv else None}
-    elif loss:
+    elif loss and not (last is not None and (me[last].get(pl) or 0) > 0):  # 看最近一年：還在虧才標仍為負；虧損不連續、最近一年已賺的不另算
         r1["since_profit"] = {"last_loss_year": max(loss), "still_losing": True}
     riv_om = {} if fin else {r: v for r, v in riv.items() if not is_fin(r)}  # 金融業不比營益率：本檔是金融業不算，對手是金融業也不放
     R2 = {str(y): {r: _r(me[y]["om"] - v[0][y]["om"]) for r, v in riv_om.items()
