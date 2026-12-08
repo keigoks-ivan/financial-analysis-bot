@@ -231,6 +231,7 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="build only the first N tickers (testing)")
     ap.add_argument("--refresh-universe", action="store_true", help="force-rebuild _universe_dist.json even if it looks fresh")
     ap.add_argument("--state-dir", default=None, help="passthrough to build_stock_dash.py --state-dir (testing)")
+    ap.add_argument("--write-tickers", default=None, metavar="PATH", help="only write the ticker-code array (load_tickers()) to PATH as JSON and exit; used by deploy-pages.yml for docs/stock-dash/tickers.json")
     ap.add_argument("--python", default=sys.executable, help="python interpreter to invoke build_stock_dash.py with")
     ap.add_argument("--hist-cache-dir", default=None,
                      help="dir for the shared SPY-history cache (default: a fresh temp dir, cleaned up on a clean exit)")
@@ -239,6 +240,11 @@ def main():
     ap.add_argument("--fail-threshold-pct", type=float, default=FAIL_THRESHOLD_PCT,
                      help=f"exit non-zero if more than this %% of tickers still fail after retries (default {FAIL_THRESHOLD_PCT})")
     args = ap.parse_args()
+    if args.write_tickers:
+        tks, _ = load_tickers()
+        Path(args.write_tickers).write_text(json.dumps(tks, ensure_ascii=False), encoding="utf-8")
+        print(f"wrote {len(tks)} tickers -> {args.write_tickers}")
+        return 0
 
     started_at = datetime.now(timezone.utc)
     t_start = time.time()

@@ -166,6 +166,12 @@ jobs:
           echo "::error::Failed to download stock-dash-data (run $RUN_ID) after 3 attempts — failing this deploy so the live site keeps its data."
           exit 1
 
+      # 2026-12-08：選股頁的「儀表板」連結（docs/assets/imq-dash-links.js）要知道哪些代號有個股儀表板。
+      # 名單跟 stock-dash-daily 建置同一個來源（build_stock_dash_all.py::load_tickers），部署時現產，
+      # 不進 git（.gitignore），避免跟名單不同步。
+      - name: Write stock-dash ticker list
+        run: python3 scripts/build_stock_dash_all.py --write-tickers docs/stock-dash/tickers.json
+
       # 2026-10-19：內部說明檔與程式檔不上網站。只刪這次 CI checkout 裡的 docs/ 副本，repo 本身不動
       # （repo 是 public，github.com 上仍讀得到，這一步只是讓檔案不出現在網站、搜尋引擎收不到）。
       # 刪的類型：*.md、*.py、*.pyc、__pycache__/、*.ipynb、*.sh、.gitignore、.DS_Store；

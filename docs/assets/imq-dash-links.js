@@ -1,6 +1,6 @@
 /* imq-dash-links.js — 選股類頁面：股票代號後面補一個「儀表板」小連結（/stock-dash/?t=<代號>）。
- * 只替「有儀表板」的代號加連結，名單與 scripts/build_stock_dash_all.py::load_tickers() 同源：
- *   /dd-screener/latest.json stocks[]、/dd-screener/tw/latest.json stocks[]、/stock-dash/research/index.json（鍵）。
+ * 只替「有儀表板」的代號加連結。名單 /stock-dash/tickers.json（代號陣列）由 deploy-pages.yml 部署時
+ * 用 scripts/build_stock_dash_all.py --write-tickers 產生（同 load_tickers() 來源，不進 git）。
  * 規則：文字節點「整段就是代號」才處理（不動句子裡的字）；該處已有儀表板連結就跳過；單字母代號不加（欄位標頭易誤判）。
  * 頁面動態重繪（分頁切換、fetch 後填表）用 MutationObserver 補。名單讀不到就什麼都不做。 */
 (function () {
@@ -56,9 +56,8 @@
   }
   function later() { clearTimeout(timer); timer = setTimeout(scan, 250); }
   function start() {
-    Promise.all([get('/dd-screener/latest.json'), get('/dd-screener/tw/latest.json'), get('/stock-dash/research/index.json')]).then(function (r) {
-      [r[0], r[1]].forEach(function (d) { if (d && Array.isArray(d.stocks)) d.stocks.forEach(function (s) { if (s && s.ticker) set[String(s.ticker).trim()] = 1; }); });
-      if (r[2] && typeof r[2] === 'object') Object.keys(r[2]).forEach(function (k) { set[k] = 1; });
+    get('/stock-dash/tickers.json').then(function (r) {
+      if (Array.isArray(r)) r.forEach(function (k) { set[String(k).trim()] = 1; });
       if (!Object.keys(set).length) return;
       css(); ready = true; scan();
       new MutationObserver(function (m) { if (!busy) later(); }).observe(document.body, { childList: true, subtree: true });
