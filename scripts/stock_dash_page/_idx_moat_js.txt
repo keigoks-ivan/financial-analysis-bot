@@ -2,7 +2,40 @@
 function moatEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function moatPct(v){ return v!=null ? fmtNum(v,2)+'%' : '無資料'; }
 
+function renderMoatJudge(vm){
+  var el = document.getElementById('moatJudge');
+  if(!el) return;
+  var j = vm.moatJudge;
+  if(!j || !j.ticker){ el.style.display='none'; el.innerHTML=''; return; }
+  var stale = false;
+  if(j.date){
+    var t0 = new Date(j.date+'T00:00:00').getTime();
+    if(!isNaN(t0)) stale = (Date.now()-t0) > 365*86400000;
+  }
+  var tp = j.trend_proven || {};
+  var th = (j.threats||[]).map(function(x){
+    return '<tr><td>'+moatEsc(x.name)+(x.is_ai?'<span class="mj-ai">AI</span>':'')+'</td>'+
+      '<td>'+moatEsc(x.state_text)+'</td>'+
+      '<td>'+moatEsc(x.check_1y)+'</td>'+
+      '<td>'+moatEsc(x.next_state_1y)+'</td></tr>';
+  }).join('');
+  var link = j.report ? '<a href="'+moatEsc(j.report)+'">完整報告</a>' : '';
+  el.innerHTML =
+    '<div><span class="mj-title">護城河判斷</span><span class="mj-date">判定日 '+moatEsc(j.date)+'</span>'+
+      (stale?'<span class="mj-stale">該重看</span>':'')+'</div>'+
+    (j.dashboard_line?'<div class="mj-line">'+moatEsc(j.dashboard_line)+'</div>':'')+
+    (j.conclusion?'<div class="mj-concl">'+moatEsc(j.conclusion)+'</div>':'')+
+    '<div class="mj-tags">'+
+      (j.forward?'<span class="mj-tag"><b>前瞻判斷</b>'+moatEsc(j.forward)+'</span>':'')+
+      (tp.value?'<span class="mj-tag"><b>已證實走勢</b>'+moatEsc(tp.value)+(tp.numbers?'：'+moatEsc(tp.numbers):'')+'</span>':'')+
+    '</div>'+
+    (th?'<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>威脅</th><th>狀態</th><th>一年後看什麼</th><th>一年內到下一狀態</th></tr></thead><tbody>'+th+'</tbody></table></div>':'')+
+    '<div class="mj-foot">'+link+(link?'　':'')+'依 Dorsey 與 Greenwald 的框架判斷，不給寬窄標籤，也不給買賣建議；威脅表一年後對帳。</div>';
+  el.style.display='';
+}
+
 function renderMoatChapter(vm){
+  renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
   var research = fp.research;
 

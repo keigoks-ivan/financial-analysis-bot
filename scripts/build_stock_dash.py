@@ -3724,6 +3724,21 @@ def build_moat_footprint(ticker, row, dd_stocks):
     return out
 
 
+MOAT_JUDGE_DIR = ROOT / "docs" / "stock-dash" / "moat_judge"  # moat-judge skill 匯出檔（進 git，公開）
+
+
+def load_moat_judge(ticker):
+    """讀 moat-judge 匯出的 docs/stock-dash/moat_judge/{T}.json，給第 4 章「護城河判斷」區塊用。
+    沒有檔或讀不了就回 None（頁面整塊不顯示）。"""
+    path = MOAT_JUDGE_DIR / f"{ticker}.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def build_card_moat(ticker, row, dd_stocks):
     """v1.0：只讀 docs/stock-dash/data/moat/{T}.json（本腳本絕不建立／覆寫判斷
     本身——寫判斷檔是 scripts/moat_pipeline.py 的事），每天更新重看條件現在值／
@@ -4154,6 +4169,7 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     analyst_targets = build_analyst_targets(dd_row, dd_as_of, price, week52_low, week52_high)
     moat, moat_changes, moat_rivals = build_card_moat(ticker, dd_row, dd_stocks)
     moat_footprint = build_moat_footprint(ticker, dd_row, dd_stocks)
+    moat_judge = load_moat_judge(ticker)
     catalyst_track = build_card_catalyst_track(ticker, as_of)
     pattern_quality = build_card_pattern_quality(dd_row)
     judgment_core = {
@@ -4184,6 +4200,7 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
         "moat": moat,
         "moat_changes": moat_changes,
         "moat_rivals": moat_rivals,
+        "moat_judge": moat_judge,  # moat-judge 匯出（摘要＋威脅表），沒有判定檔為 None
         "moat_footprint": moat_footprint,  # 護城河章實際顯示的內容（機械數字）；上面三個是舊判斷檔資料，頁面不再顯示
         "cockpit": cockpit,  # 主控台陣容狀態，每次 build 都更新
         "analyst_targets": analyst_targets,  # 分析師目標價／52週區間，每次 build 都更新
