@@ -91,8 +91,8 @@ tr.gtop{background:#fffbeb}
 .gsub{color:var(--muted);font-size:.74rem}
 .gsupplyref{font-size:.85rem;color:#374151;margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--border)}
 .subnav{display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
-.subnav a{font-size:.8rem;padding:.3rem .75rem;border-radius:999px;background:#eef1f4;color:#374151}
-.subnav a.on{background:linear-gradient(135deg,#081832,#173564);color:#fff;font-weight:600}
+.subnav a{font-size:.8rem;padding:.3rem .75rem;border-radius:3px;background:#fffdf8;border:1px solid #e3dccd;color:#4c5a72}
+.subnav a.on{background:#0a1d3b;border-color:#0a1d3b;color:#fff;font-weight:600}
 .chart-wrap{position:relative;height:400px}
 .tldr{font-size:.78rem;color:var(--muted);margin:.6rem 0 0}
 details.card>summary{cursor:pointer;font-weight:700;font-size:.92rem;line-height:1.6;list-style:revert}
@@ -518,7 +518,7 @@ table.metro-table td.src a{display:block;white-space:nowrap;font-size:.78rem}
   資料：BIS／IMF WEO／World Bank・
   <a href="/backtest/housing_gdp/">回研究總覽</a>・本頁為研究記錄，非投資建議</div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script>window.Chart&&(Chart.defaults.font.family='Inter,Noto Sans TC,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',Chart.defaults.color='#8590a3',Chart.defaults.borderColor='#ebe5d8',Chart.defaults.plugins.tooltip.backgroundColor='#0a1d3b',Chart.defaults.plugins.tooltip.titleColor='#fffdf8',Chart.defaults.plugins.tooltip.bodyColor='#fffdf8',Chart.defaults.plugins.legend.labels.color='#4c5a72');</script>
 <script>
 const SERIES = {"1998": 64.3, "1999": 85.8, "2000": 83.3, "2001": 73.7, "2002": 72.2, "2003": 70.3, "2004": 69.7, "2005": 71.7, "2006": 78.5, "2007": 98.8, "2008": 89.0, "2009": 91.2, "2010": 103.2, "2011": 103.5, "2012": 102.3, "2013": 101.4, "2014": 97.3, "2015": 94.4, "2016": 91.5, "2017": 92.0, "2018": 98.8, "2019": 100.8, "2020": 103.1, "2021": 110.0, "2022": 112.0, "2023": 115.1, "2024": 117.9, "2025": 120.4};
 const GDP_INDEX = {"1998": 64.3, "1999": 67.4, "2000": 72.2, "2001": 69.5, "2002": 71.6, "2003": 75.9, "2004": 82.4, "2005": 86.4, "2006": 91.3, "2007": 95.4, "2008": 92.2, "2009": 89.6, "2010": 100.8, "2011": 104.8, "2012": 106.8, "2013": 110.1, "2014": 112.9, "2015": 114.9, "2016": 117.9, "2017": 122.8, "2018": 126.2, "2019": 126.2, "2020": 122.1, "2021": 140.1, "2022": 141.0, "2023": 136.3, "2024": 140.7, "2025": 146.8};
@@ -531,16 +531,16 @@ new Chart(document.getElementById('chart-long'), {
   type:'line',
   data:{labels:yrs, datasets:[{
     label:'實質房價指數（2010=100）', data:yrs.map(y=>SERIES[y]),
-    borderColor:COL[ME]||'#2a78d6', backgroundColor:'rgba(42,120,214,.08)',
+    borderColor:COL[ME]||'#1f4e96', backgroundColor:'rgba(31,78,150,.08)',
     borderWidth:2, pointRadius:0, pointHoverRadius:5, fill:true, tension:.15
   },{
     label:'實質人均 GDP（同起點）', data:yrs.map(y=>GDP_INDEX[y]??null),
-    borderColor:'#9aa2ad', borderWidth:2, borderDash:[5,4], pointRadius:0,
+    borderColor:'#8590a3', borderWidth:2, borderDash:[5,4], pointRadius:0,
     pointHoverRadius:4, fill:false, spanGaps:true, tension:.15
   }]},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},
-             y:{grid:{color:'#eceef1'},title:{display:true,text:'實質指數（2010=100）'}}},
+             y:{grid:{color:'#ebe5d8'},title:{display:true,text:'實質指數（2010=100）'}}},
     plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:8}},
       tooltip:{callbacks:{
         title:c=>`${c[0].label} 年`,
@@ -553,17 +553,17 @@ new Chart(document.getElementById('chart-yoy'), {
     label:'實質房價 YoY', order:2,
     data:yrs.map((y,i)=>i>0 && SERIES[yrs[i-1]]!=null && SERIES[y]!=null
       ? (SERIES[y]/SERIES[yrs[i-1]]-1)*100 : null),
-    backgroundColor:(COL[ME]||'#2a78d6')+'99', borderWidth:0
+    backgroundColor:(COL[ME]||'#1f4e96')+'99', borderWidth:0
   },{
     type:'line',
     label:'實質人均 GDP YoY', order:1,
     data:yrs.map(y=>GDP_YOY[y]??null),
-    borderColor:'#4b5563', borderWidth:2, pointRadius:0, pointHoverRadius:4,
+    borderColor:'#8590a3', borderWidth:2, pointRadius:0, pointHoverRadius:4,
     spanGaps:true, tension:.15, fill:false
   }]},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},
-             y:{grid:{color:ctx=>ctx.tick.value===0?'#9ca3af':'#eceef1',
+             y:{grid:{color:ctx=>ctx.tick.value===0?'#8590a3':'#ebe5d8',
                        lineWidth:ctx=>ctx.tick.value===0?1.4:1},
                 title:{display:true,text:'YoY %'}}},
     plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:8}},
@@ -574,7 +574,7 @@ new Chart(document.getElementById('chart-yoy'), {
 const XC = null;
 if (XC) {
   const xyrs=[...new Set(Object.values(XC.series).flatMap(o=>Object.keys(o).map(Number)))].sort((a,b)=>a-b);
-  const XCOL=['#b91c1c','#2a78d6','#059669','#d97706','#7c3aed','#0891b2'];
+  const XCOL=['#1f4e96','#a97a25','#1f8a70','#7a5bb5','#d4628f','#8590a3'];
   new Chart(document.getElementById('chart-extra'), {
     type:'line',
     data:{labels:xyrs, datasets:Object.keys(XC.series).map((k,i)=>({
@@ -583,7 +583,7 @@ if (XC) {
       borderDash:(XC.dashed||[]).indexOf(k)>=0?[5,3]:undefined }))},
     options:{responsive:true,maintainAspectRatio:false,
       scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},
-               y:{grid:{color:'#eceef1'},title:{display:true,text:XC.y_label||''}}},
+               y:{grid:{color:'#ebe5d8'},title:{display:true,text:XC.y_label||''}}},
       plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}}}}
   });
 }
@@ -591,12 +591,12 @@ const pyrs=[...new Set(Object.values(PEERS).flatMap(o=>Object.keys(o).map(Number
 new Chart(document.getElementById('chart-peers'), {
   type:'line',
   data:{labels:pyrs, datasets:Object.keys(PEERS).map(k=>({
-    label:k, data:pyrs.map(y=>PEERS[k][y]??null), borderColor:COL[k]||'#6b7280',
+    label:k, data:pyrs.map(y=>PEERS[k][y]??null), borderColor:COL[k]||'#8590a3',
     borderWidth:k===ME?3:1.8, pointRadius:0, pointHoverRadius:5, spanGaps:true,
     tension:.15 }))},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},
-             y:{grid:{color:'#eceef1'},title:{display:true,text:'2001 年 = 100'}}},
+             y:{grid:{color:'#ebe5d8'},title:{display:true,text:'2001 年 = 100'}}},
     plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}}}}
 });
 
@@ -617,7 +617,7 @@ const TW_DD = {"1998": -26.647, "1999": -2.12, "2000": -6.724, "2001": -17.471, 
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:20, right:6}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:9, font:{size:12}}},
-               y:{grid:{color:'#eceef1'}, ticks:{font:{size:12}},
+               y:{grid:{color:'#ebe5d8'}, ticks:{font:{size:12}},
                   title:{display:true, text:'指數'}}},
       plugins:{legend:{display:false}}}
   });
@@ -635,7 +635,7 @@ const TW_DD = {"1998": -26.647, "1999": -2.12, "2000": -6.724, "2001": -17.471, 
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:18}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:9, font:{size:12}}},
-               y:{position:'left', grid:{color:'#eceef1'}, ticks:{font:{size:12}},
+               y:{position:'left', grid:{color:'#ebe5d8'}, ticks:{font:{size:12}},
                   title:{display:true, text:'家庭負債／GDP %'}}},
       plugins:{legend:{position:'top', labels:{usePointStyle:true, boxWidth:8,
                 font:{size:12}}}}}
@@ -654,7 +654,7 @@ const TW_DD = {"1998": -26.647, "1999": -2.12, "2000": -6.724, "2001": -17.471, 
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:20, right:6}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:10, font:{size:12}}},
-               y:{grid:{color:ctx=>ctx.tick.value===0?'#9ca3af':'#eceef1',
+               y:{grid:{color:ctx=>ctx.tick.value===0?'#8590a3':'#ebe5d8',
                         lineWidth:ctx=>ctx.tick.value===0?1.2:1},
                   ticks:{font:{size:12}}, title:{display:true, text:'%'}}},
       plugins:{legend:{display:false}}},

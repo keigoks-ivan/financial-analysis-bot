@@ -91,8 +91,8 @@ tr.gtop{background:#fffbeb}
 .gsub{color:var(--muted);font-size:.74rem}
 .gsupplyref{font-size:.85rem;color:#374151;margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--border)}
 .subnav{display:flex;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
-.subnav a{font-size:.8rem;padding:.3rem .75rem;border-radius:999px;background:#eef1f4;color:#374151}
-.subnav a.on{background:linear-gradient(135deg,#081832,#173564);color:#fff;font-weight:600}
+.subnav a{font-size:.8rem;padding:.3rem .75rem;border-radius:3px;background:#fffdf8;border:1px solid #e3dccd;color:#4c5a72}
+.subnav a.on{background:#0a1d3b;border-color:#0a1d3b;color:#fff;font-weight:600}
 .chart-wrap{position:relative;height:400px}
 .tldr{font-size:.78rem;color:var(--muted);margin:.6rem 0 0}
 details.card>summary{cursor:pointer;font-weight:700;font-size:.92rem;line-height:1.6;list-style:revert}
@@ -518,7 +518,7 @@ table.metro-table td.src a{display:block;white-space:nowrap;font-size:.78rem}
   資料：BIS／IMF WEO／World Bank・
   <a href="/backtest/housing_gdp/">回研究總覽</a>・本頁為研究記錄，非投資建議</div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script>window.Chart&&(Chart.defaults.font.family='Inter,Noto Sans TC,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',Chart.defaults.color='#8590a3',Chart.defaults.borderColor='#ebe5d8',Chart.defaults.plugins.tooltip.backgroundColor='#0a1d3b',Chart.defaults.plugins.tooltip.titleColor='#fffdf8',Chart.defaults.plugins.tooltip.bodyColor='#fffdf8',Chart.defaults.plugins.legend.labels.color='#4c5a72');</script>
 <script>
 const SERIES = {"2005": 89.7, "2006": 92.5, "2007": 94.4, "2008": 93.7, "2009": 97.3, "2010": 100.0, "2011": 97.7, "2012": 95.3, "2013": 101.0, "2014": 96.0, "2015": 94.3, "2016": 100.9, "2017": 104.2, "2018": 109.4, "2019": 108.7, "2020": 111.2, "2021": 111.1, "2022": 105.0, "2023": 101.5, "2024": 92.6, "2025": 86.8};
 const GDP_INDEX = {"2005": 89.7, "2006": 100.6, "2007": 114.3, "2008": 124.6, "2009": 135.7, "2010": 149.3, "2011": 162.5, "2012": 173.9, "2013": 186.4, "2014": 199.0, "2015": 211.9, "2016": 224.8, "2017": 239.0, "2018": 254.3, "2019": 268.9, "2020": 274.7, "2021": 298.2, "2022": 307.7, "2023": 324.8, "2024": 341.3, "2025": 359.2};
@@ -532,16 +532,16 @@ new Chart(document.getElementById('chart-long'), {
   type:'line',
   data:{labels:yrs, datasets:[{
     label:'實質房價指數（2010=100）', data:yrs.map(y=>SERIES[y]),
-    borderColor:COL[ME]||'#2a78d6', backgroundColor:'rgba(42,120,214,.08)',
+    borderColor:COL[ME]||'#1f4e96', backgroundColor:'rgba(31,78,150,.08)',
     borderWidth:2, pointRadius:0, pointHoverRadius:5, fill:true, tension:.15
   },{
     label:'實質人均 GDP（同起點）', data:yrs.map(y=>GDP_INDEX[y]??null),
-    borderColor:'#9aa2ad', borderWidth:2, borderDash:[5,4], pointRadius:0,
+    borderColor:'#8590a3', borderWidth:2, borderDash:[5,4], pointRadius:0,
     pointHoverRadius:4, fill:false, spanGaps:true, tension:.15
-  },{label:"上海實質房價（同起點）",data:yrs.map(y=>CITY_INDEX[y]??null),borderColor:COL[ME]||'#2a78d6',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:4,fill:false,spanGaps:true,tension:.15}]},
+  },{label:"上海實質房價（同起點）",data:yrs.map(y=>CITY_INDEX[y]??null),borderColor:COL[ME]||'#1f4e96',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:4,fill:false,spanGaps:true,tension:.15}]},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},
-             y:{grid:{color:'#eceef1'},title:{display:true,text:'實質指數（2010=100）'}}},
+             y:{grid:{color:'#ebe5d8'},title:{display:true,text:'實質指數（2010=100）'}}},
     plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:8}},
       tooltip:{callbacks:{
         title:c=>`${c[0].label} 年`,
@@ -554,17 +554,17 @@ new Chart(document.getElementById('chart-yoy'), {
     label:'實質房價 YoY', order:2,
     data:yrs.map((y,i)=>i>0 && SERIES[yrs[i-1]]!=null && SERIES[y]!=null
       ? (SERIES[y]/SERIES[yrs[i-1]]-1)*100 : null),
-    backgroundColor:(COL[ME]||'#2a78d6')+'99', borderWidth:0
+    backgroundColor:(COL[ME]||'#1f4e96')+'99', borderWidth:0
   },{
     type:'line',
     label:'實質人均 GDP YoY', order:1,
     data:yrs.map(y=>GDP_YOY[y]??null),
-    borderColor:'#4b5563', borderWidth:2, pointRadius:0, pointHoverRadius:4,
+    borderColor:'#8590a3', borderWidth:2, pointRadius:0, pointHoverRadius:4,
     spanGaps:true, tension:.15, fill:false
   }]},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},
-             y:{grid:{color:ctx=>ctx.tick.value===0?'#9ca3af':'#eceef1',
+             y:{grid:{color:ctx=>ctx.tick.value===0?'#8590a3':'#ebe5d8',
                        lineWidth:ctx=>ctx.tick.value===0?1.4:1},
                 title:{display:true,text:'YoY %'}}},
     plugins:{legend:{display:true,position:'top',labels:{usePointStyle:true,boxWidth:8}},
@@ -575,7 +575,7 @@ new Chart(document.getElementById('chart-yoy'), {
 const XC = {"in_block": 2, "sub": "實質指數（CPI 平減），2011 年 12 月＝100。由國家統計局《70 個大中城市商品住宅銷售價格變動情況》月度發布的逐城市表格重建（183 個月、70 城，等權彙總）；2011–2022 年直接採用表中「定基」欄，無連鎖漂移，2023 年起才以環比連鎖。方法與三重驗證見本段最後一點。", "series": {"一線・新建": {"2011": 100.0, "2012": 98.0, "2013": 115.5, "2014": 110.2, "2015": 131.1, "2016": 157.2, "2017": 154.0, "2018": 154.8, "2019": 154.4, "2020": 160.4, "2021": 165.9, "2022": 166.9, "2023": 166.9, "2024": 160.5, "2025": 158.3}, "一線・二手": {"2011": 100.0, "2012": 99.5, "2013": 108.9, "2014": 106.2, "2015": 127.9, "2016": 154.4, "2017": 155.0, "2018": 153.3, "2019": 149.3, "2020": 162.8, "2021": 168.1, "2022": 165.4, "2023": 160.2, "2024": 149.2, "2025": 139.1}, "二線・新建": {"2011": 100.0, "2012": 97.8, "2013": 105.8, "2014": 100.2, "2015": 98.9, "2016": 106.7, "2017": 110.0, "2018": 119.8, "2019": 123.5, "2020": 128.6, "2021": 130.7, "2022": 126.7, "2023": 127.2, "2024": 120.2, "2025": 117.1}, "二線・二手": {"2011": 100.0, "2012": 97.7, "2013": 101.6, "2014": 97.2, "2015": 96.7, "2016": 102.2, "2017": 105.8, "2018": 112.0, "2019": 111.3, "2020": 113.4, "2021": 113.6, "2022": 107.5, "2023": 103.5, "2024": 95.2, "2025": 89.6}, "三線・新建": {"2011": 100.0, "2012": 96.0, "2013": 101.7, "2014": 95.6, "2015": 90.7, "2016": 92.0, "2017": 97.5, "2018": 106.3, "2019": 109.1, "2020": 112.9, "2021": 112.5, "2022": 106.0, "2023": 104.3, "2024": 97.8, "2025": 94.2}, "三線・二手": {"2011": 100.0, "2012": 95.6, "2013": 98.3, "2014": 92.3, "2015": 88.5, "2016": 88.2, "2017": 92.3, "2018": 98.8, "2019": 98.6, "2020": 100.0, "2021": 98.5, "2022": 91.5, "2023": 87.9, "2024": 80.4, "2025": 75.5}}};
 if (XC) {
   const xyrs=[...new Set(Object.values(XC.series).flatMap(o=>Object.keys(o).map(Number)))].sort((a,b)=>a-b);
-  const XCOL=['#b91c1c','#2a78d6','#059669','#d97706','#7c3aed','#0891b2'];
+  const XCOL=['#1f4e96','#a97a25','#1f8a70','#7a5bb5','#d4628f','#8590a3'];
   new Chart(document.getElementById('chart-extra'), {
     type:'line',
     data:{labels:xyrs, datasets:Object.keys(XC.series).map((k,i)=>({
@@ -584,7 +584,7 @@ if (XC) {
       borderDash:(XC.dashed||[]).indexOf(k)>=0?[5,3]:undefined }))},
     options:{responsive:true,maintainAspectRatio:false,
       scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},
-               y:{grid:{color:'#eceef1'},title:{display:true,text:XC.y_label||''}}},
+               y:{grid:{color:'#ebe5d8'},title:{display:true,text:XC.y_label||''}}},
       plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}}}}
   });
 }
@@ -592,12 +592,12 @@ const pyrs=[...new Set(Object.values(PEERS).flatMap(o=>Object.keys(o).map(Number
 new Chart(document.getElementById('chart-peers'), {
   type:'line',
   data:{labels:pyrs, datasets:Object.keys(PEERS).map(k=>({
-    label:k, data:pyrs.map(y=>PEERS[k][y]??null), borderColor:COL[k]||'#6b7280',
+    label:k, data:pyrs.map(y=>PEERS[k][y]??null), borderColor:COL[k]||'#8590a3',
     borderWidth:k===ME?3:1.8, pointRadius:0, pointHoverRadius:5, spanGaps:true,
     tension:.15 }))},
   options:{responsive:true,maintainAspectRatio:false,
     scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},
-             y:{grid:{color:'#eceef1'},title:{display:true,text:'2011 年 = 100'}}},
+             y:{grid:{color:'#ebe5d8'},title:{display:true,text:'2011 年 = 100'}}},
     plugins:{legend:{position:'top',labels:{usePointStyle:true,boxWidth:8}}}}
 });
 
@@ -612,13 +612,13 @@ const TW_DD = {"2005": 0.0, "2006": -0.005, "2007": 0.0, "2008": -0.77, "2009": 
     type:'line',
     data:{labels:yrs, datasets:[{
       label:'房價所得比指數（'+base+'=100，◇自算）', data:yrs.map(y=>PTI_IDX[y]),
-      borderColor:'#eb6834', backgroundColor:'#eb683414',
+      borderColor:'#a97a25', backgroundColor:'#a97a2514',
       borderWidth:2.5, pointRadius:0, pointHoverRadius:5, fill:true, tension:.2
     }]},
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:20, right:6}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:9, font:{size:12}}},
-               y:{grid:{color:'#eceef1'}, ticks:{font:{size:12}},
+               y:{grid:{color:'#ebe5d8'}, ticks:{font:{size:12}},
                   title:{display:true, text:'指數'}}},
       plugins:{legend:{display:false}}}
   });
@@ -629,14 +629,14 @@ const TW_DD = {"2005": 0.0, "2006": -0.005, "2007": 0.0, "2008": -0.77, "2009": 
     type:'line',
     data:{labels:yrs, datasets:[
       {label:'家庭負債／GDP（左軸）', data:yrs.map(y=>TW_DEBT[y]??null),
-       borderColor:'#eb6834', backgroundColor:'#eb683414',
+       borderColor:'#a97a25', backgroundColor:'#a97a2514',
        borderWidth:2.5, pointRadius:0, pointHoverRadius:5, spanGaps:true, tension:.2,
        yAxisID:'y'}
     ]},
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:18}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:9, font:{size:12}}},
-               y:{position:'left', grid:{color:'#eceef1'}, ticks:{font:{size:12}},
+               y:{position:'left', grid:{color:'#ebe5d8'}, ticks:{font:{size:12}},
                   title:{display:true, text:'家庭負債／GDP %'}}},
       plugins:{legend:{position:'top', labels:{usePointStyle:true, boxWidth:8,
                 font:{size:12}}}}}
@@ -649,13 +649,13 @@ const TW_DD = {"2005": 0.0, "2006": -0.005, "2007": 0.0, "2008": -0.77, "2009": 
     type:'line',
     data:{labels:yrs, datasets:[{
       label:'實質房價回撤 %', data:yrs.map(y=>TW_DD[y]),
-      borderColor:'#eb6834', backgroundColor:'#eb68341f',
+      borderColor:'#a97a25', backgroundColor:'#a97a251f',
       borderWidth:2.5, pointRadius:0, pointHoverRadius:5, fill:true, tension:.1
     }]},
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:20, right:6}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:10, font:{size:12}}},
-               y:{grid:{color:ctx=>ctx.tick.value===0?'#9ca3af':'#eceef1',
+               y:{grid:{color:ctx=>ctx.tick.value===0?'#8590a3':'#ebe5d8',
                         lineWidth:ctx=>ctx.tick.value===0?1.2:1},
                   ticks:{font:{size:12}}, title:{display:true, text:'%'}}},
       plugins:{legend:{display:false}}},
@@ -663,7 +663,7 @@ const TW_DD = {"2005": 0.0, "2006": -0.005, "2007": 0.0, "2008": -0.77, "2009": 
       id:'ddAnn',
       afterDraw(chart){
         const c = chart.ctx;
-        c.save(); c.fillStyle='#eb6834'; c.font='bold 12px sans-serif';
+        c.save(); c.fillStyle='#a97a25'; c.font='bold 12px sans-serif';
         if (ixTrough >= 0) {
           const pt = chart.getDatasetMeta(0).data[ixTrough];
           if (pt) { c.textAlign='center'; c.fillText('-24.7%（史上最深）', pt.x, pt.y - 12); }
@@ -687,16 +687,16 @@ const NAT_S = {"2011": 100.0, "2012": 97.54350051177072, "2013": 103.37768679631
     type:'line',
     data:{labels:yrs, datasets:[
       {label:'上海實質（2011=100）', data:yrs.map(y=>CITY_S[y]??null),
-       borderColor:'#eb6834', backgroundColor:'#eb683414',
+       borderColor:'#a97a25', backgroundColor:'#a97a2514',
        borderWidth:2.5, pointRadius:0, pointHoverRadius:5, fill:false, spanGaps:true, tension:.15},
       {label:'全國實質（2011=100）', data:yrs.map(y=>NAT_S[y]??null),
-       borderColor:'#9aa2ad', borderWidth:2, borderDash:[5,4],
+       borderColor:'#8590a3', borderWidth:2, borderDash:[5,4],
        pointRadius:0, pointHoverRadius:5, fill:false, spanGaps:true, tension:.15}
     ]},
     options:{responsive:true, maintainAspectRatio:false,
       layout:{padding:{top:20, right:6}},
       scales:{x:{grid:{display:false}, ticks:{maxTicksLimit:10, font:{size:12}}},
-               y:{grid:{color:'#eceef1'}, ticks:{font:{size:12}},
+               y:{grid:{color:'#ebe5d8'}, ticks:{font:{size:12}},
                   title:{display:true, text:'指數'}}},
       plugins:{legend:{position:'top', labels:{usePointStyle:true, boxWidth:8,
                 font:{size:12}}}}},
@@ -708,18 +708,18 @@ const NAT_S = {"2011": 100.0, "2012": 97.54350051177072, "2013": 103.37768679631
         if (ixRegain >= 0) {
           const pt = chart.getDatasetMeta(0).data[ixRegain];
           if (pt) {
-            c.fillStyle='#eb6834'; c.textAlign='center';
+            c.fillStyle='#a97a25'; c.textAlign='center';
             c.fillText('上海 2021 年回到 2020 年水準', pt.x, pt.y - 12);
           }
         }
         const lastC = chart.getDatasetMeta(0).data[yrs.length - 1];
         const lastN = chart.getDatasetMeta(1).data[yrs.length - 1];
         if (lastC) {
-          c.fillStyle='#eb6834'; c.textAlign='right';
+          c.fillStyle='#a97a25'; c.textAlign='right';
           c.fillText('上海 +4.87%／年', lastC.x - 4, lastC.y - 10);
         }
         if (lastN) {
-          c.fillStyle='#6b7280'; c.textAlign='right';
+          c.fillStyle='#8590a3'; c.textAlign='right';
           c.fillText('全國 -0.84%／年', lastN.x - 4, lastN.y + 16);
         }
         c.restore();
