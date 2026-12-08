@@ -677,6 +677,39 @@ def fetch_pr_text(ctx, cik, r, accept=None):
     return last if accept is None else (None, None)
 
 
+EARN_FALLBACK_DAYS = 120  # 最新 Item 2.02 比這舊，改找 Item 8.01／7.01（附 9.01）的財報稿：URBN 2017 起財報 8-K 報在 8.01
+STALE_PR_DAYS = 200  # 財報新聞稿比報告日早超過這麼多天，視為取錯（舊稿）
+
+
+def is_earnings_release(t):
+    """8.01／7.01 附件是不是季度或年度財報稿：開頭提到季度或年度與 results／reports，內文有淨利或每股盈餘。
+    URBN 一月的假期銷售稿只有營收，不會過。"""
+    head = t[:4000]
+    return (len(t) > 5000
+            and bool(re.search(r"\b(first|second|third|fourth) quarter|\bQ[1-4]\b|full[- ]year|fiscal (year|20\d\d)", head, re.I))
+            and bool(re.search(r"results|reports?\b|announce", head, re.I))
+            and bool(re.search(r"net (income|earnings|loss)|per diluted share|earnings per (diluted )?share", t, re.I)))
+
+
+def earnings_rows(rows, dmax):
+    """財報 8-K 候選，新到舊，回傳 [(row, 要不要看內容)]。
+    Item 2.02 的照舊直接用；最新一份 2.02 比報告日早超過 EARN_FALLBACK_DAYS（或沒有）時，
+    另把之後的 8.01／7.01（附 9.01）8-K 列進來，抓下來用 is_earnings_release 判斷。"""
+    strict = [r for r in rows if r["form"] in ("8-K", "6-K") and "2.02" in (r["items"] or "") and r["filingDate"] <= dmax]
+    strict.sort(key=lambda r: r["filingDate"], reverse=True)
+    newest = strict[0]["filingDate"] if strict else "0000-00-00"
+    lim = (dt.date.fromisoformat(dmax) - dt.timedelta(days=EARN_FALLBACK_DAYS)).isoformat()
+    alt = []
+    if newest < lim:
+        for r in rows:
+            its = {x.strip() for x in (r["items"] or "").split(",")}
+            if r["form"] == "8-K" and newest < r["filingDate"] <= dmax and its & {"8.01", "7.01"} and "9.01" in its:
+                alt.append(r)
+    out = [(r, False) for r in strict] + [(r, True) for r in alt]
+    out.sort(key=lambda x: x[0]["filingDate"], reverse=True)
+    return out
+
+
 def outlook_excerpt(txt, limit=1500):
     """只擷取原文，不判讀。優先找「Outlook／Guidance」標題後的段落；找不到就挑含 expects 且有金額或百分比的連續行。"""
     lines = [l.strip() for l in txt.split("\n") if l.strip()]
@@ -719,10 +752,12 @@ def outlook_excerpt(txt, limit=1500):
 def guidance_history(pk, ctx, cik, rows, yt, quarters=8):
     d = pk.date
     dmax = dt.datetime.strptime(d, "%Y%m%d").date().isoformat()
-    # 8-K 看 Item 2.02；外國發行人時期的 6-K 沒有項目編號，抓下來用內容判斷是不是財報稿
-    prs = [r for r in rows if r["filingDate"] <= dmax and ((r["form"] == "8-K" and "2.02" in (r["items"] or "")) or r["form"] == "6-K")]
+    # 8-K 看 Item 2.02（2.02 太舊時加 8.01／7.01，見 earnings_rows）；外國發行人時期的 6-K 沒有項目編號，抓下來用內容判斷是不是財報稿
+    chk = {r["accessionNumber"] for r, c in earnings_rows(rows, dmax) if c}
+    prs = [r for r in rows if r["filingDate"] <= dmax and ((r["form"] == "8-K" and "2.02" in (r["items"] or "")) or r["form"] == "6-K"
+                                                         or r["accessionNumber"] in chk)]
     prs.sort(key=lambda r: r["filingDate"], reverse=True)
-    prs = prs[:quarters + 6]
+    prs = prs[:quarters + 6 + (quarters if chk else 0)]
     try:
         qi, ai = yt.quarterly_income_stmt, yt.income_stmt
     except Exception:
@@ -741,12 +776,20 @@ def guidance_history(pk, ctx, cik, rows, yt, quarters=8):
             "{0:.2f}".format(eps) if eps is not None else "—")
     got, body = 0, []
     n_done = 0
+    prev, stale = dmax, None  # 逐份往前，跟上一份（第一份跟報告日）差超過 STALE_PR_DAYS 就停：之後都是過舊的稿
     for r in prs:
         if n_done >= quarters:
             break
+        if (dt.date.fromisoformat(prev) - dt.date.fromisoformat(r["filingDate"])).days > STALE_PR_DAYS:
+            stale = r["filingDate"]
+            break
         fd = pd.Timestamp(r["filingDate"])
         try:
-            if r["form"] == "6-K":
+            if r["accessionNumber"] in chk:
+                txt, url = fetch_pr_text(ctx, cik, r, accept=is_earnings_release)
+                if txt is None:
+                    continue
+            elif r["form"] == "6-K":
                 txt, url = fetch_pr_text(ctx, cik, r, accept=lambda t: len(t) > 5000 and bool(re.search(r"(first|second|third|fourth) quarter|full[- ]year|fiscal year", t[:3000], re.I))
                                          and bool(re.search(r"results|reports", t[:3000], re.I)) and "INDEX TO CONDENSED" not in t[:600])
                 if txt is None:
@@ -754,6 +797,7 @@ def guidance_history(pk, ctx, cik, rows, yt, quarters=8):
             else:
                 txt, url = fetch_pr_text(ctx, cik, r)
             n_done += 1
+            prev = r["filingDate"]
             ex = outlook_excerpt(txt)
         except Exception as e:
             body.append("### {0} 財報新聞稿\n\n（抓取失敗：{1}）\n".format(r["filingDate"], str(e)[:60]))
@@ -790,6 +834,8 @@ def guidance_history(pk, ctx, cik, rows, yt, quarters=8):
            "SEC EDGAR 8-K 附件 99.1＋yfinance", asof=pk.date)
     pk.extra["guidance_quarters_with_text"] = got
     pk.extra["guidance_quarters_total"] = n_done
+    if stale:
+        pk.gap("指引紀錄：{0} 的新聞稿距下一份（或報告日）超過 {1} 天，視為過舊，該份及更早的都沒放".format(stale, STALE_PR_DAYS))
     if n_done < quarters:
         pk.gap("指引紀錄：只找到 {0} 份財報新聞稿（要求 {1} 份）".format(n_done, quarters))
     if got < n_done:
@@ -817,8 +863,8 @@ def news_section(pk, ctx, cik, rows, d, pr_rows):
     for r in cand:
         items = (r["items"] or "").strip()
         its = [x.strip() for x in items.split(",") if x.strip()]
-        if r["accessionNumber"] == pr_acc and set(its) <= {"2.02", "9.01"}:
-            continue  # 財報新聞稿本身已放在 [p:pr]
+        if r["accessionNumber"] == pr_acc and (set(its) <= {"2.02", "9.01"} or "2.02" not in its):
+            continue  # 財報新聞稿本身已放在 [p:pr]（起點是 8.01／7.01 財報稿時整份跳過）
         accn = r["accessionNumber"].replace("-", "")
         base = "https://www.sec.gov/Archives/edgar/data/{0}/{1}/".format(int(cik), accn)
         try:
@@ -893,12 +939,32 @@ def edgar(pk):
     ctx = pdocs._make_ctx(pk.t, "us", pk.t, "", d, PILOT / "runs" / "_tmp")
     cik, sub = us.fetch_submissions(ctx)
     rows = list(us._recent_rows(sub))
-    pr_rows = [r for r in rows if r["form"] in ("8-K", "6-K") and "2.02" in (r["items"] or "") and r["filingDate"] <= d.isoformat()]
-    pr_rows.sort(key=lambda r: r["filingDate"], reverse=True)
-    pr_done = False
-    for r in pr_rows[:2]:
+    ers = earnings_rows(rows, d.isoformat())
+    stale_lim = (d - dt.timedelta(days=STALE_PR_DAYS)).isoformat()
+    pr_done, used, stale, n_strict, n_chk = False, None, None, 0, 0
+    for r, chk in ers:
+        if n_strict >= 2 or n_chk >= 6:
+            break
+        if r["filingDate"] < stale_lim:  # 比報告日早超過 STALE_PR_DAYS：舊稿，不放
+            stale = r["filingDate"]
+            break
         accn = r["accessionNumber"].replace("-", "")
         base = "https://www.sec.gov/Archives/edgar/data/{0}/{1}/".format(int(cik), accn)
+        if chk:  # Item 8.01／7.01 的 8-K：附件要像財報稿才收
+            n_chk += 1
+            try:
+                txt, url = fetch_pr_text(ctx, cik, r, accept=is_earnings_release)
+            except Exception as e:
+                pk.gap("新聞稿抓取失敗 {0}：{1}".format(r["filingDate"], str(e)[:80]))
+                continue
+            if txt is None:
+                continue
+            pk.add("pr", "最新一季財報新聞稿（{0} Item {1}，{2}，附件 {3}）".format(r["form"], r["items"].replace(",", "、"), r["filingDate"], url.rsplit("/", 1)[-1]),
+                   clip(txt, CAPS["pr"], "新聞稿"), "SEC EDGAR " + r["form"], url, r["filingDate"])
+            pk.extra["pr_date"] = r["filingDate"]
+            pr_done, used = True, r
+            break
+        n_strict += 1
         try:
             idx = ctx.http_sec.get(base + "index.json", timeout=30).json()
             items = [(i["name"], int(i.get("size") or 0)) for i in idx["directory"]["item"]]
@@ -912,12 +978,14 @@ def edgar(pk):
             pk.add("pr", "最新一季財報新聞稿（{0} Item 2.02，{1}，附件 {2}）".format(r["form"], r["filingDate"], cands[0]),
                    clip(txt, CAPS["pr"], "新聞稿"), "SEC EDGAR " + r["form"], base + cands[0], r["filingDate"])
             pk.extra["pr_date"] = r["filingDate"]
-            pr_done = True
+            pr_done, used = True, r
             break
         except Exception as e:
             pk.gap("新聞稿抓取失敗 {0}：{1}".format(r["filingDate"], str(e)[:80]))
     if not pr_done:
-        pk.gap("最新財報新聞稿（8-K Item 2.02 附件 99.1）取不到")
+        pk.gap("最新財報新聞稿取不到（只找到 {0} 的舊稿）".format(stale) if stale else "最新財報新聞稿（8-K Item 2.02 附件 99.1）取不到")
+    # 財報後公告的起點：最新一份 2.02（照舊）；沒有不過舊的 2.02 才用這次收的 8.01／7.01 財報稿；都沒有就改取報告日前 45 天
+    pr_rows = [r for r, chk in ers if not chk and r["filingDate"] >= stale_lim][:1] or ([used] if used else [])
     try:
         news_section(pk, ctx, cik, rows, d, pr_rows)
     except Exception as e:
