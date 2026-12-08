@@ -57,6 +57,11 @@ def _cik_of(t):
 # 兩份事實合併讀（同一期取最後申報的），名單在這裡增減
 PRED_CIK = {"XOM": (34088,)}  # ExxonMobil Holdings Corp（2115436）改組，2025 年以前年報在 Exxon Mobil Corp（34088）
 
+# 營收只取 Revenues 的公司（2026-12-08）：預設同一年取各營收科目的最大值（BLK、NTAP、FTV、TRGP 的 Revenues 只是部分營收，
+# 取最大才對）；但萬事達卡 2018～2021 年另標的 RevenueFromContractWithCustomer 是扣掉給發卡行回饋金之前的毛收入，
+# 取最大會變成 2018 年 +74.7%、2022 年 −25.5%。名單在這裡增減
+REV_TOTAL_ONLY = ("MA",)
+
 
 def _facts(c):
     """CIK 的 SEC companyfacts：先讀共用資料庫快取，沒有就用 v7-backtest 的抓取程式下載並寫回快取（2026-12-08 起；
@@ -143,7 +148,7 @@ def us_annual(t):
                                   "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
                                   "RevenuesNetOfInterestExpense")]
     rev = {}
-    for r in revs:
+    for r in (revs[:1] if t.split(".")[0].upper() in REV_TOTAL_ONLY and revs[0] else revs):
         for y, v in r.items():
             rev[y] = max(rev.get(y, float("-inf")), v)
     _, ends = dur(["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
