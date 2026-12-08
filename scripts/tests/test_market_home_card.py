@@ -127,6 +127,21 @@ def test_window_words_for_weekly_monthly_and_unknown_window():
     assert market.home_position_text(_q("x", "1", 1, 99.6)) == "高於近一年 99% 的交易日"   # 不可進位成 100
 
 
+def test_pct_1y_matches_position_text_number():
+    """橫條用的 pct_1y 與文字裡的數字同一個算法；沒有近一年窗口的不給。"""
+    import re
+    for q in (QUOTES["monitor:hy_oas"], QUOTES["internals:sahm"], _q("x", "1", 1, 100.0), _q("x", "1", 1, 99.6), _q("x", "1", 1, 0.0), _q("x", "1", 1, 0.2)):
+        pct, text = market.home_position_pct(q), market.home_position_text(q)
+        m = re.search(r"(\d+)%", text)
+        assert pct == (int(m.group(1)) if m else (100 if "最高" in text else 0)), (pct, text)
+    assert market.home_position_pct(QUOTES["cot:Gold"]) is None               # 窗口不明
+    assert market.home_position_pct(None) is None
+    card = _card(_read(), PULSE)
+    hy = card["groups"][0]["lines"][0]
+    assert hy["pct_1y"] == 99
+    assert "pct_1y" not in card["groups"][0]["lines"][1]
+
+
 def test_expired_read_falls_back_to_mechanical_and_drops_groups():
     read = _read(as_of="2026-10-01", valid_days=10, headline_zh="過期的一句話。")
     card = _card(read, PULSE)

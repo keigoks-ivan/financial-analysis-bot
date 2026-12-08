@@ -2204,6 +2204,21 @@ def home_position_text(quote, monitor_item=None):
     return main
 
 
+def home_position_pct(quote):
+    """近一年分位的數字版（0–100 整數），給前端畫橫條。只在窗口是「近一年」時給；
+    取整與 home_position_text 同一個 _pct_int（99.6 不進位成 100），最高＝100、最低＝0。"""
+    if not quote:
+        return None
+    p, spec = quote.get("pctile"), _WINDOW_WORDS.get(quote.get("pctile_window"))
+    if p is None or spec is None or spec[0] != "近一年":
+        return None
+    if p >= 100:
+        return 100
+    if p <= 0:
+        return 0
+    return int(_pct_int(p))
+
+
 def _value_text(quote):
     val = quote.get("val")
     if isinstance(val, str) and val and "_" not in val:
@@ -2226,6 +2241,9 @@ def _home_line(ref, why, quote, snap_quote, obs, monitor_data):
         value_text, as_of = (f"{obs['num']:g}" if isinstance(obs.get("num"), (int, float)) else ""), obs.get("as_of")
     line = {"ref": ref, "label": label, "value_text": value_text,
             "position_text": home_position_text(q, item) if q is not None else "", "as_of": as_of}
+    pct_1y = home_position_pct(q) if q is not None else None
+    if pct_1y is not None:
+        line["pct_1y"] = pct_1y
     if label_hint and label_hint[1]:
         line["hint"] = label_hint[1]
     if why:

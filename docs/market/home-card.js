@@ -38,6 +38,11 @@
     "border-top:1px solid var(--hc-line);font-size:12.5px;line-height:1.5;color:var(--hc-sec)}",
     ".hc-line .l{font-weight:500}",
     ".hc-line .v{font-family:var(--hc-num);font-size:15.5px;font-weight:600;color:var(--hc-text);text-align:right;white-space:nowrap}",
+    ".hc-line .b{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:1px}",
+    ".hc-line .bar{flex:1 1 auto;height:4px;background:var(--imq-track,#e8e1d2);border-radius:2px;position:relative}",
+    ".hc-line .bar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*1%);border-radius:2px;background:linear-gradient(90deg,var(--imq-navy2,#132f5c),var(--imq-navy,#0a1d3b))}",
+    ".hc-line .bar i::after{content:\"\";position:absolute;right:-1px;top:-3px;width:2px;height:10px;background:var(--imq-brass,#b8924a)}",
+    ".hc-line .bp{font-family:var(--hc-num);font-size:11.5px;color:var(--hc-muted);min-width:2.6em;text-align:right;flex:none}",
     ".hc-line .p,.hc-line .r,.hc-line .h{grid-column:1/-1;color:var(--hc-muted);font-size:11.5px;line-height:1.55}",
     ".hc-sec-h{font-family:var(--hc-display);font-size:20px;font-weight:700;line-height:1.3;color:var(--hc-text);margin:0 0 14px;display:flex;flex-wrap:wrap;",
     "gap:.2rem .6rem;align-items:baseline;padding-left:14px;border-left:3px solid var(--imq-brass,#b8924a)}",
@@ -123,6 +128,11 @@
       '<span class="v">' + esc(l.value_text) + "</span>";
     if (l.read_value_text && l.read_value_text !== l.value_text) {
       h += '<span class="r">（判讀時 ' + esc(l.read_value_text) + "）</span>";
+    }
+    var pc = l.pct_1y;
+    if (typeof pc === "number" && isFinite(pc)) {   // 舊 json 沒有 pct_1y：只顯示下面那句文字
+      pc = Math.max(0, Math.min(100, Math.round(pc)));
+      h += '<div class="b" role="img" aria-label="近一年位置 ' + pc + '%"><span class="bar" style="--p:' + pc + '"><i></i></span><span class="bp">' + pc + "%</span></div>";
     }
     if (l.position_text) h += '<span class="p">' + esc(l.position_text) + "</span>";
     return h + "</div>";
