@@ -11,18 +11,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/imq-base.css">
 <style>
+/* 2026-12-08 D 深藍典藏：本頁沿用 imq-base.css 的 token 名稱，值改指到站頭定義的 --imq-* 變數（後備值是 D 色票）。
+   只在本頁 :root 覆寫，不改 imq-base.css。 */
+:root{
+  --paper:var(--imq-paper,#f5f1e8);--card:var(--imq-surface,#fffdf8);--ink:var(--imq-ink,#0c1a30);--body:var(--imq-ink,#0c1a30);
+  --sec:var(--imq-ink2,#4c5a72);--muted:var(--imq-ink3,#8590a3);--line:var(--imq-line,#e3dccd);--line-soft:var(--imq-grid,#ebe5d8);
+  --pos:var(--imq-up,#1c7a4a);--neg:var(--imq-down,#b83a2e);--gold:var(--imq-brass,#b8924a);--gold-deep:var(--imq-brass-ink,#9a7430);
+  --serif:var(--imq-f-display,'Noto Serif TC',Georgia,serif);--sans:var(--imq-f-body,'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);
+  --mono:var(--imq-f-num,'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace);--r:6px;
+  --x-sh:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));
+  --x-band:var(--imq-band,radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%));
+  --x-zebra:var(--imq-zebra,#faf6ec);--x-brass2:var(--imq-brass2,#d9bd84);
+}
 :root{
   /* ══════ 券商研究報告風格調色盤（本頁 index.html 專用；不改 imq-base.css 既有 token 值）══════
-     用途：Exhibit 標籤／頁首橫帶／表頭／圖表分類色。--x-navy 與站方 --accent 同色階，只是
-     另立一個語意明確的名字給本頁「券商風」元件用；--x-rule 沿用既有 --gold（站規：金色只做
-     標籤／髮絲線分隔，不做大面積），維持與全站色彩紀律一致。*/
-  --x-navy:#0d2244;   /* 深海軍藍：頁首橫帶、表頭底色、Exhibit 標籤、圖表主色（重點數列） */
-  --x-navy-2:#173564; /* 稍淺海軍藍：頁首橫帶漸層／表頭 hover */
-  --x-blue:#3f6a9c;   /* 中藍：圖表第二數列 */
-  --x-sky:#8fb0cf;    /* 淺藍：圖表第三數列／比較值／次要 */
-  --x-teal:#3d7a70;   /* 藍綠：圖表第四數列 */
-  --x-grey:#9aa7b8;   /* 灰（同 --muted）：對照組、其他個股、母體散點 */
-  --x-rule:var(--gold-deep); /* 金髮絲線：只用於區段分隔／Exhibit 強調線，不做底色 */
+     2026-12-08 D 深藍典藏：--x-navy／--x-navy-2 是介面用的深藍（頁首、表頭、標籤）；圖表序列改用 --x-c1 起
+     的 D 固定順序（--imq-s1～s4），--x-grey 是對照組與母體散點。*/
+  --x-navy:var(--imq-navy,#0a1d3b);   /* 深藍：頁首色帶、表頭底色、按鈕 */
+  --x-navy-2:var(--imq-navy2,#132f5c); /* 深藍亮面 */
+  --x-c1:var(--imq-s1,#1f4e96);   /* 圖表第一序列（重點數列） */
+  --x-blue:var(--imq-s2,#a97a25); /* 圖表第二序列 */
+  --x-sky:var(--imq-s3,#1f8a70);  /* 圖表第三序列／比較值 */
+  --x-teal:var(--imq-s4,#b83a2e); /* 圖表第四序列 */
+  --x-grey:var(--imq-ink3,#8590a3); /* 灰：對照組、其他個股、母體散點 */
+  --x-rule:var(--imq-brass,#b8924a); /* 金細線 */
 }
 
 *{box-sizing:border-box;min-width:0}
@@ -34,31 +46,31 @@ table{overflow-wrap:break-word}
 .x-pos{color:var(--pos)} .x-neg{color:var(--neg)}
 
 /* 頁首封面帶 */
-.cover{background:linear-gradient(135deg,var(--x-navy) 0%,var(--x-navy-2) 100%);padding:22px 28px;margin-bottom:0}
+.cover{background:var(--x-band);padding:30px 28px 28px;margin-bottom:0;border-bottom:1px solid var(--x-brass2)}
 .cover-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.cover-left .tk{font-family:var(--mono);font-size:1.7rem;font-weight:700;color:#fff}
-.cover-left .nm{font-size:14px;color:rgba(255,255,255,.68);margin-left:8px}
-.cover-left .px{font-family:var(--mono);font-size:2rem;font-weight:700;color:#fff;display:block;margin-top:4px}
-.cover-left .chg{font-family:var(--mono);font-size:1rem;font-weight:600;margin-left:10px}
+.cover-left .tk{font-family:var(--imq-f-brand,'Playfair Display','Noto Serif TC',Georgia,serif);font-size:36px;font-weight:700;line-height:1.2;color:#fff;letter-spacing:.01em}
+.cover-left .nm{font-size:15px;color:rgba(255,255,255,.78);margin-left:10px}
+.cover-left .px{font-family:var(--mono);font-size:34px;font-weight:500;color:#fff;display:block;margin-top:6px}
+.cover-left .chg{font-family:var(--mono);font-size:16px;font-weight:500;margin-left:12px}
 .cover-left .chg.pos{color:#5fd08a} .cover-left .chg.neg{color:#ff8f87}
-.cover-kd{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,auto);gap:4px 26px;align-content:center;border-left:1px solid rgba(184,146,74,.4);padding-left:22px}
+.cover-kd{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,auto);gap:6px 28px;align-content:center;border-left:1px solid rgba(217,189,132,.3);padding-left:24px}
 .cover-kd .kd-item{display:flex;flex-direction:column;gap:1px;min-width:0}
-.cover-kd .kd-k{font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.cover-kd .kd-k{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--x-brass2)}
 .cover-kd .kd-v{font-family:var(--mono);font-size:13px;font-weight:600;color:#fff}
-.kd-v a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:800px){.cover-kd{border-left:none;border-top:1px solid rgba(184,146,74,.4);padding-left:0;padding-top:12px;grid-template-columns:repeat(2,1fr);width:100%}}
+.kd-v a{color:inherit;text-decoration:underline;text-decoration-color:var(--x-brass2);text-underline-offset:3px}
+@media(max-width:800px){.cover-kd{border-left:none;border-top:1px solid rgba(217,189,132,.3);padding-left:0;padding-top:12px;grid-template-columns:repeat(2,1fr);width:100%}}
 
 /* 第一屏 */
 .firstscreen{display:grid;grid-template-columns:2fr 1fr;gap:28px;padding:24px 0 8px;border-bottom:2px solid var(--x-navy)}
-.firstscreen h2{font-family:var(--serif);font-size:1.15rem;margin:0 0 8px;color:var(--ink)}
+.firstscreen h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0 0 12px;color:var(--x-navy);padding-left:14px;border-left:3px solid var(--x-rule);line-height:1.35}
 #summaryBullets{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:7px}
-#summaryBullets li{font-size:12.8px;color:var(--body);padding-left:14px;position:relative;line-height:1.55}
+#summaryBullets li{font-size:14px;color:var(--body);padding-left:14px;position:relative;line-height:1.55}
 #summaryBullets li:before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;background:var(--x-navy)}
 .fs-right table{width:100%}
-.fs-right h3{font-family:var(--sans);font-size:.78rem;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+.fs-right h3{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--x-navy);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--x-navy)}
 .kd-table{border-collapse:collapse;font-size:12.5px}
-.kd-table td{padding:4px 8px 4px 0;border-bottom:1px solid var(--line-soft)}
-.kd-table td.k{color:var(--sec)} .kd-table td.v{font-family:var(--mono);font-weight:600;text-align:right;color:var(--ink)}
+.kd-table td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+.kd-table td.k{color:var(--sec)} .kd-table td.v{font-family:var(--mono);font-weight:500;text-align:right;color:var(--x-navy)}
 .lite-kd{width:100%}.lite-kd td{vertical-align:top;line-height:1.55}.lite-kd td.k{white-space:nowrap;padding-right:14px}.lite-kd td.v{font-family:inherit;font-weight:400;text-align:left}
 .fs-right h3.dd-h3{margin-top:0}
 .dd-box{margin:0 0 14px}
@@ -68,11 +80,11 @@ table{overflow-wrap:break-word}
 
 /* Exhibit 元件 */
 .exhibit{margin:14px 0 4px}
-.ex-label{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.06em;color:var(--x-navy)}
-.ex-title{font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--ink);margin:1px 0 2px}
-.ex-sub{font-size:11px;color:var(--sec);margin-bottom:6px}
+.ex-label{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;color:var(--gold-deep)}
+.ex-title{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--x-navy);margin:2px 0 3px}
+.ex-sub{font-size:12px;color:var(--sec);margin-bottom:8px}
 .chart-box{width:100%;position:relative}
-.ex-src{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:5px}
+.ex-src{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:6px}
 
 /* NTM 本益比 vs 5 年均值：兩個水平尺，不用甜甜圈／儀表，不上好壞色 */
 .pe-bullet{margin:12px 0 2px}
@@ -117,8 +129,8 @@ table{overflow-wrap:break-word}
 
 /* 章節 */
 .chapter{margin-top:0;padding-top:0}
-.chapter-head{background:var(--x-navy);border-bottom:2px solid var(--x-rule);padding:7px 12px;margin:26px 0 14px}
-.chapter-head .ch-title{font-family:var(--serif);font-size:1rem;font-weight:700;color:#fff}
+.chapter-head{background:none;border:0;border-left:3px solid var(--x-rule);padding:1px 0 1px 14px;margin:44px 0 18px}
+.chapter-head .ch-title{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.35;color:var(--x-navy)}
 .chapter-body{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .chapter-body.single{grid-template-columns:1fr}
 @media(max-width:900px){.chapter-body{grid-template-columns:1fr}}
@@ -126,11 +138,11 @@ table{overflow-wrap:break-word}
 
 /* 表格：不拉滿、依內容寬、數字欄固定寬靠右 */
 .imq-table{border-collapse:collapse;font-size:.82rem;background:var(--card);width:auto;max-width:100%}
-.imq-table th{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--x-navy);text-align:left;padding:.5rem .7rem;border-bottom:2px solid var(--x-navy);white-space:nowrap}
-.imq-table td{padding:.44rem .7rem;border-bottom:1px solid var(--line-soft);color:var(--body);line-height:1.5}
+.imq-table th{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.88);background:var(--x-navy);text-align:left;padding:.55rem .75rem;border-bottom:0;white-space:nowrap}
+.imq-table td{padding:.5rem .75rem;border-bottom:1px solid var(--line);color:var(--body);line-height:1.5}
 .imq-table td.num,.imq-table th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;width:1%;white-space:nowrap}
 .ft-sub{font-size:.58rem;font-weight:400;letter-spacing:0;opacity:.75;text-transform:none}
-.imq-table tbody tr:nth-child(even) td{background:#f5f6f8}
+.imq-table tbody tr:nth-child(even) td{background:var(--x-zebra)}
 .imq-table td.k{color:var(--sec);white-space:nowrap}
 .tbl-wrap{overflow-x:auto}
 #revVsPriceTable th{white-space:normal}
@@ -138,26 +150,26 @@ table{overflow-wrap:break-word}
 #revVsPriceTable .base-date{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
 
 .imq-stat{display:inline-flex;flex-direction:column;gap:.1rem}
-.imq-stat .v{font-family:var(--mono);font-size:1.05rem;font-weight:700;color:var(--ink)}
+.imq-stat .v{font-family:var(--mono);font-size:1.1rem;font-weight:500;color:var(--x-navy)}
 .imq-stat .k{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 
 .dupont-flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-family:var(--mono);font-size:.78rem;margin:6px 0}
-.dupont-flow .df-box{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 8px;text-align:center}
-.dupont-flow .df-box .df-v{font-weight:700;color:var(--ink);font-size:.92rem}
+.dupont-flow .df-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px;text-align:center}
+.dupont-flow .df-box .df-v{font-weight:500;color:var(--x-navy);font-size:.92rem}
 .dupont-flow .df-box .df-k{font-size:8.5px;color:var(--muted)}
 .dupont-flow .df-op{color:var(--muted)}
 
-.nodata{font-size:11.5px;color:var(--warn);background:var(--gold-bg);border:1px solid var(--gold-soft);border-radius:6px;padding:6px 10px}
+.nodata{font-size:12px;color:var(--sec);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;padding:6px 10px}
 
 /* 附錄 */
 .appendix{margin-top:26px}
-.apx-h3{font-family:var(--sans);font-size:.85rem;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.04em;margin:20px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
+.apx-h3{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--x-navy);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
 .apx-tbl{width:100%;font-size:11.5px;margin-bottom:8px}
 .apx-tbl td.apx-k{width:150px;color:var(--sec);font-weight:600;vertical-align:top}
 .apx-veto{font-size:11.5px;margin-top:6px}
 .apx-stat-row{display:flex;gap:16px;margin-bottom:8px}
 
-footer{margin-top:40px;padding:16px 0;border-top:1px solid var(--gold);text-align:center;font-size:11px;color:var(--sec)}
+footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-align:center;font-size:12px;color:var(--muted)}
 
 @media(max-width:600px){
   .wrap{padding:0 14px 40px}
@@ -167,11 +179,11 @@ footer{margin-top:40px;padding:16px 0;border-top:1px solid var(--gold);text-alig
 }
 
 /* 護城河章專用小元件 */
-.jc-subhead{font-family:var(--sans);font-size:.82rem;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
-.conclusion{font-size:13px;color:var(--body);line-height:1.7;padding:11px 13px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r)}
+.jc-subhead{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--x-navy);text-transform:uppercase;letter-spacing:.04em;margin:20px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.conclusion{font-size:13.5px;color:var(--body);line-height:1.75;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;box-shadow:var(--x-sh)}
 .tag-signal{color:var(--x-navy);font-weight:700}
 .tag-industry{color:var(--muted)}
-.badge-version{display:inline-block;font-size:9.5px;font-weight:700;padding:.12rem .5rem;border-radius:4px;background:var(--x-navy);color:#fff;margin-left:6px}
+.badge-version{display:inline-block;font-size:10.5px;font-weight:600;padding:.08rem .45rem;border-radius:3px;border:1px solid var(--gold);color:var(--gold-deep);background:transparent;margin-left:6px}
 .badge-stale{display:inline-block;font-size:9.5px;color:var(--muted);margin-left:6px}
 
 /* 護城河一屏卡片（v1.0：分數卡＋三塊白話＋收合證據區） */
@@ -531,7 +543,7 @@ footer{margin-top:40px;padding:16px 0;border-top:1px solid var(--gold);text-alig
 function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 var COL = {
   pos: cssVar('--pos')||'#15803d', neg: cssVar('--neg')||'#b91c1c', warn: cssVar('--warn')||'#a16207',
-  navy: cssVar('--x-navy')||'#0d2244', blue: cssVar('--x-blue')||'#3f6a9c', sky: cssVar('--x-sky')||'#8fb0cf',
+  navy: cssVar('--x-c1')||cssVar('--x-navy')||'#1f4e96', blue: cssVar('--x-blue')||'#3f6a9c', sky: cssVar('--x-sky')||'#8fb0cf',
   teal: cssVar('--x-teal')||'#3d7a70', grey: cssVar('--x-grey')||'#9aa7b8',
   gold: cssVar('--gold-deep')||'#8f6d2c', line: cssVar('--line')||'#e5dfd0',
   sec: cssVar('--sec')||'#6b7a92', muted: cssVar('--muted')||'#9aa7b8', ink: cssVar('--ink')||'#0c1521'

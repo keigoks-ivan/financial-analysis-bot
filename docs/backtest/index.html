@@ -5,53 +5,59 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>量化回測：依問題找頁面 | InvestMQuest Research</title>
 <link rel="stylesheet" href="/assets/imq-base.css">
+<link rel="stylesheet" href="/assets/imq-bt-d.css">
 <style>
-:root{--red-bg:#fbeceb;--accent-bg:#eef1f6}
+/* 2026-12-08 D 深藍典藏：頁首深藍色帶、象牙底、卡片、3px 圓角小標籤。共用部分在 /assets/imq-bt-d.css，
+   這裡只放目錄頁自己的元件。顏色字體用站頭的 --imq-* 變數，後備值是 D 色票。 */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--sans),-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--paper);color:var(--body);line-height:1.6;font-size:15px}
-a{color:var(--ink);text-decoration:none}a:hover{text-decoration:underline}
+body{font-family:var(--imq-f-body,'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);background:var(--imq-paper,#f5f1e8);color:var(--imq-ink,#0c1a30);line-height:1.6;font-size:15px}
+a{color:var(--imq-ink,#0c1a30);text-decoration:none}a:hover{text-decoration:underline}
 .container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
-.page-hdr{padding:1.5rem 0 1rem;background:var(--card);border-bottom:1px solid var(--line)}
-.page-hdr h1{font-family:var(--serif);font-size:1.6rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
-.page-hdr .sub{color:var(--sec);font-size:.88rem;margin-top:.3rem;max-width:70ch;line-height:1.7}
-.crumb{font-size:.8rem;color:var(--sec);margin-bottom:.35rem}.crumb a{color:var(--sec)}
-.ov-jump{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
-.ov-jump a{padding:.28rem .75rem;background:var(--line-soft);border-radius:999px;font-size:.8rem;font-weight:500;color:var(--body)}
-.ov-jump a:hover{background:var(--line);text-decoration:none}
-.ov-legend{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1.2rem;margin-top:.9rem;font-size:.78rem;color:var(--sec)}
-.ov-legend li{display:flex;align-items:center;gap:.4rem;min-width:0}
-.ov-viable{display:block;margin-top:1.4rem;padding:.8rem 1rem;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-left:4px solid #1a56db;border-radius:8px}
-.ov-viable:hover{text-decoration:none;background:#f3f4f6}
-.ov-viable b{font-family:var(--serif);font-size:1.05rem;color:var(--ink)}
-.ov-viable span{display:block;font-size:.84rem;color:var(--sec);margin-top:.15rem}
-.ov-zone{margin-top:2.2rem}
-.ov-zone-hd{font-family:var(--serif);font-size:1.3rem;font-weight:700;color:var(--ink);padding-top:1rem;border-top:2px solid var(--ink);display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
-.ov-zone-n{font-family:var(--sans);font-size:.76rem;font-weight:500;color:var(--sec)}
-.ov-zone-intro{font-size:.86rem;color:var(--sec);margin:.35rem 0 .8rem;max-width:70ch}
-.ov-list{list-style:none;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
-.ov-entry{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .85rem;border-top:1px solid var(--line)}
+.crumb{font-size:12.5px}
+.ov-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.ov-jump a{padding:4px 11px;border:1px solid rgba(255,255,255,.3);border-radius:3px;font-size:13px;font-weight:500;color:rgba(255,255,255,.88);letter-spacing:.02em}
+.ov-jump a:hover{border-color:var(--imq-brass2,#d9bd84);color:var(--imq-brass2,#d9bd84);text-decoration:none}
+.ov-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;font-size:12.5px;color:rgba(255,255,255,.62)}
+.ov-legend li{display:flex;align-items:center;gap:8px;min-width:0}
+.ov-viable{display:block;margin-top:32px;padding:16px 22px;background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);border-left:3px solid var(--imq-brass,#b8924a);border-radius:0 6px 6px 0;box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));transition:border-color .15s,transform .15s}
+.ov-viable:hover{text-decoration:none;border-color:var(--imq-brass,#b8924a);transform:translateY(-2px)}
+.ov-viable b{font-family:var(--imq-f-display,'Noto Serif TC',Georgia,serif);font-size:19px;font-weight:700;color:var(--imq-navy,#0a1d3b)}
+.ov-viable span{display:block;font-size:14px;color:var(--imq-ink2,#4c5a72);margin-top:4px}
+.ov-zone{margin-top:52px}
+.ov-zone-hd{font-family:var(--imq-f-display,'Noto Serif TC',Georgia,serif);font-size:24px;font-weight:700;line-height:1.35;color:var(--imq-navy,#0a1d3b);padding-left:14px;border-left:3px solid var(--imq-brass,#b8924a);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ov-zone-n{font-family:var(--imq-f-num,'IBM Plex Mono',ui-monospace,monospace);font-size:12px;font-weight:500;color:var(--imq-ink3,#8590a3);letter-spacing:.04em}
+.ov-zone-intro{font-size:14px;color:var(--imq-ink2,#4c5a72);margin:8px 0 16px;max-width:70ch;padding-left:17px}
+.ov-list{list-style:none;border:1px solid var(--imq-line,#e3dccd);border-radius:6px;background:var(--imq-surface,#fffdf8);box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));overflow:hidden}
+.ov-entry{display:flex;gap:14px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--imq-line,#e3dccd)}
 .ov-entry:first-child{border-top:0}
 .ov-main{min-width:0;flex:1}
-.ov-title{font-weight:600;font-size:.92rem;color:var(--ink);overflow-wrap:anywhere}
-a.ov-title:hover{text-decoration:underline}
-.ov-desc{font-size:.8rem;color:var(--sec);margin-top:.15rem;line-height:1.55;overflow-wrap:anywhere}
-.ov-extra{font-size:.8rem;margin-top:.25rem}.ov-extra a{font-weight:600}
-.ov-st{flex:0 0 auto;display:inline-block;font-size:.7rem;font-weight:700;padding:.08rem .5rem;border-radius:999px;line-height:1.55;border:1px solid transparent;margin-top:.12rem;white-space:nowrap}
+.ov-title{font-weight:600;font-size:15px;color:var(--imq-navy,#0a1d3b);overflow-wrap:anywhere}
+a.ov-title:hover{text-decoration:underline;text-decoration-color:var(--imq-brass2,#d9bd84);text-underline-offset:3px}
+.ov-desc{font-size:13px;color:var(--imq-ink2,#4c5a72);margin-top:3px;line-height:1.65;overflow-wrap:anywhere}
+.ov-extra{font-size:13px;margin-top:4px;color:var(--imq-ink2,#4c5a72)}.ov-extra a{font-weight:600;color:var(--imq-brass-ink,#9a7430)}
+.ov-st{flex:0 0 auto;display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:3px;line-height:1.55;border:1px solid var(--imq-line,#e3dccd);background:transparent;margin-top:2px;white-space:nowrap;letter-spacing:.04em}
 .ov-legend .ov-st{margin-top:0}
-.ov-st-live{background:#fbf3df;color:#7a5a1a;border-color:#e6cf98}
-.ov-st-cand{background:#e8f0fb;color:#1d4ea0;border-color:#b9cdee}
-.ov-st-note{background:#eef1f4;color:#4b5563;border-color:#d7dce2}
-.ov-st-rej{background:#fbeceb;color:#b42318;border-color:#f0c4c0}
-.ov-st-ret{background:#f1f1f1;color:#6b7280;border-color:#d4d4d4}
-.ov-dead{margin-top:.6rem}
-.ov-dead>summary{cursor:pointer;font-size:.84rem;font-weight:600;color:var(--sec);padding:.45rem .2rem}
-.ov-dead>summary:hover{color:var(--ink)}
-.ov-dead .ov-list{margin-top:.2rem}
-.ov-dead .ov-title{color:var(--body);font-weight:500}
-footer{background:var(--card);border-top:1px solid var(--line);color:var(--sec);text-align:center;padding:1.2rem 0;font-size:.78rem;margin-top:2.2rem}
+.ov-st-live{color:var(--imq-up,#1c7a4a);border-color:rgba(28,122,74,.4)}
+.ov-st-cand{color:var(--imq-brass-ink,#9a7430);border-color:var(--imq-brass2,#d9bd84)}
+.ov-st-note{color:var(--imq-ink2,#4c5a72);border-color:var(--imq-line,#e3dccd)}
+.ov-st-rej{color:var(--imq-down,#b83a2e);border-color:rgba(184,58,46,.4)}
+.ov-st-ret{color:var(--imq-ink3,#8590a3);border-color:var(--imq-line,#e3dccd)}
+/* 深藍色帶上的圖例：白 30% 框，實盤用淺金框 */
+.ov-legend .ov-st{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.88)}
+.ov-legend .ov-st-live{border-color:var(--imq-brass2,#d9bd84);color:var(--imq-brass2,#d9bd84)}
+.ov-legend .ov-st-rej{border-color:rgba(232,163,155,.55);color:#f0b9b1}
+.ov-legend .ov-st-ret{color:rgba(255,255,255,.6)}
+.ov-dead{margin-top:10px}
+.ov-dead>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--imq-ink2,#4c5a72);padding:8px 2px}
+.ov-dead>summary:hover{color:var(--imq-navy,#0a1d3b)}
+.ov-dead .ov-list{margin-top:4px}
+.ov-dead .ov-title{color:var(--imq-ink2,#4c5a72);font-weight:500}
+footer{background:transparent;border-top:1px solid var(--imq-brass2,#d9bd84);color:var(--imq-ink3,#8590a3);text-align:center;padding:1.4rem 0;font-size:12.5px;margin-top:64px}
+footer a{color:var(--imq-ink2,#4c5a72)}
 @media(max-width:640px){
   .container{padding:0 1rem}
-  .ov-entry{flex-direction:column;gap:.3rem}
+  .ov-entry{flex-direction:column;gap:6px;padding:12px 14px}
+  .ov-zone-hd{font-size:21px}
 }
 </style>
 </head>
@@ -162,7 +168,7 @@ footer{background:var(--card);border-top:1px solid var(--line);color:var(--sec);
 <script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
 <div class="page-hdr"><div class="container">
   <div class="crumb"><a href="/">首頁</a> / 量化回測</div>
-  <h1>量化回測：依你想回答的問題找頁面</h1>
+  <h1><span class="btd-nb">量化回測：</span><span class="btd-nb">依你想回答的問題找頁面</span></h1>
   <div class="sub">分成七個問題，每頁標有狀態。已否決和已退役的頁收在各區底部，點開才會展開。</div>
   <div class="ov-jump"><a href="#z1">① 我現在持有什麼、憑什麼</a><a href="#z2">② 要不要加槓桿或買保險</a><a href="#z3">③ 趨勢規則怎麼設</a><a href="#z4">④ 台指期、選擇權、短線</a><a href="#z5">⑤ 選股與因子</a><a href="#z6">⑥ 分散到別的資產</a><a href="#z7">⑦ 總經與房市</a><a href="#methods">方法與術語</a></div>
   <ul class="ov-legend"><li><span class="ov-st ov-st-live">實盤</span>描述或檢驗目前正在跑的實單系統。</li><li><span class="ov-st ov-st-cand">候選</span>有人提議採用，尚未採用。</li><li><span class="ov-st ov-st-note">筆記</span>研究紀錄或對照，沒有採用意圖。</li><li><span class="ov-st ov-st-rej">已否決</span>結論為不採用。</li><li><span class="ov-st ov-st-ret">已退役</span>曾上線，現已停用。</li></ul>
