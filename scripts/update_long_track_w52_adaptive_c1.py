@@ -392,6 +392,13 @@ td{{font-variant-numeric:tabular-nums}}td.num,th.num{{text-align:right}}
 .small{{font-size:.78rem;color:var(--muted)}}
 .tablewrap{{overflow-x:auto}}
 @media(max-width:768px){{.container{{padding:0 1rem}}.tiles{{grid-template-columns:1fr 1fr}}.grid2{{grid-template-columns:1fr}}.chart{{height:260px}}table{{font-size:.74rem}}th,td{{padding:.4rem .4rem}}}}
+{_w52.D_DETAIL_CSS}
+.tile{{border-top:3px solid var(--imq-navy,#0a1d3b);border-radius:6px;box-shadow:var(--d-sh)}}
+.tile .v{{font-family:var(--d-f-num);font-weight:500;color:var(--imq-navy,#0a1d3b)}}
+.banner{{background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);border-left:3px solid var(--imq-brass,#b8924a);border-radius:0 6px 6px 0;box-shadow:var(--d-sh)}}
+.banner b.tag{{background:var(--imq-brass-ink,#9a7430);border-radius:3px}}
+.phase{{border-radius:3px;border:1px solid var(--imq-line,#e3dccd);background:var(--imq-surface,#fffdf8)!important}}
+.phase.live{{color:var(--imq-up,#1c7a4a)}}.phase.bt{{color:var(--imq-s1,#1f4e96)}}
   </style>
 </head>
 <body>
@@ -426,7 +433,7 @@ td{{font-variant-numeric:tabular-nums}}td.num,th.num{{text-align:right}}
 
 <div class="card">
 <h3>淨值對照（起點 100）</h3>
-<div class="legend"><span><i style="border-color:#1d4ed8"></i>債金版（不借錢＋IEF／GLD）</span><span><i style="border-color:#0c1521"></i>實單主系統</span><span><i style="border-color:#d97706;border-top-style:dashed"></i>不借錢版（未疊加）</span></div>
+<div class="legend"><span><i style="border-color:#1f4e96"></i>債金版（不借錢＋IEF／GLD）</span><span><i style="border-color:#0c1a30"></i>實單主系統</span><span><i style="border-color:#a97a25;border-top-style:dashed"></i>不借錢版（未疊加）</span></div>
 <div id="ch-live-nav" class="chart"></div>
 <div class="takeaway">到 {last['date']}，債金版為 {last['nav_c1']:.1f}，實單主系統為 {last['nav_main']:.1f}，只有股票部分的不借錢版為 {last['nav_cap10']:.1f}。債金版與不借錢版的差距（{ret['c1'] - ret['cap10']:+.1f}）就是 IEF、GLD 疊加累計貢獻的淨值點數。追蹤期很短，只能看運作是否如預期，不能據此比較優劣。</div>
 </div>
@@ -434,12 +441,12 @@ td{{font-variant-numeric:tabular-nums}}td.num,th.num{{text-align:right}}
 <div class="grid2">
 <div class="card">
 <h3>回撤對照（自追蹤期高點）</h3>
-<div class="legend"><span><i style="border-color:#1d4ed8"></i>債金版</span><span><i style="border-color:#0c1521"></i>實單主系統</span></div>
+<div class="legend"><span><i style="border-color:#1f4e96"></i>債金版</span><span><i style="border-color:#0c1a30"></i>實單主系統</span></div>
 <div id="ch-live-dd" class="chart-sm"></div>
 </div>
 <div class="card">
 <h3>股票曝險與債金權重（% 淨值）</h3>
-<div class="legend"><span><i style="border-color:#0c1521"></i>實單股票曝險</span><span><i style="border-color:#1d4ed8"></i>債金版股票曝險</span><span><i style="border-color:#15803d"></i>IEF 權重</span><span><i style="border-color:#d97706"></i>GLD 權重</span></div>
+<div class="legend"><span><i style="border-color:#0c1a30"></i>實單股票曝險</span><span><i style="border-color:#1f4e96"></i>債金版股票曝險</span><span><i style="border-color:#1f8a70"></i>IEF 權重</span><span><i style="border-color:#a97a25"></i>GLD 權重</span></div>
 <div id="ch-live-expo" class="chart-sm"></div>
 </div>
 </div>
@@ -454,7 +461,7 @@ td{{font-variant-numeric:tabular-nums}}td.num,th.num{{text-align:right}}
 
 <div class="card">
 <h3>回測淨值（起點 100，對數座標）</h3>
-<div class="legend"><span><i style="border-color:#1d4ed8"></i>債金版</span><span><i style="border-color:#0c1521"></i>現行規則（cap 1.5 ＋ 均線層）</span><span><i style="border-color:#9aa7b8"></i>50/50 買進持有</span></div>
+<div class="legend"><span><i style="border-color:#1f4e96"></i>債金版</span><span><i style="border-color:#0c1a30"></i>現行規則（cap 1.5 ＋ 均線層）</span><span><i style="border-color:#9aa7b8"></i>50/50 買進持有</span></div>
 <div id="ch-bt-nav" class="chart"></div>
 </div>
 <div class="grid2">
@@ -464,7 +471,7 @@ td{{font-variant-numeric:tabular-nums}}td.num,th.num{{text-align:right}}
 </div>
 <div class="card">
 <h3>回測期 IEF／GLD 週線條件數</h3>
-<div class="legend"><span><i style="border-color:#15803d"></i>IEF</span><span><i style="border-color:#d97706"></i>GLD</span></div>
+<div class="legend"><span><i style="border-color:#1f8a70"></i>IEF</span><span><i style="border-color:#a97a25"></i>GLD</span></div>
 <div id="ch-bt-cond" class="chart-sm"></div>
 </div>
 </div>
@@ -517,9 +524,9 @@ var LIVE={json.dumps(live_data, ensure_ascii=False, separators=(',', ':'))};
 var BT={json.dumps(bt_data, ensure_ascii=False, separators=(',', ':'))};
 (function(){{
   function opts(el, log){{ return {{width: el.clientWidth, height: el.clientHeight,
-    layout:{{background:{{color:'transparent'}}, textColor:'#0c1521', fontSize:11}},
-    grid:{{vertLines:{{color:'rgba(0,0,0,0.05)'}}, horzLines:{{color:'rgba(0,0,0,0.05)'}}}},
-    rightPriceScale:{{borderColor:'#e5dfd0', mode: log?1:0}}, timeScale:{{borderColor:'#e5dfd0', timeVisible:false}},
+    layout:{{background:{{color:'transparent'}}, textColor:'#0c1a30', fontSize:11}},
+    grid:{{vertLines:{{color:'#ebe5d8'}}, horzLines:{{color:'#ebe5d8'}}}},
+    rightPriceScale:{{borderColor:'#e3dccd', mode: log?1:0}}, timeScale:{{borderColor:'#e3dccd', timeVisible:false}},
     crosshair:{{mode:0}}, localization:{{locale:'zh-TW'}} }}; }}
   function pts(dates, vals){{ var o=[]; for(var i=0;i<dates.length;i++){{ o.push({{time:dates[i], value:vals[i]}}); }} return o; }}
   function mk(id, log){{ var el=document.getElementById(id); var c=LightweightCharts.createChart(el, opts(el, log));
@@ -527,19 +534,19 @@ var BT={json.dumps(bt_data, ensure_ascii=False, separators=(',', ':'))};
   function line(c, color, data, w, dashed){{ var s=c.addLineSeries({{color:color, lineWidth:w||2, priceLineVisible:false, lastValueVisible:true,
       lineStyle: dashed?2:0}}); s.setData(data); return s; }}
   var c1=mk('ch-live-nav', false);
-  line(c1,'#d97706',pts(LIVE.dates,LIVE.cap10),1,true); line(c1,'#0c1521',pts(LIVE.dates,LIVE.main),2); line(c1,'#1d4ed8',pts(LIVE.dates,LIVE.c1),2);
+  line(c1,'#a97a25',pts(LIVE.dates,LIVE.cap10),1,true); line(c1,'#0c1a30',pts(LIVE.dates,LIVE.main),2); line(c1,'#1f4e96',pts(LIVE.dates,LIVE.c1),2);
   c1.timeScale().fitContent();
   var c2=mk('ch-live-dd', false);
-  line(c2,'#0c1521',pts(LIVE.dates,LIVE.dd_main),2); line(c2,'#1d4ed8',pts(LIVE.dates,LIVE.dd_c1),2); c2.timeScale().fitContent();
+  line(c2,'#0c1a30',pts(LIVE.dates,LIVE.dd_main),2); line(c2,'#1f4e96',pts(LIVE.dates,LIVE.dd_c1),2); c2.timeScale().fitContent();
   var c3=mk('ch-live-expo', false);
-  line(c3,'#0c1521',pts(LIVE.dates,LIVE.stock_main),2); line(c3,'#1d4ed8',pts(LIVE.dates,LIVE.stock_c1),2);
-  line(c3,'#15803d',pts(LIVE.dates,LIVE.ief_w),2); line(c3,'#d97706',pts(LIVE.dates,LIVE.gld_w),2); c3.timeScale().fitContent();
+  line(c3,'#0c1a30',pts(LIVE.dates,LIVE.stock_main),2); line(c3,'#1f4e96',pts(LIVE.dates,LIVE.stock_c1),2);
+  line(c3,'#1f8a70',pts(LIVE.dates,LIVE.ief_w),2); line(c3,'#a97a25',pts(LIVE.dates,LIVE.gld_w),2); c3.timeScale().fitContent();
   var b1=mk('ch-bt-nav', true);
-  line(b1,'#9aa7b8',pts(BT.dates,BT.bh),1); line(b1,'#0c1521',pts(BT.dates,BT.c0),2); line(b1,'#1d4ed8',pts(BT.dates,BT.c1),2); b1.timeScale().fitContent();
+  line(b1,'#9aa7b8',pts(BT.dates,BT.bh),1); line(b1,'#0c1a30',pts(BT.dates,BT.c0),2); line(b1,'#1f4e96',pts(BT.dates,BT.c1),2); b1.timeScale().fitContent();
   var b2=mk('ch-bt-dd', false);
-  line(b2,'#0c1521',pts(BT.dates,BT.dd_c0),1); line(b2,'#1d4ed8',pts(BT.dates,BT.dd_c1),1); b2.timeScale().fitContent();
+  line(b2,'#0c1a30',pts(BT.dates,BT.dd_c0),1); line(b2,'#1f4e96',pts(BT.dates,BT.dd_c1),1); b2.timeScale().fitContent();
   var b3=mk('ch-bt-cond', false);
-  line(b3,'#15803d',pts(BT.dates,BT.ief_n),1); line(b3,'#d97706',pts(BT.dates,BT.gld_n),1); b3.timeScale().fitContent();
+  line(b3,'#1f8a70',pts(BT.dates,BT.ief_n),1); line(b3,'#a97a25',pts(BT.dates,BT.gld_n),1); b3.timeScale().fitContent();
 }})();
 </script>
 </body>

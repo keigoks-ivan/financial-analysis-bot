@@ -732,7 +732,7 @@ new Chart(document.getElementById('chart-cmp-{suf}'),{{
     plugins:{{legend:{{display:true,position:'top',align:'start',labels:{{usePointStyle:true,pointStyle:'line',padding:12}}}},
       tooltip:{{callbacks:{{label:function(c){{return c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}}}}}}},
     scales:{{x:{{grid:{{display:false}},ticks:{{maxTicksLimit:12,font:{{size:10}},maxRotation:0,autoSkip:true}}}},
-      y:{{min:0,max:150,grid:{{color:'rgba(0,0,0,0.06)'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
+      y:{{min:0,max:150,grid:{{color:'#ebe5d8'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
   }}
 }});
 """
@@ -798,7 +798,7 @@ def market_html(mkt: dict, sigs: dict, md: dict) -> str:
 <div class="chart-wrap"><canvas id="chart-weights-{suf}"></canvas></div>
 <div class="legend-note">
   <span class="ln-item"><span class="ln-line" style="border-top-width:3px"></span>執行層（粗階梯）</span>
-  <span class="ln-item"><span class="ln-line" style="border-top-color:rgba(120,120,120,.5)"></span>每日理論目標（細）</span>
+  <span class="ln-item"><span class="ln-line" style="border-top-color:rgba(133,144,163,.5)"></span>每日理論目標（細）</span>
   <span class="ln-item"><span class="ln-line"></span>每日實錄</span>
   <span class="ln-item"><span class="ln-line ln-dash"></span>規則回放</span>
 </div>
@@ -836,8 +836,8 @@ def market_js(mkt: dict, md: dict) -> str:
     legs = mkt["legs"]
     combined = md["combined"]
     ccol = md["ccol"]
-    CCOL_HEX = {"green": "#16a34a", "blue": "#1d4ed8",
-                "amber": "#a16207", "red": "#b91c1c"}[ccol]
+    CCOL_HEX = {"green": "#1f8a70", "blue": "#1f4e96",
+                "amber": "#a97a25", "red": "#b83a2e"}[ccol]
     H = md["H"]
     return f"""
 // ===== market: {suf} =====
@@ -845,7 +845,7 @@ def market_js(mkt: dict, md: dict) -> str:
 new Chart(document.getElementById('chart-gauge-{suf}'),{{
   type:'doughnut',
   data:{{labels:['曝險','槓桿 (&gt;100%)','現金'],datasets:[{{data:[{min(100.0,combined):.1f},{max(0.0,combined-100):.1f},{max(0.0,150-combined):.1f}],
-    backgroundColor:['{CCOL_HEX}','#dc2626','#ece7db'],borderWidth:0}}]}},
+    backgroundColor:['{CCOL_HEX}','#b83a2e','#e8e1d2'],borderWidth:0}}]}},
   options:{{rotation:-90,circumference:180,cutout:'72%',responsive:true,maintainAspectRatio:false,
     plugins:{{legend:{{display:false}},tooltip:{{callbacks:{{label:function(c){{return c.label+': '+c.parsed.toFixed(1)+'%'}}}}}}}}}}
 }});
@@ -854,13 +854,13 @@ new Chart(document.getElementById('chart-chain-{suf}'),{{
   type:'bar',
   data:{{labels:['{legs[0]}','{legs[1]}'],datasets:[
     {{label:'最終持有',data:{md['C_FINALS']},backgroundColor:[GREEN,AMBER],borderWidth:0,stack:'s'}},
-    {{label:'套袖折減',data:{md['C_SLEEVE']},backgroundColor:'rgba(161,98,7,0.28)',borderWidth:0,stack:'s'}},
-    {{label:'閘門關閉',data:{md['C_GATE']},backgroundColor:'rgba(120,120,120,0.22)',borderWidth:0,stack:'s'}}
+    {{label:'套袖折減',data:{md['C_SLEEVE']},backgroundColor:'rgba(169,122,37,0.28)',borderWidth:0,stack:'s'}},
+    {{label:'閘門關閉',data:{md['C_GATE']},backgroundColor:'rgba(133,144,163,0.22)',borderWidth:0,stack:'s'}}
   ]}},
   options:{{indexAxis:'y',responsive:true,maintainAspectRatio:false,
     plugins:{{legend:{{display:true,position:'bottom',labels:{{usePointStyle:true,pointStyle:'rect',padding:10,boxWidth:10}}}},
       tooltip:{{callbacks:{{label:function(c){{return c.dataset.label+': '+c.parsed.x.toFixed(1)+'%'}}}}}}}},
-    scales:{{x:{{stacked:true,min:0,max:150,grid:{{color:'rgba(0,0,0,0.06)'}},ticks:{{callback:function(v){{return v+'%'}}}}}},
+    scales:{{x:{{stacked:true,min:0,max:150,grid:{{color:'#ebe5d8'}},ticks:{{callback:function(v){{return v+'%'}}}}}},
       y:{{stacked:true,grid:{{display:false}}}}}}
   }}
 }});
@@ -870,19 +870,19 @@ function segDash_{suf}(ctx){{return W_SRC_{suf}[ctx.p1DataIndex]==='live'?undefi
 new Chart(document.getElementById('chart-weights-{suf}'),{{
   type:'line',
   data:{{labels:W_LAB_{suf},datasets:[
-    {{label:'合成執行 cap 1.5',data:{H['cexe']},borderColor:GREEN,backgroundColor:'rgba(22,163,74,0.09)',
+    {{label:'合成執行 cap 1.5',data:{H['cexe']},borderColor:GREEN,backgroundColor:'rgba(31,138,112,0.09)',
      borderWidth:2.8,stepped:true,pointRadius:0,pointHoverRadius:3,fill:'origin',segment:{{borderDash:segDash_{suf}}}}},
     {{label:'{legs[0]} 執行',data:{H['aexe']},borderColor:BLUE,borderWidth:1.6,stepped:true,pointRadius:0,pointHoverRadius:3,segment:{{borderDash:segDash_{suf}}}}},
     {{label:'{legs[1]} 執行',data:{H['bexe']},borderColor:AMBER,borderWidth:1.6,stepped:true,pointRadius:0,pointHoverRadius:3,segment:{{borderDash:segDash_{suf}}}}},
-    {{label:'100% 分界',data:W_LAB_{suf}.map(function(){{return 100;}}),borderColor:'rgba(120,120,120,0.55)',borderWidth:1,borderDash:[2,3],pointRadius:0}},
-    {{label:'合成目標（理論）',data:{H['comb']},borderColor:'rgba(22,163,74,0.35)',borderWidth:1,pointRadius:0,pointHoverRadius:2,tension:0.15}}
+    {{label:'100% 分界',data:W_LAB_{suf}.map(function(){{return 100;}}),borderColor:'rgba(133,144,163,0.55)',borderWidth:1,borderDash:[2,3],pointRadius:0}},
+    {{label:'合成目標（理論）',data:{H['comb']},borderColor:'rgba(31,138,112,0.35)',borderWidth:1,pointRadius:0,pointHoverRadius:2,tension:0.15}}
   ]}},
   options:{{responsive:true,maintainAspectRatio:false,interaction:{{mode:'index',intersect:false}},
     plugins:{{legend:{{display:true,position:'top',align:'start',labels:{{usePointStyle:true,pointStyle:'line',padding:12}}}},
       tooltip:{{callbacks:{{title:function(c){{return c[0].label+' · '+(W_SRC_{suf}[c[0].dataIndex]==='live'?'每日實錄':'規則回放')}},
         label:function(c){{return c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}}}}}}},
     scales:{{x:{{grid:{{display:false}},ticks:{{maxTicksLimit:12,font:{{size:10}},maxRotation:0,autoSkip:true}}}},
-      y:{{min:0,max:155,grid:{{color:'rgba(0,0,0,0.06)'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
+      y:{{min:0,max:155,grid:{{color:'#ebe5d8'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
   }}
 }});
 
@@ -891,14 +891,14 @@ new Chart(document.getElementById('chart-rv-{suf}'),{{
   data:{{labels:W_LAB_{suf},datasets:[
     {{label:'{legs[0]} RV20',data:{H['arv']},borderColor:BLUE,borderWidth:1.6,pointRadius:0,pointHoverRadius:3,tension:0.15}},
     {{label:'{legs[1]} RV20',data:{H['brv']},borderColor:AMBER,borderWidth:1.6,pointRadius:0,pointHoverRadius:3,tension:0.15}},
-    {{label:'{legs[0]} σ_t（動態）',data:{H['asig']},borderColor:'rgba(21,101,192,0.55)',borderWidth:1.4,borderDash:[6,4],pointRadius:0,pointHoverRadius:3,tension:0.15}},
-    {{label:'{legs[1]} σ_t（動態）',data:{H['bsig']},borderColor:'rgba(217,119,6,0.55)',borderWidth:1.4,borderDash:[6,4],pointRadius:0,pointHoverRadius:3,tension:0.15}}
+    {{label:'{legs[0]} σ_t（動態）',data:{H['asig']},borderColor:'rgba(31,78,150,0.55)',borderWidth:1.4,borderDash:[6,4],pointRadius:0,pointHoverRadius:3,tension:0.15}},
+    {{label:'{legs[1]} σ_t（動態）',data:{H['bsig']},borderColor:'rgba(169,122,37,0.55)',borderWidth:1.4,borderDash:[6,4],pointRadius:0,pointHoverRadius:3,tension:0.15}}
   ]}},
   options:{{responsive:true,maintainAspectRatio:false,interaction:{{mode:'index',intersect:false}},
     plugins:{{legend:{{display:true,position:'top',align:'start',labels:{{usePointStyle:true,pointStyle:'line',padding:10}}}},
       tooltip:{{callbacks:{{label:function(c){{return c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'}}}}}}}},
     scales:{{x:{{grid:{{display:false}},ticks:{{maxTicksLimit:12,font:{{size:10}},maxRotation:0,autoSkip:true}}}},
-      y:{{beginAtZero:true,grid:{{color:'rgba(0,0,0,0.06)'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
+      y:{{beginAtZero:true,grid:{{color:'#ebe5d8'}},ticks:{{callback:function(v){{return v+'%'}},font:{{size:10}}}}}}}}
   }}
 }});
 
@@ -907,14 +907,14 @@ new Chart(document.getElementById('chart-fuel-{suf}'),{{
   type:'line',
   data:{{labels:W_LAB_{suf},datasets:[
     {{label:'σ_t/RV',data:{H['fuel']},borderColor:AMBER,borderWidth:1.5,pointRadius:0,pointHoverRadius:3,tension:0.1}},
-    {{label:'1.0（開始借錢）',data:W_LAB_{suf}.map(function(){{return 1.0;}}),borderColor:'rgba(22,163,74,0.7)',borderWidth:1,borderDash:[5,4],pointRadius:0}},
-    {{label:'1.5（滿載 150%）',data:W_LAB_{suf}.map(function(){{return 1.5;}}),borderColor:'rgba(220,38,38,0.7)',borderWidth:1,borderDash:[5,4],pointRadius:0}}
+    {{label:'1.0（開始借錢）',data:W_LAB_{suf}.map(function(){{return 1.0;}}),borderColor:'rgba(31,138,112,0.7)',borderWidth:1,borderDash:[5,4],pointRadius:0}},
+    {{label:'1.5（滿載 150%）',data:W_LAB_{suf}.map(function(){{return 1.5;}}),borderColor:'rgba(184,58,46,0.7)',borderWidth:1,borderDash:[5,4],pointRadius:0}}
   ]}},
   options:{{responsive:true,maintainAspectRatio:false,interaction:{{mode:'index',intersect:false}},
     plugins:{{legend:{{display:true,position:'top',align:'start',labels:{{usePointStyle:true,pointStyle:'line',padding:10}}}},
       tooltip:{{callbacks:{{label:function(c){{return c.dataset.label+': '+c.parsed.y.toFixed(2)}}}}}}}},
     scales:{{x:{{grid:{{display:false}},ticks:{{maxTicksLimit:12,font:{{size:10}},maxRotation:0,autoSkip:true}}}},
-      y:{{beginAtZero:true,suggestedMax:2.5,grid:{{color:'rgba(0,0,0,0.06)'}},ticks:{{font:{{size:10}}}}}}}}
+      y:{{beginAtZero:true,suggestedMax:2.5,grid:{{color:'#ebe5d8'}},ticks:{{font:{{size:10}}}}}}}}
   }}
 }});
 
@@ -1140,6 +1140,7 @@ footer{{background:var(--card);border-top:1px solid var(--border);color:var(--mu
 .grid2{{display:grid;grid-template-columns:1fr 1fr;gap:1rem}}
 @media(max-width:768px){{.tgrid{{grid-template-columns:1fr}}.status-exposure{{font-size:2rem}}table{{font-size:.74rem}}th,td{{padding:.4rem .45rem}}
   .viz-split{{grid-template-columns:1fr}}.grid2{{grid-template-columns:1fr}}.dual-stat{{grid-template-columns:1fr}}.chart-wrap{{height:320px}}}}
+{_w52.D_DETAIL_CSS}
 </style>
 </head>
 <body>
@@ -1215,9 +1216,10 @@ footer{{background:var(--card);border-top:1px solid var(--border);color:var(--mu
   <div><a href="/disclosures.html">方法論與揭露</a> · 本站內容僅供研究參考，不構成投資建議</div>
 </footer>
 <script>
-Chart.defaults.font.family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";
+Chart.defaults.font.family="'Inter','Noto Sans TC',sans-serif";
 Chart.defaults.font.size=11;
-var GREEN="#16a34a",BLUE="#1565c0",AMBER="#d97706";
+Chart.defaults.color='#8590a3';Chart.defaults.borderColor='#ebe5d8';
+var GREEN="#1f8a70",BLUE="#1f4e96",AMBER="#a97a25";
 function _dd(nav){{var dd=[],pk=0;for(var i=0;i<nav.length;i++){{if(nav[i]>pk)pk=nav[i];dd.push((nav[i]/pk-1)*100);}}return dd;}}
 {markets_js}
 

@@ -1315,14 +1315,14 @@ def events_card(mkt: dict, events: list) -> str:
 # 站台色票（沿用既有 JS 變數 GREEN/BLUE/AMBER 的十六進位值，Lightweight Charts
 # 主圖與 :root CSS 共用一份，避免顏色分岔）。PURPLE 為 2026-09-15 新增（cap_eff
 # 被壓回 1.0 的色塊），站台先前無此語意色，選一個與現有奶油×海軍藍×金搭配的紫。
-GREEN_HEX = "#16a34a"
-BLUE_HEX = "#1565c0"
-AMBER_HEX = "#d97706"
-RED_HEX = "#b91c1c"
-PURPLE_HEX = "#6d28d9"
-BRAND_HEX = "#0d2244"
-TEXT_HEX = "#0c1521"
-BORDER_HEX = "#e5dfd0"
+GREEN_HEX = "#1f8a70"
+BLUE_HEX = "#1f4e96"
+AMBER_HEX = "#a97a25"
+RED_HEX = "#b83a2e"
+PURPLE_HEX = "#7a5bb5"
+BRAND_HEX = "#0a1d3b"
+TEXT_HEX = "#0c1a30"
+BORDER_HEX = "#e3dccd"
 LWC_PANE_H = (260, 220, 160)               # 價格／曝險（持股率，主角，最顯眼）／波動，固定像素高度
 LWC_RESERVE_H = 32                         # 時間軸列＋pane 分隔線佔用（實測 v5 約 28~30px，留餘裕）
 LWC_TOTAL_H = sum(LWC_PANE_H) + LWC_RESERVE_H
@@ -1367,6 +1367,76 @@ LC_CSS = """
 @media(max-width:768px){.lc-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.lc-tip{display:none!important}.lc-hint{flex:1 1 100%}}
 """
+
+# 2026-12-08 美術改版 D（深藍典藏，持有人拍板）：明細頁與同家族對照線頁共用的外觀樣式，只換長相、放在各頁樣式表最後面。
+# 色與字一律用站頭定義的 --imq-* 變數，後備值是 D 的值（規格：~/Projects/imq-redesign/SPEC.md）。
+# 只用 CSS 覆蓋（含針對行內樣式的屬性選擇器），不碰任何輸出的文字、數字、連結或資料。
+# 對照線頁（noma／leverage／tw_semivol／c1）以 _w52.D_DETAIL_CSS 引用本常數。
+D_DETAIL_CSS = """
+:root{--brand:var(--imq-navy,#0a1d3b);--bg:var(--imq-paper,#f5f1e8);--card:var(--imq-surface,#fffdf8);--text:var(--imq-ink,#0c1a30);
+  --muted:var(--imq-ink3,#8590a3);--border:var(--imq-line,#e3dccd);
+  --green:var(--imq-up,#1c7a4a);--green-bg:var(--imq-surface,#fffdf8);--green-border:var(--imq-line,#e3dccd);--green-text:var(--imq-up,#1c7a4a);
+  --red:var(--imq-down,#b83a2e);--red-bg:var(--imq-surface,#fffdf8);--red-border:var(--imq-line,#e3dccd);--red-text:var(--imq-down,#b83a2e);
+  --amber:#b7791f;--amber-bg:#fbf4e4;--amber-border:var(--imq-brass2,#d9bd84);--amber-text:var(--imq-brass-ink,#9a7430);
+  --blue:var(--imq-s1,#1f4e96);--blue-bg:var(--imq-surface,#fffdf8);--blue-border:var(--imq-line,#e3dccd);--blue-text:var(--imq-s1,#1f4e96);
+  --purple:var(--imq-s5,#7a5bb5);--purple-bg:var(--imq-surface,#fffdf8);--purple-border:var(--imq-line,#e3dccd);--purple-text:var(--imq-s5,#7a5bb5);
+  --d-f-display:var(--imq-f-display,'Noto Serif TC',serif);--d-f-num:var(--imq-f-num,'IBM Plex Mono',monospace);
+  --d-sh:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07))}
+a{color:var(--imq-navy,#0a1d3b)}
+.page-hdr{background:radial-gradient(90% 160% at 85% 0%,#1d4480 0%,var(--imq-navy2,#132f5c) 34%,var(--imq-navy,#0a1d3b) 78%);
+  color:#fff;padding:36px 0 34px;border-bottom:1px solid var(--imq-brass2,#d9bd84)}
+.page-hdr .crumb,.page-hdr .crumb a{color:rgba(255,255,255,.55);font-size:12.5px}
+.page-hdr h1{font-family:var(--d-f-display);font-size:36px;font-weight:700;letter-spacing:0;line-height:1.25;margin:10px 0 8px;color:#fff}
+.page-hdr .sub{color:rgba(255,255,255,.78);font-size:16px;margin-top:0}
+.page-hdr .container>div>a[style]{background:transparent!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:3px!important;color:rgba(255,255,255,.85)!important}
+.page-hdr .container>div>a[style*="background:var(--text)"]{background:rgba(255,255,255,.14)!important;border-color:var(--imq-brass2,#d9bd84)!important;color:#fff!important}
+.page-hdr .mkt-switch-label{color:rgba(255,255,255,.6)}
+.page-hdr .mkt-switch-btn{border-radius:3px;border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.85)}
+.page-hdr .mkt-switch-btn.active{background:rgba(255,255,255,.14);border-color:var(--imq-brass2,#d9bd84);color:#fff}
+.page-hdr noscript span{color:rgba(255,255,255,.6)!important}
+.page-hdr .sub a,.page-hdr .container>div[style*="background:#eef4ff"] a{color:var(--imq-brass2,#d9bd84)}
+.page-hdr .sub b,.page-hdr .container>div[style*="background:#eef4ff"] b{color:#fff}
+.page-hdr .container>div[style*="background:#eef4ff"]{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:6px!important;color:rgba(255,255,255,.85)!important}
+.card{border-radius:6px;box-shadow:var(--d-sh)}
+.card h3{font-family:var(--d-f-display);font-size:17px;font-weight:700;color:var(--imq-ink,#0c1a30)}
+.card .takeaway{background:var(--imq-zebra,#faf6ec);border-left-color:var(--imq-brass,#b8924a);border-radius:0 6px 6px 0}
+.card[style*="border:2px solid var(--brand)"]{border:1px solid var(--imq-line,#e3dccd)!important;border-top:3px solid var(--imq-navy,#0a1d3b)!important;background:var(--imq-surface,#fffdf8)!important}
+.card[style*="border:2px solid var(--blue-border)"]{border:1px solid var(--imq-line,#e3dccd)!important}
+.card[style*="border:2px solid var(--amber-border)"]{border:1px solid var(--imq-line,#e3dccd)!important;border-left:3px solid var(--imq-brass,#b8924a)!important;border-radius:0 6px 6px 0!important;background:var(--imq-surface,#fffdf8)!important}
+div[style*="border:2px solid var(--red-border)"]{border:1px solid rgba(184,58,46,.3)!important;border-left:3px solid var(--imq-down,#b83a2e)!important;border-radius:0 6px 6px 0!important;background:rgba(184,58,46,.06)!important}
+th{background:var(--imq-navy,#0a1d3b);color:rgba(255,255,255,.85);letter-spacing:.06em;border-bottom:0}
+td{border-bottom-color:var(--imq-line,#e3dccd)}
+tbody tr:nth-child(even) td{background:var(--imq-zebra,#faf6ec)}
+tbody tr:hover td{background:#f6efdf}
+.rowhl td{background:rgba(31,78,150,.08)!important}.rowbh td{background:var(--imq-zebra,#faf6ec);color:var(--imq-ink3,#8590a3)}
+td.num{font-family:var(--d-f-num)}
+.tag,.pos-badge{border:1px solid var(--imq-line,#e3dccd);border-radius:3px;font-weight:500}
+footer{background:transparent;border-top:1px solid var(--imq-brass2,#d9bd84);color:var(--imq-ink3,#8590a3)}
+.mkt-hd{border-bottom:1px solid var(--imq-brass2,#d9bd84)}
+.mkt-tag{font-family:var(--d-f-display);color:var(--imq-ink,#0c1a30);border-left:3px solid var(--imq-brass,#b8924a);padding-left:14px}
+.mkt-switch-btn{border-radius:3px}
+.mkt-switch-btn.active{background:var(--imq-navy,#0a1d3b);border-color:var(--imq-navy,#0a1d3b);color:#fff}
+.mkt-switch-btn:hover{border-color:var(--imq-brass,#b8924a)}
+.status-badge{border-radius:6px}
+.tcard,.today-mkt{background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);border-top:3px solid var(--imq-navy,#0a1d3b);border-radius:6px;box-shadow:var(--d-sh)}
+.today-mkt.hero-green,.today-mkt.hero-blue,.today-mkt.hero-amber,.today-mkt.hero-red{border-color:var(--imq-line,#e3dccd);border-top-color:var(--imq-navy,#0a1d3b)}
+.tname{font-family:var(--d-f-num);font-weight:600;color:var(--imq-navy,#0a1d3b)}
+.oos-banner{background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);border-left:3px solid var(--imq-brass,#b8924a);border-radius:0 6px 6px 0;box-shadow:var(--d-sh)}
+.oos-banner .tag-loud{border-radius:3px;background:var(--imq-brass-ink,#9a7430)}
+.lwc-range-btn,.lc-btn{border-radius:3px}
+.lwc-range-btn.active{background:var(--imq-navy,#0a1d3b);border-color:var(--imq-navy,#0a1d3b)}
+.lwc-pane-title{background:rgba(255,253,248,.78)}
+.lc-wrap,:root:not([data-theme="light"]) .lc-wrap,:root[data-theme="dark"] .lc-wrap{--ch-surface:var(--imq-surface,#fffdf8);--ch-ink:var(--imq-ink,#0c1a30);--ch-muted:var(--imq-ink3,#8590a3);
+  --ch-grid:var(--imq-grid,#ebe5d8);--ch-bull:var(--imq-up,#1c7a4a);--ch-bear:#c2410c;--ch-level:var(--imq-s1,#1f4e96);--ch-border:var(--imq-line,#e3dccd);border-radius:6px}
+.lc-name{font-family:var(--d-f-num);font-weight:600;color:var(--imq-navy,#0a1d3b)}
+.lc-btn.active{background:var(--imq-navy,#0a1d3b);border-color:var(--imq-navy,#0a1d3b);color:#fff}
+.lc-tip{background:var(--imq-navy,#0a1d3b);color:#fffdf8;border-color:var(--imq-navy,#0a1d3b);border-radius:6px}
+.lc-tip-d span,.lc-tip-r i,.lc-tip-s{color:rgba(255,255,255,.65)}
+summary{color:var(--imq-ink,#0c1a30);font-family:var(--d-f-display)}
+summary::marker{color:var(--imq-brass,#b8924a)}
+@media(max-width:900px){.page-hdr{padding:28px 0 26px}.page-hdr h1{font-size:28px}}
+"""
+
 
 def lwc_total_h() -> int:
     """Supertrend 生效後主圖只有兩個 pane（價格＋線、曝險），少掉 RV20 vs σ_t 那一格。"""
@@ -2168,9 +2238,9 @@ def market_js(mkt: dict, md: dict) -> str:
     # 並拿掉第三個 pane（RV20 vs σ_t 與 Supertrend 規則無關）。
     st_pane0_js = (f"""
   var stmA_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(21,101,192,0.55)', lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false}}, 0);
+    {{color:'rgba(31,78,150,0.55)', lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false}}, 0);
   var stmB_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(217,119,6,0.55)', lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false}}, 0);
+    {{color:'rgba(169,122,37,0.55)', lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, priceLineVisible:false, lastValueVisible:false}}, 0);
   stmA_{suf}.setData(_pts(A_STMN_{suf}));
   stmB_{suf}.setData(_pts(B_STMN_{suf}));""" if ST_MODE else "")
     pane2_js = "" if ST_MODE else f"""  // ---- pane 2：RV20 vs σ_t（每腿各一組顏色）----
@@ -2180,10 +2250,10 @@ def market_js(mkt: dict, md: dict) -> str:
   var rvB_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
     {{color:'{AMBER_HEX}', lineWidth:1.6, priceLineVisible:false, lastValueVisible:false}}, 2);
   var sigA_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(21,101,192,0.6)', lineWidth:1.4, lineStyle:LightweightCharts.LineStyle.Dashed,
+    {{color:'rgba(31,78,150,0.6)', lineWidth:1.4, lineStyle:LightweightCharts.LineStyle.Dashed,
       priceLineVisible:false, lastValueVisible:false}}, 2);
   var sigB_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(217,119,6,0.6)', lineWidth:1.4, lineStyle:LightweightCharts.LineStyle.Dashed,
+    {{color:'rgba(169,122,37,0.6)', lineWidth:1.4, lineStyle:LightweightCharts.LineStyle.Dashed,
       priceLineVisible:false, lastValueVisible:false}}, 2);
   rvA_{suf}.setData(_pts(ARV_{suf})); rvB_{suf}.setData(_pts(BRV_{suf}));
   sigA_{suf}.setData(_pts(ASIG_{suf})); sigB_{suf}.setData(_pts(BSIG_{suf}));"""
@@ -2224,7 +2294,7 @@ def market_js(mkt: dict, md: dict) -> str:
     width: el_{suf}.clientWidth, height: {lwc_total_h()},
     layout: {{ background:{{color:'transparent'}}, textColor:'{TEXT_HEX}',
       panes:{{separatorColor:'{BORDER_HEX}', separatorHoverColor:'{BORDER_HEX}'}} }},
-    grid: {{ vertLines:{{color:'rgba(0,0,0,0.06)'}}, horzLines:{{color:'rgba(0,0,0,0.06)'}} }},
+    grid: {{ vertLines:{{color:'#ebe5d8'}}, horzLines:{{color:'#ebe5d8'}} }},
     rightPriceScale: {{ borderColor:'{BORDER_HEX}' }},
     timeScale: {{ borderColor:'{BORDER_HEX}' }},
   }});
@@ -2235,9 +2305,9 @@ def market_js(mkt: dict, md: dict) -> str:
   var pxB_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
     {{color:'{AMBER_HEX}', lineWidth:2, priceLineVisible:false, lastValueVisible:false}}, 0);
   var w52A_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(21,101,192,0.6)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 0);
+    {{color:'rgba(31,78,150,0.6)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 0);
   var w52B_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(217,119,6,0.6)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 0);
+    {{color:'rgba(169,122,37,0.6)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 0);
   chart_{suf}.priceScale('right').applyOptions({{scaleMargins:{{top:0.08, bottom:0.08}}}});
   pxA_{suf}.setData(_pts(A_NORM_{suf}));
   pxB_{suf}.setData(_pts(B_NORM_{suf}));
@@ -2254,18 +2324,18 @@ def market_js(mkt: dict, md: dict) -> str:
     {{priceScaleId:'ribbon', priceLineVisible:false, lastValueVisible:false}}, 1);
   ribbon_{suf}.priceScale().applyOptions({{scaleMargins:{{top:0, bottom:0}}, visible:false}});
   ribbon_{suf}.setData(RIBBON_{suf}.map(function(r){{
-    return {{time:r[0], value:1, color: r[1]==='exit' ? 'rgba(185,28,28,0.10)' : 'rgba(109,40,217,0.12)'}};
+    return {{time:r[0], value:1, color: r[1]==='exit' ? 'rgba(184,58,46,0.10)' : 'rgba(122,91,181,0.12)'}};
   }}));
   var execSeries_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
     {{color:'{GREEN_HEX}', lineWidth:3, lineType:LightweightCharts.LineType.WithSteps,
       priceLineVisible:false, lastValueVisible:false}}, 1);
   var targetSeries_{suf} = chart_{suf}.addSeries(LightweightCharts.LineSeries,
-    {{color:'rgba(22,163,74,0.4)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 1);
+    {{color:'rgba(31,138,112,0.4)', lineWidth:1, priceLineVisible:false, lastValueVisible:false}}, 1);
   execSeries_{suf}.setData(_pts(CEXE_{suf}));
   targetSeries_{suf}.setData(_pts(COMB_{suf}));
-  execSeries_{suf}.createPriceLine({{price:100, color:'rgba(120,120,120,0.6)',
+  execSeries_{suf}.createPriceLine({{price:100, color:'rgba(133,144,163,0.6)',
     lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, title:'100%', axisLabelVisible:true}});
-  execSeries_{suf}.createPriceLine({{price:{ref_line}, color:'rgba(220,38,38,0.6)',
+  execSeries_{suf}.createPriceLine({{price:{ref_line}, color:'rgba(184,58,46,0.6)',
     lineWidth:1, lineStyle:LightweightCharts.LineStyle.Dashed, title:'{ref_line}%', axisLabelVisible:true}});{revision_marker}
 
 {pane2_js}
@@ -2968,6 +3038,7 @@ footer{{background:var(--card);border-top:1px solid var(--border);color:var(--mu
 @media(max-width:768px){{.tgrid-4{{grid-template-columns:1fr 1fr}}.status-exposure{{font-size:2rem}}table{{font-size:.74rem}}th,td{{padding:.4rem .45rem}}
   .grid2{{grid-template-columns:1fr}}.today-grid{{grid-template-columns:1fr}}}}
 @media(max-width:480px){{.tgrid-4{{grid-template-columns:1fr}}}}
+{D_DETAIL_CSS}
 </style>
 </head>
 <body>

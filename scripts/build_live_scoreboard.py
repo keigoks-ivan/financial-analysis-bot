@@ -1297,7 +1297,10 @@ def render_body(out):
     return f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>實單前瞻記分板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>if(window.Chart){{Chart.defaults.color='#8590a3';Chart.defaults.borderColor='#ebe5d8';Chart.defaults.font.size=11;}}</script>
 <style>
 body{{margin:0;padding:.75rem 1rem 1.5rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#1f2328;background:#fff}}
 h3{{margin:1rem 0 .4rem;font-size:1rem}}
@@ -1316,6 +1319,23 @@ h3{{margin:1rem 0 .4rem;font-size:1rem}}
 .lsb-adopt{{background:#fff8e6;border-left:3px solid #9a6700;color:#4d3800;padding:.5rem .75rem;margin:.4rem 0 .8rem;font-size:.85rem;border-radius:4px}}
 details.lsb-prereg summary{{cursor:pointer;font-size:.82rem;color:#57606a;margin:.6rem 0 .3rem}}
 details.lsb-prereg pre{{max-height:280px;overflow:auto;background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:.6rem;font-size:.72rem;white-space:pre-wrap}}
+/* 2026-12-08 美術改版 D（深藍典藏，持有人拍板）：只換長相，色用 --imq-* 加 D 後備值；/long-track/ 切走這段樣式時同樣適用 */
+body{{background:var(--imq-paper,#f5f1e8);color:var(--imq-ink,#0c1a30);font-family:var(--imq-f-body,'Inter','Noto Sans TC',sans-serif)}}
+h3{{font-family:var(--imq-f-display,'Noto Serif TC',serif);font-size:17px;font-weight:700;color:var(--imq-ink,#0c1a30);margin:18px 0 10px}}
+.lsb-tiles{{gap:12px}}
+.lsb-tile{{background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);border-top:3px solid var(--imq-navy,#0a1d3b);border-radius:6px;
+  box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));padding:12px 14px}}
+.lsb-k,.lsb-sub,.lsb-note{{color:var(--imq-ink2,#4c5a72)}}
+.lsb-v{{font-family:var(--imq-f-num,'IBM Plex Mono',monospace);color:var(--imq-navy,#0a1d3b);font-weight:500}}
+.lsb-table th{{background:var(--imq-navy,#0a1d3b);color:rgba(255,255,255,.85);letter-spacing:.06em;font-size:12px;border-bottom:0}}
+.lsb-table td{{border-bottom-color:var(--imq-line,#e3dccd)}}
+.lsb-table tbody tr:nth-child(even) td{{background:var(--imq-zebra,#faf6ec)}}
+.lsb-table td.num{{font-family:var(--imq-f-num,'IBM Plex Mono',monospace)}}
+.lsb-plain,.lsb-adopt{{background:var(--imq-surface,#fffdf8);border-left:3px solid var(--imq-brass,#b8924a);border-radius:0 6px 6px 0;
+  box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));color:var(--imq-ink2,#4c5a72)}}
+.lsb-gap{{background:rgba(184,58,46,.07);border-color:var(--imq-down,#b83a2e);color:var(--imq-down,#b83a2e);border-radius:6px}}
+details.lsb-prereg summary{{color:var(--imq-brass-ink,#9a7430);font-weight:600}}
+details.lsb-prereg pre{{background:var(--imq-zebra,#faf6ec);border-color:var(--imq-line,#e3dccd)}}
 </style></head>
 <body>
 {top_html}
