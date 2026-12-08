@@ -89,7 +89,12 @@ CRUMB_WARNING_PATTERNS = {
 }
 
 sys.path.insert(0, str(SCRIPTS_DIR))
-import build_stock_dash as bsd  # noqa: E402  (needs sys.path set up first)
+try:
+    import build_stock_dash as bsd  # noqa: E402  (needs sys.path set up first)
+except ImportError:
+    # 部署流程只跑 --write-tickers（load_tickers 不用 bsd），runner 沒裝 numpy 等套件；
+    # 真的建置時 bsd 為 None 會在 prebuild_shared_files 直接報錯。
+    bsd = None
 
 
 def _count_crumb_warnings(stderr_text):
