@@ -40,6 +40,7 @@ from site_nav import DD_SCREENER_SUBNAV, build_subnav, full_nav_block  # noqa: E
 # 歷史新高板機，own_score 在該側降為 v4 對照 tooltip、不再排序）——本頁核心軌仍沿用自己
 # 的 own_score（v2）獨立排序，兩邊不再「同源」，見下方文案。
 from engine.grp import grp_score, own_score, quality_gate  # noqa: E402
+import imq_embed_d  # noqa: E402  D 深藍典藏片段樣式
 from build_dd_screener import _yf_ticker_for_ma  # noqa: E402  weekly_cache file names
 
 # ── paths ─────────────────────────────────────────────────────────────────────
@@ -1156,6 +1157,7 @@ body{{background:transparent}}</style>
         print(f"\n  (dry-run) would write {HTML_OUT} ({len(html):,} bytes)")
         return 0
 
+    html = imq_embed_d.apply(html)
     HTML_OUT.write_text(html, encoding="utf-8")
     print(f"\n  ✓ Wrote {HTML_OUT} ({HTML_OUT.stat().st_size:,} bytes)")
     return 0

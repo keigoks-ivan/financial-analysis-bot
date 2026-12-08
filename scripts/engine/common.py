@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from site_nav import ENGINE_SUBNAV, build_subnav, full_nav_block  # noqa: E402
+import imq_embed_d  # noqa: E402  D 深藍典藏片段樣式（page_embed_shell 用）
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_DIR = ROOT / "docs" / "engine"
@@ -141,7 +142,7 @@ def page_embed_shell(title: str, body: str, desc: str = "") -> str:
     No site nav / no subnav (那些屬 console 外殼)；`<base target="_parent">` 讓內部
     跨頁連結（DD／engine 深頁）在頂層視窗開啟而非 iframe 內。noindex——正式入口是
     /cockpit/#seats，本片段不獨立索引。"""
-    return f"""<!DOCTYPE html>
+    return imq_embed_d.apply(f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="utf-8">
@@ -160,7 +161,7 @@ body{{background:transparent}}.wrap{{padding-top:8px}}</style>
 <!-- 主控台 iframe 嵌入：跨頁連結在頂層開啟，站內 #錨點留在 iframe 內滾動 -->
 <script>(function(){{function fix(){{var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){{var a=as[i],h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'&&!a.hasAttribute('target'))a.setAttribute('target','_parent');}}}}if(document.readyState!=='loading')fix();else document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);[400,1200,2500].forEach(function(t){{setTimeout(fix,t);}});}})();</script>
 </body>
-</html>"""
+</html>""")
 
 
 def pct(v, digits=1, signed=True):
