@@ -254,6 +254,7 @@ footer{background:#fff;border-top:1px solid var(--border);color:var(--muted);tex
 </div>
 
 <footer>InvestMQuest Research · 台股月營收動能名單（對照組）· 更新於 %NOW% · 月營收到 %REVLAST% · 僅供研究，非投資建議</footer>
+<script src="/assets/imq-dash-links.js" defer></script>
 </body>
 </html>"""
 

@@ -834,6 +834,7 @@ footer{background:#fff;border-top:1px solid var(--border);color:var(--muted);tex
 </div>
 
 <footer>InvestMQuest Research · 翻身突破名單（參考名單）· 更新於 %NOW% · 價格資料到 %DATA%、月營收最新到 %REVLAST% · 僅供研究，非投資建議</footer>
+<script src="/assets/imq-dash-links.js" defer></script>
 </body>
 </html>"""
 
