@@ -1,0 +1,175 @@
+/* 回測文章 D 深藍典藏（2026-12-08 美術改版第三段）
+   誰載入：docs/backtest/_nav_common.py 的 make_toggle() 子導覽片段帶一行 <link>，所以每個有子導覽的回測頁
+   （本 repo 與 v7-backtest 產生的都一樣）都吃這份；/backtest/ 目錄頁由 _index_layout.py 直接 <link>。
+   只改長相：不隱藏任何元素、不改文字（不用 text-transform）。顏色字體一律用站頭定義的 --imq-* 變數，後備值是 D 色票。
+   規格：~/Projects/imq-redesign/SPEC.md、樣板 #d-art。
+   兩層：
+   1. 一般頁（不加 class）：深藍色帶頁首、象牙底、卡片、襯線區塊標題加金線、深藍表頭與斑馬列、內文段落 720px。
+   2. 文章範本（內文外層 .container 加 class="container btd-art"）：內文欄 720px、17.5px、行高 1.95；
+      原頁有 .hero-stats（重點數字）就放右欄 280px 固定卡片，沒有就單欄，圖表與表格可伸到 1064px。 */
+
+html{
+  --btd-navy:var(--imq-navy,#0a1d3b);--btd-navy2:var(--imq-navy2,#132f5c);
+  --btd-paper:var(--imq-paper,#f5f1e8);--btd-surface:var(--imq-surface,#fffdf8);
+  --btd-ink:var(--imq-ink,#0c1a30);--btd-ink2:var(--imq-ink2,#4c5a72);--btd-ink3:var(--imq-ink3,#8590a3);
+  --btd-line:var(--imq-line,#e3dccd);--btd-brass:var(--imq-brass,#b8924a);--btd-brass2:var(--imq-brass2,#d9bd84);
+  --btd-brass-ink:var(--imq-brass-ink,#9a7430);--btd-up:var(--imq-up,#1c7a4a);--btd-down:var(--imq-down,#b83a2e);
+  --btd-zebra:var(--imq-zebra,#faf6ec);--btd-track:var(--imq-track,#e8e1d2);--btd-s1:var(--imq-s1,#1f4e96);
+  --btd-sh:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));
+  --btd-band:var(--imq-band,radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%));
+  --btd-f-display:var(--imq-f-display,'Noto Serif TC',Georgia,serif);
+  --btd-f-body:var(--imq-f-body,'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);
+  --btd-f-num:var(--imq-f-num,'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace)}
+
+/* 舊模板的色票變數改指到 D（v7 模板 :root 用 --bg／--card／--text／--muted／--border／--brand） */
+html:root{--bg:var(--btd-paper);--card:var(--btd-surface);--text:var(--btd-ink);--muted:var(--btd-ink2);
+  --border:var(--btd-line);--brand:var(--btd-s1);--brand-light:rgba(31,78,150,.07)}
+
+body{background:var(--btd-paper);color:var(--btd-ink);font-family:var(--btd-f-body)}
+
+/* ── 頁首：深藍色帶 ─────────────────────────────────────────── */
+.page-hdr{background:var(--btd-band);color:#fff;padding:40px 0 38px;border-bottom:1px solid var(--btd-brass2)}
+.page-hdr .crumb{color:rgba(255,255,255,.55);font-size:12.5px;margin-bottom:0;letter-spacing:.02em}
+.page-hdr .crumb a{color:rgba(255,255,255,.72)}
+.page-hdr h1{font-family:var(--btd-f-display);font-weight:700;font-size:36px;line-height:1.32;letter-spacing:0;
+  color:#fff;-webkit-text-fill-color:currentColor;background:none;margin:12px 0 10px;text-wrap:balance}
+/* 有些舊頁在 h1 寫了行內顏色（style="color:…"），深藍底上看不到，只有這裡用 !important */
+.page-hdr h1,.page-hdr h1 *{color:#fff !important}
+.page-hdr h1 .btd-nb{display:inline-block}
+.page-hdr .sub{color:rgba(255,255,255,.78);font-size:15px;line-height:1.75;margin-top:0;max-width:52em}
+:where(.page-hdr) a{color:var(--btd-brass2)}
+:where(.page-hdr) p,:where(.page-hdr) li{color:rgba(255,255,255,.82)}
+/* 狀態小標籤：深藍底上用白 30% 框或淺金框，3px 圓角 */
+.page-hdr .bt-meta{margin-top:16px;gap:10px}
+.page-hdr .bt-st{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.88);
+  border-radius:3px;font-size:12px;font-weight:600;padding:2px 10px;letter-spacing:.04em}
+.page-hdr .bt-st-live{border-color:var(--btd-brass2);color:var(--btd-brass2)}
+.page-hdr .bt-st-rej{border-color:rgba(232,163,155,.55);color:#f0b9b1}
+.page-hdr .bt-st-ret{color:rgba(255,255,255,.6)}
+.page-hdr .bt-st-def{color:rgba(255,255,255,.6);font-size:12.5px}
+.page-hdr .bt-banner{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-left:3px solid var(--btd-brass2);
+  border-radius:0 6px 6px 0;color:rgba(255,255,255,.86);font-size:13.5px}
+.page-hdr .bt-banner a{color:var(--btd-brass2)}
+.mchap>.bt-banner{border-radius:0 6px 6px 0;border-left-width:3px}
+
+/* 子導覽卡片若在頁首色帶裡：色帶在卡片下緣前 44px 收掉，卡片壓在色帶邊上 */
+.page-hdr:has(.bt-subnav){padding-bottom:0;margin-bottom:72px}
+.page-hdr .bt-subnav{margin-bottom:-44px}
+/* 子導覽收在 <details class="bt-fold"> 裡（房價個案頁）：收合時照一般頁首留下緣內距 */
+.page-hdr:has(details:not([open]) .bt-subnav){padding-bottom:38px;margin-bottom:0}
+.page-hdr .bt-fold>summary{color:rgba(255,255,255,.78);cursor:pointer}
+.page-hdr .bt-fold>summary:hover{color:var(--btd-brass2)}
+/* 外部策略檢驗頁頁首的規則說明 */
+.page-hdr .rule1{color:rgba(255,255,255,.82)}
+
+/* ── 內文 ──────────────────────────────────────────────────── */
+.section{padding-top:36px}
+.section-title{font-family:var(--btd-f-display);font-size:22px;font-weight:700;line-height:1.4;letter-spacing:0;color:var(--btd-navy);
+  border-bottom:0;border-left:3px solid var(--btd-brass);padding:1px 0 1px 14px;margin-bottom:18px}
+.card{background:var(--btd-surface);border:1px solid var(--btd-line);border-radius:6px;box-shadow:var(--btd-sh)}
+.chart-card{background:var(--btd-surface);border:1px solid var(--btd-line);border-radius:6px;box-shadow:var(--btd-sh)}
+.prose>p,.prose>.bul{max-width:720px}
+.prose>p:not([class]){font-size:16.5px;line-height:1.9}
+.prose>.bul,.prose>ul{font-size:16px;line-height:1.85}
+.prose a,.card a,.takeaway a,.note a{color:var(--btd-s1);text-decoration:underline;text-decoration-color:rgba(31,78,150,.3);text-underline-offset:3px}
+code{background:var(--btd-zebra);border-radius:3px}
+.container p,.container li{overflow-wrap:break-word}
+details>summary{color:var(--btd-navy)}
+
+/* 結論框、說明框、註記框：卡片底、左邊 3px 金線、右側圓角 */
+.verdict{background:var(--btd-surface);border:1px solid var(--btd-line);border-left:3px solid var(--btd-brass);border-radius:0 6px 6px 0;box-shadow:var(--btd-sh)}
+.verdict-hd{font-family:var(--btd-f-display);color:var(--btd-navy);font-size:15px;letter-spacing:.04em}
+.takeaway{background:var(--btd-surface);border:1px solid var(--btd-line);border-left:3px solid var(--btd-brass);border-radius:0 6px 6px 0;
+  color:var(--btd-ink);box-shadow:var(--btd-sh)}
+.takeaway b{color:var(--btd-navy)}
+.note{background:var(--btd-zebra);border:1px solid var(--btd-line);border-left:3px solid var(--btd-brass2);border-radius:0 6px 6px 0;color:var(--btd-ink2)}
+
+/* 重點卡（.hero）：上緣 3px 深藍線，重點數字等寬字深藍 */
+.hero{background:var(--btd-surface);border:1px solid var(--btd-line);border-top:3px solid var(--btd-navy);border-radius:6px;box-shadow:var(--btd-sh)}
+.hero-top{background:var(--btd-surface);border-bottom:1px solid var(--btd-line)}
+.hero-top h2{font-family:var(--btd-f-display);font-weight:700;letter-spacing:0;color:var(--btd-navy);line-height:1.5}
+.hero-top p{color:var(--btd-ink2)}
+.hero-top .verdict-tag{border-radius:3px;letter-spacing:.04em}
+.hero-stats{background:var(--btd-surface)}
+.hero-stats>div{border-right-color:var(--btd-line)}
+.hero-stats .hs-label{color:var(--btd-ink2);letter-spacing:.02em}
+.hero-stats .hs-value{font-family:var(--btd-f-num);font-weight:500;letter-spacing:0;color:var(--btd-navy)}
+
+/* ── 表格：深藍表頭白字、細線、斑馬列、數字等寬字 ───────────────── */
+table{background:var(--btd-surface);border-color:var(--btd-line);border-radius:6px}
+thead th{background:var(--btd-navy);color:rgba(255,255,255,.88);border-bottom-color:var(--btd-navy);border-left-color:rgba(255,255,255,.14);
+  letter-spacing:.06em;font-weight:600}
+thead th a{color:inherit}
+td,th{border-bottom-color:var(--btd-line)}
+:where(tbody tr):nth-child(even){background:var(--btd-zebra)}
+/* 數字欄等寬字：等寬字比原本的字寬，窄螢幕上沒有捲動外框的舊表格會被撐寬，所以一般頁只在 641px 以上換；文章範本的表都在捲動卡片裡，不限 */
+@media(min-width:641px){td.num,td .num{font-family:var(--btd-f-num);font-variant-numeric:tabular-nums}}
+.btd-art td.num,.btd-art td .num{font-family:var(--btd-f-num);font-variant-numeric:tabular-nums}
+td.lbl{color:var(--btd-navy)}
+.tbl-cap{font-family:var(--btd-f-display);font-size:16px;color:var(--btd-navy)}
+.table-note,.ci{color:var(--btd-ink3)}
+.scroll{border-radius:6px}
+
+footer{background:transparent;border-top:1px solid var(--btd-brass2);color:var(--btd-ink3)}
+footer a{color:var(--btd-ink2)}
+
+/* ── 不在頁首裡的子導覽（外部策略檢驗等頁放在站頭正下方）：置中成一張卡片 ── */
+body>.bt-subnav{max-width:min(calc(1120px - 3rem),calc(100% - 48px));margin:24px auto 0}
+@media(min-width:1280px){body>.bt-subnav{max-width:calc(max(1240px,min(1700px,100% - 48px)) - 3rem)}}
+/* 頁首裡各頁自己的分頁膠囊（房價個案頁 .subnav）：目前頁加淺金框，深藍底上才看得出來 */
+.page-hdr .subnav a.on{box-shadow:0 0 0 1px var(--btd-brass2)}
+
+/* ── 文章範本：.container.btd-art ───────────────────────────────── */
+body:has(.btd-art) .page-hdr>.container{max-width:1112px;padding-left:24px;padding-right:24px}
+body:has(.btd-art) .page-hdr h1{font-size:44px;line-height:1.3;max-width:19em}
+.container.btd-art{max-width:1112px;padding-left:24px;padding-right:24px;display:grid;
+  grid-template-columns:minmax(0,1fr);grid-auto-flow:row;align-items:start}
+.btd-art>*{grid-column:1;min-width:0}
+.page-hdr:not(:has(.bt-subnav))+.btd-art{padding-top:32px}
+.btd-art .prose>p:not([class]),.btd-art>p:not([class]){font-size:17.5px;line-height:1.95;max-width:720px}
+.btd-art .prose>.bul,.btd-art .prose>ul,.btd-art .prose>ol{font-size:17px;line-height:1.9;max-width:720px}
+.btd-art .section{padding-top:44px}
+.btd-art .section-title{font-size:24px}
+.btd-art .takeaway,.btd-art .note,.btd-art .verdict{max-width:720px}
+.btd-art .takeaway{font-size:15.5px;line-height:1.85;padding:16px 20px}
+.btd-art .note{font-size:13.5px;line-height:1.8;padding:12px 18px}
+.btd-art .verdict{padding:18px 22px}
+.btd-art .verdict ol,.btd-art .verdict ul{font-size:16px;font-weight:500;line-height:1.85}
+/* 圖與表各放進卡片 */
+.btd-art :not(.chart-card)>.chart-wrap{background:var(--btd-surface);border:1px solid var(--btd-line);border-radius:6px;box-shadow:var(--btd-sh);
+  padding:16px 18px 10px;margin:18px 0}
+.btd-art .scroll{background:var(--btd-surface);border:1px solid var(--btd-line);border-radius:6px;box-shadow:var(--btd-sh);margin:18px 0;padding:0}
+.btd-art .scroll>table{border:0;border-radius:0;margin:0}
+.btd-art .tbl-cap{margin-top:26px}
+.btd-art .chart-card{padding:16px 18px 10px;margin:12px 0}
+
+/* 有重點數字：左欄 720px＋右欄 280px，重點數字卡固定在視窗 */
+.btd-art:has(.hero-stats){grid-template-columns:minmax(0,720px) 280px;column-gap:64px;justify-content:center}
+.btd-art:has(.hero-stats) .hero{display:contents}
+.btd-art:has(.hero-stats) .hero-top{grid-column:1;background:var(--btd-surface);border:1px solid var(--btd-line);border-top:3px solid var(--btd-navy);
+  border-radius:6px;box-shadow:var(--btd-sh);padding:22px 26px;margin-top:0}
+.btd-art:has(.hero-stats) .hero-top h2{font-size:20px}
+.btd-art:has(.hero-stats) .hero-top p{font-size:15.5px;line-height:1.85;max-width:none}
+.btd-art .hero-stats{grid-column:2;grid-row:1/span 400;align-self:start;position:sticky;top:84px;margin-top:0;
+  display:block;background:none;border:0}
+.btd-art .hero-stats>div{background:var(--btd-surface);border:1px solid var(--btd-line);border-left:3px solid var(--btd-brass);
+  border-radius:6px;box-shadow:var(--btd-sh);padding:16px 20px;margin-bottom:14px;text-align:left}
+.btd-art .hero-stats>div:last-child{border-right:1px solid var(--btd-line)}
+.btd-art .hero-stats .hs-label{font-size:12.5px;text-transform:none}
+.btd-art .hero-stats .hs-value{font-size:32px;line-height:1.25;margin-top:2px}
+
+@media(max-width:900px){
+  .page-hdr{padding:28px 0 26px}
+  .page-hdr h1,body:has(.btd-art) .page-hdr h1{font-size:28px}
+  .btd-art:has(.hero-stats){display:block}
+  .btd-art .hero-stats{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+  .btd-art .hero-stats>div{margin-bottom:0;padding:12px 14px}
+  .btd-art .hero-stats .hs-value{font-size:24px}
+  .btd-art .prose>p:not([class]),.btd-art>p:not([class]){font-size:16.5px;line-height:1.9}
+}
+@media(max-width:640px){
+  .container.btd-art,body:has(.btd-art) .page-hdr>.container{padding-left:16px;padding-right:16px}
+  .section-title{font-size:19px}
+  .btd-art :not(.chart-card)>.chart-wrap,.btd-art .chart-card{padding:10px 8px 6px}
+  body>.bt-subnav{max-width:calc(100% - 24px)}
+}

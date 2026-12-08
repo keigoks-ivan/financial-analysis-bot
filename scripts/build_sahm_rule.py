@@ -515,7 +515,13 @@ def pooled_threshold_stats(countries_data, threshold):
 # ═══════════════════════════════════════════════════════════════════════════
 
 CHART_JS_CDN_LOCAL = CHART_JS_CDN
-DEEP_RED = "#dc2626"
+DEEP_RED = "#b83a2e"  # 2026-12-08 D：--imq-s4／--imq-down（圖說「紅點」）
+BRAND_BLUE = "#1f4e96"  # 2026-12-08 D：--imq-s1（圖說「藍色區間／藍點」）；國家色超過六條，沿用原色
+
+# 2026-12-08 D 深藍典藏：圖表共用外觀（字、格線 --imq-grid、軸字 --imq-ink3、提示框深藍）。只換色，不改圖的結構與資料。
+D_CHART_THEME_JS = ("<script>Chart.defaults.font.family=\"Inter,'Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\";"
+                    "Chart.defaults.font.size=11;Chart.defaults.color='#8590a3';Chart.defaults.borderColor='#ebe5d8';"
+                    "Chart.defaults.plugins.tooltip.backgroundColor='#0a1d3b';Chart.defaults.plugins.legend.labels.color='#4c5a72';</script>")
 
 
 def fmt_offset(x):
@@ -633,11 +639,11 @@ def section_hero(pooled, pooled_offset, tw_status, threshold_note, vs_yc_note):
     med = pooled_offset["median"]
 
     if hit_rate is not None and hit_rate >= 0.85:
-        verdict, tag_color = "美國幾乎不落空，其他國家方向一致但強弱不同", "#dc2626"
+        verdict, tag_color = "美國幾乎不落空，其他國家方向一致但強弱不同", "#b83a2e"
     elif hit_rate is not None and hit_rate >= 0.6:
-        verdict, tag_color = "Sahm 法則對多數國家有用，但不是每個門檻都一樣準", "#d97706"
+        verdict, tag_color = "Sahm 法則對多數國家有用，但不是每個門檻都一樣準", "#9a7430"
     else:
-        verdict, tag_color = "Sahm 法則跨國表現差異很大，不能直接套美國的門檻", "#059669"
+        verdict, tag_color = "Sahm 法則跨國表現差異很大，不能直接套美國的門檻", "#1c7a4a"
 
     q1 = (f"失業率離低點回升 0.5 個百分點，衰退真的接著來嗎？合併池命中率 {fmt_pct(hit_rate)}，"
           f"比不看訊號的基率 {fmt_pct(base)} 高 {fmt_num(uplift, 1)} 倍，方向是真的，"
@@ -725,7 +731,7 @@ new Chart(document.getElementById('chart1'), {{
   data: {{ labels: {json.dumps(labels, ensure_ascii=False)},
     datasets: [
       {{ label:'基率', data:{json.dumps(base_arr)}, backgroundColor:'{LIGHT_GRAY_BASE}', order:2 }},
-      {{ label:'命中率 95% 信賴區間', data:{json.dumps(ci_arr)}, backgroundColor:'rgba(26,86,219,.30)',
+      {{ label:'命中率 95% 信賴區間', data:{json.dumps(ci_arr)}, backgroundColor:'rgba(31,78,150,.28)',
          borderColor:'{BRAND_BLUE}', borderWidth:1, order:1,
          _pointValues:{json.dumps(point_arr)}, _pointColor:'{BRAND_BLUE}' }}
     ] }},
@@ -831,7 +837,7 @@ new Chart(document.getElementById('chart2'), {{
     scales: {{ x:{{ title:{{display:true,text:'觸發月 － 衰退起點月（月，負值＝領先）'}} }},
                y:{{ type:'category', labels:{json.dumps(names, ensure_ascii=False)},
                     title:{{display:true,text:'國家'}} }} }},
-    plugins: {{ legend:{{ display:false }}, verticalLine:{{ value:0, color:'#111827' }} }} }}
+    plugins: {{ legend:{{ display:false }}, verticalLine:{{ value:0, color:'#0c1a30' }} }} }}
 }});
 """
     chart_html = '<div class="chart-wrap" style="height:380px"><canvas id="chart2"></canvas></div>'
@@ -1261,6 +1267,7 @@ def generate_html(countries_data, pooled, pooled_offset, per_country_offset, poo
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <script src="{CHART_JS_CDN_LOCAL}"></script>
+{D_CHART_THEME_JS}
 {main_style}
 </head>
 <body>
@@ -1275,7 +1282,7 @@ def generate_html(countries_data, pooled, pooled_offset, per_country_offset, poo
   </div>
 </div>
 
-<div class="container">
+<div class="container btd-art">
 
 {hero}
 

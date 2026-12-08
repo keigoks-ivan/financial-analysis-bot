@@ -334,7 +334,7 @@ def overlaps_recession(event_month: str, spans: list, pre=WINDOW_PRE, post=WINDO
 RECESSION_GROUPS = ["no_recession", "recession_after", "recession_during"]
 RECESSION_GROUP_LABEL = {"no_recession": "無衰退", "recession_after": "衰退之後才開始",
                           "recession_during": "降息時已在衰退中"}
-RECESSION_GROUP_COLOR = {"no_recession": None, "recession_after": "#d97706", "recession_during": "#dc2626"}
+RECESSION_GROUP_COLOR = {"no_recession": None, "recession_after": "#d97706", "recession_during": "#b83a2e"}
 
 
 def classify_recession_group(event_month: str, spans: list, pre=WINDOW_PRE, post=WINDOW_POST) -> str:
@@ -708,14 +708,19 @@ fmt_num = ycr.fmt_num
 fmt_month = ycr.fmt_month
 fmt_ci = ycr.fmt_ci
 CN_NUM = ycr.CN_NUM
-BRAND_BLUE = ycr.BRAND_BLUE
+BRAND_BLUE = "#1f4e96"  # 2026-12-08 D：--imq-s1（圖說「藍色區間／藍點」）
 GRAY_MISS = ycr.GRAY_MISS
 LIGHT_GRAY_BASE = ycr.LIGHT_GRAY_BASE
 US_ORANGE = ycr.US_ORANGE
 COUNTRY_COLORS = ycr.COUNTRY_COLORS
 POINT_MARKER_PLUGIN_JS = ycr.POINT_MARKER_PLUGIN_JS
-REC_RED = "#dc2626"
-NOREC_GREEN = "#059669"
+REC_RED = "#b83a2e"  # 2026-12-08 D：--imq-s4（圖說「紅色」）
+NOREC_GREEN = "#1f8a70"  # 2026-12-08 D：--imq-s3（圖說「綠色」）
+
+# 2026-12-08 D 深藍典藏：圖表共用外觀（字、格線 --imq-grid、軸字 --imq-ink3、提示框深藍）。只換色，不改圖的結構與資料。
+D_CHART_THEME_JS = ("<script>Chart.defaults.font.family=\"Inter,'Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\";"
+                    "Chart.defaults.font.size=11;Chart.defaults.color='#8590a3';Chart.defaults.borderColor='#ebe5d8';"
+                    "Chart.defaults.plugins.tooltip.backgroundColor='#0a1d3b';Chart.defaults.plugins.legend.labels.color='#4c5a72';</script>")
 
 
 def fmt_ret(x, digits=1):
@@ -814,9 +819,9 @@ def section_hero(table1_pooled, group_stats, scatter_pre, tw_status):
     if after_med is not None and during_med is not None and after_med < during_med - 10:
         verdict, tag_color = "衰退還沒開始最傷，已經在衰退中的降息反而落底", REC_RED
     elif after_med is not None and during_med is not None and during_med < after_med - 10:
-        verdict, tag_color = "已經在衰退中的降息比較傷，衰退還沒開始的影響較小", "#d97706"
+        verdict, tag_color = "已經在衰退中的降息比較傷，衰退還沒開始的影響較小", "#9a7430"
     else:
-        verdict, tag_color = "有沒有衰退，比降息本身更關鍵", "#d97706"
+        verdict, tag_color = "有沒有衰退，比降息本身更關鍵", "#9a7430"
 
     q1 = (f"第一次降息後 12 個月股市怎麼走？合併池 {cond['n']} 個事件，中位數報酬 "
           f"{fmt_ret(cond['median'])}，同一段時間不看訊號的中位數報酬 {fmt_ret(uncond['median'])}。")
@@ -953,7 +958,7 @@ new Chart(document.getElementById('chart1'), {{
       {{ label:'無條件中位數（同天期，任一月份起算）', data:{json.dumps(uncond_med)},
          backgroundColor:'{LIGHT_GRAY_BASE}', order:2 }},
       {{ label:'第一次降息後 12 個月：25–75 百分位', data:{json.dumps(cond_range)},
-         backgroundColor:'rgba(26,86,219,.30)', borderColor:'{BRAND_BLUE}', borderWidth:1, order:1,
+         backgroundColor:'rgba(31,78,150,.28)', borderColor:'{BRAND_BLUE}', borderWidth:1, order:1,
          _pointValues:{json.dumps(cond_med)}, _pointColor:'{BRAND_BLUE}' }}
     ] }},
   options: {{ indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false,
@@ -1319,6 +1324,7 @@ def generate_html(countries_data, table1_rows, table1_pooled, group_stats,
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <script src="{CHART_JS_CDN}"></script>
+{D_CHART_THEME_JS}
 {main_style}
 </head>
 <body>
@@ -1333,7 +1339,7 @@ def generate_html(countries_data, table1_rows, table1_pooled, group_stats,
   </div>
 </div>
 
-<div class="container">
+<div class="container btd-art">
 
 {hero}
 

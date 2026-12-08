@@ -83,6 +83,19 @@ def ensure_style(text: str) -> str:
     return text.replace("</head>", block + "\n</head>", 1)
 
 
+# 2026-12-08 D 深藍典藏：中文大標按詞組斷行。在全形逗號、冒號、問號、分號之後切開，全形左括號之前切開，
+# 每段包一個 inline-block span（樣式在 /assets/imq-bt-d.css 的 .btd-nb）。只加標籤不改字，innerText 不變；
+# 切不出兩段就照原樣。
+_PHRASE_CUT = re.compile(r"(?<=[，：？；！])|(?=（)")
+
+
+def phrase_spans(t_esc: str) -> str:
+    parts = [x for x in _PHRASE_CUT.split(t_esc) if x]
+    if len(parts) < 2:
+        return t_esc
+    return "".join(f'<span class="btd-nb">{x}</span>' for x in parts)
+
+
 CHIP_ONLY = {"/backtest/country_scan/us.html"}  # 版型自成一格（masthead），只放標籤、不動標題
 
 
@@ -109,7 +122,7 @@ def apply_one(url: str, title: str, short: str, status: str) -> str | None:
     elif has_hdr:
         # 舊的行內狀態字樣（F 組合頁的「研究候選・未採用」）由新標籤取代
         text = re.sub(r'<span class="status">[^<]*</span>', "", text)
-        text = re.sub(r"(<h1\b[^>]*>).*?(</h1>)", lambda m: f"{m.group(1)}{t_esc}{m.group(2)}", text, count=1, flags=re.S)
+        text = re.sub(r"(<h1\b[^>]*>).*?(</h1>)", lambda m: f"{m.group(1)}{phrase_spans(t_esc)}{m.group(2)}", text, count=1, flags=re.S)
         text = re.sub(r'(<div class="crumb">.*? / )((?:(?! / )[^<>])*?)(</div>)',
                       lambda m: f"{m.group(1)}{H.escape(short, quote=False)}{m.group(3)}", text, count=1, flags=re.S)
         block = meta_block(url, status)

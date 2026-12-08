@@ -360,6 +360,20 @@ def price_svg(pc):
     return "".join(s) + leg
 
 
+def rbar_path(x, y, w, h, end="r", r=4.0):
+    """長條的 SVG path：只有資料端（end＝r／l／t／b）圓角 r，基線端方角（2026-12-08 美術改版 D）。"""
+    r = max(0.0, min(r, w, h / 2.0) if end in ("r", "l") else min(r, h, w / 2.0))
+    x2, y2 = x + w, y + h
+    f = "{0:.1f}".format
+    if end == "r":
+        return "M{0},{1}H{2}Q{3},{1} {3},{4}V{5}Q{3},{6} {2},{6}H{0}Z".format(f(x), f(y), f(x2 - r), f(x2), f(y + r), f(y2 - r), f(y2))
+    if end == "l":
+        return "M{3},{1}H{2}Q{0},{1} {0},{4}V{5}Q{0},{6} {2},{6}H{3}Z".format(f(x), f(y), f(x + r), f(x2), f(y + r), f(y2 - r), f(y2))
+    if end == "t":
+        return "M{0},{6}V{4}Q{0},{1} {2},{1}H{3}Q{5},{1} {5},{4}V{6}Z".format(f(x), f(y), f(x + r), f(x2 - r), f(y + r), f(x2), f(y2))
+    return "M{0},{1}V{4}Q{0},{6} {2},{6}H{3}Q{5},{6} {5},{4}V{1}Z".format(f(x), f(y), f(x + r), f(x2 - r), f(y2 - r), f(x2), f(y2))
+
+
 def roic_block(rc):
     """{{圖:資本報酬}}：逐年投入資本報酬率長條圖（可為負）＋拆解小表。資料來自 pack.json 的 roic（pack.py roic_section）。"""
     roe = (rc or {}).get("metric") == "roe"  # 金融業：股東權益報酬率（2026-12-07）
@@ -395,8 +409,8 @@ def roic_block(rc):
         cx = L + (W - L - R) * (i + 0.5) / n
         top, bot = (y(v), y(0)) if v >= 0 else (y(0), y(v))
         last = i == n - 1
-        s.append('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" rx="2" style="fill:{4}"/>'.format(
-            cx - bw / 2, top, bw, max(bot - top, 1), "var(--acc)" if last else "var(--mut)"))
+        s.append('<path d="{0}" style="fill:{1}"/>'.format(
+            rbar_path(cx - bw / 2, top, bw, max(bot - top, 1), "t" if v >= 0 else "b"), "var(--s1,var(--acc))" if last else "var(--other,var(--mut))"))
         ty = top - 6 if v >= 0 else bot + 14
         s.append('<text x="{0:.1f}" y="{1:.1f}" class="lab" text-anchor="middle">{2}</text>'.format(cx, ty, esc(ml_.roic_pct(rv))))
         s.append('<text x="{0:.1f}" y="{1}" class="ax" text-anchor="middle">{2}</text>'.format(cx, H - 10, _fy(yy["fy"])))

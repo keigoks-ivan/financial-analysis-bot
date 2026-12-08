@@ -9,7 +9,12 @@ Which page sits in which row, its short label and its status come from _page_met
 the pages that still exist but belong to a chapter (_page_meta.MEMBERS) highlight
 their main page's pill (aliases).
 
-Design (2026-07-11 redesign, kept):
+Design (2026-12-08 D 深藍典藏): the bar is one card (ivory surface, thin row rules, serif zone labels);
+pills are plain 3px-radius links, the current page is filled navy; status tags are 3px-radius outlined
+labels (已否決/已退役 red, 候選 brass, 實盤 green). The fragment also carries the <link> to
+/assets/imq-bt-d.css (page-level D look), so every page that has the bar gets the D header band too.
+
+Design (2026-07-11 redesign, superseded in colour by the 2026-12-08 note above):
   * Colour discipline — every pill is neutral (grey fill, dark-grey text); the
     ONE current page is highlighted with the site brand deep-blue gradient
     (imq-nav #081832→#173564).
@@ -60,33 +65,37 @@ ALIASES = PM.aliases()
 # .bt-subnav so it can never collide with page CSS.
 _STYLE = (
     '<style id="bt-subnav-style">'
-    '.bt-subnav{margin-top:.75rem;border:1px solid var(--border,#e5e7eb);border-radius:8px;'
-    'overflow:hidden;font-size:.78rem;line-height:1.3}'
-    '.bt-subnav-row{display:flex;align-items:flex-start;gap:.55rem;padding:.32rem .55rem;'
-    'border-top:1px solid var(--border,#e5e7eb)}'
+    '.bt-subnav{margin-top:22px;background:var(--imq-surface,#fffdf8);border:1px solid var(--imq-line,#e3dccd);'
+    'border-radius:6px;box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));'
+    'overflow:hidden;font-size:13px;line-height:1.4;color:var(--imq-ink,#0c1a30);text-align:left}'
+    '.bt-subnav-row{display:flex;align-items:flex-start;gap:14px;padding:8px 16px;'
+    'border-top:1px solid var(--imq-line,#e3dccd)}'
     '.bt-subnav-row:first-child{border-top:0}'
-    '.bt-subnav-lbl{flex:0 0 5.4em;font-size:.64rem;font-weight:700;color:var(--muted,#6b7280);'
-    'text-transform:uppercase;letter-spacing:.04em;padding-top:.34rem}'
-    '.bt-subnav-pills{display:flex;flex-wrap:wrap;gap:.3rem;min-width:0}'
-    '.bt-subnav-pills a{display:inline-flex;align-items:center;gap:.28rem;padding:.26rem .6rem;'
-    'background:#eef1f4;color:#374151;border-radius:999px;text-decoration:none;font-weight:500;'
-    'white-space:nowrap;transition:background .12s}'
-    '.bt-subnav-pills a:hover{background:#e1e6ea}'
-    '.bt-subnav-pills a.bt-dead{color:#7a828d;background:#f2f3f5}'
-    '.bt-subnav-pills a.bt-on{background:linear-gradient(135deg,#081832,#173564);color:#fff;'
+    '.bt-subnav-lbl{flex:0 0 8.4em;font-family:var(--imq-f-display,\'Noto Serif TC\',Georgia,serif);font-size:12.5px;'
+    'font-weight:700;color:var(--imq-navy,#0a1d3b);letter-spacing:.02em;padding-top:4px}'
+    '.bt-subnav-pills{display:flex;flex-wrap:wrap;gap:2px 4px;min-width:0}'
+    '.bt-subnav-pills a{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid transparent;'
+    'border-radius:3px;color:var(--imq-ink2,#4c5a72);text-decoration:none;font-weight:500;white-space:nowrap;'
+    'transition:border-color .12s,color .12s}'
+    '.bt-subnav-pills a:hover{border-color:var(--imq-brass2,#d9bd84);color:var(--imq-navy,#0a1d3b);text-decoration:none}'
+    '.bt-subnav-pills a.bt-dead{color:var(--imq-ink3,#8590a3)}'
+    '.bt-subnav-pills a.bt-on{background:var(--imq-navy,#0a1d3b);border-color:var(--imq-navy,#0a1d3b);color:#fff;'
     'font-weight:600}'
-    '.bt-subnav-pills a.bt-on:hover{background:linear-gradient(135deg,#081832,#173564)}'
-    '.bt-tag{font-size:.6rem;font-weight:600;padding:.02rem .3rem;border-radius:4px;line-height:1.4}'
-    '.bt-tag-dead{background:rgba(220,38,38,.12);color:#b42318}'
-    '.bt-tag-watch{background:rgba(180,118,20,.15);color:#986a12}'
-    '.bt-tag-live{background:rgba(184,146,74,.2);color:#7a5a1a}'
-    '.bt-on .bt-tag-dead{background:rgba(255,255,255,.22);color:#fff}'
-    '.bt-on .bt-tag-watch{background:rgba(255,255,255,.22);color:#fff}'
-    '.bt-on .bt-tag-live{background:rgba(255,255,255,.22);color:#fff}'
+    '.bt-subnav-pills a.bt-on:hover{color:#fff}'
+    '.bt-tag{font-size:10.5px;font-weight:600;padding:0 4px;border-radius:3px;border:1px solid;line-height:1.5;'
+    'letter-spacing:.02em}'
+    '.bt-tag-dead{color:var(--imq-down,#b83a2e);border-color:rgba(184,58,46,.35)}'
+    '.bt-tag-watch{color:var(--imq-brass-ink,#9a7430);border-color:var(--imq-brass2,#d9bd84)}'
+    '.bt-tag-live{color:var(--imq-up,#1c7a4a);border-color:rgba(28,122,74,.35)}'
+    '.bt-on .bt-tag-dead,.bt-on .bt-tag-watch,.bt-on .bt-tag-live{color:var(--imq-brass2,#d9bd84);'
+    'border-color:rgba(217,189,132,.5)}'
     '@media(max-width:640px){'
-    '.bt-subnav-row{flex-direction:column;gap:.28rem;padding:.4rem .55rem}'
+    '.bt-subnav-row{flex-direction:column;gap:4px;padding:9px 12px}'
     '.bt-subnav-lbl{flex-basis:auto;padding-top:0}}'
     '</style>'
+    # 2026-12-08 D 深藍典藏：回測頁共用樣式（頁首色帶、卡片、表格）。放在片段裡，_inject_subnav.py
+    # 一次帶到所有回測頁，外部 repo 的產生器 import make_toggle 也會自動帶上。
+    '<link rel="stylesheet" href="/assets/imq-bt-d.css" id="bt-d-style">'
 )
 
 

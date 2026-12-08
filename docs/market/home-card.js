@@ -13,52 +13,62 @@
 (function (global) {
   "use strict";
 
+  // 2026-12-08 美術改版 D（深藍典藏）：只用站頭定義的 --imq-* 變數（後備值是 D 的值）。卡片樣式只在這裡定一份，
+  // 首頁與 /market/ 長得一樣（字級、編號、顏色照樣板 #d-home 的四個判讀）；首頁只另外放大一句結論與調整區塊間距。
   var CSS = [
-    ".hc{--hc-text:var(--text,#0c1521);--hc-sec:var(--text-sec,var(--text-secondary,#2a3a52));--hc-muted:var(--muted,var(--text-muted,#717a8a));",
-    "--hc-soft:var(--bg-soft,var(--bg-card2,#fbf8f1));--hc-line:var(--border-soft,var(--border-light,#efe9da));--hc-accent:var(--accent,#0d2244);color:var(--hc-text)}",
+    ".hc{--hc-text:var(--imq-ink,#0c1a30);--hc-sec:var(--imq-ink2,#4c5a72);--hc-muted:var(--imq-ink3,#8590a3);",
+    "--hc-soft:var(--imq-zebra,#faf6ec);--hc-line:var(--imq-line,#e3dccd);--hc-accent:var(--imq-navy,#0a1d3b);",
+    "--hc-card:var(--imq-surface,#fffdf8);--hc-num:var(--imq-f-num,'IBM Plex Mono',monospace);--hc-display:var(--imq-f-display,'Noto Serif TC',serif);",
+    "--hc-sh:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));color:var(--hc-text)}",
     ".hc *{min-width:0}",
-    ".hc-head{margin:0 0 .65rem}",
-    ".hc-headline{font-size:.95rem;font-weight:600;line-height:1.6;margin:0;max-width:60ch;color:var(--hc-text)}",
-    ".hc-dates{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--hc-muted);margin-top:.2rem}",
+    ".hc-nb{display:inline-block}",
+    ".hc-head{margin:0 0 .9rem}",
+    ".hc-headline{font-family:var(--hc-display);font-size:1.05rem;font-weight:700;line-height:1.6;margin:0;max-width:60ch;color:var(--hc-accent)}",
+    ".hc-dates{font-family:var(--hc-num);font-size:12px;color:var(--hc-muted);margin-top:.25rem;letter-spacing:.02em}",
     ".hc-dates b{font-weight:600;color:var(--hc-sec)}",
-    ".hc-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem 1.6rem;margin:0 0 .85rem}",
-    "@media(min-width:900px){.hc-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}",
-    ".hc-group{padding-top:.5rem;border-top:1px solid var(--hc-line)}",
-    ".hc-claim{font-size:.82rem;font-weight:600;line-height:1.55;margin:0 0 .25rem;color:var(--hc-text)}",
-    ".hc-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .45rem;font-size:.74rem;line-height:1.65;color:var(--hc-sec)}",
+    ".hc-groups{counter-reset:hcg;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:.4rem 0 1.1rem}",
+    "@media(min-width:640px){.hc-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}",
+    "@media(min-width:1100px){.hc-groups{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.hc-claim{min-height:3em}}",
+    ".hc-group{counter-increment:hcg;background:var(--hc-card);border:1px solid var(--hc-line);border-top:3px solid var(--hc-accent);border-radius:6px;",
+    "box-shadow:var(--hc-sh);padding:20px 22px 12px}",
+    ".hc-group::before{content:counter(hcg,decimal-leading-zero);display:block;font-family:var(--hc-num);font-size:12px;font-weight:500;",
+    "letter-spacing:.1em;line-height:1.4;color:var(--imq-brass-ink,#9a7430);margin-bottom:6px}",
+    ".hc-claim{font-family:var(--hc-display);font-size:17.5px;font-weight:700;line-height:1.5;margin:0 0 12px;color:var(--hc-accent)}",
+    ".hc-line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:baseline;padding:10px 0;",
+    "border-top:1px solid var(--hc-line);font-size:12.5px;line-height:1.5;color:var(--hc-sec)}",
     ".hc-line .l{font-weight:500}",
-    ".hc-line .v{font-family:'IBM Plex Mono',monospace;font-size:.74rem;font-weight:700;color:var(--hc-text)}",
-    ".hc-line .p{color:var(--hc-muted);font-size:.7rem}",
-    ".hc-line .r{color:var(--hc-muted);font-size:.7rem}",
-    ".hc-line .h{flex-basis:100%;color:var(--hc-muted);font-size:.68rem;line-height:1.5}",
-    ".hc-sec-h{font-size:.72rem;font-weight:700;color:var(--hc-sec);margin:0 0 .4rem;display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline}",
-    ".hc-sec-h small{font-family:'IBM Plex Mono',monospace;font-size:.64rem;font-weight:500;color:var(--hc-muted)}",
-    ".hc-mom{margin:0 0 .85rem}",
-    ".hc-mom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}",
+    ".hc-line .v{font-family:var(--hc-num);font-size:15.5px;font-weight:600;color:var(--hc-text);text-align:right;white-space:nowrap}",
+    ".hc-line .p,.hc-line .r,.hc-line .h{grid-column:1/-1;color:var(--hc-muted);font-size:11.5px;line-height:1.55}",
+    ".hc-sec-h{font-family:var(--hc-display);font-size:20px;font-weight:700;line-height:1.3;color:var(--hc-text);margin:0 0 14px;display:flex;flex-wrap:wrap;",
+    "gap:.2rem .6rem;align-items:baseline;padding-left:14px;border-left:3px solid var(--imq-brass,#b8924a)}",
+    ".hc-sec-h small{font-family:var(--hc-num);font-size:12px;font-weight:400;color:var(--hc-muted)}",
+    ".hc-mom{margin:0 0 1.1rem}",
+    ".hc-mom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}",
     "@media(max-width:639px){.hc-mom-grid{grid-template-columns:minmax(0,1fr)}}",
-    ".hc-cell{background:var(--hc-soft);border-radius:8px;padding:.45rem .6rem .5rem}",
-    ".hc-cell-t{font-size:.7rem;font-weight:700;color:var(--hc-sec);margin-bottom:.3rem}",
-    ".hc-chips{display:flex;flex-wrap:wrap;gap:.3rem}",
-    ".hc-chip{display:inline-flex;align-items:baseline;gap:.25rem;font-size:.72rem;line-height:1.5;color:var(--hc-text);",
-    "background:var(--card,var(--bg-card,#fff));border:1px solid var(--hc-line);border-radius:999px;padding:.08rem .5rem}",
-    ".hc-chip i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--hc-muted)}",
-    ".hc-tag{font-style:normal;font-size:.6rem;font-weight:600;line-height:1.4;padding:0 .3rem;border-radius:4px;border:1px solid var(--hc-accent)}",
+    ".hc-cell{background:var(--hc-card);border:1px solid var(--hc-line);border-radius:6px;box-shadow:var(--hc-sh);padding:14px 18px 16px}",
+    ".hc-cell-t{font-size:12.5px;font-weight:700;color:var(--hc-accent);letter-spacing:.04em;margin-bottom:10px}",
+    ".hc-chips{display:flex;flex-wrap:wrap;gap:6px}",
+    ".hc-chip{display:inline-flex;align-items:baseline;gap:.25rem;font-size:13.5px;line-height:1.6;color:var(--hc-text);",
+    "background:#fff;border:1px solid var(--hc-line);border-radius:3px;padding:1px 8px}",
+    ".hc-chip i{font-style:normal;font-family:var(--hc-num);font-size:11px;color:var(--hc-muted)}",
+    ".hc-tag{font-style:normal;font-size:11px;font-weight:600;line-height:1.4;padding:0 4px;border-radius:3px;border:1px solid var(--hc-accent);align-self:center}",
     ".hc-tag.on{background:var(--hc-accent);color:#fff}",
-    ".hc-tag.near{background:transparent;color:var(--hc-accent)}",
-    ".hc-none{font-size:.7rem;color:var(--hc-muted)}",
-    ".hc-mom-note{font-size:.68rem;color:var(--hc-muted);line-height:1.55;margin-top:.4rem}",
-    ".hc-gauges{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem 1.6rem}",
+    ".hc-tag.near{background:transparent;color:var(--imq-brass-ink,#9a7430);border-color:var(--imq-brass2,#d9bd84)}",
+    ".hc-none{font-size:12px;color:var(--hc-muted)}",
+    ".hc-mom-note{font-size:12px;color:var(--hc-muted);line-height:1.55;margin-top:10px}",
+    ".hc-gauges{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px}",
     "@media(min-width:900px){.hc-gauges{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}",
-    ".hc-gset-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.5rem}",
-    ".hc-gauge{background:var(--hc-soft);border-radius:8px;padding:.45rem .6rem .5rem;display:flex;flex-direction:column;gap:.1rem}",
-    ".hc-gauge[data-href]{cursor:pointer}.hc-gauge[data-href]:hover{filter:brightness(.97)}",
-    ".hc-g-name{font-size:.68rem;color:var(--hc-muted)}",
-    ".hc-g-val{font-size:.8rem;font-weight:700;color:var(--hc-text);line-height:1.45}",
-    ".hc-g-val b{font-family:'IBM Plex Mono',monospace;font-size:.92rem;font-weight:700}",
-    ".hc-g-val span{font-weight:600;font-size:.74rem;color:var(--hc-sec)}",
-    ".hc-g-note{font-size:.66rem;line-height:1.5;color:var(--hc-muted)}",
-    ".hc-g-detail{font-size:.66rem;line-height:1.5;color:var(--hc-sec)}",
-    ".hc-spark{display:block;width:100%;line-height:0;margin-top:.2rem}.hc-spark svg{display:block;width:100%;height:26px}",
+    ".hc-gset-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:14px}",
+    ".hc-gauge{background:var(--hc-card);border:1px solid var(--hc-line);border-top:3px solid var(--hc-accent);border-radius:6px;",
+    "box-shadow:var(--hc-sh);padding:14px 16px 12px;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,transform .15s}",
+    ".hc-gauge[data-href]{cursor:pointer}.hc-gauge[data-href]:hover{border-color:var(--imq-brass,#b8924a);transform:translateY(-2px)}",
+    ".hc-g-name{font-size:12px;color:var(--hc-muted)}",
+    ".hc-g-val{font-family:var(--hc-display);font-size:14px;font-weight:700;color:var(--hc-accent);line-height:1.35}",
+    ".hc-g-val b{font-family:var(--hc-num);font-size:26px;font-weight:500;letter-spacing:-.01em}",
+    ".hc-g-val span{font-size:14px;font-weight:700;color:var(--hc-sec)}",
+    ".hc-g-note{font-size:12px;line-height:1.6;color:var(--hc-muted)}",
+    ".hc-g-detail{font-size:12px;line-height:1.6;color:var(--hc-sec)}",
+    ".hc-spark{display:block;width:100%;line-height:0;margin-top:.2rem}.hc-spark svg{display:block;width:100%;height:28px}",
     ".hc-old{font-size:.68rem;color:var(--hc-muted);margin-left:.4rem;font-weight:400}"
   ].join("");
 
@@ -89,8 +99,22 @@
     return '<div class="hc-dates">' + esc(dates.join(" · ")) +
       (card.read_expired ? (dates.length ? " · " : "") + "判讀已過期，顯示機械摘要" : "") + "</div>";
   }
+  // 中文大標按詞組斷行（規格「中文大標按詞組斷行」）：全形逗號、冒號、問號、分號、驚嘆號之後切開，全形左括號之前切開，
+  // 每段包一個 inline-block。只加標籤不改字；切不出兩段就照原樣。不用 regex lookbehind，舊版 Safari 才不會整支 script 解析失敗。
+  function phraseHtml(s) {
+    var t = String(s == null ? "" : s), parts = [], cur = "", i, c;
+    for (i = 0; i < t.length; i++) {
+      c = t.charAt(i);
+      if (c === "（" && cur) { parts.push(cur); cur = ""; }
+      cur += c;
+      if ("，：？；！".indexOf(c) >= 0) { parts.push(cur); cur = ""; }
+    }
+    if (cur) parts.push(cur);
+    if (parts.length < 2) return esc(t);
+    return parts.map(function (x) { return '<span class="hc-nb">' + esc(x) + "</span>"; }).join("");
+  }
   function renderHeadline(card) {
-    return '<div class="hc-head"><p class="hc-headline">' + esc(card.headline) + "</p>" + renderDates(card) + "</div>";
+    return '<div class="hc-head"><p class="hc-headline">' + phraseHtml(card.headline) + "</p>" + renderDates(card) + "</div>";
   }
 
   function renderLine(l) {
@@ -187,7 +211,7 @@
 
   injectCss();
   global.MarketHomeCard = {
-    isValid: isValid, renderDates: renderDates, renderHeadline: renderHeadline, renderGroups: renderGroups,
+    isValid: isValid, phraseHtml: phraseHtml, renderDates: renderDates, renderHeadline: renderHeadline, renderGroups: renderGroups,
     renderMomentum: renderMomentum, renderGauges: renderGauges, renderAll: renderAll, bind: bind
   };
 })(window);

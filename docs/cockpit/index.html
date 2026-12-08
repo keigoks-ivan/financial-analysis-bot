@@ -7,6 +7,8 @@
 <title>選股主控台 — InvestMQuest Research</title>
 <meta name="description" content="全站選股體系的單一整合入口：總覽（天氣×陣容）／席位排序／研究漏斗／精選榜四分頁。">
 <link rel="stylesheet" href="/assets/imq-base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/imq-badge.css">
 <script src="/assets/imq-badge.js"></script>
 <style>
@@ -135,41 +137,124 @@ footer.foot{padding:2.2rem 0 3rem;border-top:1px solid var(--border);margin-top:
 @media(max-width:720px){
   .env-cell{border-right:0;border-bottom:1px solid var(--border-soft)}
 }
+/* ── 2026-12-08 美術改版 D（深藍典藏）：只換長相；色與字用 --imq-* 變數，後備值是 D 的值 ── */
+:root{--bg:var(--imq-paper,#f5f1e8);--card:var(--imq-surface,#fffdf8);--accent:var(--imq-navy,#0a1d3b);--text:var(--imq-ink,#0c1a30);
+  --text-sec:var(--imq-ink2,#4c5a72);--muted:var(--imq-ink3,#8590a3);--border:var(--imq-line,#e3dccd);--border-soft:var(--imq-grid,#ebe5d8);
+  --green:var(--imq-up,#1c7a4a);--red:var(--imq-down,#b83a2e);--pos:var(--imq-up,#1c7a4a);--neg:var(--imq-down,#b83a2e);
+  --gold-deep:var(--imq-brass-ink,#9a7430);--r:6px;--sh-1:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07));
+  --d-f-display:var(--imq-f-display,'Noto Serif TC',serif);--d-f-num:var(--imq-f-num,'IBM Plex Mono',monospace)}
+body{background:var(--imq-paper,#f5f1e8);font-family:var(--imq-f-body,'Inter','Noto Sans TC',sans-serif)}
+.ck-phead{background:var(--imq-band,radial-gradient(90% 160% at 85% 0%,#1d4480 0%,var(--imq-navy2,#132f5c) 34%,var(--imq-navy,#0a1d3b) 78%));
+  color:#fff;border-bottom:1px solid var(--imq-brass2,#d9bd84)}
+.ck-phead .hero{padding:36px 0 34px}
+.ck-phead .hero h1{font-family:var(--d-f-display);font-size:36px;font-weight:700;letter-spacing:0;color:#fff;margin:6px 0 8px}
+.ck-phead .hero .sub{color:rgba(255,255,255,.78);font-size:15px;line-height:1.75;max-width:880px}
+.ck-phead .hero .sub b{color:#fff}
+.ck-phead .hero .sub a{color:var(--imq-brass2,#d9bd84);text-decoration:underline;text-underline-offset:3px}
+.ck-phead .hero .eyebrow{color:var(--imq-brass2,#d9bd84);letter-spacing:.2em}
+.ck-phead .hero .eyebrow::before{background:var(--imq-brass2,#d9bd84)}
+.mkt-switch{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:3px;overflow:hidden;font-size:.76rem;font-weight:600;margin:0 0 .7rem .8rem;vertical-align:middle}
+.mkt-switch a,.mkt-switch span{padding:.22rem .75rem;text-decoration:none}
+.ck-phead .mkt-switch a{color:rgba(255,255,255,.78)}
+.ck-phead .mkt-switch a:hover{background:rgba(255,255,255,.08);color:#fff;text-decoration:none}
+.ck-phead .mkt-switch .on{background:var(--imq-brass2,#d9bd84);color:var(--imq-navy,#0a1d3b)}
+.tabbar{gap:4px;border-bottom:1px solid var(--imq-line,#e3dccd);margin:28px 0 22px;background:var(--imq-paper,#f5f1e8)}
+.tab-btn{font-family:var(--d-f-display);font-size:16px;font-weight:700;color:var(--imq-ink3,#8590a3);padding:10px 14px;letter-spacing:0}
+.tab-btn:hover{color:var(--imq-ink,#0c1a30)}
+.tab-btn.active{color:var(--imq-ink,#0c1a30);border-bottom-color:var(--imq-brass,#b8924a)}
+.tab-btn .tb-sub{font-family:var(--d-f-num);color:var(--imq-ink3,#8590a3)}
+.subtab-btn{border-radius:3px;background:transparent;border-color:var(--imq-line,#e3dccd);color:var(--imq-ink2,#4c5a72)}
+.subtab-btn:hover{border-color:var(--imq-brass,#b8924a)}
+.subtab-btn.active{background:var(--imq-navy,#0a1d3b);border-color:var(--imq-navy,#0a1d3b);color:#fff}
+.sec-head{border-left:3px solid var(--imq-brass,#b8924a);padding-left:14px;margin-bottom:14px}
+.sec-num{background:transparent;color:var(--imq-brass-ink,#9a7430);border:1px solid var(--imq-brass2,#d9bd84);border-radius:3px;font-weight:600}
+.sec-title{font-family:var(--d-f-display);font-size:22px;color:var(--imq-ink,#0c1a30)}
+.sec-desc{color:var(--imq-ink2,#4c5a72)}
+.roster-sub,.roster-sub2{font-family:var(--d-f-display);color:var(--imq-ink,#0c1a30)}
+.roster-sub{font-size:17px;font-weight:700}
+.card,.ref-fold,.disc-col,.chip,.placeholder{border-radius:6px;box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07))}
+.card,.ref-fold,.disc-col,.chip{background:var(--imq-surface,#fffdf8);border-color:var(--imq-line,#e3dccd)}
+.env-strip{border-top:3px solid var(--imq-navy,#0a1d3b)}
+.env-v{font-family:var(--d-f-num);font-weight:500;color:var(--imq-navy,#0a1d3b)}
+.env-v.v-in{color:var(--imq-up,#1c7a4a)}.env-v.v-watch{color:var(--amber)}.env-v.v-avoid{color:var(--imq-down,#b83a2e)}
+.env-links{background:var(--imq-zebra,#faf6ec)}
+.env-links a{color:var(--imq-brass-ink,#9a7430);font-weight:600}
+.chip{border-top:3px solid var(--imq-navy,#0a1d3b)}
+.chip-v{font-weight:500;color:var(--imq-navy,#0a1d3b)}
+.ref-fold summary{font-family:var(--d-f-display);font-size:16px;color:var(--imq-ink,#0c1a30)}
+.ref-fold summary::before{color:var(--imq-brass,#b8924a)}
+.roster-table{font-size:14px}
+.roster-table th,.card-title,.timing-fold th{background:var(--imq-navy,#0a1d3b);color:rgba(255,255,255,.85);border-bottom:0;font-family:inherit;
+  letter-spacing:.06em;font-size:12px}
+.roster-table td,.timing-fold td{border-bottom-color:var(--imq-line,#e3dccd)}
+.roster-table tbody tr:nth-child(even) td,.timing-fold tbody tr:nth-child(even) td{background:var(--imq-zebra,#faf6ec)}
+.roster-table td.num{font-family:var(--d-f-num)}
+.roster-tk{font-family:var(--d-f-num);color:var(--imq-navy,#0a1d3b)}
+.roster-table tr.rgroup td{background:var(--imq-track,#e8e1d2);color:var(--imq-ink2,#4c5a72)}
+.tbl-scroll .roster-table th:nth-child(2),.roster-wide .roster-table th:nth-child(2){background:var(--imq-navy,#0a1d3b)}
+.tbl-scroll .roster-table td:nth-child(2),.roster-wide .roster-table td:nth-child(2){background:var(--imq-surface,#fffdf8)}
+.tbl-scroll .roster-table tbody tr:nth-child(even) td:nth-child(2),.roster-wide .roster-table tbody tr:nth-child(even) td:nth-child(2){background:var(--imq-zebra,#faf6ec)}
+.timing-fold h3{font-family:var(--d-f-display);font-size:15px}
+.disc-col-title{color:var(--imq-brass-ink,#9a7430)}
+.disc-col-title::after{content:"";display:block;width:28px;height:2px;background:var(--imq-brass,#b8924a);margin-top:6px}
+.disc-link:hover{color:var(--imq-brass-ink,#9a7430)}
+.mk,.imq-badge{border-radius:3px}
+.embed-note{color:var(--imq-ink2,#4c5a72)}
+.embed-note a,.ref-body a{color:var(--imq-brass-ink,#9a7430)}
+footer.foot{border-top:1px solid var(--imq-brass2,#d9bd84);margin-top:64px}
+/* 片段（_board_body／_seats_tw_body／_radar_tw_body）自帶樣式，掛進來後在這裡統一成 D */
+.tab-panel .board-wrap .bw-head,.tab-panel .board-wrap h3.bw-sec{font-family:var(--d-f-display);color:var(--imq-ink,#0c1a30)}
+.tab-panel .board-wrap .bw-scroll{background:var(--imq-surface,#fffdf8);border-color:var(--imq-line,#e3dccd);border-radius:6px;box-shadow:var(--imq-sh,0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07))}
+.tab-panel .board-wrap th{background:var(--imq-navy,#0a1d3b);color:rgba(255,255,255,.85);border-bottom:0;font-family:inherit;letter-spacing:.06em}
+.tab-panel .board-wrap th.sv-code{background:var(--imq-navy,#0a1d3b)}
+.tab-panel .board-wrap td.sv-code{background:var(--imq-surface,#fffdf8)}
+.tab-panel .board-wrap td{border-bottom-color:var(--imq-line,#e3dccd)}
+.tab-panel .board-wrap tbody tr:nth-child(even) td{background:var(--imq-zebra,#faf6ec)}
+@media(max-width:720px){.ck-phead .hero{padding:28px 0 26px}.ck-phead .hero h1{font-size:28px}.sec-title{font-size:19px}}
+@media(max-width:640px){.tab-btn{padding:.6rem .68rem;font-size:15px}}
 </style>
 </head>
 <body>
 <style id="imq-nav-style">
-/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色 */
-:where(a){color:#0d2244}
-.imq-nav-root{background:linear-gradient(135deg,#081832 0%,#173564 100%);padding:.7rem 20px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.12);position:sticky;top:0;z-index:1000;font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-.imq-nav-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.imq-logo{font-weight:700;color:#fff !important;text-decoration:none !important;font-size:15px;letter-spacing:-.02em;flex-shrink:0;background:none !important;padding:0 !important}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
 .imq-logo:hover{color:#fff !important;text-decoration:none !important}
-.imq-logo span{color:#d4b576}
-.imq-menu{display:flex;align-items:center;gap:.15rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
-.imq-menu > a,.imq-dd-btn{color:rgba(255,255,255,.7) !important;font-size:.8rem;font-weight:500;padding:.42rem .72rem;border-radius:6px;transition:all .15s;background:none;border:0;font-family:inherit;cursor:pointer;text-decoration:none !important;display:inline-flex;align-items:center;gap:.28rem;line-height:1.2;letter-spacing:0}
-.imq-menu > a:hover,.imq-dd-btn:hover{color:#fff !important;background:rgba(255,255,255,.08)}
-.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
-.imq-dd{position:relative;display:inline-block}
-.imq-dd-menu{display:none;position:absolute;top:100%;left:0;background:#0d2244;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.35rem 0;min-width:180px;box-shadow:0 10px 28px rgba(0,0,0,.3);z-index:1001}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
 .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
-.imq-dd-menu a{display:block;padding:.55rem 1rem;color:rgba(255,255,255,.75) !important;font-size:.78rem;text-decoration:none !important;white-space:nowrap;transition:all .12s;font-weight:500}
-.imq-dd-menu a:hover{color:#fff !important;background:rgba(184,146,74,.20)}
-.imq-dd-menu a.active{color:#fff !important;background:rgba(184,146,74,.26);font-weight:600}
-.imq-caret{font-size:.6rem;opacity:.7;margin-top:1px}
-.imq-subnav{background:#081832;padding:.45rem 20px;font-family:'Inter','Noto Sans TC',-apple-system,sans-serif}
-.imq-subnav-inner{max-width:1140px;margin:0 auto;display:flex;gap:.3rem;flex-wrap:wrap}
-.imq-subnav a{color:rgba(255,255,255,.55) !important;font-size:.74rem;font-weight:500;padding:.28rem .6rem;border-radius:5px;text-decoration:none !important}
-.imq-subnav a:hover{color:#fff !important;background:rgba(255,255,255,.08)}
-.imq-subnav a.active{color:#fff !important;background:rgba(184,146,74,.30);font-weight:600}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
 @media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
-@media(max-width:768px){
-  .imq-nav-root{padding:.55rem 12px}
-  .imq-nav-inner{gap:.4rem}
-  .imq-menu{width:100%;justify-content:flex-start;gap:.1rem}
-  .imq-menu > a,.imq-dd-btn{font-size:.74rem;padding:.32rem .5rem}
-  .imq-dd-menu{position:static;display:none;min-width:auto;box-shadow:none;background:rgba(255,255,255,.04);border:none;padding:.1rem 0 .3rem 1rem;margin:.1rem 0}
-  .imq-dd.open .imq-dd-menu{display:block}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
 }
 </style>
 <header class="imq-nav-root">
@@ -235,13 +320,15 @@ footer.foot{padding:2.2rem 0 3rem;border-top:1px solid var(--border);margin-top:
 </header>
 <script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
 
-<div class="wrap">
+<div class="ck-phead"><div class="wrap">
   <div class="hero">
     <div class="eyebrow">Stock-Selection Console · 選股主控台</div>
-    <div role="navigation" aria-label="市場切換" style="display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-size:.76rem;font-weight:600;margin:0 0 .7rem .8rem;vertical-align:middle"><span style="padding:.22rem .75rem;background:var(--accent);color:#fff">美股</span><a href="/cockpit-tw/" style="padding:.22rem .75rem;color:var(--text-sec);text-decoration:none">台股</a></div>
+    <div class="mkt-switch" role="navigation" aria-label="市場切換"><span class="on">美股</span><a href="/cockpit-tw/">台股</a></div>
     <h1>選股主控台</h1>
     <p class="sub">四個分頁是同一條決策鏈上的四站，不是四套方法。出手三關：<b>資格閘（ROIC ≥15%、自由現金流 &gt;0、三年成長 15%、市值、站上 52 週線；耐久只是旗標；DD 只能否決或標角色）→ PEG 排序＝池 → 核心席＝現任抱著、空席才從池內亮燈者補（每週六判斷、可空席）→ 燈號＝每日倉位（綠 1.0／黃 1.0／橘 0.5／紅 0／不合格 0）</b>。賣法和切換 Supertrend 的條件、退回條件、版本史，都在「席位排序 → 擂台」分頁最上方的<a href="#seats-arena">席位規則</a>；精選榜的規則在「精選榜」分頁。</p>
   </div>
+</div></div>
+<div class="wrap">
 
   <!-- 分頁列（順序照決策鏈：今天 → 陣容 → 時機 → 櫥窗） -->
   <div class="tabbar" role="tablist">
@@ -824,5 +911,6 @@ footer.foot{padding:2.2rem 0 3rem;border-top:1px solid var(--border);margin-top:
 })();
 </script>
 <script src="/engine/seat_view.js" defer></script>
+<script>/* 2026-12-08 美術改版 D：站頭黏在畫面上方，分頁列停在它下面 */(function(){var n=document.querySelector('.imq-nav-root'),t=document.querySelector('.tabbar');if(n&&t&&getComputedStyle(n).position!=='static'){t.style.top=n.offsetHeight+'px';}})();</script>
 </body>
 </html>

@@ -1081,7 +1081,7 @@ def esc(s):
 
 
 def status_pill(status):
-    color = {"green": "#1a7f37", "yellow": "#9a6700", "red": "#cf222e"}.get(status, "#57606a")
+    color = {"green": "var(--imq-up,#1c7a4a)", "yellow": "var(--imq-brass-ink,#9a7430)", "red": "var(--imq-down,#b83a2e)"}.get(status, "var(--imq-ink3,#8590a3)")  # 2026-12-08 美術改版 D
     label = {"green": "🟢 綠", "yellow": "🟡 進行中", "red": "🔴 紅"}.get(status, status)
     return f'<span style="display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:600;color:#fff;background:{color}">{label}</span>'
 
@@ -1122,9 +1122,9 @@ def mkt_section(mkt):
   new Chart(document.getElementById('{canvas_id}').getContext('2d'), {{
     type: 'line',
     data: {{ labels: {json.dumps(labels)}, datasets: [
-      {{ label: '系統', data: {json.dumps(sys_data)}, borderColor: '#1a7f37', borderWidth:2, pointRadius:0 }},
-      {{ label: 'B-mdd（k={mkt['sprt_b_mdd']['n_required'] and ''}稀釋）', data: {json.dumps(mdd_data)}, borderColor: '#cf222e', borderWidth:1, pointRadius:0 }},
-      {{ label: 'B-cagr（稀釋）', data: {json.dumps(cagr_data)}, borderColor: '#9a6700', borderWidth:1, pointRadius:0 }}
+      {{ label: '系統', data: {json.dumps(sys_data)}, borderColor: '#1f4e96', borderWidth:2, pointRadius:0 }},
+      {{ label: 'B-mdd（k={mkt['sprt_b_mdd']['n_required'] and ''}稀釋）', data: {json.dumps(mdd_data)}, borderColor: '#a97a25', borderWidth:2, pointRadius:0 }},
+      {{ label: 'B-cagr（稀釋）', data: {json.dumps(cagr_data)}, borderColor: '#1f8a70', borderWidth:2, pointRadius:0 }}
     ]}},
     options: {{ responsive:true, animation:false, scales:{{ x:{{display:false}}, y:{{title:{{display:true,text:'NAV（帳戶淨值，起點設為100）'}}}} }} }}
   }});
@@ -1157,7 +1157,7 @@ def mkt_section(mkt):
 
 
 SHADOW_LABELS = {"s60": "S-60（固定 60% B&H）", "sa10": "S-A10（cap 1.0 無槓桿）"}
-SHADOW_COLORS = {"s60": "#8250df", "sa10": "#bf3989"}
+SHADOW_COLORS = {"s60": "#a97a25", "sa10": "#1f8a70"}  # 2026-12-08 美術改版 D：序列第 2、3 色（系統是第 1 色）
 
 
 def shadow_market_section(mk, mkt, shadows):
@@ -1166,13 +1166,13 @@ def shadow_market_section(mk, mkt, shadows):
     canvas_id = f"lsb-shadow-chart-{mk}"
     labels = [r["date"] for r in mkt["nav_sys"]]
     sys_data = [r["nav"] for r in mkt["nav_sys"]]
-    datasets = [f"{{ label: '系統', data: {json.dumps(sys_data)}, borderColor: '#1a7f37', borderWidth:2, pointRadius:0 }}"]
+    datasets = [f"{{ label: '系統', data: {json.dumps(sys_data)}, borderColor: '#1f4e96', borderWidth:2, pointRadius:0 }}"]
     for key, block in shadows.items():
         by_date = {r["date"]: r["nav"] for r in block["nav"]}
         data = [by_date.get(d) for d in labels]
         datasets.append(
             f"{{ label: {json.dumps(SHADOW_LABELS.get(key, key))}, data: {json.dumps(data)}, "
-            f"borderColor: '{SHADOW_COLORS.get(key,'#57606a')}', borderWidth:1, pointRadius:0 }}"
+            f"borderColor: '{SHADOW_COLORS.get(key,'#8590a3')}', borderWidth:2, pointRadius:0 }}"
         )
     chart_js = f"""
 <canvas id="{canvas_id}" height="90"></canvas>
