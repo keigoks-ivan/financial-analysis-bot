@@ -202,6 +202,7 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
 .moat-judge .mj-tag b{margin-right:4px}
 .moat-judge .mj-ai{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:3px;font-size:10.5px;font-weight:700}
 .moat-judge .mj-foot{margin-top:8px;font-size:11.5px;color:var(--sec);line-height:1.6}
+.moat-judge .mj-sep{border-top:1px solid var(--line,#e2e5e9);margin:16px 0 12px}
 .moat-judge .tbl-wrap{margin:6px 0}
 .moat-judge .imq-table td,.moat-judge .imq-table th{vertical-align:top;text-align:left}
 .moat-judge .imq-table{min-width:560px}
@@ -1254,6 +1255,12 @@ function renderMoatJudge(vm){
   if(!el) return;
   var j = vm.moatJudge;
   if(!j || !j.ticker){ el.style.display='none'; el.innerHTML=''; return; }
+  // 2026-12-08：兩個事業都大的公司各判一份（例如 PLTR 美國政府、美國商業），上下並列
+  el.innerHTML = [j].concat(j.more||[]).filter(function(x){ return x && x.ticker; }).map(moatJudgeBlock).join('<div class="mj-sep"></div>');
+  el.style.display='';
+}
+
+function moatJudgeBlock(j){
   var stale = false;
   if(j.date){
     var t0 = new Date(j.date+'T00:00:00').getTime();
@@ -1267,8 +1274,8 @@ function renderMoatJudge(vm){
       '<td>'+moatEsc(x.next_state_1y)+'</td></tr>';
   }).join('');
   var link = j.report ? '<a href="'+moatEsc(j.report)+'">完整報告</a>' : '';
-  el.innerHTML =
-    '<div><span class="mj-title">護城河判斷</span><span class="mj-date">判定日 '+moatEsc(j.date)+'</span>'+
+  return (
+    '<div><span class="mj-title">護城河判斷'+(j.label?'：'+moatEsc(j.label):'')+'</span><span class="mj-date">判定日 '+moatEsc(j.date)+'</span>'+
       (stale?'<span class="mj-stale">該重看</span>':'')+'</div>'+
     (j.dashboard_line?'<div class="mj-line">'+moatEsc(j.dashboard_line)+'</div>':'')+
     (j.conclusion?'<div class="mj-concl">'+moatEsc(j.conclusion)+'</div>':'')+
@@ -1277,8 +1284,7 @@ function renderMoatJudge(vm){
       (tp.value?'<span class="mj-tag"><b>已證實走勢</b>'+moatEsc(tp.value)+(tp.numbers?'：'+moatEsc(tp.numbers):'')+'</span>':'')+
     '</div>'+
     (th?'<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>威脅</th><th>狀態</th><th>一年後看什麼</th><th>一年內到下一狀態</th></tr></thead><tbody>'+th+'</tbody></table></div>':'')+
-    '<div class="mj-foot">'+link+(link?'　':'')+'依 Dorsey 與 Greenwald 的框架判斷，不給寬窄標籤，也不給買賣建議；威脅表一年後對帳。</div>';
-  el.style.display='';
+    '<div class="mj-foot">'+link+(link?'　':'')+'依 Dorsey 與 Greenwald 的框架判斷，不給寬窄標籤，也不給買賣建議；威脅表一年後對帳。</div>');
 }
 
 function renderMoatChapter(vm){

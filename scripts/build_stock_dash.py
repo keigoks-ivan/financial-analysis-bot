@@ -3734,9 +3734,19 @@ def load_moat_judge(ticker):
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        main = json.loads(path.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return None
+    # 2026-12-08：兩個事業都大的公司另判一份，匯出成 {T}__<事業>.json，掛在 more 底下並列顯示
+    more = []
+    for p in sorted(MOAT_JUDGE_DIR.glob(f"{ticker}__*.json")):
+        try:
+            more.append(json.loads(p.read_text(encoding="utf-8")))
+        except Exception:  # noqa: BLE001
+            continue
+    if more:
+        main["more"] = more
+    return main
 
 
 def build_card_moat(ticker, row, dd_stocks):
