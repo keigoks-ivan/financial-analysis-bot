@@ -9,7 +9,7 @@ docs/comparisons, docs/research/synthesis. This script emits:
                          universe (universe = every ticker with >=1 parseable DD
                          report). Tickers in the stock-dash universe get no HTML
                          page: their research overview lives in /stock-dash/?t={T}
-                         #research, fed by docs/t/data/{T}.json. The old redirect
+                         #reports, fed by docs/t/data/{T}.json. The old redirect
                          stubs were deleted (2026-10); legacy /t/{T}.html bookmarks
                          are handled by docs/404.html + docs/assets/legacy-redirects.json.
   docs/t/data/{T}.json   structured data for every ticker (stock-dash reads it)
@@ -661,7 +661,7 @@ def render_overview_body(universe_sorted, dd_by_ticker, cur_by_ticker, dash_univ
     """總覽分頁本體（filterable ticker grid）— 2026-08-20 起做為 /t/ 主控台
     Tab 1（總覽）內嵌內容；獨立、不含 page_head/FOOTER，方便被 console 殼包住。
     2026-09-29：dash_universe 內的 ticker（已併入 stock-dash）卡片直連
-    /stock-dash/?t={T}#research，不再連 /t/{T}.html（該頁只剩導轉樁）。"""
+    /stock-dash/?t={T}#reports，不再連 /t/{T}.html（該頁只剩導轉樁）。"""
     total_reports = sum(len(dd_by_ticker[t]) for t in universe_sorted)
     n_verdict = sum(1 for t in universe_sorted
                     if cur_by_ticker.get(t) and cur_by_ticker[t]["era"] == "裁決")
@@ -690,7 +690,7 @@ def render_overview_body(universe_sorted, dd_by_ticker, cur_by_ticker, dash_univ
             chip = verdict_chip(cur["verdict"], "")
         else:
             chip = '<span class="chip muted">—</span>'
-        href = f"/stock-dash/?t={esc(t)}#research" if t in dash_universe else f"/t/{esc(t)}.html"
+        href = f"/stock-dash/?t={esc(t)}#reports" if t in dash_universe else f"/t/{esc(t)}.html"
         cards.append(
             f'<a class="tcard" data-tk="{esc(t.upper())}" href="{href}">'
             f'<div class="tk">{esc(t)}</div>'

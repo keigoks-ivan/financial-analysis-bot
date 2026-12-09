@@ -576,6 +576,7 @@ def build(dry_run: bool = False) -> int:
   <div>© 2026 InvestMQuest Research</div>
   <div><a href="/disclosures.html">方法論與揭露</a> · 本站內容僅供研究參考，不構成投資建議</div>
 </footer>
+<script src="/assets/imq-dash-links.js" defer></script>
 </body>
 </html>
 """

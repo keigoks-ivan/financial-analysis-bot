@@ -2654,30 +2654,7 @@ def build_moat_footprint(ticker, row, dd_stocks):
     return out
 
 
-MOAT_JUDGE_DIR = ROOT / "docs" / "stock-dash" / "moat_judge"  # moat-judge skill 匯出檔（進 git，公開）
 MOAT_YEARS_DIR = ROOT / "docs" / "stock-dash" / "moat_years"  # build_moat_years.py 輸出（進 git）：年報十年數字與固定同業名單
-
-
-def load_moat_judge(ticker):
-    """讀 moat-judge 匯出的 docs/stock-dash/moat_judge/{T}.json，給第 4 章「護城河判斷」區塊用。
-    沒有檔或讀不了就回 None（頁面整塊不顯示）。"""
-    path = MOAT_JUDGE_DIR / f"{ticker}.json"
-    if not path.exists():
-        return None
-    try:
-        main = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
-        return None
-    # 2026-12-08：兩個事業都大的公司另判一份，匯出成 {T}__<事業>.json，掛在 more 底下並列顯示
-    more = []
-    for p in sorted(MOAT_JUDGE_DIR.glob(f"{ticker}__*.json")):
-        try:
-            more.append(json.loads(p.read_text(encoding="utf-8")))
-        except Exception:  # noqa: BLE001
-            continue
-    if more:
-        main["more"] = more
-    return main
 
 
 # ═══════════════════════════════════════ 版本機制（每天新數字＋標出變了什麼）═══
@@ -2981,7 +2958,6 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     week52_high = float(display["High"].max())
     analyst_targets = build_analyst_targets(dd_row, dd_as_of, price, week52_low, week52_high)
     moat_footprint = build_moat_footprint(ticker, dd_row, dd_stocks)
-    moat_judge = load_moat_judge(ticker)
     catalyst_track = build_card_catalyst_track(ticker, as_of)
     pattern_quality = build_card_pattern_quality(dd_row)
     judgment_core = {
@@ -2999,7 +2975,6 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     full = {
         "event": {"next_earnings_date": event_date, "days_to_earnings": event_days, "reason": event_reason},
         "judgment_core": judgment_core,
-        "moat_judge": moat_judge,  # moat-judge 匯出（摘要＋威脅表），沒有判定檔為 None
         "moat_footprint": moat_footprint,  # 護城河章實際顯示的內容（機械數字）
         "cockpit": cockpit,  # 主控台陣容狀態，每次 build 都更新
         "analyst_targets": analyst_targets,  # 分析師目標價／52週區間，每次 build 都更新

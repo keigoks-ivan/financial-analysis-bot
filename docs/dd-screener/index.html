@@ -1567,7 +1567,7 @@ function _renderLiveIRRInner(s) {
 
 // FunnelRank v2 cell (2026-09-22 最終定案：護城河不進排序) — v2 名次 + 四格
 // 迷你側寫（事業品質/再投資引擎/期望落差/價格，皆母體百分位同量級）+ 每列
-// 一個「儀表板」小連結（連到 /stock-dash/?t={T}，該檔的個股儀表板）。護城河
+// 代號本身連到個股儀表板（2026-12-09 起，原本的「儀表板」小連結拿掉）。護城河
 // 三題制已於 2026-09-22 同日放棄，不再有任何護城河顯示欄位。逐層法排序，
 // 非加權合成分——見 notes/site-internal/root/_funnel_v2_design_20260922.md。
 // v1 綜合分（funnel_rank）仍照算保留一版，方法論全文移至頁面下方「舊版 v1」
@@ -1600,8 +1600,6 @@ function _renderFunnelCell(s) {
       + 'px;background:var(--sec);border-radius:1px;opacity:' + (hasData ? '0.85' : '0.30') + '"></span></span>';
   }).join('');
 
-  // 個股儀表板連結（純顯示，不影響排序）。
-  var dashLink = '<a href="/stock-dash/?t=' + encodeURIComponent(s.ticker) + '" target="_blank" style="font-size:8.5px;color:var(--accent);text-decoration:none" title="個股儀表板（每日更新的機械數字）">儀表板</a>';
 
   var parts = [
     'FunnelRank v2 名次 ' + ((rank !== null && rank !== undefined) ? ('#' + rank) : '未排名')
@@ -1636,7 +1634,6 @@ function _renderFunnelCell(s) {
     + '<div style="display:flex;align-items:center;gap:5px">'
     + '<span style="font-weight:700;min-width:22px">' + rankDisplay + '</span>'
     + '<span style="display:inline-flex;gap:1px">' + bars + '</span>'
-    + dashLink
     + '</div></td>';
 }
 
@@ -1994,7 +1991,7 @@ function buildTable(stocks) {
     return '<tr' + rowStyle + '>' +
       // 身分
       '<td class="left">' +
-        '<span class="ticker-nm">' + s.ticker + '</span>' + vetoMark + pendingDdMark +
+        '<a class="ticker-nm" href="/stock-dash/?t=' + encodeURIComponent(s.ticker) + '" style="text-decoration:none" title="個股儀表板">' + s.ticker + '</a>' + vetoMark + pendingDdMark +
       '</td>' +
       _renderFunnelCell(s) +
       verdictHtml +

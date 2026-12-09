@@ -204,6 +204,8 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
 .moat-judge .mj-g-寬{background:var(--navy,#1f3a5f);color:#fff}.moat-judge .mj-g-無{border-style:dashed;border-color:var(--sec);color:var(--sec)}
 .moat-judge .mj-ai{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:3px;font-size:10.5px;font-weight:700}
 .moat-judge .mj-foot{margin-top:8px;font-size:11.5px;color:var(--sec);line-height:1.6}
+.moat-judge .mj-pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0;line-height:1.6}
+@media(max-width:700px){.moat-judge .mj-pc{grid-template-columns:minmax(0,1fr)}}
 .moat-judge .mj-sep{border-top:1px solid var(--line,#e2e5e9);margin:16px 0 12px}
 .moat-judge .tbl-wrap{margin:6px 0}
 .moat-judge .imq-table td,.moat-judge .imq-table th{vertical-align:top;text-align:left}
@@ -352,8 +354,8 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
     </div>
   </div>
   <div class="fs-right">
-    <h3 class="dd-h3">研究報告</h3>
-    <div id="ddBox"></div>
+    <h3 class="dd-h3">報告</h3>
+    <div id="reports"></div><div id="ddBox"></div>
     <div class="tbl-wrap"><table class="kd-table" id="kdTable"></table></div>
     <h3>財務預估摘要</h3>
     <div class="tbl-wrap"><table class="imq-table" id="finTable"></table></div>
@@ -525,11 +527,6 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
       <div id="s7Triggers" style="font-size:11.5px;color:var(--sec);margin-top:8px"></div>
     </div>
   </div>
-</section>
-
-<section class="chapter" id="research">
-  <div class="chapter-head"><span class="ch-title">本站研究</span></div>
-  <div class="chapter-body single" id="researchBody"></div>
 </section>
 
 <section class="appendix" id="appendix">
@@ -765,7 +762,7 @@ function buildVM(D, M){
 
   return {
     D:D, M:M, jc:jc, c1:c1, c2:c2, c3:c3, c4:c4, c5:c5, c6:c6, c7:c7,
-    moatFootprint:D.full.moat_footprint, moatJudge:D.full.moat_judge,
+    moatFootprint:D.full.moat_footprint,
     analystTargets:analystTargets,
     catalystTrack: D.full.catalyst_track, patternQuality: D.full.pattern_quality,
     nextEarn:nextEarn, daysEarn:daysEarn, keyData:keyData, summaryBullets:summaryBullets, finTable:finTable,
@@ -1141,66 +1138,39 @@ function renderAppendix(container, vm){
     '</table></div>';
 }
 
-// 2026-09-22 持有人拍板：護城河章不放模型生成的判斷，只放機械數字，完整分析連到研究報告。
+// 2026-09-22 持有人拍板：護城河章只放機械數字；2026-12-09 起上方加護城河資料包摘要與連結。
 function moatEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function moatPct(v){ return v!=null ? fmtNum(v,2)+'%' : '無資料'; }
 
+// 2026-12-09 持有人拍板：護城河改成「資料包」（moat-judge），模型不下寬窄，這裡只放摘要與連結。
 function renderMoatJudge(vm){
   var el = document.getElementById('moatJudge');
   if(!el) return;
-  var j = vm.moatJudge;
-  if(!j || !j.ticker){ el.style.display='none'; el.innerHTML=''; return; }
-  // 2026-12-08：兩個事業都大的公司各判一份（例如 PLTR 美國政府、美國商業），上下並列
-  el.innerHTML = [j].concat(j.more||[]).filter(function(x){ return x && x.ticker; }).map(moatJudgeBlock).join('<div class="mj-sep"></div>');
-  el.style.display='';
-}
-
-function moatJudgeBlock(j){
+  var j = MOAT;
+  if(!j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
   var stale = false;
   if(j.date){
     var t0 = new Date(j.date+'T00:00:00').getTime();
     if(!isNaN(t0)) stale = (Date.now()-t0) > 365*86400000;
   }
-  var tp = j.trend_proven || {};
-  var th = (j.threats||[]).map(function(x){
-    return '<tr><td>'+moatEsc(x.name)+(x.is_ai?'<span class="mj-ai">AI</span>':'')+'</td>'+
-      '<td>'+moatEsc(x.state_text)+'</td>'+
-      '<td>'+moatEsc(x.check_1y)+'</td>'+
-      '<td>'+moatEsc(x.next_state_1y)+'</td></tr>';
-  }).join('');
-  var link = j.report ? '<a href="'+moatEsc(j.report)+'">完整報告</a>' : '';
-  return (
-    '<div><span class="mj-title">護城河判斷'+(j.label?'：'+moatEsc(j.label):'')+'</span><span class="mj-date">判定日 '+moatEsc(j.date)+'</span>'+
+  function ol(xs){ return '<ol style="margin:4px 0 0;padding-left:20px">'+(xs||[]).map(function(x){ return '<li>'+moatEsc(x)+'</li>'; }).join('')+'</ol>'; }
+  var pc = (j.pro&&j.pro.length) || (j.con&&j.con.length) ?
+    '<div class="mj-pc"><div><b>有護城河的理由</b>'+ol(j.pro)+'</div><div><b>沒有護城河的理由</b>'+ol(j.con)+'</div></div>' : '';
+  el.innerHTML =
+    '<div><span class="mj-title">護城河資料包</span><span class="mj-date">'+moatEsc(j.date)+'</span>'+
       (stale?'<span class="mj-stale">該重看</span>':'')+'</div>'+
-    (j.dashboard_line?'<div class="mj-line">'+moatEsc(j.dashboard_line)+'</div>':'')+
-    (j.conclusion?'<div class="mj-concl">'+moatEsc(j.conclusion)+'</div>':'')+
-    '<div class="mj-tags">'+
-      (j.grade?'<span class="mj-tag"><b>護城河等級</b><span class="mj-grade mj-g-'+moatEsc(j.grade)+'">'+moatEsc(j.grade)+'</span></span>':'')+
-      (j.forward?'<span class="mj-tag"><b>前瞻判斷</b>'+moatEsc(j.forward)+'</span>':'')+
-      (tp.value?'<span class="mj-tag"><b>已證實走勢</b>'+moatEsc(tp.value)+(tp.numbers?'：'+moatEsc(tp.numbers):'')+'</span>':'')+
-    '</div>'+
-    (th?'<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>威脅</th><th>狀態</th><th>一年後看什麼</th><th>一年內到下一狀態</th></tr></thead><tbody>'+th+'</tbody></table></div>':'')+
-    '<div class="mj-foot">'+link+(link?'　':'')+'依 Dorsey 與 Greenwald 的框架判斷；等級由程式依固定規則產生（寬要整個主要市場有門檻、來源成立、近 10 年報酬率中位數至少 15%），不給買賣建議；威脅表一年後對帳。</div>');
+    (j.headline?'<div class="mj-line">'+moatEsc(j.headline)+'</div>':'')+
+    pc+
+    ((j.questions&&j.questions.length)?'<div class="mj-concl"><b>要你判斷的四題</b>'+ol(j.questions)+'</div>':'')+
+    '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">打開資料包 →</a>　報酬率拆解、產業地圖、正反對照、過往與目前的策略；數字由程式從年報算，模型整理事實，不下寬窄結論。</div>';
+  el.style.display='';
 }
 
 function renderMoatChapter(vm){
   renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
-  var research = fp.research;
-
-  var moatNote;
-  if(research && research.moat_anchor){
-    moatNote = '護城河的完整分析見<a href="'+moatEsc(research.moat_anchor)+'">研究報告的護城河章節</a>'+(research.date?'（'+moatEsc(research.date)+'）':'')+'。';
-  } else if(research && research.path){
-    moatNote = '完整分析見<a href="'+moatEsc(research.path)+'">研究報告</a>。';
-  } else if(fp.dd_path_raw){
-    moatNote = '這檔有<a href="'+moatEsc(fp.dd_path_raw)+'">研究報告</a>，但護城河對手表這次沒能自動解析出來（'+
-      (fp.parse_status==='file_missing'?'報告檔案讀不到':'解析失敗')+'），下面對手對照改用同產業分類代替，完整分析請直接看報告。';
-  } else {
-    moatNote = '這檔還沒有研究報告。';
-  }
   document.getElementById('moatHead').innerHTML =
-    '<div class="moat-meta">'+(vm.moatJudge&&vm.moatJudge.ticker?'上面的護城河判斷由模型依框架寫成；下面的表只放數字。':'這一章只放數字，不放模型寫的判斷。')+moatNote+'</div>';
+    '<div class="moat-meta">'+(MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
 
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};
@@ -1609,86 +1579,11 @@ function renderSec7(vm){
   document.getElementById('s7Triggers').innerHTML = '<b>觸發水位：</b>'+(M.triggers||[]).map(function(t){return t.label+' '+t.level;}).join('　');
 }
 
-// 2026-09-29：個股研究總覽（原 /t/{T}.html）併入本頁「本站研究」章節——資料獨立
-// fetch docs/t/data/{T}.json（build_ticker_hubs.py 輸出，與該 ticker hub 頁同源），
-// 找不到就顯示一行「這檔還沒有本站研究。」不擋主頁其餘章節渲染。
-var CKPT_STATUS_ZH = {ok:'正常', warning:'警示', triggered:'已觸發', unknown:'未知'};
-function renderResearchChapter(container, data){
-  if(!container) return;
-  var liteHtml = liteResearchBlock();
-  if(!data){ container.innerHTML = liteHtml || '<div class="nodata">這檔還沒有本站研究。</div>'; return; }
-
-  var parts = [liteHtml];
-  var ckpt = data.checkpoint || {};
-  var km = ckpt.kill_metrics || [], cats = ckpt.catalysts || [], rearm = ckpt.rearm_trigger || '';
-  if(km.length){
-    parts.push('<div class="exhibit"><div class="ex-title">證偽觸發器</div>'+
-      '<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>指標</th><th>空頭門檻</th><th>窗口</th><th>狀態</th></tr></thead><tbody>'+
-      km.map(function(k){
-        return '<tr><td>'+moatEsc(k.metric||'—')+'</td><td>'+moatEsc(k.bear_threshold||'—')+'</td>'+
-          '<td>'+moatEsc(k.window||'—')+'</td><td>'+moatEsc(CKPT_STATUS_ZH[k.status]||k.status||'—')+'</td></tr>';
-      }).join('')+'</tbody></table></div></div>');
-  }
-  if(cats.length){
-    var today = new Date().toISOString().slice(0,10);
-    var sortedCats = cats.slice().sort(function(a,b){ return (a.date||'') < (b.date||'') ? -1 : 1; });
-    parts.push('<div class="exhibit"><div class="ex-title">催化劑</div>'+
-      '<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>日期</th><th>事件</th><th>影響</th></tr></thead><tbody>'+
-      sortedCats.map(function(c){
-        var past = c.date && c.date < today;
-        return '<tr'+(past?' style="opacity:.55"':'')+'><td>'+moatEsc(c.date||'—')+
-          (past?'（已過）':'')+'</td><td>'+moatEsc(c.event||'—')+'</td><td>'+moatEsc(c.impact||'')+'</td></tr>';
-      }).join('')+'</tbody></table></div></div>');
-  }
-  if(rearm){
-    parts.push('<div class="exhibit"><div class="ex-title">再武裝條件</div>'+
-      '<p style="font-size:12.5px;color:var(--body)">'+moatEsc(rearm)+'</p></div>');
-  }
-
-  var lists = data.lists || {};
-  function listBlock(title, rows, cols, rowFn){
-    if(!rows || !rows.length) return '';
-    return '<div class="exhibit"><div class="ex-title">'+title+'（'+rows.length+' 筆）</div>'+
-      '<div class="tbl-wrap"><table class="imq-table"><thead><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+
-      rows.map(rowFn).join('')+'</tbody></table></div></div>';
-  }
-  parts.push(listBlock('個股研究', lists.dd, ['日期','報告','裁決'], function(r){
-    return '<tr><td>'+moatEsc(r.date||'—')+'</td><td><a href="'+moatEsc(r.path)+'">'+
-      (r.brief?'DD 快速版':'DD 報告')+'</a>'+(r.era?'　'+moatEsc(r.era):'')+'</td><td>'+
-      moatEsc(r.verdict&&r.verdict!=='—'?r.verdict:'—')+'</td></tr>';
-  }));
-  parts.push(listBlock('所屬產業研究', lists.id, ['日期','主題','供需 / 時鐘'], function(r){
-    var sub = [];
-    if(r.sd_verdict) sub.push('供需 '+r.sd_verdict);
-    if(r.clock_phase) sub.push('時鐘 '+r.clock_phase);
-    return '<tr><td>'+moatEsc(r.date||'—')+'</td><td><a href="'+moatEsc(r.path)+'">'+moatEsc(r.theme)+'</a></td><td>'+moatEsc(sub.join(' · '))+'</td></tr>';
-  }));
-  parts.push(listBlock('供應鏈位置', lists.supply_chain, ['主題','節點'], function(r){
-    return '<tr><td><a href="'+moatEsc(r.path)+'">'+moatEsc(r.title)+'</a></td><td>'+moatEsc((r.nodes||[]).slice(0,6).join('、'))+'</td></tr>';
-  }));
-  parts.push(listBlock('對比研究', lists.comparisons, ['日期','對比'], function(r){
-    var others = (r.tickers||[]).filter(function(t){ return t!==data.ticker; }).join('、');
-    return '<tr><td>'+moatEsc(r.date||'—')+'</td><td><a href="'+moatEsc(r.path)+'">多股對比'+(others?'（vs '+moatEsc(others)+'）':'')+'</a></td></tr>';
-  }));
-  parts.push(listBlock('期望落差綜合', lists.synthesis, ['日期','報告'], function(r){
-    return '<tr><td>'+moatEsc(r.date||'—')+'</td><td><a href="'+moatEsc(r.path)+'">期望落差綜合研判</a></td></tr>';
-  }));
-
-  var html = parts.join('');
-  if(!html){ container.innerHTML = '<div class="nodata">這檔還沒有本站研究。</div>'; return; }
-  container.innerHTML = html + '<div class="ex-src">資料來源：/t/data/'+moatEsc(data.ticker)+'.json（個股 DD／所屬產業 ID／供應鏈位置／對比研究／期望落差綜合研判聚合）</div>';
-}
-
 // 精簡版個股研究：docs/stock-dash/research/index.json（每檔一份最新），不在 data/ 裡，部署不會被覆蓋。
 // 抓不到或這檔沒有就是 null，頁面與沒有這項功能時完全一樣。
 var LITE = null;
-function liteResearchBlock(){
-  if(!LITE || !LITE.path) return '';
-  return '<div class="exhibit"><div class="ex-title">精簡版研究</div>'+
-    '<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>日期</th><th>報告</th></tr></thead><tbody>'+
-    '<tr><td>'+moatEsc(LITE.date||'—')+'</td><td><a href="'+moatEsc(LITE.path)+'">'+moatEsc(LITE.title||'精簡版研究')+'</a></td></tr>'+
-    '</tbody></table></div></div>';
-}
+// 護城河資料包：docs/stock-dash/moat/index.json（moat-judge 匯出，每檔一份最新），同樣抓不到就是 null。
+var MOAT = null;
 function renderLiteSummary(){
   var sec = document.getElementById('liteSum'), el = document.getElementById('liteSumBody');
   if(!sec || !el) return;
@@ -1723,35 +1618,18 @@ function renderLiteSummary(){
   sec.hidden = false;
 }
 
-// 2026-09-29 持有人拍板接回研究報告（選 A）：首屏右欄一個小框，只放研究當天的判斷
-// ＋連結。資料來自 judgment_core.dd_screener_fields（dd-screener latest.json 原樣帶出）。
-// ev5y_pct 在 dd-screener 是五年期望報酬換算成每年（研究報告本身寫五年累計），所以標「每年」。
-// 價格尺維持分析師目標價，不放研究報告的五年多空價（不隨行情更新，放進即時圖表容易誤讀）。
+// 2026-12-09 持有人拍板：報告連結只留「精簡版 DD」與「護城河資料包」兩個，舊 DD、產業研究等不再出現在儀表板。
 function renderDdBox(vm){
   var el = document.getElementById('ddBox');
   if(!el) return;
-  var c = vm.c6 || {};
-  var liteLink = LITE && LITE.path ? '<div class="dd-link"><a href="'+moatEsc(LITE.path)+'">精簡版研究（'+moatEsc(LITE.date)+'）→</a></div>' : '';
-  if(c.status!=='ok' || !c.dd_path){
-    el.innerHTML = liteLink ? '<div class="dd-box">'+liteLink+'</div>' : '<div class="dd-box"><div class="dd-note">這檔還沒有研究報告。</div></div>';
-    return;
-  }
-  var verdict = c.dca_verdict ? moatEsc(c.dca_verdict)+(c.dca_role?'｜'+moatEsc(c.dca_role):'') : '舊版報告未標裁決';
-  var dateTxt = c.dd_date ? moatEsc(c.dd_date)+(c.dd_days_ago>0?'（'+c.dd_days_ago+' 天前）':'') : '無資料';
-  var rows = [
-    ['裁決', verdict],
-    ['研究日', dateTxt],
-    ['研究日股價', c.price_at_dd!=null ? fmtNum(c.price_at_dd,2) : '無資料'],
-    ['研究日至今', fmtPctColored(c.price_chg_since_dd_pct)],
-    ['五年多頭價', c.bull_5y_price!=null ? fmtNum(c.bull_5y_price,2)+(c.p_bull_pct!=null?'（機率 '+c.p_bull_pct+'%）':'') : '無資料'],
-    ['五年空頭價', c.bear_5y_price!=null ? fmtNum(c.bear_5y_price,2)+(c.p_bear_pct!=null?'（機率 '+c.p_bear_pct+'%）':'') : '無資料'],
-    ['五年期望報酬', c.ev5y_pct!=null ? '每年 '+fmtPct(c.ev5y_pct,2) : '無資料']
-  ];
-  el.innerHTML = '<div class="dd-box"><div class="tbl-wrap"><table class="kd-table">'+
-    rows.map(function(r){return '<tr><td class="k">'+r[0]+'</td><td class="v">'+r[1]+'</td></tr>';}).join('')+
-    '</table></div>'+
-    '<div class="dd-link"><a href="'+moatEsc(c.dd_path)+'">看完整研究報告 →</a></div>'+liteLink+
-    '<div class="dd-note">以上是研究當天的判斷，不隨每日行情更新。</div></div>';
+  var rows = [];
+  if(LITE && LITE.path) rows.push(['精簡版 DD', LITE.date, LITE.path, LITE.title]);
+  if(MOAT && MOAT.path) rows.push(['護城河資料包', MOAT.date, MOAT.path, MOAT.headline]);
+  if(!rows.length){ el.innerHTML = '<div class="dd-box"><div class="dd-note">這檔還沒有精簡版 DD 或護城河資料包。</div></div>'; return; }
+  el.innerHTML = '<div class="dd-box">'+rows.map(function(r){
+    return '<div class="dd-link"><a href="'+moatEsc(r[2])+'">'+r[0]+'（'+moatEsc(r[1]||'—')+'）→</a></div>'+
+      (r[3]?'<div class="dd-note">'+moatEsc(r[3])+'</div>':'');
+  }).join('')+'<div class="dd-note">報告是寫的那天的判斷，不隨每日行情更新。</div></div>';
 }
 
 // 站上目前只服務 dd-screener 名單；不在名單裡的股票預設沒有既有研究報告，
@@ -1802,28 +1680,24 @@ var LITE_P = fetch('research/index.json').then(function(r){ if(!r.ok) throw new 
   .catch(function(){ return null; })
   .then(function(e){ LITE = e; return e; });
 
+var MOAT_P = fetch('moat/index.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+  .then(function(ix){ var e = ix && ix[TICKER]; return (e && e.path) ? e : null; })
+  .catch(function(){ return null; })
+  .then(function(e){ MOAT = e; return e; });
+
 Promise.all([
   LITE_P,
+  MOAT_P,
   fetch('data/' + TICKER + '.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }),
   fetch('data/_market.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).catch(function(){ return {status:'no_data'}; })
 ]).then(function(results){
-  render(results[1], results[2]);
+  render(results[2], results[3]);
 }).catch(function(err){
   document.getElementById('coverLeft').innerHTML =
     '<span class="nm">找不到 ' + TICKER + ' 的資料（' + err.message + '）。' +
     '請先執行 <code>python3.12 scripts/build_stock_dash.py ' + TICKER + '</code>。</span>';
 });
 
-// 「本站研究」獨立 fetch——與主頁資料源不同（/t/data/ 是 build_ticker_hubs.py 輸出），
-// 不進上面的 Promise.all，缺資料或抓取失敗都不擋主頁其餘章節。
-LITE_P.then(function(){ return fetch('/t/data/' + TICKER + '.json'); }).then(function(r){
-  if(!r.ok) throw new Error('http '+r.status);
-  return r.json();
-}).then(function(d){
-  renderResearchChapter(document.getElementById('researchBody'), d);
-}).catch(function(){
-  renderResearchChapter(document.getElementById('researchBody'), null);
-});
 
 })();
 </script>

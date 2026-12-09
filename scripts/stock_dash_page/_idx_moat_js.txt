@@ -1,63 +1,36 @@
-// 2026-09-22 持有人拍板：護城河章不放模型生成的判斷，只放機械數字，完整分析連到研究報告。
+// 2026-09-22 持有人拍板：護城河章只放機械數字；2026-12-09 起上方加護城河資料包摘要與連結。
 function moatEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function moatPct(v){ return v!=null ? fmtNum(v,2)+'%' : '無資料'; }
 
+// 2026-12-09 持有人拍板：護城河改成「資料包」（moat-judge），模型不下寬窄，這裡只放摘要與連結。
 function renderMoatJudge(vm){
   var el = document.getElementById('moatJudge');
   if(!el) return;
-  var j = vm.moatJudge;
-  if(!j || !j.ticker){ el.style.display='none'; el.innerHTML=''; return; }
-  // 2026-12-08：兩個事業都大的公司各判一份（例如 PLTR 美國政府、美國商業），上下並列
-  el.innerHTML = [j].concat(j.more||[]).filter(function(x){ return x && x.ticker; }).map(moatJudgeBlock).join('<div class="mj-sep"></div>');
-  el.style.display='';
-}
-
-function moatJudgeBlock(j){
+  var j = MOAT;
+  if(!j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
   var stale = false;
   if(j.date){
     var t0 = new Date(j.date+'T00:00:00').getTime();
     if(!isNaN(t0)) stale = (Date.now()-t0) > 365*86400000;
   }
-  var tp = j.trend_proven || {};
-  var th = (j.threats||[]).map(function(x){
-    return '<tr><td>'+moatEsc(x.name)+(x.is_ai?'<span class="mj-ai">AI</span>':'')+'</td>'+
-      '<td>'+moatEsc(x.state_text)+'</td>'+
-      '<td>'+moatEsc(x.check_1y)+'</td>'+
-      '<td>'+moatEsc(x.next_state_1y)+'</td></tr>';
-  }).join('');
-  var link = j.report ? '<a href="'+moatEsc(j.report)+'">完整報告</a>' : '';
-  return (
-    '<div><span class="mj-title">護城河判斷'+(j.label?'：'+moatEsc(j.label):'')+'</span><span class="mj-date">判定日 '+moatEsc(j.date)+'</span>'+
+  function ol(xs){ return '<ol style="margin:4px 0 0;padding-left:20px">'+(xs||[]).map(function(x){ return '<li>'+moatEsc(x)+'</li>'; }).join('')+'</ol>'; }
+  var pc = (j.pro&&j.pro.length) || (j.con&&j.con.length) ?
+    '<div class="mj-pc"><div><b>有護城河的理由</b>'+ol(j.pro)+'</div><div><b>沒有護城河的理由</b>'+ol(j.con)+'</div></div>' : '';
+  el.innerHTML =
+    '<div><span class="mj-title">護城河資料包</span><span class="mj-date">'+moatEsc(j.date)+'</span>'+
       (stale?'<span class="mj-stale">該重看</span>':'')+'</div>'+
-    (j.dashboard_line?'<div class="mj-line">'+moatEsc(j.dashboard_line)+'</div>':'')+
-    (j.conclusion?'<div class="mj-concl">'+moatEsc(j.conclusion)+'</div>':'')+
-    '<div class="mj-tags">'+
-      (j.grade?'<span class="mj-tag"><b>護城河等級</b><span class="mj-grade mj-g-'+moatEsc(j.grade)+'">'+moatEsc(j.grade)+'</span></span>':'')+
-      (j.forward?'<span class="mj-tag"><b>前瞻判斷</b>'+moatEsc(j.forward)+'</span>':'')+
-      (tp.value?'<span class="mj-tag"><b>已證實走勢</b>'+moatEsc(tp.value)+(tp.numbers?'：'+moatEsc(tp.numbers):'')+'</span>':'')+
-    '</div>'+
-    (th?'<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>威脅</th><th>狀態</th><th>一年後看什麼</th><th>一年內到下一狀態</th></tr></thead><tbody>'+th+'</tbody></table></div>':'')+
-    '<div class="mj-foot">'+link+(link?'　':'')+'依 Dorsey 與 Greenwald 的框架判斷；等級由程式依固定規則產生（寬要整個主要市場有門檻、來源成立、近 10 年報酬率中位數至少 15%），不給買賣建議；威脅表一年後對帳。</div>');
+    (j.headline?'<div class="mj-line">'+moatEsc(j.headline)+'</div>':'')+
+    pc+
+    ((j.questions&&j.questions.length)?'<div class="mj-concl"><b>要你判斷的四題</b>'+ol(j.questions)+'</div>':'')+
+    '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">打開資料包 →</a>　報酬率拆解、產業地圖、正反對照、過往與目前的策略；數字由程式從年報算，模型整理事實，不下寬窄結論。</div>';
+  el.style.display='';
 }
 
 function renderMoatChapter(vm){
   renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
-  var research = fp.research;
-
-  var moatNote;
-  if(research && research.moat_anchor){
-    moatNote = '護城河的完整分析見<a href="'+moatEsc(research.moat_anchor)+'">研究報告的護城河章節</a>'+(research.date?'（'+moatEsc(research.date)+'）':'')+'。';
-  } else if(research && research.path){
-    moatNote = '完整分析見<a href="'+moatEsc(research.path)+'">研究報告</a>。';
-  } else if(fp.dd_path_raw){
-    moatNote = '這檔有<a href="'+moatEsc(fp.dd_path_raw)+'">研究報告</a>，但護城河對手表這次沒能自動解析出來（'+
-      (fp.parse_status==='file_missing'?'報告檔案讀不到':'解析失敗')+'），下面對手對照改用同產業分類代替，完整分析請直接看報告。';
-  } else {
-    moatNote = '這檔還沒有研究報告。';
-  }
   document.getElementById('moatHead').innerHTML =
-    '<div class="moat-meta">'+(vm.moatJudge&&vm.moatJudge.ticker?'上面的護城河判斷由模型依框架寫成；下面的表只放數字。':'這一章只放數字，不放模型寫的判斷。')+moatNote+'</div>';
+    '<div class="moat-meta">'+(MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
 
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};
