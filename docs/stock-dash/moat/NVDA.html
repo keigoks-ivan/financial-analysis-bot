@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVIDIA 護城河資料包</title>
+<meta name="claude:search" content="NVIDIA 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>NVIDIA 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。年份一律寫公司會計年度（FY），比日曆年晚一年：FY2026 截至 2026 年 1 月 25 日；事件寫實際日期。數字由程式從 SEC 年報算到 FY2026，之後的數字來自 2026 年 11 月的季度新聞稿、財務長說明與法說會。第三季季報（10-Q）延遲提交，公司說 FY2026 年報的內控結論不應再依賴，沒有說財報數字要重編。事實附編號，原文與出處在頁底；模型不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：兩個因素都高，周轉有沒有下降要看投入資本扣掉哪些</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。投入資本＝股東權益＋有息負債－現金及約當現金；有價證券（FY2026 年底 519.5 億美元）、非上市股權投資（222.5 億）和商譽（208.3 億）都算在裡面。只扣有價證券，報酬率 FY2025 144.3%、FY2026 99.8%。租約只占投入資本 1.9%，用帳面口徑。數字由程式從 SEC 年報算。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2017</td><td class='num'>22.1%</td><td class='num'>× 1.16</td><td class='num'><b>25.6%</b></td></tr><tr><td>2018</td><td class='num'>26.1%</td><td class='num'>× 1.78</td><td class='num'><b>46.5%</b></td></tr><tr><td>2019</td><td class='num'>25.7%</td><td class='num'>× 1.11</td><td class='num'><b>28.5%</b></td></tr><tr><td>2020</td><td class='num'>20.6%</td><td class='num'>× 3.31</td><td class='num'><b>68.2%</b></td></tr><tr><td>2021</td><td class='num'>21.5%</td><td class='num'>× 0.72</td><td class='num'><b>15.6%</b></td></tr><tr><td>2022</td><td class='num'>29.5%</td><td class='num'>× 0.76</td><td class='num'><b>22.3%</b></td></tr><tr><td>2023</td><td class='num'>12.4%</td><td class='num'>× 0.91</td><td class='num'><b>11.2%</b></td></tr><tr><td>2024</td><td class='num'>42.8%</td><td class='num'>× 1.34</td><td class='num'><b>57.4%</b></td></tr><tr><td>2025</td><td class='num'>49.3%</td><td class='num'>× 1.65</td><td class='num'><b>81.2%</b></td></tr><tr><td>2026</td><td class='num'>47.7%</td><td class='num'>× 1.39</td><td class='num'><b>66.4%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率從 81.2% 降到 66.4%，八成以上是周轉造成的。</b>FY2025 稅後營業利益率 49.3% × 周轉 1.65 倍＝81.2%；FY2026 47.7% × 1.39 倍＝66.4%。少掉的 14.9 個百分點，約 12 個來自周轉，2 到 3 個來自利潤率。營業利益率從 62.4% 降到 60.4%，FY2026 第一季的 H20 存貨與採購義務費用 45 億美元約占當年營收 2.1%（F17）。周轉下降，是投入資本增加 96%、營收增加 65%。投入資本一年多了 760 億美元，對年報資產負債表逐項看：非上市股權投資多 189 億、有價證券多 173 億、商譽多 156 億（其中 Groq 授權 144 億）、應收帳款多 154 億、存貨多 113 億、廠房設備多 41 億。這六項合計約 827 億，比投入資本增加的 760 億多，差額主要是應付帳款、應計費用等負債也增加了（這些負債不算進投入資本），另有現金增加約 20 億（投入資本扣掉現金）。年報沒有單獨列預付供應商的款項，流動的預付費用與其他資產反而少了 6 億。周轉要看扣法：扣掉有價證券、非上市股權投資和商譽，FY2025 3.62 倍、FY2026 3.59 倍；Other assets 裡還有 48.4 億鎖定到 2027 年 12 月的公開股權，連它一起扣，FY2026 是 3.91 倍，比 FY2025 高。存貨增加 113 億（112%），應付帳款增加 35 億，應計及其他流動負債增加 96 億，其中 39.2 億是 Groq 還沒付的對價；扣掉這筆，應付與應計的增加約等於存貨增加的八成，年報沒有說兩者有關。</li><li><b>在同業裡是「利潤率高、周轉也高」那一格。</b>近三年稅後營業利益率 46.6%，6 家上市對手中位數 6.3%；周轉 1.46 倍，對手中位數 0.51 倍。利潤率是中位數的 7 倍多，周轉近 3 倍。對手全是全公司數字，含不相干業務：AMD 的 PC 與遊戲、Broadcom 的 VMware 軟體、Alphabet 的搜尋廣告、Amazon 的零售、Intel 的晶圓代工；華為沒上市。分部營業利益率（不扣股票報酬）FY2026 Compute &amp; Networking 67.3%、Graphics 40.8%。最近一次低點是 FY2023，報酬率 11.2%，近十年中位數 37.5%。</li><li><b>很少人替它出錢，反過來是它替別人出錢。</b>客戶預付 FY2026 收了 90 億美元，當年就認列 89 億，年底只剩 1.6 億；遞延收入合計 25.7 億，算進投入資本，報酬率從 66.4% 變成 65.3%。扣掉 208 億商譽，報酬率 76.7%。反方向的錢大得多：管理層說已投資前沿 AI 實驗室近 500 億，擔保最大曝險 1,180 億，供應與產能採購承諾 3,900 億，第三季應收帳款 810 億，其中有對部分投資等級客戶延長的付款條件（2026 年 10 月 25 日；F27、F32、F33、F35）。這些承諾與擔保都不在投入資本裡。</li><li><b>近三年每多投 1 塊錢，稅後營業利益多約 0.8 塊。</b>FY2023～FY2026 投入資本增加 1,255 億美元，稅後營業利益增加 997 億，增量報酬率 79.4%；同期把 64.9% 的稅後營業利益再投進去，兩者相乘約 51.5%。實際稅後營業利益每年成長 213.7%，因為起點 FY2023 是低點。增加的投入資本裡，有價證券多了 420 億、商譽多了 165 億，不全是營運資產。同期資本支出 FY2024 10.7 億、FY2025 32.4 億、FY2026 60.4 億。FY2016～FY2021：投入資本增加 177 億，其中商譽 36 億（含收購 Mellanox），增量報酬率 16.9%。</li><li><b>賺的是現金，買回大半被員工股票抵掉。</b>FY2026 自由現金流 967 億美元，是稅後營業利益的 94%；資本支出占營收 2.8%。股票報酬 64 億，占營收 3.0%、自由現金流 6.6%。買回加股利 411 億（現金流量表口徑），占自由現金流 42%（FY2025 57%）。FY2024～FY2026 三年買回付現 833 億（現金流量表；權益變動表的買回金額口徑不同，FY2026 為 404 億）、8.03 億股，期末流通股只從 246.6 億股降到 243.0 億股，少 1.4%；同期發給員工 6.28 億股，扣掉代扣稅的 1.82 億股，淨增 4.46 億股。FY2027 前九個月買回與股利 735 億，約自由現金流的 65%（F37）；同期發債淨收 249 億，公司沒說用途（F38）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>FY2023 需求下滑時報酬率只有 11.2%。現在擔保 1,180 億、採購承諾 3,900 億都不在投入資本裡，需求放慢時報酬率會掉多少？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：九成營收來自資料中心，年報把雲端客戶也列為對手</h2>
+<p class="note">分段照 FY2026 年報兩個報告分部。分部營業利益不扣股票報酬、未分攤費用與併購費用，所以兩分部合計比合併營業利益高。對手利潤率是稅後營業利益率近三年平均，全部是全公司數字，含不相干業務；AMD、Broadcom、Google TPU、Amazon Trainium 的 AI 營收都沒有經審計的單獨數字。份額沒有同口徑的新資料。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2026 營收（美元）</th><th class="num">分部營業利益率<br>2024→2026</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Compute &amp; Networking</b><div class="sub">資料中心＋車用</div></td><td class="num"><span>1,935 億<br><span class="sub">占 90%</span></span></td><td class="num"><span>67.5% → 67.3%</span></td><td>GPU 與整機櫃系統（Blackwell、Vera Rubin）、NVLink、InfiniBand 與乙太網路、Vera CPU、CUDA 與 AI Enterprise 軟體，加上車用晶片；賣給雲端業者、AI 實驗室、主權與企業客戶，多半經系統整合商與 ODM 出貨。FY2026 資料中心營收 1,937 億美元，其中網路 314 億（F1）</td><td>AMD 5%、Broadcom 29%、Marvell −2%、Intel −7%、Alphabet 24%、Amazon 7%、華為（未上市）</td><td>沒有同口徑的新份額。2023 年資料中心 GPU 出貨與營收約 98%（TechInsights 經報導轉述，原文沒打開，報導內數字彼此對不上，不含客戶自製晶片，F9）；TrendForce 預估 2026 年 AI 伺服器 GPU 機種占 69.7%、ASIC 機種 27.8%（出貨預估，F7）；財務長只說仍維持最高市占（F6）</td></tr><tr><td><b>Graphics</b><div class="sub">遊戲＋工作站</div></td><td class="num"><span>225 億<br><span class="sub">占 10%</span></span></td><td class="num"><span>43.2% → 40.8%</span></td><td>GeForce 遊戲顯示卡與 RTX 工作站顯示卡；賣給板卡廠、OEM 與經銷商。FY2026 遊戲營收 160 億美元、專業視覺 32 億（F1）</td><td>AMD 5%、Intel −7%</td><td>查不到可靠原文</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>報酬率高，利潤率和周轉都高。</b>近三年報酬率 68.3%，FY2026 66.4%。稅後營業利益率是 6 家上市對手中位數的 7 倍多，周轉近 3 倍；對手都是全公司數字。</li><li><b>需求超過供給。</b>公司說供給至少到 FY2028 年底都是瓶頸；FY2028 營收指引年增約 75%，上一季是 70%；管理層說不受限的需求約是成長 100%（F47）。2026 年 12 月財務長說需求仍超過供給（S48）。</li><li><b>記憶體漲價，毛利率仍在七成以上。</b>FY2027 第三季毛利率 74.8%，第四季指引 71%～72%，公司說是低點，FY2028 預期 72%～73%（F28）。供應商幾乎每季漲價，Nvidia 在產品上市期間調價，把成本分成自己吸收與反映到客戶價格兩塊（F29）。</li><li><b>賣的是整套系統，每 GW 能收的錢變多。</b>管理層說每 GW 的營收機會從 Hopper 約 180 億美元、Blackwell 250 億，升到 Vera Rubin 400 億，含 CPU、GPU、NVLink 與網路（F5）。第三季網路營收超過 210 億（F3）。</li><li><b>新產品放量快，軟體用戶多。</b>Vera Rubin 第一季量產出貨營收接近 200 億美元，公司說是史上最快；超大規模客戶約 1 個月上線，是 Grace Blackwell 的一半時間（S9）。年報說全球超過 750 萬名開發者用 CUDA 與其他軟體工具（F43）。</li><li><b>自己做晶片的客戶還在加買。</b>AWS 有自己的 Trainium，2026 年 8 月宣布再部署 200 萬顆 Nvidia GPU（F26）。OpenAI 現有與規劃的 Nvidia 算力約 12GW；管理層說 Anthropic 原本幾乎不用 Nvidia，2026 年 5 月起經 AWS、Azure、CoreWeave 等取得（F25）。</li><li><b>賺的是現金，資本支出少。</b>FY2026 自由現金流 967 億美元，是稅後營業利益的 94%；資本支出占營收 2.8%，股票報酬占營收 3.0%。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>雲端大客戶同時在做自己的晶片。</b>年報把 Alphabet、Amazon、Microsoft 列為自研晶片對手（F10），雲端業者同時是直接客戶。FY2026 一家直接客戶占營收 22%、另一家 14%，年報沒有揭露是誰（F22）。</li><li><b>客製晶片在長。</b>TrendForce 預估 2026 年 AI 伺服器出貨中 ASIC 機種占 27.8%，2030 年接近 40%（F7，預估）。Broadcom 說 FY2026 AI 營收約 580 億美元、年增 186%（Broadcom 法說會自動轉錄稿，F11）；Amazon 說 Trainium 營收承諾超過 2,250 億（F13）。年報寫新進者與聯盟可能取得可觀份額（F10）。</li><li><b>中國市場已經沒了。</b>年報說 FY2026 年底 Nvidia 實際上被排除在中國資料中心運算市場外，對手因此建立更大的開發者與客戶生態（F17）。第三季出貨 24 億美元許可版 Hopper 後停止，第四季展望不含中國資料中心運算（F18）。</li><li><b>Nvidia 出錢投資與擔保的對象，是買 AI 算力的實驗室。</b>管理層說已投資前沿 AI 實驗室近 500 億美元；擔保最大曝險 1,180 億，其中 OpenAI 承租園區的殘值保證上限 1,050 億（F33、F34、F35）。管理層說這些實驗室成長快過資產負債表與信用能支撐的速度（F27）。</li><li><b>採購承諾九個月變成約四倍。</b>供應與產能採購承諾從 2026 年 1 月底 952 億美元增加到 10 月底 3,900 億，主要是多年期記憶體（F32）。前例：FY2023 需求下滑提列存貨與採購承諾費用 21.7 億，FY2026 因 H20 出口許可提列 45 億（H12、F17）。</li><li><b>記憶體廠拿走一部分利潤。</b>毛利率 FY2025 75.0%，第四季指引 71%～72%；管理層說記憶體成本超出預期，明年更高（F28、F29）。</li><li><b>治理與內控出了問題。</b>執行長 2026 年 11 月 11 日辭職、22 日復職。12 月 4 日季報延遲，公司說 FY2026 年報的內控有效性結論與會計師該部分報告不應再依賴；獨立調查仍在進行（F41、F42）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：整套系統的需求還大於供給，大客戶同時在做自己的晶片</h2>
+<h3>一、錢從哪裡來</h3><p>FY2026 營收 2,159 億美元，資料中心 1,937 億，占 89.7%；其中運算 1,624 億、網路 314 億（F1）。照年報兩個報告分部，Compute &amp; Networking 營收 1,935 億、分部營業利益 1,301 億，占兩分部合計營業利益的 93.4%（F2）。</p><p>客戶很集中。FY2026 一家直接客戶占營收 22%、另一家 14%；FY2027 第三季三家占 14%、11%、11%（F22、F23）。直接客戶包括系統整合商與 ODM，替雲端業者與 AI 實驗室組機，年報沒有揭露名字。</p><p>FY2027 第三季（截至 2026 年 10 月 25 日）營收 1,158 億美元、年增 103%；資料中心 1,076 億，其中超大規模雲端 601 億，占 55.9%，其他雲端、產業與企業客戶 475 億（F3、F24）。管理層預期前沿 AI 實驗室占今年資料中心營收約 15%（F24）。</p>
+<div class="bars" aria-label="FY2026 營收（美元）"><div class="bar"><span>資料中心</span><i style="width:100%"></i><span>1,937 億</span></div><div class="bar"><span>遊戲</span><i style="width:8%"></i><span>160 億</span></div><div class="bar"><span>專業視覺</span><i style="width:2%"></i><span>32 億</span></div><div class="bar"><span>車用</span><i style="width:1%"></i><span>23 億</span></div><div class="bar"><span>OEM 與其他</span><i style="width:0%"></i><span>6 億</span></div></div>
+<h3>二、什麼在保護它</h3><p>年報列的競爭因素是效能、產品廣度、軟體支援、價格與整體系統成本（F10）。Nvidia 從晶片做到整個機櫃：GPU、Vera CPU、NVLink 互連、InfiniBand 與乙太網路交換器，加上 CUDA 與數百個函式庫（F43）。黃仁勳說 NVLink 72 機櫃已到第三代，第一代要重做整條供應鏈、系統與軟體（S11）。管理層說每 GW 的營收機會從 Hopper 約 180 億美元升到 Vera Rubin 400 億（F5）。</p><p>軟體這一層，年報說全球超過 750 萬名開發者用 CUDA 與其他軟體工具（F43）。客戶換平台要花多少月數與人力，年報、法說會與第三方都沒有數字；年報也沒有分列軟體營收（F43）。</p><p>產品一年一代：Blackwell、Rubin、Rubin Ultra、Feynman（S8）。Vera Rubin 第一季量產出貨營收接近 200 億美元，超大規模客戶約 1 個月上線（S9）。Feynman 的年份兩次說法不同：2026 年 11 月 17 日法說會說 2028 年，12 月 1 日 UBS 大會財務長說 2029 年（S8）。</p>
+<h3>三、價格：記憶體漲價，Nvidia 跟著調</h3><p>毛利率 FY2025 75.0%、FY2026 71.1%；FY2026 含 H20 費用，年報說拖累 2.6 個百分點。FY2027 第三季 74.8%（F28）。第四季指引 71%～72%，管理層說是低點，FY2028 回到 72%～73%，原因是記憶體成本超出預期（F28、S38）。</p><p>財務長 2026 年 12 月說，供應商幾乎每季漲價，Nvidia 罕見地在產品上市期間調價，把成本分成自己吸收與反映到客戶價格兩塊；定價看客戶的整體持有成本，不設目標毛利率（F29）。管理層說所有客戶價格相同，配貨看客戶的土地、電力、機殼與資金是否到位（F27）。</p><p>下游的價格往兩個方向走。管理層說 Hopper 重新簽約的租價最高到原價兩倍、B300 租價自推出以來上漲逾 60%；代幣價格自 5 月以來跌近 60%（F30）。這是 Nvidia 轉述的租價，不是出廠價，也沒有給來源。Nvidia 的出廠價與漲價幅度沒有公布。</p>
+<h3>四、對手：客製晶片，和自己做晶片的大客戶</h3><p>年報把對手分三群：AMD、華為、Intel 做 GPU 與加速運算；Alibaba、Alphabet、Amazon、百度、華為、Microsoft 自己做硬體與軟體；Broadcom、Marvell、Arista、Cisco 做網路（F10）。第二群裡的 Alphabet、Amazon、Microsoft 是雲端業者，年報說雲端業者是直接客戶（F22）。</p><p>這些對手的 AI 營收都沒有經審計的單獨數字，只有公司說法與報導。Broadcom 說 FY2026 AI 營收約 580 億美元，有六家 XPU 客戶，Anthropic 預計 2027 年成為最大客戶（Broadcom 法說會自動轉錄稿，F11）。Amazon 說晶片事業年化營收超過 200 億美元，Trainium 營收承諾超過 2,250 億（F13）。Anthropic 2026 年 4 月跟 Google、Broadcom 簽多個 GW 的 TPU 容量，2027 年起上線（F12）。AMD FY2025 資料中心分部營收 166 億美元，含 EPYC 伺服器 CPU，沒有單獨揭露 GPU；資料中心 GPU 2026 年約 150 億是 Visible Alpha 的共識預估，只看到搜尋摘要（F15）。</p><p>同一個客戶多半同時用好幾家。Anthropic 用 Trainium、TPU 與 Nvidia；OpenAI 有 Nvidia 約 12GW、AMD 6GW、Broadcom 2027 年 1.3GW；Meta 擴大用 Vera Rubin，同時被報導租用 Google TPU（F25、F14，後者只看到搜尋摘要）。Broadcom 執行長說 XPU 成本可以到 GPU 的一半（F31）。</p><p>Nvidia 的做法是讓客製晶片接進自己的平台：NVLink Fusion 讓雲端業者把自家 CPU、XPU 接進 Nvidia 機櫃，也跟聯發科合作延伸到客製 XPU（F16）。財務長 2026 年 12 月被問到競爭會不會壓毛利率，答做同樣事情的很少，找到的也不可比（F31）。</p>
+<h3>五、中國與出口管制</h3><p>以客戶總部地區算，中國（含香港）營收 FY2024 123 億美元、FY2025 250 億、FY2026 197 億（F17）。年報說 FY2026 年底 Nvidia 實際上被排除在中國資料中心運算市場外，並說這讓對手建立更大的開發者與客戶生態（F17）。H20 在 FY2026 第一季提列 45 億存貨與採購義務費用；2025 年 8 月的 H20 許可只帶來約 6,000 萬美元營收；2026 年 2 月的 H200 許可到年報時營收為零，進口美國還要課 25% 關稅（F17）。</p><p>FY2027 第三季出貨許可版 Hopper 24 億美元，管理層說已停止，第四季展望不含中國資料中心運算（F18）。Bernstein 估 Nvidia 在中國 AI GPU 的份額從 2024 年 66% 降到約 8%（報導，F19）；報導也稱華為預期 2026 年 AI 晶片營收約 120 億美元，沒寫是誰的預估，華為沒有經審計的數字（F19）。</p><p>管制範圍在擴大。美國商務部 2026 年 11 月公布暫行規則，出貨到印尼、馬來西亞、新加坡、泰國、巴西的高階 AI 晶片需要許可（F20）。財務長 12 月說，客戶要先認證資料中心的使用者才能出貨，目前在等客戶認證（F20、S50）。同月美國司法部確認對新加坡資料中心公司 Megaspeed 的刑事出口管制調查；Nvidia 2025 年 6 月已把 Megaspeed 列入禁售名單（F21）。</p>
+<h3>六、AI 兩個方向</h3><p>有利的一面是需求。管理層轉述：雲端業者積壓訂單 2.5 兆美元（11 月）；五大超大規模業者資本支出 2026 年近 8,000 億、2027 年 1.3 兆（8 月）；Anthropic 年化營收 2026 年 10 月底達 810 億；OpenRouter 每週代幣量年增 35 倍（F44）。這些都是公司轉述，沒有第三方核對。Nvidia 自己也做開放模型 Nemotron，並同意以約 119 億美元收購 Hugging Face，承諾平台維持開放、支持其他晶片廠（F36、F45）。</p><p>不利的一面是 AI 讓雲端大客戶有規模自己做晶片。Anthropic、OpenAI、Meta、Amazon 都在用或規劃用非 Nvidia 的晶片（F14、F25）。分析師在 2026 年 11 月法說會提到 AI 實驗室推客製晶片與「每瓦算力」指標，管理層的回答偏向產品路線圖（F46）。代幣價格自 5 月以來跌近 60%，B300 租價自推出以來上漲逾 60%（F30）。</p>
+<h3>七、利潤被誰拿走</h3><p>記憶體廠。財務長說記憶體稀缺很大程度是 AI 建置本身造成的（F46），毛利率指引也因記憶體成本往下調（F28）。供應承諾 3,900 億美元，主要是多年期記憶體採購，分年付款 FY2028 2,030 億、FY2029 920 億（F32）。報導稱 SK Hynix 2026 年第三季毛利率 85.7%，沒打開原文（F40）。2026 年 12 月 UBS 大會分析師說 Nvidia 與記憶體廠拿走生態系大部分利潤，財務長沒有反駁，只說用客戶整體持有成本定價（F46）。</p><p>員工。股票報酬 FY2026 64 億美元，占營收 3.0%；FY2027 起公司的調整後數字不再排除股票報酬（F39）。FY2026 替員工股票代扣稅款付了 79 億（現金流量表）。</p><p>併購與授權。Groq 的非獨家授權與聘人 FY2026 付了 130 億美元，FY2027 前九個月再付 29.4 億（F16）；年報記商譽 144 億、技術無形資產 25 億。</p><p>政府。中國資料中心市場拿不到，H200 進口美國要課 25% 關稅（F17）。</p>
+<h3>八、用自己的資產負債表支持客戶：循環融資的兩種讀法</h3><p>Nvidia 把錢投回客戶與夥伴。管理層說已投資前沿 AI 實驗室近 500 億美元，2026 年 2 月公布投資 Anthropic 100 億（F35）。10 月底非上市證券帳面 655 億、有價股權 442 億，1 月底分別是 223 億與 129 億（F35）。擔保最大曝險 1,180 億，其中 SB Energy 園區 1,050 億；另有 neocloud 協議最高 320 億，要 neocloud 先取得融資、設備上線並驗收才生效（F33）。</p><p>SB Energy 這筆是殘值保證：園區約 4.25GW，由 OpenAI 的關係企業承租。OpenAI 無力償債導致租約違約，或不付租金時，Nvidia 付保證最低價值與重新出租或出售收回金額之間的差額，累計上限 1,050 億；OpenAI 同意補償 Nvidia 實際付出的金額（F34）。保證在各棟啟用時生效，財務長說第一筆預計在 FY2029（F34）。公司說到目前沒有因擔保付過錢（2026-11 財務長說明）。</p><p>公司自己點出批評。財務長 2026 年 8 月法說會說：「我們知道有人會稱之為循環融資，我們看法不同」，理由是這些是一個世代才有的公司；黃仁勳說唯一的遺憾是沒有更早、更多投資（S27）。管理層說投資金額相對同期預期自由現金流是小部分（S26），保證鎖定的是 20 年的機房，裡面的算力可以反覆升級（S25）。11 月說隨著其他資金來源出現，之後的投資、承諾與保證會嚴格評估（S28）。</p><p>另一邊的事實。被投資公司同時是客戶或客戶的客戶，它們用拿到的錢買了多少 Nvidia 晶片，公司沒有揭露。第三季應收帳款 810 億美元，1 月底 385 億；應收天數 64 天，上一季 60 天，公司說原因包括 Rubin 出貨時點，以及對部分投資等級客戶延長付款條件（F27）。長期債務從 1 月底 75 億增加到 10 月底 324 億，前九個月發債淨收 249 億，公司沒說用途（F38、S34）。</p><p>兩種讀法用的是同一組數字。一種是 Nvidia 用現金與信用替客戶提前鎖住產能，客戶買的算力在雲端都是滿載使用（F26，公司說法）。另一種是部分需求靠 Nvidia 自己的錢與信用支撐，被投資、被擔保的公司同時也是買家。</p>
+<h3>九、治理與內控</h3><p>2026 年 11 月 11 日黃仁勳辭去總裁、執行長與董事，財務長 Kress 兼任代理執行長，Harvey Jones 任董事長（S41）。董事長在 11 月 17 日法說會說，辭職的原因是與公司行為準則不符的個人行為，董事會不打算讓他復職（S42）。11 月 22 日董事會一致決議讓他復職，說對他的坦誠與領導能力滿意，並說已聽取美國政府高層意見，認為復職沒有國安風險；獨立調查會進行到結束（S43）。</p><p>12 月 4 日公司申報延遲提交第三季季報（NT 10-Q）。內容是：董事會 11 月 8 日起獨立調查黃仁勳與 Megaspeed 一位前主管的關係，是否違反美國法律或公司政策；範圍也包括他與員工的關係、前全球業務主管 Puri 與 Super Micro 一位前業務主管的關係，以及是否違反出口管制（F42）。公司認定內控有重大缺失：高層沒有照規定通報關係，Speak Up 熱線的處理結果沒有上報（S46）。</p><p>12 月 3 日公司決定，FY2026 年報的內控有效性結論與會計師 PwC 該部分報告不應再依賴；FY2026 年報與 FY2027 前兩季季報的揭露控制結論也一樣（F42）。公司說這些缺失沒有造成已發布財報的錯誤陳述，沒有說數字要重編；同一份文件也說，這些缺失可能造成年度或季度財報出現重大錯誤陳述而沒有被及時發現。公司另在重新檢視在台灣的管制產品出貨是否合規，也在重新檢視國會聽證之後的揭露（NT 10-Q）。</p><p>董事會新設國家安全與出口管制委員會，成員兩份文件說法不同：董事長 11 月 17 日在法說會說包括部分獨立董事、外部資深顧問與法律顧問；11 月 23 日新聞稿寫只由獨立董事組成，委員會另聘法律顧問（S45）。公司也在找首席合規長（S45）。12 月 1 日分析師提到 SEC，財務長說目前不能評論（S47）。調查還沒有結論。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：從 PC 顯示卡到整座機房，中間幾次需求與政策變化</h2>
+<p>Nvidia 1993 年成立，黃仁勳從創立起任執行長；2026 年 11 月 11 日辭職、11 月 22 日復職，期間由財務長 Kress 兼任代理執行長（8-K）。下面先看營業利益率，再看每一次改了什麼。年份是公司會計年度，事件寫實際月份；年度數字由程式從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2008 到 2026 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收。會計年度在 1 月底前後結束，FY2026 截至 2026 年 1 月 25 日。FY2009 含筆電晶片瑕疵費用，FY2023 含存貨與採購承諾費用 21.7 億美元，FY2026 含 H20 費用 45 億。</p>
+<div class="era"><h3>1993～FY2007　從 PC 繪圖晶片到 CUDA</h3><p>公司 1993 年 4 月在加州設立，1998 年 4 月改在德拉瓦州註冊，主業是 PC 繪圖晶片（H1）。1999 年推出 GeForce 256，年報說公司在 1999 年發明 GPU；「世界第一顆 GPU」的說法有媒體指出爭議，發表與上市日期也只有媒體來源（H2）。2006 年 11 月跟 GeForce 8800 一起發表 CUDA，讓 GPU 能跑一般運算（H3）。<span class="f">10-K FY2007、FY2011、FY2019；GeForce 256 日期與「第一」的爭議只有媒體（TweakTown）</span></p></div>
+<div class="era"><h3>FY2009～FY2010　筆電晶片瑕疵加需求下滑，連虧兩年</h3><p>2008 年 7 月，部分筆電用的 MCP 與 GPU 晶粒封裝材料太弱，公司提列 1.96 億美元保固與退換貨費用。FY2009 營收 34.2 億美元、營業利益率 −2.1%，FY2010 營收 33.3 億、−3.0%。年報沒有拆分虧損有多少來自這筆費用、多少來自需求下滑（H4）。<span class="f">10-K FY2009、FY2011（利潤率為計算值）</span></p></div>
+<div class="era"><h3>FY2012～FY2016　手機晶片試了又退</h3><p>報導說公司 2011 年以約 3.67 億美元買下無線數據機公司 Icera，讓 Tegra 手機晶片能整合數據機，年報沒有逐筆列這筆收購（H5）。黃仁勳 2014 年 5 月對 CNET 說手機是成本導向的市場，Tegra 轉向車用與遊戲裝置，這段轉向只有媒體來源（H6）。2015 年 5 月公司新聞稿宣布在 FY2016 第二季前結束 Icera 數據機業務（H6）。這段營業利益率在 12.0% 到 16.2% 之間。<span class="f">公司新聞稿 2015-05；PCWorld、CNET、Tom&#x27;s Hardware（收購價與手機轉向只有媒體）</span></p></div>
+<div class="era"><h3>FY2017～FY2020　深度學習帶動資料中心，挖礦一起一落</h3><p>2012 年多倫多大學團隊用兩張 Nvidia GTX 580 訓練 AlexNet，在 ImageNet 比賽前五名錯誤率 15.3%，第二名 26.2%；公司何時決定押深度學習，查不到當年的公司文件（H7）。2016 年 4 月發表 DGX-1，把 8 顆 Tesla P100、NVLink 與軟體整機賣給客戶，開始賣系統；12.9 萬美元的定價只有媒體來源（H8）。FY2017 營業利益率 28.0%。FY2019 挖礦需求退潮，年報說挖礦扭曲了遊戲營收，第四季為多餘的 DRAM 與其他零件提列約 1.28 億美元；FY2020 營收 109.2 億，比 FY2019 少 6.8%（H9）。<span class="f">NeurIPS 論文 2012；公司新聞稿 2016-04、TechCrunch（DGX-1 定價）；10-K FY2019</span></p></div>
+<div class="era"><h3>FY2021～FY2023　買下 Mellanox，Arm 沒買成，出口管制開始</h3><p>2020 年 4 月完成收購 Mellanox，補上資料中心網路；年報記收購對價約 71.3 億美元，媒體常寫的 69 億是宣布時的現金價（H10）。2020 年 9 月同意以 400 億美元向軟銀買 Arm，2022 年 2 月雙方終止，公司預計在 FY2023 第一季認列 13.6 億美元費用，其中 12.5 億是已付的預付款（H11）。2022 年 8 月美國政府要求 A100、H100 出貨中國與俄羅斯需要許可，公司推出 A800 替代。FY2023 提列存貨與採購承諾費用 21.7 億，毛利率 56.9%，營業利益率 15.7%；年報沒有拆出多少來自挖礦退潮、多少來自出口管制（H12）。<span class="f">10-K FY2021、FY2023；8-K 2022-02</span></p></div>
+<div class="era"><h3>FY2024～FY2026　生成式 AI，資料中心變成主業</h3><p>FY2024 營收 609.2 億美元，比 FY2023 的 269.7 億多 126%，營業利益率從 15.7% 升到 54.1%（H13）。FY2026 營收 2,159.4 億、營業利益率 60.4%。同一段時間中國資料中心市場流失：FY2026 提列 H20 費用 45 億，年報說實際上被排除在中國資料中心運算市場外（H14）。2025 年 12 月取得 Groq 的非獨家授權並聘用部分員工，付了 130 億美元（F16）。<span class="f">10-K FY2024～FY2026（利潤率為計算值）</span></p></div>
+<div class="era"><h3>FY2027（2026 年 1 月底起）　用資產負債表支持客戶，執行長辭職又復職</h3><p>2026 年 8 月簽 SB Energy 園區殘值保證，上限 1,050 億美元；9 月同意以約 119 億美元收購 Hugging Face（H15）。管理層說已投資前沿 AI 實驗室近 500 億。11 月 11 日黃仁勳辭職、22 日復職；12 月 4 日季報延遲，公司說 FY2026 年報的內控結論不應再依賴，調查還沒結束（H16）。<span class="f">8-K 2026-08-17、2026-09-02、2026-11-11、2026-11-22；NT 10-Q 2026-12-04</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>需求或政策突然變化時，存貨與承諾會變成費用。</b>FY2019 挖礦退潮提列約 1.28 億美元，FY2023 提列 21.7 億（年報沒拆挖礦退潮與出口管制），FY2026 因 H20 出口許可提列 45 億。現在的供應承諾是 3,900 億，FY2026 年底是 952 億。</li><li><b>從賣晶片走到賣整座機房。</b>2016 年 DGX-1 開始賣整機，2020 年買 Mellanox 補網路，現在 NVLink 72 機櫃到第三代；管理層說每 GW 的營收機會從 Hopper 約 180 億美元到 Vera Rubin 400 億。</li><li><b>最大的一筆併購沒有完成。</b>Arm 400 億美元的收購 2022 年 2 月由雙方共同終止，8-K 沒給原因，之前年報把監管列為阻礙；費用 13.6 億。Groq 是非獨家授權加聘人，沒有買股權；Hugging Face 約 119 億的收購預計 2027 年上半年完成。</li><li><b>出口管制反覆出現，範圍在擴大。</b>2022 年 A100、H100 出貨中國要許可，FY2026 H20 提列 45 億，2026 年許可版 Hopper 出貨後停止；11 月的新規則延伸到東南亞四國與巴西。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：賣整座機房，用自己的錢與信用幫客戶蓋</h2>
+<p>出處是 2025 年 11 月到 2026 年 11 月五次法說會、2026 年 12 月 1 日 UBS 大會、FY2026 年報與 8-K，括號是最近一次提到的月份；「管理層說」是公司自己的說法。2026 年 11 月 11 日到 22 日由財務長 Kress 代理執行長，11 月 17 日法說會由她主講。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>客群從超大規模雲端擴到主權、neocloud 與企業。</b>財務長說其他雲端、產業與企業客戶約占資料中心一半；第三季這群 475 億美元，超大規模雲端 601 億；主權 AI 營收第三季年增逾三倍（8 月、11 月，S1）。</li><li><b>不自己經營雲端。</b>對 neocloud 保持中立，支持會有紀律、有選擇，要逐案看資金、地點、時程與承購（11 月、12 月，S2）。</li><li><b>讓客製晶片接進平台，也做開放模型。</b>NVLink Fusion 讓客製 CPU、XPU 接進 Nvidia 平台；自己做開放模型 Nemotron；收購 Hugging Face，承諾平台維持開放、支持其他晶片廠（2 月、9 月、11 月，S3、S4、S5）。</li><li><b>中國：停止出貨。</b>第三季出貨許可版 Hopper 24 億美元後停止，展望不含中國資料中心運算；公司之前主張美國應爭取中國的開發者與商業客戶（2 月、11 月，S6、S7）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>一年一代，賣整套系統。</b>Blackwell、Rubin、Rubin Ultra、Feynman，Vera Rubin Ultra 明年推出；Feynman 的年份 11 月法說會說 2028 年，12 月 UBS 大會說 2029 年（S8）。Vera CPU 也單獨賣，管理層預期 FY2028 CPU 營收翻倍以上（11 月，S13）。</li><li><b>把部署做成預製模組。</b>DSX POD 把整個叢集預製，公司說部署可以從幾個月縮到幾週，首批明年初出貨美國與中歐（11 月，S15）。Groq 3 LPX 低延遲推論機櫃當選配（8 月，S14）。</li><li><b>訂價：同價，成本部分轉嫁。</b>所有客戶同價，分配看準備度；供應商漲價時，一部分自己吸收、一部分反映到客戶價格，以客戶整體持有成本定價（11 月、12 月，S17、S18）。</li><li><b>neocloud 合作改成保底加分潤。</b>公司為部分容量提供保底收入，超過保底的租金收入分潤；財務長說硬體賣一次、租金再分一次，不是放款（8 月，S19）。另與 Apollo、BlackRock 等六家基礎設施資本方建融資平台，預計募資超過 5,000 億美元（8 月，S20）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>先給供應商。</b>供應承諾從上一季 2,790 億美元增加到 3,900 億，主要是多年期記憶體；基板這類零組件可以看 5 年以上。財務長被問到資金先後時說，第一優先是供應商（11 月、12 月，S29、S30、S49）。</li><li><b>投資與擔保。</b>投資前沿 AI 實驗室近 500 億美元，為另一家實驗室提供近 2GW 的信用增強，為 OpenAI 承租的園區提供上限 1,050 億的殘值保證；11 月說之後會嚴格評估（8 月、11 月，S24、S26、S28）。</li><li><b>扣掉策略用途後的現金全數回饋股東。</b>9 月再增 1,500 億美元買回授權，季末剩 2,273 億，計畫 FY2028 底前用完；前九個月回饋約自由現金流的 65%（11 月，S32、S33）。前九個月發債淨收 249 億，長期債務 324 億，公司沒說用途（S34）。</li><li><b>營業費用增加五成多。</b>管理層說產品線擴張與 AI 工具使用，全年營業費用增幅在 50% 出頭（8 月，S35）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>FY2028 營收年增約 75%。</b>上一季說 70%；公司說這是受供給限制的展望，客戶預測的需求約是兩倍（8 月、11 月，S36）。第四季營收指引 1,300 億美元上下 3%，含多一週，不含中國資料中心運算（S37）。</li><li><b>毛利率第四季是低點。</b>第四季 71%～72%，FY2028 回到 72%～73%；公司沒有給長期毛利率下限（11 月，S38）。</li><li><b>供給至少到 FY2028 年底都不夠。</b>財務長 8 月說供給至少到 FY2028 年底都是瓶頸，12 月說需求仍超過供給（S39、S48）。管理層預期前沿 AI 實驗室占今年資料中心營收約 15%（11 月，S40）。</li><li class="note">FY2027 起公司的調整後數字不再排除股票報酬，歷史數字已追溯調整（F39）。FY2028 以後的毛利率目標公司沒有說。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押整套系統與一年一代的速度。</b>對手多半賣單顆客製晶片，Nvidia 賣的是 CPU、GPU、網路、軟體一起的機櫃，還開放 NVLink Fusion 讓客製晶片接進來。黃仁勳 8 月被問到客戶自製晶片時說，Nvidia 是涵蓋整個 AI 生命週期、任何雲都能用的平台（S51）。公司沒有給份額數字。</p><p><b>押自己的資產負債表。</b>投資、擔保、保底與 3,900 億美元的採購承諾，都是用 Nvidia 的現金與信用換客戶的建置速度與供應商的產能。管理層說前沿實驗室成長快過它們的資產負債表能支撐的速度（F27、S25、S26）。如果需求放慢，FY2023 的存貨與採購承諾費用是前例。</p><p><b>押中國以外的市場。</b>展望已不含中國資料中心運算，主權 AI 營收第三季年增逾三倍（S1、S6）。新出口規則延伸到東南亞與巴西，出貨前要客戶認證資料中心使用者（S50）；董事會也在調查出口管制是否違規（F42）。</p>
+<p class="note">管理層沒給的數字：資料中心加速器份額、軟體營收、占營收 22% 與 14% 的直接客戶是誰、被投資公司向 Nvidia 買了多少晶片、對 OpenAI 的投資協議是否完成、發債用途、長期毛利率下限、內控缺失的補救計畫與時程、SEC 是否有調查及範圍。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、客製晶片在長，同一批客戶又在加買 Nvidia。供給不再是瓶頸以後，客戶會不會把更多量移到自己的晶片？（第四、六節）<br>二、毛利率七成以上，是整套系統的定價能力，還是供不應求的結果？記憶體漲價已經讓毛利率指引往下調。（第三、七節）<br>三、投資 AI 實驗室、1,180 億擔保、3,900 億採購承諾，是在鎖住長期需求，還是用自己的錢支撐了一部分需求？（第八節，報酬率第三點）<br>四、中國市場已經沒了、出口規則在擴大，董事會還在查出口管制與內控。政府與治理這一關，會不會比對手更能決定 Nvidia 的份額？（第五、九節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>第三季季報有沒有在延長期限內提交，內控缺失怎麼補救，獨立調查與台灣管制產品出貨的重新檢視有什麼結論（F42）。</li><li>FY2028 營收年增 75% 與毛利率 72%～73% 有沒有達成，記憶體成本會不會再壓毛利率（F28、F47）。</li><li>Broadcom AI 營收、Trainium 與 TPU 外售的進度；TrendForce 的 ASIC 占比是不是往 2030 年接近 40% 走（F7、F11、F13）。</li><li>擔保第一筆 FY2029 生效前，OpenAI 與 neocloud 的融資狀況；應收天數與延長付款條件有沒有再拉長（F27、F33、F34）。</li><li>新出口規則下客戶認證的進度，東南亞的出貨有沒有受影響（F20）。</li><li>公司會不會開始揭露份額、軟體營收，或被投資公司向 Nvidia 的採購金額。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　FY2026（截至 2026-01-25）營收 $215,938M：資料中心 $193,737M（89.7%，其中運算 $162,361M、網路 $31,376M）、遊戲 $16,042M、專業視覺 $3,191M、車用 $2,349M、OEM 與其他 $619M。FY2025 資料中心 $115,186M、FY2024 $47,525M<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="2"><b>F2</b>　FY2026 兩個報告部門：Compute &amp; Networking 營收 $193,479M、營業利益 $130,141M；Graphics 營收 $22,459M、營業利益 $9,156M；兩部門營業利益合計 $139,297M（年報另有未分攤費用，合併營業利益較低，兩部門占比以部門合計為分母）<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="3"><b>F3</b>　2027 財年第三季（截至 2026-10-25）營收 $115.8B（年增 103%）：資料中心 $107.6B（年增 110%），其中 Hyperscale $60.1B、AI Clouds, Industrial &amp; Enterprise（ACI&amp;E）$47.5B；Edge Computing $8.2B。部門：Compute &amp; Networking $106.0B、Graphics $9.8B。第三季網路營收超過 $21B<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm">出處</a></li><li value="4"><b>F4</b>　2027 財年第三季 GAAP 毛利率 74.8%（上季 75.0%、去年同期 73.4%）、營業利益 $77.5B（營業利益率約 66.9%，由 $77,520M ÷ $115,844M 算）、淨利 $65.3B；前九個月營收 $293.7B、GAAP 營業利益 $194.8B<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm">出處</a></li><li value="5"><b>F5</b>　管理層說 Vera Rubin 在首季量產出貨產生接近 $20B 營收，是公司史上最快的產品放量；每 GW 的營收機會從 Hopper 約 $18B、Blackwell $25B 升到 Vera Rubin $40B（含 Vera CPU、Rubin GPU、NVLink、InfiniBand 或乙太網路與 Groq LPU）<span class="note">　管理層說法・2026-11-17／2026-08-26</span></li><li value="6"><b>F6</b>　管理層對份額的說法：2026-12-01 UBS 大會上財務長說「競爭地位沒有改變」「我們仍維持這類系統最高的市占」，沒有給數字；公司沒有公布資料中心加速器的份額<span class="note">　管理層說法・2026-12-01</span></li><li value="7"><b>F7</b>　TrendForce 預估 2026 年 AI 伺服器出貨中 GPU 機種占 69.7%、ASIC 機種占 27.8%（稱為 2023 年以來最高）；另一則 2026-03-18 稿預估 ASIC 伺服器占比 2030 年接近 40%。這是預估不是實績；2025 年實際占比與 2023 年同口徑數字沒有開到原文<span class="note">　第三方・2026-01-20／2026-03-18</span> <a href="https://www.trendforce.com/presscenter/news/20260120-12887.html">出處</a></li><li value="8"><b>F8</b>　TrendForce 統計 2026 年第二季全球前十大 IC 設計公司：Nvidia 營收近 $91.16B（占前十大合計 $141.45B 的 64%）、Broadcom 逾 $18.89B、AMD 逾 $11.53B（AMD 進前三）。這是公司整體營收，不是加速器份額；Nvidia 季度（2026-04 底止）與其他家的會計季也不完全對齊<span class="note">　第三方・2026-09-11</span> <a href="https://trendforce.com/presscenter/news/20260911-13231.html">出處</a></li><li value="9"><b>F9</b>　舊事實沿用（TechInsights 經 HPCwire 轉述）：2023 年資料中心 GPU 出貨 Nvidia 約 376 萬顆、出貨與營收份額各 98%；第二名 AMD 約 50 萬顆；2022 年 Nvidia 約 264 萬顆、份額相近。本次 HPCwire 網頁回 403，沒打開，原始報告也沒拿到；報導內數字彼此對不上（總出貨 385 萬顆小於三家相加），且口徑不含客戶自製晶片。年份已偏舊，只能當歷史參考<span class="note">　第三方・未讀原文・2024-06-10（2023 年資料）</span> <a href="https://www.hpcwire.com/2024/06/10/nvidia-shipped-3-76-million-data-center-gpus-in-2023-according-to-study/">出處</a></li><li value="10"><b>F10</b>　10-K 競爭段列出的對手：AMD、Huawei、Intel（GPU 與加速運算）；Alibaba、Alphabet、Amazon、Baidu、Huawei、Microsoft（自研硬體與軟體）；Broadcom、Marvell、Arista、Cisco 等（網路）。年報寫「預期新進者與聯盟可能取得可觀份額」，競爭因素列效能、產品廣度、軟體支援、價格與整體系統成本<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="11"><b>F11</b>　Broadcom 2026-09-02 法說：AI 半導體營收第三季（會計季）$16.7B、年增逾三倍；預期 FY2026 AI 營收約 $58B（年增 186%）、FY2027 已確保供給可到約 $115B、FY2028 看到 $230B；有六家 XPU 客戶；Anthropic 預計 2027 年成為最大 XPU 客戶，OpenAI 的 Jalapeno 2027 年計畫部署 1.3GW、2028 年看到逾 5GW。轉錄稿為自動轉錄、可能有錯字<span class="note">　管理層說法・2026-09-02</span> <a href="https://www.webull.com/news/15511095937917952（Broadcom">出處</a></li><li value="12"><b>F12</b>　Anthropic 2026-04-06 公告與 Google、Broadcom 簽「多個 GW」次世代 TPU 容量，2027 年起上線；同頁寫 Anthropic 在 AWS Trainium、Google TPU 與 NVIDIA GPU 上訓練與執行 Claude；run-rate 營收已超過 $30B（2025 年底約 $9B）<span class="note">　公司公布・2026-04-06</span> <a href="https://www.anthropic.com/news/google-broadcom-partnership-compute">出處</a></li><li value="13"><b>F13</b>　Amazon 2026-04-29 公布晶片事業（Graviton、Trainium、Nitro）年化營收逾 $200 億，若當獨立晶片賣家約 $500 億；Trainium 營收承諾逾 $2,250 億；Trainium3 年初開始出貨、「幾乎訂滿」<span class="note">　公司公布・2026-04-29</span> <a href="https://www.aboutamazon.com/news/company-news/amazon-ceo-andy-jassy-amazon-chips-business-q1-2026-earnings">出處</a></li><li value="14"><b>F14</b>　搜尋結果摘要：Amazon 後續稿稱晶片年化營收已超過 $250 億；Anthropic 承諾最多 5GW Trainium；OpenAI 承諾約 2GW Trainium、2027 年起放量；Meta 2026-02 傳出與 Google 簽多十億美元 TPU 雲端租用，並洽談購買 TPU（未達成協議）。這些都只看到搜尋摘要，沒打開原文<span class="note">　第三方・未讀原文・2026-02～2026-07</span> <a href="https://www.theregister.com/2026/04/29/amazon_chips_20b_business/">出處</a></li><li value="15"><b>F15</b>　AMD 2026-07-23 Advancing AI 稿：OpenAI 6GW 協議（2025-10 公布）的第一階段用 Helios（MI455X），OpenAI 預計 2026 下半年起經多家部署夥伴上線、2027 年加速。搜尋摘要另稱：AMD 說 Helios 首批客戶出貨在 2026-09、AMD 擬投資 Anthropic 最多 $50 億並供應 2GW MI450 系列；共識預估 AMD 資料中心 GPU 2026 年約 $150 億（Visible Alpha）。後三項沒打開原文<span class="note">　公司公布・2026-07-23</span> <a href="https://newsroom.amd.com/news/aai-2026-openai-update/">出處</a></li><li value="16"><b>F16</b>　Nvidia 自己也開放給客製晶片：10-K 寫 FY2026 推出 NVLink Fusion，讓超大規模業者與客製 ASIC 設計者把自家 CPU、XPU 接進 Nvidia 平台；2027 年第三季新聞稿又宣布與 MediaTek 把機櫃平台經 NVLink Fusion 延伸到客製 XPU。FY2026 內簽 Groq 非獨家授權（FY2026 現金流量表 Groq 項 $13.0B，2027 年前九個月再付 $2.944B），Groq 3 LPX 機櫃預計 2027 財年第三季開始量產出貨（2026-08-26 說法）<span class="note">　公司公布・2026-02-25／2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="17"><b>F17</b>　中國：10-K 寫「截至 FY2026 年底我們實際上被排除在中國資料中心運算市場外」，並說這讓對手建立更大的開發者與客戶生態。H20 在 FY2026 第一季認列 $45 億存貨與採購義務費用；2025-08 的 H20 許可只產生約 $6,000 萬營收；2026-02 的 H200 許可到 10-K 時營收為零，且進口美國要課 25% 關稅。以客戶總部地區算，中國（含香港）營收 FY2024 $12,330M、FY2025 $25,048M、FY2026 $19,677M<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="18"><b>F18</b>　2027 財年第三季對中國出貨的許可版 Hopper 資料中心產品 $2.4B，管理層說已不再出貨，第四季展望不含任何中國資料中心運算營收；第二季中國 H200 出貨不到資料中心營收的 1%。第三季以客戶總部地區算中國（含香港）營收 $11,050M（含非資料中心產品，與 $2.4B 口徑不同）<span class="note">　公司公布・2026-11-17／2026-08-26</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm">出處</a></li><li value="19"><b>F19</b>　中國市場份額第三方說法：Nvidia 執行長在 Special Competitive Studies Project 的訪談中說「在中國我們已降到零」；Bernstein 估 Nvidia 中國 AI GPU 份額從 2024 年 66% 降到約 8%；報導稱華為預期 2026 年 AI 晶片營收約 $120 億（2025 年 $75 億，未註明誰提的預估）。報導日 2026-05-05<span class="note">　第三方・2026-05-05</span> <a href="https://www.tomshardware.com/tech-industry/huawei-expects-12-billion-in-ai-chip-revenue-this-year-as-nvidias-china-market-share-hits-zero">出處</a></li><li value="20"><b>F20</b>　美國商務部工業安全局（BIS）2026-11-16～17 公布 132 頁暫行最終規則：對印尼、馬來西亞、新加坡、泰國、巴西五國出售高階 AI 晶片與伺服器需許可，並禁止這些國家資料中心的遠端存取特定 GPU；合規負擔轉到雲端業者。同時廢除 AI 擴散規則（另一則搜尋摘要）。Nvidia 財務長在 2026-12-01 說：客戶要先認證資料中心的使用者才能出貨，目前等客戶認證。報導沒給效力日期；摘要稱 90 天過渡期未核對<span class="note">　第三方・2026-11-17</span> <a href="https://www.theregister.com/a/5310307">出處</a></li><li value="21"><b>F21</b>　2026-11-16 美國商務部與司法部聯合聲明：司法部主導對新加坡資料中心公司 Megaspeed 的刑事出口管制調查（商務部 2024 年起調查）；商務部 2025-05 向 Nvidia 調閱對 Megaspeed 的直接與間接銷售紀錄，Nvidia 2025-06 把 Megaspeed 列入禁售名單。外電先前報導 Megaspeed 兩年內買了逾 $48 億 Nvidia 晶片（未經官方證實）<span class="note">　第三方・2026-11-16</span> <a href="https://evertiq.com/design/2026-11-17-us-confirms-criminal-export-control-investigation-into-megaspeed">出處</a></li><li value="22"><b>F22</b>　10-K 客戶集中度：FY2026 一家直接客戶占營收 22%、另一家 14%；FY2025 一家 12%、兩家各 11%；FY2024 一家 13%，都主要在 Compute &amp; Networking。年報期末應收帳款：三家直接客戶各占 25%、18%、13%。間接客戶為估計值，年報說有「一家 AI 研究與部署公司」透過向 Nvidia 客戶買雲端服務，貢獻「meaningful」營收，部分間接客戶個別占營收 10% 以上<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="23"><b>F23</b>　2027 財年第三季三家直接客戶占營收 14%、11%、11%；前九個月四家直接客戶占 13%、12%、12%、11%；2026-10-25 兩家直接客戶占應收帳款 18% 與 17%。客戶名稱未揭露<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm">出處</a></li><li value="24"><b>F24</b>　管理層說前沿 AI 實驗室預期占今年資料中心營收約 15%（2026-11-17）；2026-08-26 曾說 AI 實驗室「明年約占業務四分之一」。兩個數字年度與口徑不同（今年對明年）。Hyperscale 占第三季資料中心 $107.6B 的 55.9%（$60.1B ÷ $107.6B）<span class="note">　管理層說法・2026-11-17／2026-08-26</span></li><li value="25"><b>F25</b>　客戶同時用第二家的具名例子：Anthropic 同時用 Trainium、TPU、Nvidia（Anthropic 公告）；OpenAI 同時有 Nvidia 約 12GW 現有與規劃承諾（Nvidia 說法）、AMD 6GW、Broadcom Jalapeno 2027 年 1.3GW；Meta 一面宣布擴大 Vera Rubin 與 Vera CPU，一面被報導租用 Google TPU。Nvidia 在 Anthropic 原本占比「largely 0」，2026-05 起透過 AWS、Azure、CoreWeave 等供應<span class="note">　管理層說法・2026-04～2026-11</span></li><li value="26"><b>F26</b>　AWS 2026-08-26 宣布額外部署 200 萬顆 Nvidia GPU（從 2027 財年第二季起到 2029 財年第二季，含 Vera CPU）；公司同時說 Nvidia 算力在每一家雲端都滿載使用<span class="note">　管理層說法・2026-08-26</span></li><li value="27"><b>F27</b>　客戶資金承受力：管理層說前沿實驗室「成長快過資產負債表與信用能支撐的速度」；Nvidia 分配產能時看土地、電力與機殼是否到位、客戶資金是否到位、非投資等級客戶是否有穩定承購；「所有客戶價格相同」。第三季應收帳款 $81.0B（1 月底 $38.5B）、應收天數 64 天（上季 60 天），原因含出貨集中與對部分投資等級客戶的延長付款條件<span class="note">　管理層說法・2026-11-17</span></li><li value="28"><b>F28</b>　毛利率：FY2025 75.0%；FY2026 71.1%（含 H20 $45 億費用，年報稱對毛利率 2.6 個百分點不利）；2027 年第三季 74.8%；第四季指引 71.0%～72.0%，管理層稱是低點，FY2028 預期 72%～73%。第二季法說已說明原因是記憶體成本超預期<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="29"><b>F29</b>　財務長 2026-12-01：供應商幾乎每季漲價，Nvidia 「罕見地」在已上市產品期間內調整，把成本分成「自己吸收」與「反映到客戶價格」兩塊；說法是以客戶整體持有成本定價，不是設定目標毛利率。第二季法說稱記憶體價格漲幅「超過我們先前預期且明年會更高」，並已宣布的漲價在 FY2028 第一季生效<span class="note">　管理層說法・2026-12-01／2026-08-26</span></li><li value="30"><b>F30</b>　管理層 2026-11-17：Hopper GPU 重新簽約價最高到原價的兩倍（多年期合約）、B300 租價自推出以來上漲逾 60%、代幣價格自 5 月以來下跌近 60%。這是 Nvidia 轉述租價，不是出廠價，也沒給資料來源<span class="note">　管理層說法・2026-11-17</span></li><li value="31"><b>F31</b>　2027 年第三季分析師問毛利率能否守住時，財務長答 FY2028 的 72%～73% 與上季一致、「沒有改變」，沒有回答競爭下可接受的壓縮幅度；2026-12-01 被問到競爭是否威脅毛利率，答「做同樣事情的很少，找到的也不可比」。Broadcom 執行長稱 XPU 成本可到 GPU 的一半（Broadcom 轉錄稿中的說法）<span class="note">　管理層說法・2026-11-17／2026-12-01／2026-09-02</span></li><li value="32"><b>F32</b>　採購承諾（供應與產能）：2026-01-25 為 $95.2B（年報，幾乎全在 FY2027 內付）；2026-07-26 季末 $279B；2026-10-25 季末 $390B，主要是多年期記憶體採購。2026-10-25 分年付款：FY2027 剩餘 $69B、FY2028 $203B、FY2029 $92B、FY2030 $10B、FY2031 $8B、FY2032 以後 $8B。2026 年第一季法說另說「含存貨、採購承諾與預付款的總供給」為 $145B（口徑不同，不能與 $279B／$390B 直接比）<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm">出處</a></li><li value="33"><b>F33</b>　其他承諾（2026-10-25）：雲端服務協議 $28B、尚未開始的資料中心租約 $74B（租期最長 20 年）、股權投資 $20B、資本支出 $6B，合計 $518B；另外 neocloud 協議最高 $32B（需 neocloud 先取得融資、算力部署並驗收才生效）；擔保最大曝險 $118B，含 SB Energy 奧亥俄州 PORTS 園區 $105B<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm">出處</a></li><li value="34"><b>F34</b>　SB Energy 8-K：2026-08-17 簽殘值保證，涵蓋約 4.25GW IT 負載，累計付款上限 $105B，承租人為 OpenAI 關係企業；OpenAI 倒閉或不付租金時 Nvidia 補差額，OpenAI 同意補償 Nvidia 實際付出的金額；Nvidia 另可自行決定再為約 3.8GW 提供信用支持；保證在各棟啟用時生效，預期 2028 年起。財務長說第一筆預計在 FY2029<span class="note">　公司公布・2026-08-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000069/nvda-20260817.htm">出處</a></li><li value="35"><b>F35</b>　對生態系的投資：管理層說對前沿 AI 實驗室「已投資近 $500 億」（2026-08-26）；2026-02 公布對 Anthropic 投資 $100 億；2026-10-25 非上市證券帳面 $65.5B（1 月底 $22.3B）、有價股權 $44.2B（1 月底 $12.9B）；2027 年前九個月買入股權證券 $58.1B。年報（2026-02）說正在敲定對 OpenAI 的投資與合作協議、不確定能否完成；本次沒找到完成的原文<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm">出處</a></li><li value="36"><b>F36</b>　併購與授權：2026-09-02 同意以約 $119 億收購 Hugging Face，另有最高約 $10 億員工股票留任方案，預計 2027 上半年完成，並承諾維持平台開放、支持其他晶片廠商；Groq 授權與人才 FY2026 付 $13.0B<span class="note">　公司公布・2026-09-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000078/nvda-20260902.htm">出處</a></li><li value="37"><b>F37</b>　股東回報：FY2026 買回 2.82 億股、$40.4B，股利 $974M，營運現金流 $102.7B、資本支出 $6.0B。2027 年第三季買回 $22.1B、股利 $6.0B（現金流量表），合計 $28.1B；前九個月買回 $61.2B、股利 $12.3B；2026-09 再增 $1,500 億授權，季末剩 $227.3B，管理層說計畫在 FY2028 底前用完，並說前九個月回饋約自由現金流的 65%，未來把扣除策略用途後的多餘現金都回饋<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="38"><b>F38</b>　現金與債務：2026-10-25 現金與可交易債券 $53.5B（去年同期 $56.7B），長期債務 $32.4B（1 月底 $7.5B；2027 年前九個月發債淨收 $24.9B）。財務長 2026-12-01 說買回要等 Q4 與明年各季銷貨現金入帳後執行；2027 年第三季自由現金流 $43.8B，前九個月 $113.7B<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm">出處</a></li><li value="39"><b>F39</b>　員工與供應商：FY2026 股票報酬 $6,386M；2027 年第一季起 non-GAAP 不再排除股票報酬，歷史數字已追溯調整。供應鏈：晶圓代工 TSMC、Samsung，記憶體 SK Hynix、Micron、Samsung，封裝用 CoWoS，組裝 Hon Hai、Wistron、Fabrinet（10-K）。第三季又宣布與 Kinsus、Samsung Electro-Mechanics（載板）、SPIL（先進封裝）簽新協議，10 月已宣布 Amkor、IBIDEN、KYEC、Unimicron<span class="note">　公司公布・2026-11-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="40"><b>F40</b>　搜尋摘要：SK Hynix 2026 年第三季毛利率 85.7%（去年同期 57.4%）；HBM4 供應價傳出比 HBM3E 高逾 50%；Nomura 把 Rubin 2026 年預估下修 19%。皆為媒體引述分析師，沒打開原文，不當事實<span class="note">　第三方・未讀原文・2026-08～2026-09</span> <a href="https://www.tikr.com/blog/sk-hynix-stock-nvidia-rubin-delay-hbm4-issues">出處</a></li><li value="41"><b>F41</b>　主管機關與治理：2026-11-11 執行長黃仁勳辭去總裁、執行長與董事（8-K 寫生效日 11-11，新聞稿與董事長說明日為 11-12），財務長 Kress 任代理執行長，Harvey Jones 任董事長；2026-11-22 董事會一致決議讓黃仁勳復職（11-23 公布），董事會說已聽取美國政府高層意見、認為復職無國安風險。復職前董事長在法說會上說辭職原因為「與公司行為準則不符的個人行為」。董事會的獨立調查仍在進行，並新設國家安全與出口管制委員會、徵求首席合規長<span class="note">　公司公布・2026-11-23</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvidiaannouncesceotransiti.htm">出處</a></li><li value="42"><b>F42</b>　2026-12-04 NT 10-Q（延遲提交 2027 年第三季季報）：獨立董事調查黃仁勳與 Megaspeed 前主管的關係、員工關係與出口管制是否違規；公司認定內控重大缺失（高層未依規範通報關係、Speak Up 熱線處理未上報），2026-12-03 決定 FY2026 年報的內控有效性結論與 PwC 該部分報告「不應再依賴」，並把 FY2026 年報與前兩季季報的揭露控制結論一併排除；另在重新檢視在台灣的管制產品出貨是否合規。未造成已發布財報的錯誤陳述<span class="note">　公司公布・2026-12-04</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm">出處</a></li><li value="43"><b>F43</b>　CUDA 與軟體生態：10-K 說全球有「逾 750 萬名」開發者使用 CUDA 與其他軟體工具；技術堆疊含 CUDA、數百個領域函式庫與 SDK；NVIDIA AI Enterprise 付費授權。年報沒有分列軟體營收。換平台的成本（認證月數、移植人月、合約年數）找不到原文數字<span class="note">　公司公布・2026-02-25</span> <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">出處</a></li><li value="44"><b>F44</b>　AI 需求端數字（管理層轉述）：Anthropic 年化營收 2026 年 10 月底達 $810 億；OpenRouter 每週代幣量年增 35 倍、近三個月 3.5 倍，代理型工作約占 80%；雲端業者積壓訂單 $2.5 兆（三個月前 $2 兆）；五大超大規模業者資本支出 2026 年近 $8,000 億、2027 年 $1.3 兆（2026-08-26 說法）。皆為公司轉述，沒有第三方核對<span class="note">　管理層說法・2026-11-17／2026-08-26</span></li><li value="45"><b>F45</b>　Nvidia 自己的 AI 軟體與模型：Nemotron 被說是 OpenRouter 上最多人用的美國開放模型；2026-12-01 財務長說美國企業「約 80% 用開放模型」，Nvidia 內部用 Claude Code；Nvidia 買 Hugging Face 的理由是「為開放模型建一個家」；Vera CPU 的客戶有 AWS、OCI、CoreWeave、Meta、Nscale、OpenAI 等，預期 FY2028 CPU 營收超過一倍<span class="note">　管理層說法・2026-11-17／2026-12-01</span></li><li value="46"><b>F46</b>　AI 帶來的新增需求給誰：財務長說「記憶體稀缺很大程度由 AI 建置本身造成」（2026-08-26）；2026-12-01 UBS 大會分析師說 Nvidia 與記憶體廠「拿走整個生態系大部分利潤」，財務長未反駁但稱以客戶總持有成本定價。AI 實驗室推 ASIC 與「每瓦算力」指標，被分析師在 2026-11-17 提出，財務長回答偏向產品路線圖<span class="note">　管理層說法・2026-11-17／2026-12-01</span></li><li value="47"><b>F47</b>　Nvidia 2026 年第三季指引與需求說法：第四季營收 $130B ±3%（含額外一週）；FY2028 營收年增約 75%（上季 70%）；「供給仍是瓶頸，至少到 FY2028 年底」（2026-08-26）；管理層稱無約束需求約為成長 100%（2026-08-26 與分析師問題）。2026-11-17 美國新出口規則一天前公布，管理層稱還在研究，仍維持 75%<span class="note">　管理層說法・2026-11-17</span></li></ol>
+<p class="note">出處：10-K（FY2026）、NT 10-Q、8-K 與新聞稿、最近五次法說會與 2026 年 12 月 UBS 大會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2008, "m": 20.4}, {"y": 2009, "m": -2.1}, {"y": 2010, "m": -3.0}, {"y": 2011, "m": 7.2}, {"y": 2012, "m": 16.2}, {"y": 2013, "m": 15.1}, {"y": 2014, "m": 12.0}, {"y": 2015, "m": 16.2}, {"y": 2016, "m": 14.9}, {"y": 2017, "m": 28.0}, {"y": 2018, "m": 33.0}, {"y": 2019, "m": 32.5}, {"y": 2020, "m": 26.1}, {"y": 2021, "m": 27.2}, {"y": 2022, "m": 37.3}, {"y": 2023, "m": 15.7}, {"y": 2024, "m": 54.1}, {"y": 2025, "m": 62.4}, {"y": 2026, "m": 60.4}];const ERAS=[[2008, 2010, "PC 顯示卡、虧損"], [2011, 2016, "PC 顯示卡＋手機嘗試"], [2017, 2023, "資料中心起步"], [2024, 2026, "生成式 AI"]];const EV={"2009": "筆電晶片瑕疵", "2019": "挖礦退潮", "2021": "併入 Mellanox", "2023": "出口管制、存貨費用", "2024": "生成式 AI 需求", "2026": "H20 費用 45 億"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_NVDA";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
