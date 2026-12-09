@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spotify 護城河資料包</title>
+<meta name="claude:search" content="Spotify 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Spotify 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字從 20-F 年報算（IFRS、歐元，曆年制，到 2025 年；2026 年的數字來自法說會）；事實附編號，原文與出處在頁底；這份資料不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：利潤率剛轉正，報酬率高主要是投入資本小</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。稅後營業利益用營業利益乘 0.79 估（假設稅率 21%）。投入資本＝股東權益＋可交換債－現金與約當現金，短期投資沒有扣，租賃負債沒有加。長期投資 21.81 億（策略性持有的股權，公允價值變動計入其他綜合損益）也沒扣。2023 年表上留空：營業虧損，投入資本只有 6.12 億歐元，用同一口徑算是 −57.6%。金額都是歐元。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2022</td><td class='num'>−4.4%</td><td class='num'>× 11.21</td><td class='num'><b>−49.8%</b></td></tr><tr><td>2023</td><td class='num'>−2.7%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2024</td><td class='num'>6.9%</td><td class='num'>× 6.87</td><td class='num'><b>47.2%</b></td></tr><tr><td>2025</td><td class='num'>10.1%</td><td class='num'>× 3.79</td><td class='num'><b>38.3%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>2024 到 2025 年報酬率下降，是周轉變慢，利潤率其實在升。</b>2024 年 6.9% × 6.87 倍＝47.2%；2025 年 10.1% × 3.79 倍＝38.3%。稅後利潤率多了 3.2 個百分點，周轉少了將近一半：投入資本從 22.83 億歐元增加到 45.29 億，多出的 22.46 億 裡，短期投資增加 15.42 億、長期投資增加 5.46 億，合計占 93%。這兩項是金融資產，不是投進業務的錢；現金有扣、這兩項沒扣，周轉就看起來變慢。另外 2025 年所得稅費用只有 0.12 億，遞延所得稅資產從 1.86 億升到 6.62 億，淨利跟著墊高權益。2022 年營業虧損 6.59 億，報酬率 −49.8%。</li><li><b>在同業裡是「利潤率低、周轉高」那一格，但對手多是母公司數字。</b>2023～2025 年平均稅後利潤率 4.8%，6 家對手中位數 15.8%；2024、2025 兩年平均周轉 5.33 倍，5 家對手中位數 1.05 倍，約 5 倍（Deezer 投入資本為負，不算周轉）。對手裡 Apple、Alphabet、Amazon、SiriusXM 是全公司數字，音樂只占一小塊，也不單獨揭露，只能當背景。專做音樂的上市對手只有騰訊音樂和 Deezer：騰訊音樂近三年稅後營業利益率平均 24.5%，市場在中國、財報用人民幣；Deezer 近三年平均虧損，2025 年營業利益率 1.7%。Spotify 自己只揭露分部毛利：Premium 毛利率 33.7%、Ad-Supported 18.0%，營業費用不分配到分部，沒有分部營業利益（F6）。</li><li><b>現金有一部分是版權方和訂戶先墊的，報酬率高主要是分母小。</b>營業成本占營收 68.0%，以付給唱片公司、出版商的版稅與配送成本為主（F16）。2025 年底欠版權方的應計版稅 19.50 億歐元、預收的訂閱費（遞延收入）7.11 億，合計 26.61 億，都不用付利息；同時現金與短期投資 94.67 億，占總資產 150.15 億的 63%。版權方與訂戶墊的錢約占現金與短期投資的 28%；另有股東權益 83.29 億與可交換債 14.58 億。把短期投資也扣掉，2025 年投入資本只剩 3.20 億，報酬率 542%；2024 年扣掉後投入資本是負數，算不出來。反過來把預收訂閱費算進投入資本，2025 年報酬率是 33.1%；再加上應計版稅是 24.2%。同樣是 2025 年，分母不同，報酬率從 24.2% 到 542% 都算得出來；38.3% 主要反映的是投入資本很小。</li><li><b>2022 到 2025 年多出的投入資本，幾乎都是短期與長期投資。</b>三年間投入資本增加 34.83 億歐元，營業利益從虧 6.59 億變成賺 21.98 億，表面上的增量報酬率是 64.8%。但同期短期投資從 8.67 億增加到 42.09 億，多了 33.42 億，占投入資本增加的 96%；長期投資也多了 10.43 億，兩項合計比投入資本增加的還多。投進業務的錢很少：2025 年營運現金流 29.33 億、自由現金流 28.74 億，差 0.59 億，主要是資本支出。同期營收每年成長 13.6%，毛利率從 2023 年 25.6% 升到 2025 年 32.0%（F16），平均全職員工從 9,123 人降到 7,287 人（F18）。</li><li><b>賺的是現金，買回主要在抵銷員工股票。</b>2025 年自由現金流 28.74 億歐元，是稅後營業利益的 1.66 倍；2024 年 22.85 億，2.12 倍（F30）。這裡的稅後營業利益按 21% 稅率估，2025 年實際所得稅費用只有 0.12 億；自由現金流也沒有扣員工股票報酬。員工股票報酬 2025 年 2.47 億，占營收 1.4%、自由現金流 8.6%；另有跟股價連動的社會成本 1.25 億（F18）。2023、2024 年沒有買回，2025 年買回 4.39 億，占自由現金流 15%；同年員工行使選擇權付進 3.72 億，公司代扣 RSU 稅款付出 2.41 億（F30）。2026 年到 10 月 21 日買回 11 億美元，財務長說已抵銷今年員工股票稀釋，也開始返還多餘現金。公司從未發過現金股利。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>38.3% 的報酬率有多少來自串流本身，有多少只是版權方晚收錢、訂戶先付錢，讓投入資本變得很小？分析師說 UMG、Warner 的合約 2027 年第一季滿兩年，續約時如果唱片公司拿走更多，利潤率還撐得住嗎？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：付費訂閱占九成營收，免費層是入口</h2>
+<p class="note">分段照 2025 年 20-F 的兩個分部；公司只報分部毛利，研發、銷售、管理費用不分配到分部，所以沒有分部營業利益，也不跟對手的營業利益率比。對手後面的數字是稅後營業利益率近三年平均：Apple、Alphabet、Amazon、SiriusXM 是全公司數字，音樂只占一小塊、不單獨揭露；騰訊音樂財報用人民幣。這些只能當背景，不能跟 Spotify 直接比。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（歐元）</th><th class="num">分部毛利率<br>2023→2025</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Premium</b><div class="sub">付費訂閱</div></td><td class="num"><span>154 億<br><span class="sub">占 89%</span></span></td><td class="num"><span>28.8% → 33.7%</span></td><td>免廣告、可離線的音樂、Podcast 與有聲書訂閱，賣給個人、家庭、雙人、學生；2025 年底 2.90 億訂戶，每訂戶每月營收 4.63 歐元</td><td>Apple Music（Apple 全公司 25%）、YouTube Music（Alphabet 全公司 24%）、Amazon Music（Amazon 全公司 7%）、騰訊音樂 25%（人民幣）、Deezer −4%</td><td>全球音樂訂閱戶 31.4%，第一；騰訊音樂 13.8%、Apple Music 12.6%、YouTube Music 12.4%（F1，MIDiA 估）</td></tr><tr><td><b>其中有聲書</b><div class="sub">含在 Premium</div></td><td class="num"><span>沒有單獨揭露</span></td><td class="num"><span>沒有揭露</span></td><td>Premium 含每月有聲書收聽時數（2023 年推出時 15 小時），另賣 Audiobooks+ 加購；2026 年底前擴到 180 多個市場</td><td>Audible（Amazon 全公司 7%）、Apple Books、Storytel（F5）</td><td>份額查不到；Audiobooks+ 年化經常性收入超過 1 億美元（2026-08 法說會）</td></tr><tr><td><b>Ad-Supported</b><div class="sub">免費、靠廣告</div></td><td class="num"><span>18 億<br><span class="sub">占 11%</span></span></td><td class="num"><span>3.7% → 18.0%</span></td><td>免費聽音樂與 Podcast，廣告主付費；2025 年月活 4.76 億，也是升級 Premium 的入口</td><td>YouTube（Alphabet 全公司 24%）、Pandora（SiriusXM 全公司 5%）、Deezer −4%、騰訊音樂 25%（人民幣）</td><td>免費音樂服務的份額查不到；Ad-Supported 月活占 Spotify 月活 63%（自報，不是份額）</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>全球訂閱戶份額第一，而且是第二名的兩倍多。</b>MIDiA 估 2025 年底 Spotify 占全球音樂訂閱戶 31.4%，騰訊音樂 13.8%、Apple Music 12.6%；早先查到的 2022 年第二季是 30.5%（F1、F2，MIDiA 估；2022 年份額這次未重核）。</li><li><b>美國漲價三次，訂戶照樣增加。</b>個人方案從 9.99 美元漲到 10.99、11.99、12.99 美元（F13，報導）；財務長說漲價相關流失沒有意外，2026 年第一季訂戶淨增 300 萬（F10）。</li><li><b>美國個人方案定價高於主要對手，份額仍是第一。</b>美國個人方案 12.99 美元，Apple Music 10.99、YouTube Music 11.99 美元（F4，報導，2026 年 7 月資料）；Norström 說目前樂於當品類的價格領導者。</li><li><b>管理層說超過 1 億用戶一個月用 28 天。</b>2026 年 10 月法說會的說法，約占同季月活 7.88 億的 13%；2018 年上市時 7,100 萬訂戶，之後每年增加 2,500 萬以上，疫情、漲價、景氣變化都沒停（F11）。</li><li><b>2023 年以來毛利率逐年上升。</b>毛利率 2023 年 25.6%、2024 年 30.1%、2025 年 32.0%，2026 年第三季 33%（F16）；營業利益從 2023 年虧 4.46 億歐元，變成 2025 年賺 21.98 億。</li><li><b>成長不用自己出錢。</b>2025 年自由現金流 28.74 億歐元，現金與短期投資 94.67 億（F30）；欠版權方的應計版稅 19.50 億與預收訂閱費 7.11 億替公司墊了營運資金。</li><li><b>沒有大集團撐的串流對手，有的關閉、有的長期虧損。</b>Rdio 2015 年關閉，報導稱付不起唱片授權費；Deezer 曾因授權成本延後上市（F7，報導），近三年平均虧損，2025 年營業利益率 1.7%。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>內容是向唱片公司租的。</b>三大唱片加 Merlin 的內容占唱片公司內容串流量約 72%，授權多年期、不自動續約，對方可以要求更高條件（F8、F20）。分析師說 UMG、Warner 的合約 2027 年第一季滿兩年，Norström 不談條款，只說兩年一輪一直是這個節奏；20-F 只寫多年期，沒有寫到期日。</li><li><b>營收的 68% 先付出去。</b>2025 年營業成本占營收 68.0%，以版稅與配送成本為主（F16）；2016～2023 年八年裡只有 2021 年小賺 0.94 億歐元，營業利益率最高是 2025 年的 12.8%。</li><li><b>三個主要對手有別的業務可以補貼音樂，音樂利潤都不揭露。</b>20-F 說 Apple、Alphabet、Amazon 在裝置上預載自家服務，可以用生態系補貼、虧損經營，自家應用商店對自家應用不收內購費（F5）。</li><li><b>YouTube Music 在追。</b>MIDiA 估 YouTube Music 份額從 2020 年底 7.9% 升到 2025 年底 12.4%，預估 2026 年超過 Apple 與騰訊音樂（F3，MIDiA 估）。</li><li><b>流失率從沒公布。</b>管理層只說漲價相關流失符合預期，沒有給數字（F10）；20-F 也沒有留存率與剩餘履約義務。預收訂閱費只有 Premium 年營收的 4.6%，約 17 天。</li><li><b>每訂戶營收被市場組合往下拉。</b>2025 年 Premium 每訂戶每月營收 4.63 歐元，年減 1%，市場與方案組合扣掉 0.14 歐元；報導稱 2026 年 5 月印度 Standard 方案從 199 盧比降到 139 盧比（F26，報導）。</li><li><b>AI 讓音樂供給暴增，代理可能替用戶比價。</b>Deezer 說 AI 生成曲目 2026 年 6 月超過每日新上傳的一半（F24，報導）；分析師問 AI 代理能替用戶比價、轉換或取消訂閱，管理層答成長不靠用戶忘記取消（F21）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：規模和使用習慣撐住了漲價，內容成本握在唱片公司手上</h2>
+<h3>一、錢從哪裡來</h3><p>Spotify 2025 年營收 171.86 億歐元，Premium 訂閱 153.50 億、占 89.3%，Ad-Supported 廣告 18.36 億、占 10.7%（F6）。年底付費訂戶 2.90 億，月活 7.51 億，其中免費用戶 4.76 億（F11）。Premium 每訂戶每月營收 4.63 歐元，比前一年少 1%：漲價加了 0.25 歐元，匯率扣 0.17，市場與方案組合扣 0.14（20-F）。</p><p>廣告這段規模小，2025 年營收還年減 1%。Norström 說 2024 年發現錯過程式化與競價的廣告市場，決定花兩年重做廣告技術，知道短期會有壓力。自動化通路占廣告收入從 2026 年第一季三成多升到第二季近 40%；第三季廣告收入以固定匯率年增 9%，前兩季各 3%。</p>
+<h3>二、什麼在保護它</h3><p>第一是規模。MIDiA 估 2025 年底全球音樂訂閱戶 9.216 億，Spotify 占 31.4%，是第二名騰訊音樂 13.8% 的兩倍多，騰訊的用戶主要在中國（F1，MIDiA 估）。Norström 引蒙格的話，說最重要的結構優勢是規模。</p><p>第二是使用習慣。管理層說超過 1 億用戶一個月用 28 天；2018 年上市時 7,100 萬訂戶，之後每年增加 2,500 萬以上（F11）。最直接的證據是漲價：美國三次漲價後訂戶照增，2026 年 1 月那次之後，財務長說漲價相關流失沒有意外（F10）。但公司從沒公布流失率，這個證據只有管理層的說法。</p><p>第三是推薦。2015 年推出的 Discover Weekly 每週替每個人產生歌單（報導）；現在自建 Large Taste Model，Söderström 說探索量兩位數成長，管理層說個人化跟留存、終身價值的關聯很清楚（F12）。這些說法都沒有附留存數字。</p><p>Spotify 沒有自己的裝置。Ek 說公司選擇「普及而非掌控」，在 2,000 多款裝置上運作；Apple、Alphabet、Amazon 則在自家裝置預載自家服務（F5）。</p>
+<h3>三、價格：美國漲了三次，印度降價</h3><p>美國個人方案 2011 年上線時 9.99 美元，2023 年 7 月第一次漲到 10.99，2024 年 6 月 11.99，2026 年 1 月 12.99（F13，報導）。2025 年在 150 多個市場漲價（F15）。2026 年第一季訂戶淨增 300 萬到 2.93 億（F10）。</p><p>漲價已經反映在營收：2026 年第三季 Premium 營收以固定匯率年增 15%，訂戶 +9%、每訂戶營收 +7.5%；第四季每訂戶營收指引年增 4.5% 到 5%，財務長說是碰到去年漲價的基期（F15）。Spotify 在美國比 Apple Music 的 10.99 美元、YouTube Music 的 11.99 美元貴（F4，報導；Apple 的價格看不出是 7 月漲價前或後）。分析師問到 Apple Music 7 月漲價，Norström 說目前樂於當品類的價格領導者。</p><p>新興市場方向相反。報導稱 2026 年 5 月印度 Standard 方案從 199 盧比降到 139 盧比（−30.2%），學生方案從 99 降到 69；2025 年 11 月在印尼、沙烏地阿拉伯撤掉 Lite 方案（F26，報導）。降價之後的 8 月、10 月兩次法說會都沒有提印度降價。管理層說在這些市場刻意增加免費版的限制，換取轉付費，願意接受月活成長變慢。</p>
+<h3>四、對手：三家科技巨頭，一家在追</h3><p>20-F 點名的對手有 Apple Music、YouTube Music、Amazon Music、Deezer、Joox、Pandora、SoundCloud；風險章節說 Apple、Alphabet、Amazon 在裝置上預載自家服務，可以用整個生態系補貼、虧損經營，自家應用商店對自家應用不收內購費（F5）。這三家不揭露音樂事業的營收與利潤。</p><p>份額五年間換了位置：YouTube Music 從 2020 年底 7.9% 升到 2025 年底 12.4%，Apple Music 從 18.4% 降到 12.6%，Amazon 從 13.3% 降到 8.5%（F3，MIDiA 估）。Spotify 2025 年底 31.4%，早先查到的 2022 年第二季是 30.5%（F2，這次未重核）。MIDiA 預估 YouTube Music 2026 年超過 Apple 與騰訊音樂，2026 年中的資料還沒看到超過（F3、F29）。</p><p>專做串流、又沒有大集團撐的公司，紀錄不好。Rdio 2015 年關閉，資產以 7,500 萬美元賣給 Pandora，報導稱付不起授權費；Deezer 曾因授權成本延後上市（F7，報導），2025 年營業利益率 1.7%。Google 自己的 Play Music 也在 2020 年底併入 YouTube Music（F7）。騰訊音樂 2026 年 5 月買下喜馬拉雅，第一季起不再公布付費用戶數（F27，報導）。</p>
+<div class="bars" aria-label="全球音樂訂閱戶份額（MIDiA 估，2025 年底）"><div class="bar"><span>Spotify</span><i style="width:100%"></i><span>31.4%</span></div><div class="bar"><span>騰訊音樂</span><i style="width:44%"></i><span>13.8%</span></div><div class="bar"><span>Apple Music</span><i style="width:40%"></i><span>12.6%</span></div><div class="bar"><span>YouTube Music</span><i style="width:39%"></i><span>12.4%</span></div><div class="bar"><span>Amazon Music</span><i style="width:27%"></i><span>8.5%</span></div></div>
+<h3>五、利潤被誰拿走</h3><p>最大一塊給版權方。2025 年營業成本 116.90 億歐元，占營收 68.0%，以版稅與配送成本為主（F16）；公司自述營收約七成回到音樂產業，2025 年付出超過 110 億美元（F17）。三大唱片加 Merlin 的內容占唱片公司內容串流量約 72%，授權多年期、不自動續約，唱片公司在特定情況可以終止（F8）。分析師說 UMG、Warner 的合約 2027 年第一季滿兩年；Norström 不談條款，只說兩年一輪是 Spotify 一直以來的節奏。</p><p>毛利率在升：2023 年 25.6%、2024 年 30.1%、2025 年 32.0%，2026 年第三季 33%（F16）。20-F 說音樂版稅一般取營收的一定比例與每用戶定額兩者較高者；毛利率上升有多少來自漲價、多少來自續約條件，公司沒有拆。</p><p>詞曲版權方也在爭。美國 MLC 指控 Spotify 把有聲書綑綁進 Premium、壓低詞曲授權費，2025 年 1 月被法院駁回，10 月提出修正起訴，2026 年 9 月有報導稱 Spotify 的綑綁勝訴暫時維持，細節沒有讀到；媒體估 MLC 每年少收約 1.5 億美元（F19，單一來源）。20-F 也寫公司過去簽過需支付大額款項的和解（F20）。</p><p>員工股票報酬 2025 年 2.47 億歐元，占營收 1.4%，另有跟股價連動的社會成本 1.25 億，2024 年是 2.91 億（F18）。應用商店的部分，歐盟 2024 年 3 月認定 Apple 限制應用導引用戶到較便宜的付款方式違法，罰 18 億歐元（F9，報導）；Spotify 付給應用商店多少，查不到。</p>
+<h3>六、AI 兩個方向都有證據</h3><p>有利的一面：Spotify 把自己做成 AI 代理可以叫用的服務，已整合進 ChatGPT，管理層說是第一個可用的服務，也上了 Meta Ray-Ban（F21）。AI 混音與翻唱走授權路線，先跟 UMG、Merlin、Believe、TuneCore 簽，Söderström 說不需要每家大廠都簽才上線（F22）。成本自己控：自建 Chirp 在多個模型間切換，包括自己代管的開源模型；今年 AI 與行銷多花約 2 億歐元營業費用。廣告端推出 Claude、ChatGPT、Gemini 的外掛與 MCP，3.3 萬個活躍廣告主裡有 7,000 家用 AI 音訊素材工具（F23）。</p><p>不利的一面：Deezer 說完全 AI 生成的曲目 2026 年 6 月超過每日新上傳的一半，但只占串流量 1% 到 3%，其中至多 70% 是詐欺播放（F24，報導）。Suno、Udio 跟唱片公司和解後做授權的創作工具，報導稱 Suno 年化營收約 3 億美元（F28）；目前沒有查到用戶從 Spotify 轉過去的數字。另一個風險在入口：分析師問 AI 代理能替用戶比價、轉換或取消訂閱，管理層說成長不靠用戶忘記取消，代理端帶來多少流量沒有公布（F21）。20-F 把 AI 列為競爭風險，沒有量化（F25）。</p>
+<h3>七、Podcast 與有聲書：買過、砍過，現在改做平台</h3><p>2019、2020 年 Spotify 花錢買 Podcast：Anchor 1.36 億歐元、Gimlet 1.72 億、Parcast 0.49 億、The Ringer 1.70 億，合計 5.27 億；2020 年 12 月再買 Podcast 廣告技術公司 Megaphone 1.95 億，五筆合計 7.22 億。另跟 Joe Rogan 簽獨家，金額沒有揭露。商譽從 2018 年 1.46 億增加到 2022 年 11.68 億。2022 年 10 月取消 11 個原創節目（報導），2023 年把 Gimlet、Parcast 併入 Spotify Studios。2025 年底商譽 10.83 億，其中 8.17 億掛在 Ad-Supported（F30）。</p><p>現在的做法是開放給創作者：合作夥伴計畫再擴 35 個市場，影音 Podcast 觀看量自計畫推出後增加超過 90%，Rogan 簽了新的多年約。有聲書 2023 年放進 Premium，每月 15 小時，2026 年底前擴到 180 多個市場，Audiobooks+ 加購年化經常性收入超過 1 億美元。MLC 的訴訟就是針對這個綑綁（F19）。</p>
+<h3>八、另一種讀法：低利潤率是自己選的</h3><p>管理層的讀法：前 15 年把錢都投在產品與內容體驗，規模起來才開始漲價；毛利率是「管理出來的結果」，當作再投資的預算。照這個讀法，2016～2023 年的虧損是選擇，2030 年營業利益率超過 20% 的目標是收成。</p><p>反過來的讀法：營業成本占營收 68%，唱片公司每兩年就能重談一次，Spotify 能留下多少由續約決定。2024 年轉盈的同時，平均全職員工從 2023 年 9,123 人降到 2024 年 7,691 人（F18），Ek 說 2020、2021 年資金便宜時招了太多人（報導）。2030 年營業利益率要從 12.8% 升到 20% 以上，多 7 個百分點；毛利率升到 35% 到 40%，能補 3 到 8 個點；若只到區間下緣，其餘要靠營業費用成長慢於營收（本頁換算），財務長說費用成長放慢會延續到 2027 年。照這個讀法，毛利率這段取決於漲價與續約。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：先買用戶和內容，漲價、裁員之後轉盈</h2>
+<p>Spotify 2006 年由 Ek 與 Lorentzon 在斯德哥爾摩創立。Ek 任執行長到 2025 年 12 月 31 日，2026 年 1 月 1 日起由 Norström、Söderström 共同擔任執行長，Ek 改任執行董事長。下面先看營業利益率，再看每一次改了什麼。年度數字取自歷年 20-F，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2016 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝20-F 營業利益 ÷ 營收（IFRS、歐元）。2016、2017 年取自 2018 年 20-F 的比較欄。2023 年含三次人力調整的遣散費 2.12 億歐元。</p>
+<div class="era"><h3>2006～2017　免費加付費，先求用戶</h3><p>2006 年創立，2008 年 10 月在歐洲上線，免費帳號靠廣告、付費版靠訂閱費，之後成為免費加付費兩層。2011 年 7 月進美國，報導稱上線前要先跟四大唱片談妥授權，Premium 9.99 美元。2015 年 7 月推出 Discover Weekly，報導稱一年內 4,000 萬人用過。2016 年營收 29.52 億歐元，營業利益率 −11.8%。<span class="f">20-F 2018；NPR 2011-07、Fortune 2015-07、TechCrunch 2016（報導）</span></p></div>
+<div class="era"><h3>2018～2021　直接上市，押注 Podcast</h3><p>2018 年 4 月在紐約證交所直接上市，不發新股，上市相關費用約 3,500 萬歐元。2019 年買下 Anchor、Gimlet、Parcast，2020 年買 The Ringer，並跟 Joe Rogan 簽多年獨家授權。商譽從 2018 年 1.46 億歐元增加到 2021 年 8.94 億。營業利益率從 2018 年 −0.8% 到 2021 年 1.0%，2021 年小賺 0.94 億。<span class="f">20-F 2018～2021</span></p></div>
+<div class="era"><h3>2022～2023　收縮：砍節目、三次裁員、第一次漲價</h3><p>2022 年 10 月取消 11 個原創 Podcast（報導）。2023 年 1 月裁員約 6%，6 月重整 Podcast 部門（報導稱約 200 人），12 月再裁約 17%，全年遣散費 2.12 億歐元；Ek 說 2020、2021 年資金便宜時招了太多人（報導）。2023 年 7 月美國第一次漲價，9.99 美元到 10.99；同年有聲書放進 Premium，每月 15 小時。營業利益 2022 年虧 6.59 億、2023 年虧 4.46 億。<span class="f">20-F 2023；TechCrunch 2022-10、2023-06，NPR 2023-12（報導）</span></p></div>
+<div class="era"><h3>2024～2025　漲價、裁員之後轉盈</h3><p>2024 年 6 月美國再漲到 11.99 美元，2025 年在 150 多個市場漲價（F13、F15）。2025 年 9 月免費用戶可以點播指定歌曲（F14）。營業利益 2024 年 13.65 億歐元、營業利益率 8.7%，2025 年 21.98 億、12.8%。2023 到 2024 年改善 18.11 億：毛利增加 13.27 億，營業費用減少 4.84 億，2023 年的遣散費不再發生；公司沒有把轉盈歸給單一原因（H14）。平均全職員工從 2023 年 9,123 人降到 2025 年 7,287 人（F18）。2025 年重新買回 4.39 億。<span class="f">20-F 2024、2025</span></p></div>
+<div class="era"><h3>2026　共同執行長，訂出 2030 年目標</h3><p>1 月美國漲到 12.99 美元；Norström、Söderström 1 月 1 日接任共同執行長，兩人合成一個直屬團隊，每週開 3 小時會。15 億美元可交換債 3 月 15 日到期，用手上現金還清（4 月法說會說明）。5 月投資人日訂下 2030 年營業利益率超過 20% 的目標。同月報導稱印度降價（F26）。<span class="f">2026-02、04、08、10 法說會；公開報導</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>漲價、裁員之後轉盈，毛利貢獻約七成。</b>2023 到 2024 年營業利益改善 18.11 億歐元，毛利增加 13.27 億，占約七成；營業費用減少 4.84 億。遣散費是一次性的，人數沒有回補：2025 年平均全職員工 7,287 人（F18），管理層說三年沒有增員。公司沒有把轉盈歸給單一原因（H14）。</li><li><b>Podcast 是用買的，後來又砍。</b>2019～2020 年買 Anchor、Gimlet、Parcast、The Ringer 合計 5.27 億歐元，加上 2020 年 12 月的 Megaphone 1.95 億是 7.22 億；2022、2023 年取消節目、合併工作室。現在改推合作夥伴計畫，擴到更多市場。</li><li><b>授權成本曾讓串流服務關閉或延後上市。</b>Rdio 2015 年關閉，報導稱付不起授權費；Deezer 曾因授權成本延後上市，至今仍在營運，近三年平均虧損（F7，報導）。Spotify 2016～2023 年八年裡七年營業虧損，2024 年起才連續獲利。</li><li><b>授權每兩年談一次，一直是這樣。</b>2011 年進美國要先等唱片公司點頭（報導）；Norström 說兩年一輪的續約在 Spotify 一直都有；分析師說下一輪是 2027 年第一季的 UMG 與 Warner。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：先加價值再收錢，把 AI 代理當成通路</h2>
+<p>出處是 2026 年 2 月到 10 月四次法說會與 2025 年 20-F，括號是最近一次提到的月份；「管理層說」是公司自己的說法。2026 年起由 Norström、Söderström 兩位共同執行長帶，Ek 改任執行董事長，負責長期策略。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>新興市場：免費版加限制，換付費轉換。</b>在印度、印尼等市場增加免費版的廣告量與功能限制，舊款 Android 停止支援，接受月活成長變慢；第三季月活 7.88 億，第四季指引 8.18 億（8 月、10 月）。報導稱的印度降價（F26）法說會沒有提。</li><li><b>滲透率還低。</b>管理層說全球訂閱滲透率約 4%，瑞典近 50%，英國、德國 20% 到 25%，拉丁美洲約 11%，新興市場不到 3%；長期「不是不可能」到 15%（8 月、10 月）。</li><li><b>有聲書與影音 Podcast。</b>有聲書年底前擴到 180 多個市場；合作夥伴計畫再擴 35 個市場；跟 Joe Rogan 簽新的多年約（10 月）。</li><li><b>音樂以外的訂戶權益。</b>跟 Live Nation 推 Reserved，訂戶優先買票，6 月上線以來約 10 萬張；健身專區放進 Peloton 的內容（4 月、8 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>定價：逐市場漲，試分層。</b>1 月美國個人方案漲 1 美元，財務長說漲價相關流失沒有意外；少數市場試好、更好、最好三層，Norström 說初期看到每訂戶營收結構性提高，細節還太早（2 月、4 月）。</li><li><b>加購：漲價以外的收入。</b>Audiobooks+ 加購年化經常性收入超過 1 億美元；DJ、Daylist 賣一次性點數，Söderström 說每筆點數綁定固定的推論量（8 月）。</li><li><b>產品：個人化推薦。</b>自建 Large Taste Model，探索量兩位數成長；Prompted Playlists 在先開放的 1 億用戶裡約 1,400 萬人在用；用過 AI DJ 的訂戶 4 月達 9,400 萬（4 月、8 月、10 月）。</li><li><b>通路：所有裝置、所有 AI 代理。</b>Ek 說在 2,000 多款裝置上運作，選擇開放、不鎖用戶；已整合進 ChatGPT、Meta Ray-Ban，管理層說收聽仍發生在 Spotify 裡（2 月、10 月）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>先投資成長，再買回。</b>財務長說順序是先有機與併購成長，再機會性回饋股東；Norström 列的收購是 WhoSampled、Findaway、Sonantic 這類小案（10 月）。</li><li><b>買回從抵銷稀釋，變成開始還現金。</b>今年到 10 月 21 日買回 220 萬股、11 億美元，財務長說已抵銷今年員工股票稀釋，也開始返還多餘現金；15 億美元可交換債 3 月到期，用現金還清（4 月、10 月）。</li><li><b>費用：加 AI 與行銷，不加人。</b>AI 與行銷今年多花約 2 億歐元營業費用；Söderström 說三年沒有增加員工，每名員工營收快要翻倍；財務長說營業費用成長已經放慢，會延續到 2027 年（8 月、10 月）。</li><li><b>毛利率當成再投資的預算。</b>Söderström 說「毛利率是管理出來的結果，不是副產品」；財務長說新產品上線會暫時壓低毛利率的擴張（4 月、8 月）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>2030 年營業利益率超過 20%。</b>同時要營收年複合成長「十幾 % 的中段」、毛利率 35% 到 40%、自由現金流強勁成長（8 月重述 5 月投資人日的目標）。2025 年毛利率 32.0%、營業利益率 12.8%。</li><li><b>2026 年第四季指引。</b>訂戶 3.16 億、月活 8.18 億、營收 52 億歐元、毛利率 33.8%、營業利益 8.2 億；財務長說全年毛利率比 2025 年高約 1.3 個百分點（10 月）。</li><li><b>自由現金流。</b>過去 12 個月 32 億歐元，管理層預期 2026 年全年明顯成長；2025 年是 28.74 億（10 月）。</li><li class="note">2030 年目標出自 2026 年 5 月投資人日，這裡用的是 8 月法說會的重述；2027 年指引還沒給。營業利益率是 20-F 口徑。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押規模能換成定價權。</b>管理層說前 15 年先把錢投進產品，規模起來才漲價，並引蒙格說規模是最重要的結構優勢。美國三次漲價後訂戶照增，是目前最直接的支持；但流失率沒有揭露，新興市場的價格還在往下調（F26，報導）。</p><p><b>押唱片公司當夥伴。</b>AI 混音、翻唱採「同意、署名、付費」，先跟 UMG、Merlin 簽。分析師問新授權會不會納入加購與漲價，Norström 不談條款，只說雙方利益更一致；分析師說 UMG、Warner 的合約 2027 年第一季滿兩年。</p><p><b>押 AI 代理是通路，不是對手。</b>整合進 ChatGPT 與 Meta 的裝置，賭用戶會在多個代理裡叫用 Spotify（F21）。入口在別人手上，代理可以替用戶比價、取消；代理帶來的流量公司沒有公布。</p>
+<p class="note">管理層沒給的數字：流失率與留存率、各市場價格與每訂戶營收、唱片公司續約條款、AI 推論成本、有聲書與 Podcast 各自的營收與毛利、免費轉付費比例、AI 代理帶來的用戶、2027 年指引。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、毛利率從 2023 年 25.6% 升到 2025 年 32.0%，是規模讓 Spotify 留下更多，還是唱片公司暫時讓出的空間？分析師說 UMG、Warner 的合約 2027 年第一季滿兩年，續約後還在嗎？（報酬率第三點、第五節）<br>二、美國漲價三次訂戶照增，是用戶離不開 Spotify，還是整個品類一起漲、用戶沒有地方去？（第二、三節）<br>三、Apple、Alphabet、Amazon 有別的業務可以補貼音樂，YouTube Music 份額五年從 7.9% 升到 12.4%。Spotify 31.4% 的份額靠什麼守住？（第四節）<br>四、AI 代理成為入口之後，用戶認的是 Spotify 的推薦，還是代理本身？（第六節，公司的策略選擇）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>UMG、Warner 下一輪續約（分析師說 2027 年第一季滿兩年）後，毛利率還能不能往 35% 到 40% 走（S40、S50）。</li><li>每年淨增訂戶能不能維持 2,500 萬以上，下一次漲價後有沒有掉下來（F11）。</li><li>YouTube Music 的份額有沒有超過 Apple 與騰訊音樂（F3）。</li><li>新興市場降價、加限制之後，付費轉換與每訂戶營收怎麼變（F26）。</li><li>MLC 對有聲書綑綁的訴訟結果，會不會提高詞曲版稅（F19）。</li><li>公司會不會開始揭露流失率，或 AI 代理帶來的用戶數（F10、F21）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　MIDiA 2025 年底全球音樂訂閱戶份額：Spotify 31.4%、騰訊音樂 13.8%、Apple Music 12.6%、YouTube Music 12.4%、Amazon Music 8.5%；全球訂閱戶 9.216 億（成長 10.1%）。Apple、Amazon 不公布訂閱數，為 MIDiA 估計；MIDiA 把用音樂功能的 YouTube Premium 訂閱戶算進 YouTube Music<span class="note">　第三方・未讀原文・2025-12</span> <a href="https://www.midiaresearch.com/blog/music-subscriber-market-shares-q4-2025-the-chess-board-is-set">出處</a></li><li value="2"><b>F2</b>　MIDiA 較早年份：2022 年 Q2 Spotify 30.5%、Apple 13.8%、騰訊 13.4%、Amazon 13.3%、YouTube Music 8.9%；2023 年 Q3 Spotify 31.7%；2024 年底 Spotify 32.2%（沿用舊檔，本次未重新打開原頁確認）<span class="note">　第三方・未讀原文・2022-06 至 2024-12</span> <a href="https://midiaresearch.com/blog/music-subscriber-market-shares-2022">出處</a></li><li value="3"><b>F3</b>　YouTube Music 份額從 2020 年底 7.9% 升到 2025 年底 12.4%，Apple Music 同期 18.4% 降到 12.6%，Amazon 13.3% 降到 8.5%；MIDiA 預估 YouTube Music 2026 年超過 Apple 與騰訊（預估），2026 年中的初步資料只顯示續有雙位數成長，未見已超過；Alphabet 不公布 YouTube Music 訂閱數<span class="note">　第三方・未讀原文・2020-12 至 2026-07</span> <a href="https://www.musicbusinessworldwide.com/the-music-industry-is-closing-in-on-a-billion-global-subscribers-with-spotify-out-in-front/">出處</a></li><li value="4"><b>F4</b>　美國個人方案月費：Spotify 12.99 美元、Apple Music 10.99 美元、YouTube Music 11.99 美元；Amazon Music Unlimited 非 Prime 各來源寫 10.99 或 12.99，不一致<span class="note">　第三方・未讀原文・2026-07</span> <a href="https://www.headphonesty.com/2026/07/best-sounding-streaming-service-cheapest/">出處</a></li><li value="5"><b>F5</b>　20-F 列出的競爭對手：Apple Music、YouTube Music、Amazon Music、Deezer、Joox、Pandora、SoundCloud；播客與有聲書另有 Audible、Apple Books、Storytel 等；風險章節稱 Apple、Alphabet、Amazon 的裝置預載自家串流服務，並可用生態系補貼、虧損競爭，且自家擁有的應用商店對自家應用不收內購費<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="6"><b>F6</b>　2025 年營收 171.86 億歐元：Premium 153.50 億（89.3%）、Ad-Supported 18.36 億（10.7%）。2025 年分部毛利：Premium 51.66 億（毛利率 33.7%）、Ad-Supported 3.30 億（18.0%）；2024 年分部毛利 Premium 44.95 億（13,819 營收，32.5%）、Ad-Supported 2.29 億（1,854 營收，12.4%）；2023 年 Premium 33.35 億、Ad-Supported 0.62 億。公司不分配營業費用到分部，不公布分部營業利益<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="7"><b>F7</b>　Rdio 2015-12-22 全球關閉，資產以 7,500 萬美元賣給 Pandora；報導稱其付不起唱片授權費。Google Play Music 併入 YouTube Music（2020 年底結束）。Deezer 曾因授權成本拖累財務而延後 IPO（2016 年 Fortune）<span class="note">　第三方・未讀原文・2015-12 至 2020-12</span> <a href="https://www.digitaltrends.com/music/rdio-shuts-down-december-22/">出處</a></li><li value="8"><b>F8</b>　20-F：三大唱片公司加 Merlin 授權的內容占 2025 年唱片公司內容串流量約 72%；授權協議多年期、不自動續約，唱片公司在特定情況可終止；風險章節說明不續約或條件變差會有重大不利影響（舊檔另記 2024 年 71%、2017 年 87%，本次未在 20-F 重新找到，不採用）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="9"><b>F9</b>　歐盟執委會 2024-03 認定 Apple 限制應用導引用戶到較便宜付款方式違反反壟斷法，罰款 18 億歐元；DMA 下另罰 5 億歐元（2025）。Spotify 在 iOS 應用加入外部訂閱連結是 Epic 案法官裁決之後（日期未讀到）<span class="note">　主管機關・未讀原文・2024-03 至 2025-05</span> <a href="https://www.npr.org/2024/03/04/1235887120/apple-music-spotify-fine-european-union">出處</a></li><li value="10"><b>F10</b>　管理層：2026 年 1 月美國漲價（Q4 2025 法說會，2026-02-10）稱漲價相關流失率符合預期、流失低；Q1 2026 法說會（2026-04-28）稱「漲價相關流失沒有意外」。未給具體流失率。Q1 2026 訂閱戶淨增 300 萬到 2.93 億<span class="note">　管理層說法・2026-04-28</span></li><li value="11"><b>F11</b>　訂閱戶 2025 年底 2.90 億（20-F，年增 10%）、月活 7.51 億（年增 11%）；2026 年 Q3 達 3.06 億，高於指引 100 萬，Q4 指引 3.16 億。管理層說 2018 年上市時 71 百萬訂閱戶，之後每年增加 2,500 萬以上，經過疫情、漲價、景氣變化沒停；「超過 1 億用戶一個月用 28 天」<span class="note">　管理層說法・2026-10-22</span></li><li value="12"><b>F12</b>　管理層（Q2 2026）：Large Taste Model 與聊天體驗使分鐘數雙位數成長，個人化與留存、終身價值的關聯「很清楚」，是最難動的指標；Prompted Playlists 在已推出的前 1 億用戶中約 1,400 萬人使用，早期留存改善「看起來有希望」；未給留存數字<span class="note">　管理層說法・2026-08-04</span></li><li value="13"><b>F13</b>　美國個人方案 2023 年中以來第三次漲價：2024-06 至 11.99 美元，2026 年 2 月帳單起 12.99 美元（約 +8%）；學生 5.99→6.99、Duo 16.99→18.99、家庭 19.99→21.99。共同 CEO 稱漲價是策略，會以『周全』方式持續，幅度依各市場所得與成熟度；2025-08 也在多個國際市場漲價，2026 年 Q1 指引提及去年 Benelux 區域漲價<span class="note">　公司公布・未讀原文・2026-01-15</span> <a href="https://www.macrumors.com/2026/01/15/spotify-increasing-subscription-prices/">出處</a></li><li value="14"><b>F14</b>　擴大免費方案：2025-09-15 起行動版免費用戶可搜尋並指定播放歌曲（有每日隨選時間配額，超過後限制每小時跳過次數；取消原本 6 次跳過限制的說法為其中一則報導）。管理層說免費方案升級（2025 年 Q3 末推出）改善轉換漏斗。查不到降價、延後或取消漲價、大折扣的事件<span class="note">　公司公布・未讀原文・2025-09-15</span> <a href="https://techcrunch.com/2025/09/15/spotify-will-now-let-free-users-pick-and-play-tracks/">出處</a></li><li value="15"><b>F15</b>　Q3 2026 管理層：Q4 營收指引 52 億歐元，ARPU 年增 4.5%–5%，來自近期漲價與 Audiobooks+ 加購，部分被去年 150 多個市場漲價的基期抵銷；Q3 2026 Premium 營收 +15%（訂閱戶 +9%、ARPU +7.5%）；現金 99 億歐元、無債務（租賃除外）；Q4 起有聲書擴到 180 多個市場<span class="note">　管理層說法・2026-10-22</span></li><li value="16"><b>F16</b>　2025 年營收 171.86 億歐元、營業成本 116.90 億（68.0%）、毛利 54.96 億（毛利率 32.0%；2024 年 47.24 億，30.1%；2023 年 33.97 億，25.6%）；營業利益 21.98 億（2024 年 13.65 億、2023 年虧損 4.46 億）；研發 13.93 億、銷售 14.26 億、管理 4.79 億。Q3 2026 毛利率 33%、營業利益 6.72 億（營業利益率 13.5%）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="17"><b>F17</b>　Spotify 自述 2025 年付給音樂產業超過 110 億美元（2024 年約 100 億），其中約一半給獨立藝人與廠牌，近兩年付出版商與詞曲作者約 50 億美元；公司稱營收的約 70% 回到產業（Loud &amp; Clear，自述數字）<span class="note">　公司公布・未讀原文・2026-03-11</span> <a href="https://newsroom.spotify.com/2026-03-11/loud-and-clear-music-economics-highlights/">出處</a></li><li value="18"><b>F18</b>　員工股票相關：現金流量表股份報酬費用 2025 年 2.47 億歐元、2024 年 2.67 億、2023 年 3.21 億（員工成本附註分別為 248、267、321）。與股價連動的社會成本（薪資稅）：20-F 風險章節稱 2025 年股份報酬相關社會成本費用 1.25 億歐元，2024 年 2.91 億；員工成本附註社會成本與薪資稅合計 2025 年 3.11 億、2024 年 4.44 億。2025 年平均全職員工 7,287 人（2024 年 7,691、2023 年 9,123）。2025 年扣繳員工 RSU 稅款付出 2.41 億歐元<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="19"><b>F19</b>　美國 MLC 控告 Spotify 以有聲書綑綁壓低詞曲授權費：2024-05 起訴；20-F 寫 2025-01-29 被法院駁回（with prejudice）；2025-10-01 MLC 提出修正起訴，指控 Premium 綑綁各部分的估值與有聲書加購層的版稅申報不當，並請求中間上訴。另有 2026-09 報導稱綑綁勝訴暫時維持（細節未讀到）；媒體估 MLC 損失約每年 1.5 億美元（單一來源）<span class="note">　公司公布・2025-01 至 2026-09</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="20"><b>F20</b>　20-F 風險章節：唱片公司與出版商授權協議的對方（三大加 Merlin）可能因關係惡化或其他理由不續約；對方也可能利用議價地位要求更高條件；公司過去簽過需支付大額款項的和解協議，未來可能再有（金額 20-F 該段未寫）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="21"><b>F21</b>　管理層 2026-10：Spotify 已整合進 ChatGPT（稱為首個可用的服務）、Meta Ray-Ban、OpenAI 的 Dots，並說是 Meta Muse 推出時唯一的媒體服務；押注是消費者會用多個 AI 代理，Spotify 提供授權內容。分析師問代理人（Muse、Instinct）可比價、轉換或取消訂閱，管理層答整合是成長管道、不靠忘記取消（breakage），並說沒有人是不知情訂閱 Spotify。無 AI 來源流量的量化數字。（舊檔寫整合 Claude，Q3 逐字稿沒有，已刪除；Claude 外掛見 F23 廣告端）<span class="note">　管理層說法・2026-10-22</span></li><li value="22"><b>F22</b>　AI 授權：2025-10-16 Spotify 宣布與 Sony、Universal、Warner、Merlin、Believe 合作開發「先授權」的 AI 音樂產品（舊檔轉述自新聞稿，逐字稿未覆蓋）；2026-05 與 UMG 簽翻唱、混音授權；2026-08 加 Merlin（約 3 萬廠牌可參與）與 Believe／TuneCore（Q2 逐字稿）。管理層說不需要所有大廠都簽才能上線，會公開邊做邊改<span class="note">　管理層說法・2026-08-04</span></li><li value="23"><b>F23</b>　Spotify 的 AI 功能（如 DJ）觸及約 1/4 活躍用戶；Prompted Playlists 已推出的前 1 億用戶中約 1,400 萬人使用；廣告端推出 Claude、ChatGPT、Gemini 的外掛與 MCP，3.3 萬活躍廣告主（年增 60%）中 7,000 家使用 AI 音訊素材工具<span class="note">　管理層說法・2026-08-04</span></li><li value="24"><b>F24</b>　Deezer：完全 AI 生成曲目占每日新上傳比例從 2025-01 約 10%（約 1 萬首）升到 2026-04 的 44%（約 7.5 萬首）、2026-06 超過 50%（月均約 9 萬首）；多數從未被播放，占 Deezer 串流量約 1%–3%，其中至多 70% 的串流為詐欺<span class="note">　第三方・未讀原文・2026-07</span> <a href="https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/">出處</a></li><li value="25"><b>F25</b>　20-F 風險章節有專節「我們使用 AI 可能對營運、聲譽或財務造成不利影響」，並把 AI 與新興技術列為競爭風險之一（未量化）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li><li value="26"><b>F26</b>　2026 年 5 月：印度 Standard 方案由 199 盧比降到 139 盧比（-30.2%）、Student 99→69（-30.3%），Lite 方案撤掉，新用戶優惠期由 2 個月改 3 個月（首月起 99 盧比）；2025-11 在印尼、沙烏地阿拉伯等市場也有類似改版（撤 Lite、降學生價，金額未寫）。同期加拿大 Individual 漲 10.2%（12.69→13.99 加幣）。報導未寫公司說明的原因；作者解讀為「押注既有策略、不是撤退」<span class="note">　第三方・未讀原文・2026-05</span> <a href="https://www.digitalmusicnews.com/2026/05/18/spotify-price-increases-may-2026/">出處</a></li><li value="27"><b>F27</b>　騰訊音樂 2026-05-18 完成收購喜馬拉雅（現金最高 12.6 億美元加最多 1.75 億股 TME 股票，各媒體估值 24 億至 27 億美元不一）；中國市場監管總局 2026-05-12 附條件批准，含禁止新的線上音訊內容獨家授權；TME 自 2026 年 Q1 起不再公布付費用戶數（最後揭露：2025 Q4 付費用戶 1.274 億、Super VIP 超過 2,000 萬）；Q3 2026 營收 89.4 億人民幣（+5.6%）、會員收入 49.9 億（+9.2%），含喜馬拉雅併入<span class="note">　第三方・未讀原文・2026-05 至 2026-11</span> <a href="https://www.musicbusinessworldwide.com/tencent-music-completes-2-4b-acquisition-of-audio-platform-ximalaya/">出處</a></li><li value="28"><b>F28</b>　AI 音樂創作對手走授權路線：Udio 與 UMG（2025-10）、Warner（2025-11）和解並合作，另簽 Merlin（2026-01）、Kobalt，將推訂閱制授權創作 App（報導稱 Starstruck，兩個方案、每月創作次數設上限，上線日未確認）；Suno 與 Warner 2025-11 和解，2026-09-09 推 v6 模型（與 Warner、BMG、Believe 合作），報導稱 2026-02 年化營收約 3 億美元；2026-04 時 UMG、Sony 仍在對 Suno 訴訟。以上是內容創作工具，不是串流訂閱服務；未查到有具名客戶從 Spotify 轉過去<span class="note">　第三方・未讀原文・2025-10 至 2026-09</span> <a href="https://www.musicbusinessworldwide.com/warner-music-group-settles-with-suno/">出處</a></li><li value="29"><b>F29</b>　MIDiA 2025 年底資料仍是最新一份（未找到 2026 Q2 份額更新）；Spotify 2026 Q2 付費訂閱戶 3 億（MBW 報導），Q3 3.06 億；YouTube Music 2026 年初步資料仍續有雙位數成長，已超過 Amazon Music（Barrett Media 標題，細節未讀）<span class="note">　第三方・未讀原文・2026-06 至 2026-08</span> <a href="https://www.musicbusinessworldwide.com/spotify-hits-300-million-premium-subscribers-in-q2-202/">出處</a></li><li value="30"><b>F30</b>　現金流量表：2025 年自由現金流 28.74 億歐元（2024 年 22.85 億、2023 年 6.78 億）；股票買回 4.39 億歐元（2024、2023 年為 0）；行使選擇權收入 3.72 億、RSU 扣繳員工稅 2.41 億；年底流動性（現金加短期投資）94.67 億歐元；商譽 10.83 億歐元（Ad-Supported 8.17 億、Premium 2.66 億）、無大型併購（2025 年企業併購支出 900 萬歐元）。董事會 2025-07-29 把買回計畫加碼 10 億美元；2026 年至 10-21 買回 220 萬股、11 億美元，稱已抵銷今年員工股票稀釋<span class="note">　公司公布・2026-02-10 至 2026-10-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">出處</a></li></ol>
+<p class="note">出處：20-F 年報、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2016, "m": -11.8}, {"y": 2017, "m": -9.2}, {"y": 2018, "m": -0.8}, {"y": 2019, "m": -1.1}, {"y": 2020, "m": -3.7}, {"y": 2021, "m": 1.0}, {"y": 2022, "m": -5.6}, {"y": 2023, "m": -3.4}, {"y": 2024, "m": 8.7}, {"y": 2025, "m": 12.8}];const ERAS=[[2016, 2018, "上市前後"], [2019, 2023, "押注 Podcast"], [2024, 2025, "漲價、轉盈"]];const EV={"2018": "直接上市", "2019": "買 Gimlet 等", "2020": "Rogan 獨家", "2022": "砍原創節目", "2023": "三次裁員", "2024": "轉盈"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_SPOT";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
