@@ -7,26 +7,24 @@ var WHY_TEXT = {
   trend: '3 到 5 年的報酬，三分之二來自獲利真的成長，只有三分之一是本益比變化（v7-backtest return_driver 回測）。這格把股價漲跌拆成兩塊：分析師調高了多少獲利估計、市場又多付了多少本益比。',
   surprise: '財報公布後，市場消化「意外程度」要花時間。v7-backtest 的 PEAD 回測分成五組，意外程度最高組（SUE 最高）比最低組年化贏 4 個百分點，訓練期和驗證期結果一致；事件後 60 個交易日，最高組超額報酬 +0.66%（t=3.7），最低組 −0.37%（t=−1.9）。',
   roic: '3 到 5 年的報酬，三分之二來自獲利真的成長（v7-backtest return_driver 回測）。公司自己能長多快，取決於賺錢效率（ROIC）乘上把賺到的錢再投入的比例。',
-  insider: '內部人群聚買進事件後 60 個交易日，超額報酬平均 +1.9%（t=4.2，n=1254，v7-backtest 內部人回測）。但把它當一套可以重複操作的策略、拉長到整個驗證期做成投資組合，超額報酬卻是負的，這裡只當事件提醒，不是進出場依據。',
   funnel: 'FunnelRank 是 investmquest.com/dd-screener/ 現在使用中的排序分，2026-07-03 與 2026-09-17 兩次拍板定案。品質關卡跟護城河評分反映的是已經發生的體質，獲利修正動能抓的是分析師剛剛改變的看法，抓得比較即時。這格只把既有分數拆開呈現，沒有另外算分數。'
 };
 
 function renderAppendix(container, vm){
-  var D = vm.D, c1=vm.c1,c2=vm.c2,c3=vm.c3,c4=vm.c4,c5=vm.c5,c7=vm.c7;
+  var D = vm.D, c1=vm.c1,c2=vm.c2,c3=vm.c3,c4=vm.c4,c7=vm.c7;
 
   var methodRows = [
     ['獲利預估與修正', (c1.status==='ok'?c1.table_method:'') + '　' + (c1.status==='ok'&&c1.fy_labels?c1.fy_labels.method:'')],
     ['股價趨勢×獲利', c2.status==='ok'?c2.period_method:''],
     ['財報驚喜（SUE）', (c3.sue&&c3.sue.status==='ok'?c3.sue.method:'') + '　' + (c3.sue_breaks&&c3.sue_breaks.status!=='no_data'?c3.sue_breaks.method:'')],
     ['ROIC 拆解', c4.status==='ok'?c4.dupont.note:''],
-    ['內部人群聚買進', c5.cluster_buy&&c5.cluster_buy.status==='ok'?c5.cluster_buy.method:''],
     ['FunnelRank v2（現行）', c7.status==='ok'&&c7.funnel_v2?c7.funnel_v2.footnote:''],
     ['FunnelRank v1（對照，將移除）', c7.status==='ok'?c7.footnote:'']
   ];
 
   var whyRows = [
     ['獲利預估與修正', WHY_TEXT.eps], ['股價趨勢×獲利', WHY_TEXT.trend], ['財報驚喜', WHY_TEXT.surprise],
-    ['ROIC 與資本效率', WHY_TEXT.roic], ['內部人', WHY_TEXT.insider], ['FunnelRank', WHY_TEXT.funnel]
+    ['ROIC 與資本效率', WHY_TEXT.roic], ['FunnelRank', WHY_TEXT.funnel]
   ];
 
   var funnelHtml = '';

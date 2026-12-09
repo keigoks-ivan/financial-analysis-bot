@@ -45,7 +45,7 @@ def build_index_html():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>個股儀表板 — InvestMQuest Research</title>
-<meta name="description" content="個股儀表板：券商研究報告式版面，投資摘要、獲利預估、估值、財報驚喜、護城河與報酬持續期（DD 基準＋機械追蹤）、價格與技術、風險、大盤，全部機械計算，判斷層只在觸發時改版。">
+<meta name="description" content="個股儀表板：券商研究報告式版面，投資摘要、獲利預估、估值、財報驚喜、護城河與報酬持續期（DD 基準＋機械追蹤）、價格與技術、風險、大盤，全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動。">
 <meta name="robots" content="noindex">
 {HEAD_LINKS}
 <style>

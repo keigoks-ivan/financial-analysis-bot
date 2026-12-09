@@ -27,20 +27,6 @@ function buildKLine(container, vm, opts){
   return chart;
 }
 
-function buildSparkline(canvas, vm, days){
-  var ph = vm.D.price_history.slice(-(days||60));
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:ph.map(function(p){return p.date;}), datasets:[{data:ph.map(function(p){return p.close;}),
-      borderColor: vm.keyData.change>=0?COL.pos:COL.neg, borderWidth:1.4, pointRadius:0, fill:false, tension:0.15}]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{display:false}, y:{display:false}},
-      plugins:{legend:{display:false}, tooltip:{enabled:false}},
-      elements:{line:{borderJoinStyle:'round'}}
-    }
-  });
-}
-
 function buildEpsPathChart(canvas, vm){
   var c = vm.c1; if(c.status!=='ok') return noData(canvas.parentElement, c.reason);
   var chart = c.eps_path_chart;
@@ -189,64 +175,6 @@ function buildSurpriseChart(canvas, vm){
   });
 }
 
-function buildRoicQuadrantChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return noData(canvas.parentElement, c.reason);
-  var q = c.quadrant;
-  var XCAP=4, YCAP_LO=-20, YCAP_HI=100;
-  function cx(x){return x==null?null:Math.max(0,Math.min(XCAP,x));}
-  function cy(y){return y==null?null:Math.max(YCAP_LO,Math.min(YCAP_HI,y));}
-  new Chart(canvas, {
-    type:'scatter',
-    data:{datasets:[
-      {label:'其他個股', data:q.universe_points.filter(function(p){return p.ticker!==vm.D.ticker;}).map(function(p){return {x:cx(p.x), y:cy(p.y)};}), backgroundColor:COL.grey+'99', pointRadius:2.5},
-      {label:vm.D.ticker, data: q.x_ic_turnover!=null&&q.y_nopat_margin!=null?[{x:cx(q.x_ic_turnover), y:cy(q.y_nopat_margin)}]:[], backgroundColor:COL.gold, pointRadius:7, pointBorderColor:'#fff', pointBorderWidth:1.5}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{title:{display:true,text:'投入資本週轉率(x)',color:COL.muted,font:{size:9}}, min:0, max:XCAP, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}},
-              y:{title:{display:true,text:'NOPAT利潤率(%)',color:COL.muted,font:{size:9}}, min:YCAP_LO, max:YCAP_HI, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(ctx){return ctx.raw.x.toFixed(2)+'x, '+ctx.raw.y.toFixed(1)+'%';}}}}}
-  });
-}
-
-function buildDurabilityChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var dur = c.durability;
-  new Chart(canvas, {
-    type:'bar',
-    data:{labels:['5年均值','3年均值','LTM','增量ROIC'], datasets:[{data:[dur.roic_5y_avg_pct,dur.roic_3y_avg_pct,dur.roic_ltm_pct,c.incremental.incremental_roic_pct], backgroundColor:[COL.grey,COL.sky,COL.blue,COL.navy]}]},
-    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return v+'%';}}, grid:{color:COL.line}}, y:{ticks:{color:COL.sec,font:{size:10}}, grid:{display:false}}},
-      plugins:{legend:{display:false}}}
-  });
-}
-
-function buildCapitalChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var cap = c.incremental.capital;
-  new Chart(canvas, {
-    type:'bar',
-    data:{labels:['營收','EBIT','投入資本'], datasets:[
-      {label:'FY-3', data:[cap.rev_fy3,cap.ebit_fy3,cap.ic_fy3], backgroundColor:COL.grey},
-      {label:'FY', data:[cap.rev_fy,cap.ebit_fy,cap.ic_fy], backgroundColor:COL.navy}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:9.5}}, grid:{display:false}}, y:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return abbrevNum(v*1e6);}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:true,position:'bottom',labels:{color:COL.sec,font:{size:9.5},boxWidth:10}}}}
-  });
-}
-
-function buildGrossMarginChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var gm = c.gross_margin_line;
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:['LTM','FY1','FY2','FY3'], datasets:[{data:[gm.ltm,gm.fy1,gm.fy2,gm.fy3], borderColor:COL.navy, backgroundColor:COL.navy+'22', fill:true, pointRadius:3, borderWidth:1.8}]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:10}}, grid:{display:false}}, y:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return v+'%';}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:false}}}
-  });
-}
-
 function buildVolumeProfileChart(canvas, vm){
   var vp = vm.D.volume_profile; if(!vp) return noData(canvas.parentElement,'無資料');
   var labels = vp.bins.map(function(b){return b.lo.toFixed(0);});
@@ -336,26 +264,5 @@ function buildFunnelBreakdownChart(canvas, vm){
     options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
       scales:{x:{min:0,max:0.4, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}}, y:{ticks:{color:COL.sec,font:{size:10}}, grid:{display:false}}},
       plugins:{legend:{display:false}}}
-  });
-}
-
-function buildMoatTrajectoryChart(canvas, vm){
-  var moat = vm.moat;
-  if(!moat || !moat.has_dd || !moat.judgment.history.length) return noData(canvas.parentElement, moat&&moat.reason||'無資料');
-  var hist = moat.judgment.history;
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:hist.map(function(h){return h.date;}), datasets:[
-      {label:'Execution', data:hist.map(function(h){return h.moat_execution;}), borderColor:COL.navy, backgroundColor:COL.navy, pointRadius:4, borderWidth:2, spanGaps:true},
-      {label:'Pricing Power', data:hist.map(function(h){return h.moat_pricing_power;}), borderColor:COL.gold, backgroundColor:COL.gold, pointRadius:4, borderWidth:2, spanGaps:true, borderDash:[4,3]}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:9}}, grid:{display:false}}, y:{min:0,max:10, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:true,position:'bottom',labels:{color:COL.sec,font:{size:9.5},boxWidth:10}},
-        tooltip:{callbacks:{afterBody:function(items){
-          var idx = items[0].dataIndex; var h = hist[idx];
-          return h.moat_trend ? '趨勢：'+h.moat_trend+'　等級：'+h.moat : '等級：'+h.moat;
-        }}}}
-    }
   });
 }

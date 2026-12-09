@@ -24,7 +24,7 @@ function renderCover(vm){
   }).join('');
 
   document.getElementById('versionBar').innerHTML =
-    '判斷版本 v'+vm.judgmentVersion+'｜'+vm.judgmentVersionDate+' 更新｜行情資料 '+vm.D.as_of;
+    '判斷版本 v'+vm.judgmentVersion+'（'+vm.judgmentVersionDate+' 起）｜行情資料 '+vm.D.as_of;
 
   var changes = vm.latestChanges;
   if(changes && changes.length){
@@ -317,40 +317,24 @@ function renderPatternQuality(vm){
     ex_row('研究報告體質分（1-10）', q.quality_score!=null?q.quality_score:'無資料', ex.quality_score) +
     ex_row('研究報告成長持續力分（1-10）', q.growth_durability!=null?q.growth_durability:'無資料', ex.growth_durability) +
     ex_row('Rule of 40（未獲利公司適用）', q.rule_of_40!=null?(fmtNum(q.rule_of_40,1)+(q.rule_of_40_flag?'（低於20）':'')):'不適用（已獲利或無資料）', ex.rule_of_40) +
-    ex_row('現金可撐月數（未獲利公司適用）', q.cash_runway_months!=null?(fmtNum(q.cash_runway_months,1)+' 個月'+(q.cash_runway_flag?'（低於12個月）':'')):'不適用（已獲利或無資料）', ex.cash_runway_months) +
     ex_row('營收/EBIT成長背離', q.ol_divergence_pp!=null?(fmtNum(q.ol_divergence_pp,1)+'pp（'+(q.ol_divergence_label||'—')+'）'):'無資料', ex.ol_divergence_pp) +
     ex_row('毛利率年變化', q.gm_yoy_pp!=null?(fmtNum(q.gm_yoy_pp,2)+'pp'+(q.gm_trigger?'（觸發旗標）':'')):'無資料', ex.gm_yoy_pp) +
     '</tbody>';
 }
 
 function renderSec6(vm){
-  var D = vm.D, sii = D.short_interest_info, sv = D.short_volume, mb = D.market_env.market_beta, opt = D.options;
+  var D = vm.D, sii = D.short_interest_info, sv = D.short_volume, mb = D.market_env.market_beta;
   document.getElementById('s6Table').innerHTML =
     '<tbody>'+
     '<tr><td class="k">ATR%（近一年百分位）</td><td class="v">'+fmtNum(D.status_summary.atr_pct,2)+'%（'+fmtNum(D.status_summary.atr_pct_percentile_1y,0)+'百分位）</td></tr>'+
-    (opt.status==='ok'?'<tr><td class="k">20日已實現波動</td><td class="v">'+fmtNum(opt.aggregate.hv20_pct,1)+'%</td></tr>':'')+
     '<tr><td class="k">Beta（一年期）</td><td class="v">'+(mb?fmtNum(mb.beta,2)+'（相關係數'+fmtNum(mb.correlation,2)+'）':'無資料')+'</td></tr>'+
     '<tr><td class="k">空單佔流通股比例</td><td class="v">'+(sii&&sii.shortPercentOfFloat_pct!=null?fmtNum(sii.shortPercentOfFloat_pct,2)+'%':'無資料')+'</td></tr>'+
-    '<tr><td class="k">回補天數</td><td class="v">'+(sii&&sii.shortRatio_days_to_cover!=null?fmtNum(sii.shortRatio_days_to_cover,2)+' 天':'無資料')+'</td></tr>'+
     '<tr><td class="k">空單資料日期</td><td class="v">'+((sii&&sii.dateShortInterest)||'無資料')+'</td></tr>'+
     '<tr><td class="k">放空量30日 z 值</td><td class="v">'+(sv&&sv.z_score_recent30_vs_60!=null?fmtNum(sv.z_score_recent30_vs_60,2):'無資料')+'</td></tr>'+
-    '<tr><td class="k">內部人群聚買進</td><td class="v">'+(vm.c5.cluster_buy.status==='ok'?(vm.c5.cluster_buy.cluster_buy_condition_met?'條件目前成立':'條件目前不成立')+'（近90天'+vm.c5.cluster_buy.n_distinct_buyers+'位買進）':'資料暫缺（來源失敗，下次更新重試）・見下方 dd-screener 備援訊號')+'</td></tr>'+
     '<tr><td class="k">dd-screener近3個月淨買超</td><td class="v">'+fmtUsdM(vm.c5.dd_screener_net_buy_3m_usd)+(vm.c5.dd_screener_insider_signal?'（訊號：'+vm.c5.dd_screener_insider_signal+'）':'')+'</td></tr>'+
     '</tbody>';
-  if(opt.status==='ok'){
-    document.getElementById('s6OptTable').innerHTML =
-      '<thead><tr><th>到期日</th><th class="num">天數</th><th class="num">Call量</th><th class="num">Put量</th><th class="num">量比P/C</th><th class="num">ATM IV%</th></tr></thead><tbody>'+
-      opt.expiries.map(function(e){
-        return '<tr><td>'+e.expiry+'</td><td class="num">'+e.dte+'</td><td class="num">'+fmtNum(e.call_volume)+'</td><td class="num">'+fmtNum(e.put_volume)+'</td>'+
-          '<td class="num">'+fmtNum(e.pc_ratio_volume,2)+'</td><td class="num">'+(e.atm_iv_pct!=null?fmtNum(e.atm_iv_pct*100,1)+'%':'無資料')+'</td></tr>';
-      }).join('')+
-      '<tr><td colspan="2" class="k">彙總（30日ATM）</td><td class="num">'+fmtNum(opt.aggregate.call_volume_total)+'</td><td class="num">'+fmtNum(opt.aggregate.put_volume_total)+'</td>'+
-      '<td class="num">'+fmtNum(opt.aggregate.pc_ratio_volume,2)+'</td><td class="num">'+fmtNum(opt.aggregate.atm_iv_30d_pct*100,1)+'%</td></tr>'+
-      '</tbody>';
-  } else { noDataSourceFail(document.getElementById('s6OptTable'), opt.reason); }
 }
 
-var TONE_ZH = {good:'正向', warn:'留意', neutral:'中性', bad:'負向'};
 function renderSec7(vm){
   var M = vm.M;
   document.getElementById('s7EnvTable').innerHTML =
@@ -512,14 +496,14 @@ function renderDdBox(vm){
     '<div class="dd-note">以上是研究當天的判斷，不隨每日行情更新。</div></div>';
 }
 
-// 站上目前只服務 dd-screener 339 檔名單；不在名單裡的股票預設沒有既有研究報告，
+// 站上目前只服務 dd-screener 名單；不在名單裡的股票預設沒有既有研究報告，
 // EPS 修正、本益比 vs 5 年均值、護城河這幾格會是無資料——在最上面先講一次，
 // 不用讓讀者逐格自己發現。
 function renderOutOfListNotice(vm){
   var el = document.getElementById('outOfListNotice');
   if(!el) return;
   if(vm.jc.in_dd_screener === false){
-    el.innerHTML = '<div class="nodata">'+vm.D.ticker+' 不在 dd-screener 名單（339 檔）。'+
+    el.innerHTML = '<div class="nodata">'+vm.D.ticker+' 不在 dd-screener 名單。'+
       '§1 獲利預估修正、§2 本益比 vs 5 年均值、§4 護城河數字這幾格沒有資料。</div>';
   } else {
     el.innerHTML = '';
@@ -538,7 +522,7 @@ function render(D, M){
   buildFunnelBreakdownChart(document.getElementById('chartApxFunnel'), vm);
   renderAppendix(document.getElementById('appendixBody'), vm);
   var footerEl = document.getElementById('pageFooter');
-  if(footerEl) footerEl.textContent = D.ticker + ' 個股儀表板（券商報告式）· 全部機械計算，判斷層只在觸發時改版 · 描述器紀律：不含買賣建議';
+  if(footerEl) footerEl.textContent = D.ticker + ' 個股儀表板（券商報告式）· 全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動 · 描述器紀律：不含買賣建議';
 }
 
 var params = new URLSearchParams(location.search);

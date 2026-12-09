@@ -6,14 +6,14 @@ Usage:
     python3.12 scripts/build_stock_dash.py NVDA
 
 Writes docs/stock-dash/data/{TICKER}.json. All numbers are computed directly
-from yfinance (price history + info + insider_transactions + option_chain)
+from yfinance (price history + info)
 and FINRA Reg SHO daily short-volume files. Nothing here is estimated,
 guessed, or filled with placeholder values — anywhere a source is
 unavailable the corresponding JSON node is written with "status":"no_data"
 and a "reason" string instead of a fabricated number.
 
 Data sources:
-  - Price history / info / insider transactions / option chain: yfinance
+  - Price history / info: yfinance
   - Daily short volume: FINRA Reg SHO
     https://cdn.finra.org/equity/regsho/daily/CNMSshvolYYYYMMDD.txt
   - Broad-market risk gauge: docs/cache/risk_gauge.json is read directly by
@@ -27,7 +27,6 @@ import re
 import sys
 import tempfile
 import time
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -65,12 +64,8 @@ SUE_BREAKS_REFERENCE_PATH = ROOT / "scripts" / "stock_dash_ref" / "sue_breaks_re
 
 DISPLAY_DAYS = 252          # ~1 trading year shown on the chart
 VOL_PROFILE_LOOKBACK = 120  # trading days for the volume-at-price histogram
-RANGE_PROJ_LOOKBACK = 250   # trading days of returns feeding the fan chart
 SHORT_VOL_LOOKBACK = 60     # trading days of FINRA short-volume files
-SHORT_VOL_RECENT = 30       # days actually plotted as bars
-INSIDER_WINDOW_DAYS = 182   # ~6 months
-OPTION_MAX_DAYS = 45
-OPTION_MAX_EXPIRIES = 4
+SHORT_VOL_RECENT = 30       # 近 N 日放空量比率平均（z 值分子）
 
 
 def r2(x, nd=2):
@@ -389,70 +384,6 @@ def resolve_support_resistance(df, current_price, vol_profile):
     return support, resistance, reason_bits
 
 
-# ───────────────────────────────────────────────── statistical range fan ───
-def compute_range_projection(df, horizon=10, lookback=RANGE_PROJ_LOOKBACK, n_sims=20000, seed=42, atr_pct=None):
-    close = df["Close"]
-    if len(close) < lookback + 1:
-        lookback = len(close) - 1
-    log_ret = np.diff(np.log(close.tail(lookback + 1).values))
-    if len(log_ret) < 20:
-        return None
-    rng = np.random.default_rng(seed)
-    draws = rng.choice(log_ret, size=(n_sims, horizon), replace=True)
-    cum_path = np.cumsum(draws, axis=1)  # n_sims x horizon, day1..dayN cumulative log return
-    current_price = float(close.iloc[-1])
-
-    path = [{
-        "day": 0, "p10": r2(current_price), "p25": r2(current_price), "p50": r2(current_price),
-        "p75": r2(current_price), "p90": r2(current_price),
-    }]
-    final_terminal = None
-    for d in range(horizon):
-        terminal_d = current_price * np.exp(cum_path[:, d])
-        if d == horizon - 1:
-            final_terminal = terminal_d
-        pcts = np.percentile(terminal_d, [10, 25, 50, 75, 90])
-        path.append({
-            "day": d + 1,
-            "p10": r2(pcts[0]), "p25": r2(pcts[1]), "p50": r2(pcts[2]),
-            "p75": r2(pcts[3]), "p90": r2(pcts[4]),
-        })
-
-    three_state = None
-    if atr_pct is not None and final_terminal is not None:
-        atr_dollar = atr_pct / 100 * current_price
-        upper, lower = current_price + atr_dollar, current_price - atr_dollar
-        up_big = float((final_terminal > upper).mean() * 100)
-        down_big = float((final_terminal < lower).mean() * 100)
-        three_state = {
-            "up_beyond_1atr_pct": r2(up_big, 1),
-            "within_1atr_pct": r2(100 - up_big - down_big, 1),
-            "down_beyond_1atr_pct": r2(down_big, 1),
-            "atr_dollar": r2(atr_dollar),
-            "method": (
-                f"以現價 ± 1 倍 ATR14（{atr_pct:.2f}% × 現價 = {atr_dollar:.2f}）為界，"
-                f"統計模擬的第 {horizon} 個交易日終值分別落在上界之上／區間內／下界之下的比例。"
-            ),
-        }
-
-    final = path[-1]
-    return {
-        "current_price": r2(current_price),
-        "horizon_trading_days": horizon,
-        "lookback_days": lookback,
-        "n_sims": n_sims,
-        "path": path,
-        "p10": final["p10"], "p25": final["p25"], "p50": final["p50"],
-        "p75": final["p75"], "p90": final["p90"],
-        "three_state": three_state,
-        "method": (
-            f"取近 {lookback} 個交易日的日對數報酬為母體，可重複抽樣，逐日累加模擬 {horizon} 個交易日"
-            f"的價格路徑，重複 {n_sims} 次，取每一天的第 10/25/50/75/90 百分位數畫成扇形。"
-            "這是用歷史波動度反推的統計區間，不是價格預測。"
-        ),
-    }
-
-
 # ───────────────────────────────────────────────────── relative strength ───
 def compute_relative_strength(df, spy_df):
     merged = pd.DataFrame({"t": df["Close"], "s": spy_df["Close"]}).dropna()
@@ -539,18 +470,6 @@ def fetch_short_volume(df, ticker, lookback=SHORT_VOL_LOOKBACK):
     dates_sorted = sorted(results.keys())
     ratio = {d: results[d]["short_volume"] / results[d]["total_volume"] * 100 for d in dates_sorted}
     ratio_series = pd.Series(ratio)
-    ma20 = ratio_series.rolling(20, min_periods=10).mean()
-
-    recent_dates = dates_sorted[-SHORT_VOL_RECENT:]
-    daily = [
-        {
-            "date": f"{d[:4]}-{d[4:6]}-{d[6:]}",
-            "short_ratio_pct": r2(ratio[d]),
-            "ma20_pct": r2(ma20.get(d)),
-            "total_volume": int(results[d]["total_volume"]),
-        }
-        for d in recent_dates
-    ]
 
     recent30 = ratio_series.tail(SHORT_VOL_RECENT)
     all60 = ratio_series
@@ -563,216 +482,12 @@ def fetch_short_volume(df, ticker, lookback=SHORT_VOL_LOOKBACK):
         "days_ok": len(results),
         "days_requested": len(trading_days),
         "missing_dates": [d for d, _ in failures][:10],
-        "daily": daily,
         "z_score_recent30_vs_60": r2(z, 2),
         "method": (
             "每日放空量比率 = ShortVolume / TotalVolume（FINRA Reg SHO 合併披露檔，含造市商放空，"
             "40–50% 為市場常態，非空方訊號）。z 值 = (近 30 日平均比率 − 近 60 日平均比率) / "
             "近 60 日比率標準差，只用來看『跟自己過去比』有沒有明顯偏離。"
         ),
-    }
-
-
-# ──────────────────────────────────────────────────────────── insiders ─────
-def classify_insider_text(text):
-    t = (text or "").lower()
-    if "sale" in t:
-        return "sell"
-    if "purchase" in t or "buy" in t:
-        return "buy"
-    return "other"
-
-
-def fetch_insiders(ticker_obj, as_of_date, window_days=INSIDER_WINDOW_DAYS):
-    try:
-        raw = ticker_obj.insider_transactions
-    except Exception as e:  # noqa: BLE001
-        return {"status": "no_data", "reason": f"yfinance insider_transactions 例外：{e}"}
-    if raw is None or raw.empty:
-        return {"status": "no_data", "reason": "yfinance 未回傳 insider_transactions 資料"}
-    required_cols = {"Start Date", "Text", "Position", "Insider", "Shares", "Value"}
-    missing_cols = required_cols - set(raw.columns)
-    if missing_cols:
-        return {"status": "no_data", "reason": f"yfinance insider_transactions 缺欄位：{sorted(missing_cols)}"}
-
-    raw = raw.copy()
-    raw["Start Date"] = pd.to_datetime(raw["Start Date"], errors="coerce")
-    cutoff = pd.Timestamp(as_of_date) - pd.Timedelta(days=window_days)
-    win = raw[raw["Start Date"] >= cutoff].copy()
-    # NB: an empty window after a successful fetch means "zero disclosed
-    # transactions" (a genuine, informative state), not a data-fetch failure —
-    # it is returned as status "ok" with an empty transactions list below,
-    # not "no_data" (which is reserved for actual fetch/API failures above).
-    # win["kind"] assignment below is safe even when win has zero rows (a plain
-    # column assignment on an empty frame, unlike the boolean-mask-on-an-empty-
-    # -Series pattern in check_insider_cluster_buy that used to crash on it).
-
-    win["kind"] = win["Text"].apply(classify_insider_text)
-    rows = []
-    for _, row in win.sort_values("Start Date", ascending=False).iterrows():
-        rows.append({
-            "date": row["Start Date"].strftime("%Y-%m-%d") if pd.notna(row["Start Date"]) else None,
-            "insider": row.get("Insider"),
-            "position": row.get("Position"),
-            "kind": row["kind"],
-            "shares": int(row["Shares"]) if pd.notna(row["Shares"]) else None,
-            "value_usd": int(row["Value"]) if pd.notna(row["Value"]) else None,
-            "ownership": row.get("Ownership"),
-            "text": row.get("Text"),
-        })
-
-    sell_shares = sum(r["shares"] or 0 for r in rows if r["kind"] == "sell")
-    buy_shares = sum(r["shares"] or 0 for r in rows if r["kind"] == "buy")
-    sell_value = sum(r["value_usd"] or 0 for r in rows if r["kind"] == "sell")
-    buy_value = sum(r["value_usd"] or 0 for r in rows if r["kind"] == "buy")
-
-    return {
-        "status": "ok",
-        "window_days": window_days,
-        "transactions": rows,
-        "summary": {
-            "sell_shares": sell_shares,
-            "buy_shares": buy_shares,
-            "net_shares": buy_shares - sell_shares,
-            "sell_value_usd": sell_value,
-            "buy_value_usd": buy_value,
-            "net_value_usd": buy_value - sell_value,
-            "n_transactions": len(rows),
-        },
-        "note": (
-            (f"近 {window_days} 天內 SEC 揭露資料無內部人交易紀錄。" if not rows else "") +
-            "分類依 SEC Form 4 文字描述：含『Sale』判為賣出，含『Purchase/Buy』判為買進，"
-            "其餘（如 Stock Award/Grant、Stock Gift）歸類為『其他』、不計入淨買賣。"
-            "yfinance 回傳欄位未標示是否屬 10b5-1 預先排定計畫，NVDA 高層申報的例行性賣股"
-            "多數屬於此類排定計畫，非臨時決策，此處無法逐筆判斷、僅作一般性說明。"
-        ),
-    }
-
-
-# ───────────────────────────────────────────────────────────── options ─────
-def _atm_iv_for_expiry(ticker_obj, expiry, current_price):
-    """ATM IV (%) for one expiry: average of nearest-strike call/put implied vol."""
-    try:
-        oc = ticker_obj.option_chain(expiry)
-    except Exception:  # noqa: BLE001
-        return None
-    calls, puts = oc.calls, oc.puts
-    if calls.empty or puts.empty:
-        return None
-    c_row = calls.iloc[(calls["strike"] - current_price).abs().argsort().iloc[0]]
-    p_row = puts.iloc[(puts["strike"] - current_price).abs().argsort().iloc[0]]
-    ivs = [v for v in (c_row.get("impliedVolatility"), p_row.get("impliedVolatility")) if pd.notna(v)]
-    return float(np.mean(ivs)) * 100 if ivs else None
-
-
-def _pick_expiry_near_days(all_exps, today, target_days, min_days):
-    """Expiry whose DTE is closest to target_days, excluding DTE < min_days."""
-    candidates = []
-    for e in all_exps:
-        try:
-            d = datetime.strptime(e, "%Y-%m-%d").date()
-        except ValueError:
-            continue
-        dte = (d - today).days
-        if dte >= min_days:
-            candidates.append((e, dte))
-    if not candidates:
-        return None, None
-    return min(candidates, key=lambda x: abs(x[1] - target_days))
-
-
-def fetch_options(ticker_obj, current_price, hv20):
-    try:
-        all_exps = list(ticker_obj.options)
-    except Exception as e:  # noqa: BLE001
-        return {"status": "no_data", "reason": f"yfinance options 例外：{e}"}
-    if not all_exps:
-        return {"status": "no_data", "reason": "yfinance 未回傳任何到期日"}
-
-    today = datetime.now(timezone.utc).date()
-    near = []
-    for e in all_exps:
-        try:
-            d = datetime.strptime(e, "%Y-%m-%d").date()
-        except ValueError:
-            continue
-        dte = (d - today).days
-        if 0 <= dte <= OPTION_MAX_DAYS:
-            near.append((e, dte))
-    near.sort(key=lambda x: x[1])
-    near = near[:OPTION_MAX_EXPIRIES]
-    if not near:
-        return {"status": "no_data", "reason": f"無到期日落在 {OPTION_MAX_DAYS} 天內"}
-
-    expiries = []
-    total_call_vol = total_put_vol = total_call_oi = total_put_oi = 0.0
-    for exp, dte in near:
-        try:
-            oc = ticker_obj.option_chain(exp)
-        except Exception as e:  # noqa: BLE001
-            expiries.append({"expiry": exp, "dte": dte, "status": "no_data", "reason": str(e)})
-            continue
-        calls, puts = oc.calls, oc.puts
-        cv = float(calls["volume"].fillna(0).sum())
-        pv = float(puts["volume"].fillna(0).sum())
-        coi = float(calls["openInterest"].fillna(0).sum())
-        poi = float(puts["openInterest"].fillna(0).sum())
-        total_call_vol += cv; total_put_vol += pv
-        total_call_oi += coi; total_put_oi += poi
-
-        atm_iv = None
-        if not calls.empty and not puts.empty:
-            c_row = calls.iloc[(calls["strike"] - current_price).abs().argsort().iloc[0]]
-            p_row = puts.iloc[(puts["strike"] - current_price).abs().argsort().iloc[0]]
-            ivs = [v for v in (c_row.get("impliedVolatility"), p_row.get("impliedVolatility")) if pd.notna(v)]
-            if ivs:
-                atm_iv = float(np.mean(ivs)) * 100
-
-        expiries.append({
-            "expiry": exp,
-            "dte": dte,
-            "status": "ok",
-            "call_volume": int(cv), "put_volume": int(pv),
-            "call_oi": int(coi), "put_oi": int(poi),
-            "pc_ratio_volume": r2(pv / cv) if cv > 0 else None,
-            "pc_ratio_oi": r2(poi / coi) if coi > 0 else None,
-            "atm_iv_pct": r2(atm_iv),
-        })
-
-    # ATM IV summary metric uses the expiry closest to 30 days out (excluding
-    # anything inside 7 days) instead of the very nearest expiry — 0-7 DTE
-    # contracts are too noisy (near-zero theta/vega structure) to represent
-    # "current" implied vol. The put/call ratio table above is unaffected.
-    atm30_expiry, atm30_dte = _pick_expiry_near_days(all_exps, today, target_days=30, min_days=7)
-    atm30_iv = _atm_iv_for_expiry(ticker_obj, atm30_expiry, current_price) if atm30_expiry else None
-
-    # Yahoo 在美股盤前／資料重置時段會回傳未平倉量全 0、隱含波動率接近 0 的占位值
-    # （2026-09-21 台北下午重跑時 NVDA／TSM／AMD 全中：IV 0.03–0.39%）。這種快照不能用，
-    # 標成 stale 讓頁面顯示無資料，不要把占位值當真。
-    oi_total = total_call_oi + total_put_oi
-    if oi_total == 0 or (atm30_iv is not None and atm30_iv < 2.0):
-        return {
-            "status": "stale",
-            "reason": (f"Yahoo 選擇權資料看起來是盤前／重置時段的占位值（未平倉量合計 {int(oi_total)}、"
-                       f"30 天 ATM 隱含波動率 {atm30_iv if atm30_iv is None else round(atm30_iv, 2)}%），這次快照不採用。"),
-            "snapshot_generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds") + "Z",
-        }
-
-    return {
-        "status": "ok",
-        "snapshot_generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds") + "Z",
-        "expiries": expiries,
-        "aggregate": {
-            "pc_ratio_volume": r2(total_put_vol / total_call_vol) if total_call_vol > 0 else None,
-            "pc_ratio_oi": r2(total_put_oi / total_call_oi) if total_call_oi > 0 else None,
-            "call_volume_total": int(total_call_vol),
-            "put_volume_total": int(total_put_vol),
-            "atm_iv_30d_pct": r2(atm30_iv),
-            "atm_iv_30d_expiry": atm30_expiry,
-            "atm_iv_30d_dte": atm30_dte,
-            "hv20_pct": r2(hv20),
-        },
-        "note": "選擇權數據為 build 腳本執行當下的市場快照，非收盤價對應的同一時間點；put/call 表取未來 45 天內最近的到期日（最多 4 個）；ATM IV 改取到期日最接近 30 天（排除 7 天內）的合約，避免當週到期雜訊。",
     }
 
 
@@ -902,15 +617,6 @@ def compute_scores(df, universe_dist, short_vol_block, info):
         "relative_strength_detail": relative_strength_detail,
         "volume_detail": volume_detail,
         "short_pressure_components": short_components,
-        "footnotes": {
-            "trend": trend_template["method"],
-            "relative_strength": relative_strength_detail["method"],
-            "volume": volume_detail["method"],
-            "volatility": "100 − ATR%（14日）於近252日自身分布中的百分位排名；波動相對自己越低分數越高。",
-            "short_pressure": "分數越高代表放空壓力越低。壓力原始值 = 0.7×z值分量 + 0.3×佔流通股比例分量"
-                               "（z值=放空量比率近30日均值相對近60日的標準化值，映射 50+z×15；"
-                               "佔流通股比例映射 (比例%×10)，兩者皆截尾 0–100），分數 = 100 − 壓力原始值。",
-        },
         "policy_note": "以上分項是技術面狀態描述，不是預測，也不構成買進、賣出或加碼等操作建議。",
     }
 
@@ -982,125 +688,7 @@ def compute_trend_state(ticker, scores, status_summary, short_vol_block, event_d
     }
 
 
-# ═══════════════════════════════════════════════ full (18-panel) additions ═
-# Everything below feeds docs/stock-dash/full.html only; the simplified
-# docs/stock-dash/index.html ignores these extra JSON fields.
-
-# ── panel 5: per-axis text states (no colored lights) ────────────────────
-def compute_dim_states(scores, risk_radar):
-    """趨勢／相對強度／量能／風險 four axes, each its own text state — no
-    red/yellow/green, no implication of good or bad. `code` (-1/0/1) is kept
-    only for the internal "how many axes point the same direction" tally in
-    compute_data_reliability; it is never rendered as a color on the page."""
-    tt = scores.get("trend_template") or {}
-    trend_pass = tt.get("pass_count")
-    rel_pctile = (scores.get("relative_strength_detail") or {}).get("percentile")
-    vol_ratio = (scores.get("volume_detail") or {}).get("ratio")
-    risk_vals = [v for v in (risk_radar or {}).get("dims", {}).values() if v is not None]
-    risk_avg = sum(risk_vals) / len(risk_vals) if risk_vals else None
-
-    def trend_bucket(n):
-        if n is None:
-            return ("無資料", None)
-        if n >= 6:
-            return ("強", 1)
-        if n <= 2:
-            return ("弱", -1)
-        return ("中", 0)
-
-    def pctile_bucket(p):
-        if p is None:
-            return ("無資料", None)
-        if p >= 70:
-            return ("強", 1)
-        if p <= 30:
-            return ("弱", -1)
-        return ("中", 0)
-
-    def volume_bucket(ratio):
-        if ratio is None:
-            return ("無資料", None)
-        if ratio >= 1.2:
-            return ("買盤較多", 1)
-        if ratio <= 0.83:
-            return ("賣盤較多", -1)
-        return ("差不多", 0)
-
-    def risk_bucket(avg):
-        if avg is None:
-            return ("無資料", None)
-        if avg >= 65:
-            return ("偏高", -1)
-        if avg <= 35:
-            return ("偏低", 1)
-        return ("中等", 0)
-
-    trend_label, trend_code = trend_bucket(trend_pass)
-    rel_label, rel_code = pctile_bucket(rel_pctile)
-    vol_label, vol_code = volume_bucket(vol_ratio)
-    risk_label, risk_code = risk_bucket(risk_avg)
-
-    return {
-        "trend": {"name_zh": "趨勢", "label": trend_label, "code": trend_code, "value": trend_pass,
-                  "rule": "趨勢模板通過數 ≥6 記為「強」、≤2 記為「弱」，其餘「中」。"},
-        "relative_strength": {"name_zh": "相對強度", "label": rel_label, "code": rel_code,
-                               "value": r2(rel_pctile, 1) if rel_pctile is not None else None,
-                               "rule": "相對強度百分位 ≥70 記為「強」、≤30 記為「弱」，其餘「中」。"},
-        "volume": {"name_zh": "量能", "label": vol_label, "code": vol_code,
-                   "value": r2(vol_ratio, 2) if vol_ratio is not None else None,
-                   "rule": "上漲日量/下跌日量比值 ≥1.2 記為「買盤較多」、≤0.83 記為「賣盤較多」，其餘「差不多」。"},
-        "risk": {"name_zh": "風險", "label": risk_label, "code": risk_code,
-                 "value": r2(risk_avg, 1) if risk_avg is not None else None,
-                 "rule": "第7格六軸風險雷達平均分 ≥65 記為「偏高」、≤35 記為「偏低」，其餘「中等」——這是風險程度描述，不是好壞判斷。"},
-    }
-
-
-# ── panel 6: health gauges (insider health score is the one new metric) ──
-def compute_insider_health(insiders, avg_dollar_vol_20d, window_days):
-    if not insiders or insiders.get("status") != "ok":
-        reason = insiders.get("reason") if insiders else "無內部人資料"
-        return None, f"無法取得內部人交易資料：{reason}"
-    s = insiders["summary"]
-    if s["n_transactions"] == 0:
-        return 50.0, f"近 {window_days} 天無揭露交易，中性計 50 分。"
-    if not avg_dollar_vol_20d or avg_dollar_vol_20d <= 0:
-        return 50.0, "缺近20日平均成交金額，無法正規化，中性計 50 分。"
-    denom = avg_dollar_vol_20d * window_days
-    ratio = s["net_value_usd"] / denom
-    score = float(np.clip(50 + ratio * 1000, 0, 100))
-    return score, (
-        f"分數 = 50 + (淨買賣金額 ÷（近{window_days}天 × 20日均成交金額）) × 1000，截尾 0–100；"
-        f"淨買賣金額 {s['net_value_usd']:,} 美元，20日均成交金額約 {avg_dollar_vol_20d:,.0f} 美元/天，"
-        f"比值 {ratio:.5f}。分數越低代表內部人淨賣壓相對成交量越顯著。"
-    )
-
-
-def compute_health_gauges(scores, insider_score, insider_note):
-    """5 gauges split into two groups for the page: 技術面（技術結構/資金動能，
-    直接取新的趨勢/量能分項）與風險面（波動/空單壓力/內部人——這三個是風險程度
-    描述，不是健康度或好壞判斷，頁面標題與註腳都要講清楚）。"""
-    d = scores["dims"]
-    return {
-        "gauges": [
-            {"key": "technical", "name_zh": "技術結構", "group": "technical", "score": d["trend"]},
-            {"key": "capital_momentum", "name_zh": "資金動能", "group": "technical", "score": d["volume"]},
-            {"key": "volatility", "name_zh": "波動（低波動高分）", "group": "risk", "score": d["volatility"]},
-            {"key": "short_pressure", "name_zh": "空單壓力（低壓力高分）", "group": "risk", "score": d["short_pressure"]},
-            {"key": "insider", "name_zh": "內部人（淨賣越多分數越低）", "group": "risk",
-             "score": r2(insider_score, 1) if insider_score is not None else None},
-        ],
-        "footnotes": {
-            "technical": "＝第4格『趨勢』分項評分（Minervini 趨勢模板通過數 ÷7×100）。",
-            "capital_momentum": "＝第4格『量能』分項評分（近50日上漲量/下跌量比值的宇宙百分位）。",
-            "volatility": "＝第4格『波動』分項評分（100 − ATR% 近一年百分位）；風險面描述，非好壞判斷。",
-            "short_pressure": "＝第4格『空單壓力』分項評分；風險面描述，非好壞判斷。",
-            "insider": insider_note,
-            "risk_group_note": "波動／空單壓力／內部人三格合稱「風險面」——描述目前風險程度高低，不是評價這檔股票好不好。",
-        },
-    }
-
-
-# ── panel 7: risk radar (6 axes, higher = more risk — inverse of panel 6) ──
+# ── 下次財報日（趨勢狀態句用）──────────────────────────────────────────────
 def compute_event_risk(ticker_obj, as_of_date):
     try:
         cal = ticker_obj.calendar
@@ -1113,317 +701,6 @@ def compute_event_risk(ticker_obj, as_of_date):
     target = min(future) if future else min(dates)
     days = (target - as_of_date).days
     return target.strftime("%Y-%m-%d"), days, None
-
-
-def compute_risk_radar(df, trend_score, atr_pctile_1y, short_z, insider_risk_score, event_days, event_reason):
-    dollar_vol = df["Close"] * df["Volume"]
-    roll20 = dollar_vol.rolling(20).mean()
-    latest_dv = float(roll20.iloc[-1]) if pd.notna(roll20.iloc[-1]) else None
-    liquidity_pctile = pct_rank(roll20.tail(252), latest_dv) if latest_dv is not None else None
-    liquidity_risk = float(100 - liquidity_pctile) if liquidity_pctile is not None else None
-
-    trend_breakdown_risk = float(100 - trend_score) if trend_score is not None else None
-    vol_risk = float(atr_pctile_1y) if atr_pctile_1y is not None else None
-    short_change_risk = float(np.clip(50 + abs(short_z) * 15, 0, 100)) if short_z is not None else None
-
-    event_risk = None
-    if event_days is not None:
-        event_risk = float(np.clip(100 - min(event_days, 30) / 30 * 100, 0, 100))
-
-    dims = {
-        "liquidity": r2(liquidity_risk, 1),
-        "volatility": r2(vol_risk, 1),
-        "trend_breakdown": r2(trend_breakdown_risk, 1),
-        "short_change": r2(short_change_risk, 1),
-        "insider_selling": r2(insider_risk_score, 1) if insider_risk_score is not None else None,
-        "event": r2(event_risk, 1),
-    }
-    return {
-        "dims": dims,
-        "event_days": event_days,
-        "event_reason": event_reason,
-        "note": "本格所有分項『分數越高＝風險越大』，與第4/6格的健康分方向相反。",
-        "footnotes": {
-            "liquidity": "100 − 近20日均成交金額於近252日自身分布中的百分位；成交金額相對自己越低，風險分越高。",
-            "volatility": "＝ATR%（14日）於近252日自身分布中的百分位；波動越高風險分越高。",
-            "trend_breakdown": "100 − 第4格『趨勢』分項評分。",
-            "short_change": "50 + |z值| × 15，截尾 0–100；z值＝放空量比率近30日均值相對近60日的標準化值。",
-            "insider_selling": "100 − 第6格『內部人』健康分。",
-            "event": "100 − min(距下次財報天數, 30) ÷ 30 × 100；財報日來源 yfinance calendar，查無資料時本項留白。",
-        },
-    }
-
-
-# ── panel 9: price × time heatmap (120d, ~weekly columns, high price top) ──
-def compute_price_time_heatmap(df, lookback=120, n_price_bins=16, days_per_col=5):
-    window = df.tail(lookback)
-    if len(window) < days_per_col:
-        return None
-    typical = (window["High"] + window["Low"] + window["Close"]) / 3
-    price_lo, price_hi = float(window["Low"].min()), float(window["High"].max())
-    if price_hi <= price_lo:
-        return None
-    edges = np.linspace(price_lo, price_hi, n_price_bins + 1)
-    n_cols = int(np.ceil(len(window) / days_per_col))
-    grid = np.zeros((n_price_bins, n_cols))
-    week_labels = []
-    for col in range(n_cols):
-        seg_typical = typical.iloc[col * days_per_col:(col + 1) * days_per_col]
-        seg_vol = window["Volume"].iloc[col * days_per_col:(col + 1) * days_per_col]
-        if seg_typical.empty:
-            week_labels.append("")
-            continue
-        week_labels.append(seg_typical.index[0].strftime("%m/%d"))
-        idxs = np.clip(np.digitize(seg_typical.values, edges) - 1, 0, n_price_bins - 1)
-        for bi, vol in zip(idxs, seg_vol.values):
-            grid[bi, col] += vol
-    grid_high_to_low = grid[::-1]  # row 0 (rendered top) = highest price bin
-    bins_high_to_low = [
-        {"lo": r2(edges[i]), "hi": r2(edges[i + 1])} for i in range(n_price_bins - 1, -1, -1)
-    ]
-    return {
-        "weeks": week_labels,
-        "price_bins": bins_high_to_low,
-        "grid": grid_high_to_low.astype(int).tolist(),
-        "max_volume": int(grid.max()) if grid.size else 0,
-        "method": (
-            f"近{lookback}個交易日，每{days_per_col}個交易日一欄（近似一週）、依典型價格((高+低+收)/3)"
-            f"分成{n_price_bins}個等寬價位列（高價在上），格內為當欄當列成交量加總，顏色深淺按全表最大值正規化。"
-        ),
-    }
-
-
-# ── panel 10: cost distribution (profit vs underwater, volume-weighted) ──
-def compute_cost_distribution(df, lookback=120, series_days=60):
-    typical = (df["High"] + df["Low"] + df["Close"]) / 3
-    vol = df["Volume"]
-    close = df["Close"]
-    n = len(df)
-    start_idx = max(lookback - 1, n - series_days)
-    results = []
-    for tt in range(start_idx, n):
-        w_typical = typical.iloc[max(0, tt - lookback + 1):tt + 1].values
-        w_vol = vol.iloc[max(0, tt - lookback + 1):tt + 1].values
-        total_vol = w_vol.sum()
-        if total_vol <= 0:
-            continue
-        close_t = float(close.iloc[tt])
-        profit_vol = w_vol[w_typical < close_t].sum()
-        profit_pct = float(profit_vol / total_vol * 100)
-        results.append({
-            "date": df.index[tt].strftime("%Y-%m-%d"),
-            "profit_pct": r2(profit_pct, 1),
-            "underwater_pct": r2(100 - profit_pct, 1),
-        })
-    return {
-        "current": results[-1] if results else None,
-        "series": results,
-        "method": (
-            f"以近{lookback}個交易日每日典型價格((高+低+收)/3)作為當日『成本』，逐一與該日收盤價比較："
-            "成本低於收盤者計入『獲利』成交量、高於者計入『套牢』成交量，兩者依成交量加權；"
-            f"取近{series_days}個交易日重複計算，畫出比例隨時間變化。"
-        ),
-    }
-
-
-# ── panel 12: up/down day volume ─────────────────────────────────────────
-def compute_updown_volume(df, window=20):
-    close = df["Close"]
-    prev_close = close.shift(1)
-    up_mask = (close > prev_close).tail(window)
-    down_mask = (close < prev_close).tail(window)
-    vol_tail = df["Volume"].tail(window)
-    up_vol = float(vol_tail[up_mask].sum())
-    down_vol = float(vol_tail[down_mask].sum())
-    ratio = (up_vol / down_vol) if down_vol > 0 else None
-    return {
-        "window_days": window,
-        "up_volume": int(up_vol),
-        "down_volume": int(down_vol),
-        "ratio": r2(ratio, 2) if ratio is not None else None,
-        "method": f"近{window}個交易日，依收盤價相對前一日漲跌分類，加總上漲日與下跌日各自的成交量。",
-    }
-
-
-# ── panel 13: up/down strength (3 gauges) ────────────────────────────────
-def compute_updown_strength(df, window=20):
-    close = df["Close"]
-    prev_close = close.shift(1)
-    ret = close.pct_change()
-    tail_close, tail_prev, tail_ret = close.tail(window), prev_close.tail(window), ret.tail(window)
-    up_days = int((tail_close > tail_prev).sum())
-    pct_up_days = up_days / window * 100
-
-    up_rets = tail_ret[tail_ret > 0]
-    down_rets = tail_ret[tail_ret < 0]
-    avg_up = float(up_rets.mean() * 100) if len(up_rets) else None
-    avg_down = float(abs(down_rets.mean()) * 100) if len(down_rets) else None
-    updown_ratio = (avg_up / avg_down) if (avg_up is not None and avg_down) else None
-    strength_score = float(np.clip(50 + np.log(updown_ratio) * 30, 0, 100)) if updown_ratio and updown_ratio > 0 else None
-
-    vol20 = float(df["Volume"].tail(20).mean())
-    vol60 = float(df["Volume"].tail(60).mean())
-    vol_ratio = (vol20 / vol60) if vol60 > 0 else None
-    vol_strength_score = float(np.clip(50 + (vol_ratio - 1) * 100, 0, 100)) if vol_ratio is not None else None
-
-    return {
-        "gauges": [
-            {"key": "up_days_pct", "name_zh": "近20日上漲天數占比", "score": r2(pct_up_days, 1)},
-            {"key": "updown_ratio", "name_zh": "漲跌幅比", "score": r2(strength_score, 1) if strength_score is not None else None},
-            {"key": "volume_strength", "name_zh": "量能強度", "score": r2(vol_strength_score, 1) if vol_strength_score is not None else None},
-        ],
-        "raw": {
-            "up_days": up_days, "window_days": window,
-            "avg_up_day_pct": r2(avg_up, 2) if avg_up is not None else None,
-            "avg_down_day_pct": r2(avg_down, 2) if avg_down is not None else None,
-            "updown_ratio": r2(updown_ratio, 2) if updown_ratio is not None else None,
-        },
-        "footnotes": {
-            "up_days_pct": "近20日中收盤價高於前一日的天數 ÷ 20 × 100。",
-            "updown_ratio": "分數 = 50 + ln(平均上漲日漲幅% ÷ 平均下跌日跌幅%) × 30，截尾0–100；比值>1代表上漲日平均漲幅大於下跌日平均跌幅。",
-            "volume_strength": "分數 = 50 + (近20日均量 ÷ 近60日均量 − 1) × 100，截尾0–100。",
-        },
-    }
-
-
-# ── panel 14: overheat check (5 metrics, each with own trailing-1y percentile) ──
-def compute_overheat_check(df, shares_outstanding):
-    close, high, low, vol, open_ = df["Close"], df["High"], df["Low"], df["Volume"], df["Open"]
-    n = len(df)
-    items = []
-
-    if shares_outstanding:
-        turnover = vol / shares_outstanding * 100
-        latest = float(turnover.iloc[-1])
-        pctile = pct_rank(turnover.tail(252), latest)
-        items.append({"key": "turnover", "name_zh": "換手率", "value": r2(latest, 3), "unit": "%",
-                      "percentile_1y": r2(pctile, 1) if pctile is not None else None})
-    else:
-        items.append({"key": "turnover", "name_zh": "換手率", "status": "no_data",
-                      "reason": "yfinance info 缺 sharesOutstanding"})
-
-    intraday = (high - low) / close * 100
-    latest = float(intraday.iloc[-1])
-    pctile = pct_rank(intraday.tail(252), latest)
-    items.append({"key": "intraday_range", "name_zh": "日內振幅", "value": r2(latest, 2), "unit": "%",
-                  "percentile_1y": r2(pctile, 1) if pctile is not None else None})
-
-    ma21 = df["MA21"]
-    dev = (close / ma21 - 1) * 100
-    latest = float(dev.iloc[-1])
-    pctile = pct_rank(dev.tail(252), latest)
-    items.append({"key": "ma21_deviation", "name_zh": "距MA21乖離", "value": r2(latest, 2), "unit": "%",
-                  "percentile_1y": r2(pctile, 1) if pctile is not None else None})
-
-    direction = np.sign((close - close.shift(1)).fillna(0).values)
-    streak = np.zeros(n)
-    for i in range(1, n):
-        if direction[i] == 0:
-            streak[i] = 0
-        elif streak[i - 1] != 0 and np.sign(streak[i - 1]) == direction[i]:
-            streak[i] = streak[i - 1] + direction[i]
-        else:
-            streak[i] = direction[i]
-    streak_series = pd.Series(streak, index=df.index)
-    latest_streak = int(streak_series.iloc[-1])
-    pctile = pct_rank(streak_series.abs().tail(252), abs(latest_streak))
-    items.append({"key": "streak", "name_zh": "連漲/連跌天數", "value": latest_streak, "unit": "天",
-                  "percentile_1y": r2(pctile, 1) if pctile is not None else None})
-
-    prev_close = close.shift(1)
-    gap_flag = ((open_ - prev_close).abs() / prev_close > 0.005).astype(int)
-    gap_count_20 = gap_flag.rolling(20).sum()
-    latest_gapcount = int(gap_count_20.iloc[-1]) if pd.notna(gap_count_20.iloc[-1]) else None
-    pctile = pct_rank(gap_count_20.tail(252), latest_gapcount) if latest_gapcount is not None else None
-    items.append({"key": "gap_count", "name_zh": "跳空次數(近20日)", "value": latest_gapcount, "unit": "次",
-                  "percentile_1y": r2(pctile, 1) if pctile is not None else None})
-
-    return {
-        "items": items,
-        "method": "百分位＝該指標近一年（252個交易日）自身分布中的排名；數值高不代表『壞』，只代表相對自己過去一年偏極端。",
-        "footnotes": {
-            "turnover": "當日成交量 ÷ 流通股數（yfinance sharesOutstanding）。",
-            "intraday_range": "(當日最高 − 最低) ÷ 收盤。",
-            "ma21_deviation": "(收盤 ÷ MA21 − 1)。",
-            "streak": "連續同方向（收盤價相對前一日漲/跌）天數，正值連漲、負值連跌；百分位以絕對值計。",
-            "gap_count": "跳空定義：|開盤 − 前一日收盤| ÷ 前一日收盤 > 0.5%；近20日窗口內出現次數。",
-        },
-    }
-
-
-# ── panel 16: chip changes (short interest change / holders) ────────────
-def fetch_chip_changes(ticker_obj, short_interest_info):
-    out = {}
-    cur = short_interest_info.get("sharesShort") if isinstance(short_interest_info, dict) else None
-    prior = short_interest_info.get("sharesShortPriorMonth") if isinstance(short_interest_info, dict) else None
-    out["short_interest_change_pct"] = r2((cur / prior - 1) * 100, 2) if cur and prior else None
-
-    try:
-        mh = ticker_obj.major_holders
-        if mh is not None and not mh.empty and "Value" in mh.columns:
-            d = mh["Value"].to_dict()
-            out["insiders_pct_held"] = r2(d.get("insidersPercentHeld", 0) * 100, 2) if d.get("insidersPercentHeld") is not None else None
-            out["institutions_pct_held"] = r2(d.get("institutionsPercentHeld", 0) * 100, 2) if d.get("institutionsPercentHeld") is not None else None
-        else:
-            out["major_holders_status"] = "no_data"
-            out["major_holders_reason"] = "yfinance 未回傳 major_holders"
-    except Exception as e:  # noqa: BLE001
-        out["major_holders_status"] = "no_data"
-        out["major_holders_reason"] = str(e)
-
-    try:
-        ih = ticker_obj.institutional_holders
-        if ih is not None and not ih.empty:
-            rows = []
-            for _, row in ih.head(10).iterrows():
-                rows.append({
-                    "holder": row.get("Holder"),
-                    "shares": int(row["Shares"]) if pd.notna(row.get("Shares")) else None,
-                    "pct_held": r2(row["pctHeld"] * 100, 2) if pd.notna(row.get("pctHeld")) else None,
-                    "pct_change": r2(row["pctChange"] * 100, 2) if pd.notna(row.get("pctChange")) else None,
-                    "date_reported": str(row.get("Date Reported"))[:10] if pd.notna(row.get("Date Reported")) else None,
-                })
-            out["institutional_holders"] = rows
-        else:
-            out["institutional_holders_status"] = "no_data"
-            out["institutional_holders_reason"] = "yfinance 未回傳 institutional_holders"
-    except Exception as e:  # noqa: BLE001
-        out["institutional_holders_status"] = "no_data"
-        out["institutional_holders_reason"] = str(e)
-
-    return out
-
-
-# ── panel 19: data reliability ────────────────────────────────────────────
-# NB: a 511-name 2014-2025 backtest of the whole scoring system found ~0 rank
-# IC against forward 1-12m excess return, so there is no backtest here any
-# more (removed along with the averaged score it used to test) — the page
-# does not claim any predictive value for these descriptors.
-def compute_data_reliability(as_of_str, short_vol_block, insiders, options, dim_states):
-    insider_as_of = None
-    if insiders.get("status") == "ok" and insiders.get("transactions"):
-        insider_as_of = insiders["transactions"][0].get("date")  # sorted desc -> latest filing
-    options_as_of = None
-    if options.get("status") == "ok" and options.get("snapshot_generated_at"):
-        options_as_of = options["snapshot_generated_at"][:10]
-
-    sources = [
-        {"name_zh": "價格/技術指標", "status": "ok", "as_of": as_of_str},
-        {"name_zh": "放空量(FINRA)", "status": short_vol_block.get("status", "no_data"), "as_of": as_of_str},
-        {"name_zh": "內部人交易", "status": insiders.get("status", "no_data"), "as_of": insider_as_of},
-        {"name_zh": "選擇權", "status": options.get("status", "no_data"), "as_of": options_as_of},
-    ]
-    codes = [v.get("code") for v in (dim_states or {}).values() if v.get("code") is not None]
-    consistency = None
-    if codes:
-        cnt = Counter(codes)
-        _, top_n = cnt.most_common(1)[0]
-        consistency = {"same_direction": top_n, "total": len(codes)}
-    return {
-        "sources": sources,
-        "signal_consistency": consistency,
-        "note": "各來源狀態為本次 build 當下的抓取結果；訊號一致度看第5格四項分項狀態有幾項同方向（不代表方向本身好壞）。",
-    }
 
 
 # ═══════════════════════════════════════════ market context (from /market/) ═
@@ -1693,7 +970,6 @@ EPS_SNAPSHOT_TW_DIR = ROOT / "docs" / "dd-screener" / "tw" / "eps-estimates-snap
 EPS_DAILY_SNAPSHOT_TW_DIR = ROOT / "data" / "eps-estimates" / "daily" / "tw"
 SUE_BREAKS_PATH = OUT_DIR / "_sue_breaks.json"        # shared file this script writes
 PEAD_EVENTS_CSV = Path.home() / "v7-backtest" / "results" / "pead" / "pead_events.csv"  # read-only, outside repo
-INSIDER_CLUSTER_WINDOW_DAYS = 90
 DD_DIR = ROOT / "docs" / "dd"  # read-only source（不含 docs/dd/brief/，檔名前綴不同天生排除）
 
 # 催化劑追蹤（2026-09-26 新增，§3 附掛）：全部唯讀，scripts/build_catalyst_calendar.py
@@ -2071,16 +1347,6 @@ def _price_pct_change_since(df_full, since_date_str, current_price):
 
 
 # ── ①獲利預估與修正 ──────────────────────────────────────────────────────────
-# 2026-09-25：EPS 預估修正家數（原本呼叫 yfinance Ticker.eps_revisions）在 GitHub
-# Actions runner 上會被 Yahoo crumb 驗證擋掉（429/401），全數回傳空值，已從頁面移除
-# （§1 的 EPS 修正表本身已經涵蓋上修／下修方向）。不再呼叫 yfinance，固定回 no_data；
-# build_card_eps_revision() 的 analyst_rev 參數／analyst_revisions_30d 欄位保留原樣
-# （測試與呼叫端相容），只是內容固定是這個 no_data dict。
-ANALYST_REVISIONS_30D_NO_DATA = {
-    "status": "no_data",
-    "reason": "yfinance eps_revisions 在 GitHub Actions runner 上會被 Yahoo crumb 驗證擋掉，已停用；"
-              "方向請看上面「較上月／近3個月／自上次財報以來」修正表。",
-}
 
 
 def fetch_prev_fy_actual_eps(row, card1):
@@ -2184,11 +1450,10 @@ def build_analyst_targets(dd_row, dd_as_of, price, week52_low, week52_high):
     }
 
 
-def build_card_eps_revision(ticker, row, info, analyst_rev):
+def build_card_eps_revision(ticker, row, info, analyst_rev=None):  # analyst_rev：舊參數，不再輸出（測試與呼叫端相容）
     fy_labels = derive_fy_labels(info, row.get("yf_fy_label") if row else None)
     if row is None:
-        return {"status": "no_data", "reason": "不在 dd-screener 名單（339 檔）", "fy_labels": fy_labels,
-                "analyst_revisions_30d": analyst_rev}
+        return {"status": "no_data", "reason": "不在 dd-screener 名單（339 檔）", "fy_labels": fy_labels}
 
     fund = row.get("fund") or {}
     fy_keys = ["eps_fy_curr", "eps_fy_next", "eps_fy3"]
@@ -2330,7 +1595,6 @@ def build_card_eps_revision(ticker, row, info, analyst_rev):
             "eps_cagr_3y_pct": r2(fund.get("est_eps_cagr_3y_pct"), 2),
             "rev_cagr_3y_pct": r2(fund.get("est_rev_cagr_3y_pct"), 2),
         },
-        "analyst_revisions_30d": analyst_rev,
         # 2026-09-26 新增：2 年期 EPS 修正，放在既有 1 年期修正（上面 table 的「近3個月／
         # 自上次財報以來」）旁邊比對。row 的頂層欄位（不是 fund 底下），直接抄
         # dd-screener 已算好的值，不重算；eps_source／eps_basis 是這組數字的來源與口徑
@@ -2740,14 +2004,6 @@ def build_card_catalyst_track(ticker, as_of):
 
 
 # ── ④ROIC 拆解（原「獲利能不能持續」升級，2026-09-21 追加）───────────────────
-def build_roic_quadrant_universe_points(dd_stocks):
-    pts = []
-    for s in dd_stocks:
-        x, y = s.get("ic_turnover_x"), s.get("nopat_margin_pct")
-        if x is None or y is None:
-            continue
-        pts.append({"ticker": s.get("ticker"), "x": r2(x, 3), "y": r2(y, 2)})
-    return pts
 
 
 def build_card_roic_decomposition(row):
@@ -2755,8 +2011,6 @@ def build_card_roic_decomposition(row):
         return {"status": "no_data", "reason": "不在 dd-screener 名單（339 檔）"}
     fund = row.get("fund") or {}
     capital = row.get("capital") or {}
-    dd = load_dd_screener()
-    summary = dd.get("roic_decomp_summary") or {}
 
     nopat_margin, ic_turnover = row.get("nopat_margin_pct"), row.get("ic_turnover_x")
     dupont_note = ("拆解式（NOPAT 利潤率 × 投入資本週轉率）用的是財年（FY）數字，roic（LTM）是近 12 個月數字，"
@@ -2776,18 +2030,6 @@ def build_card_roic_decomposition(row):
             if nopat_margin is not None and ic_turnover is not None else None,
             "roic_ltm_screener_pct": row.get("roic"),
             "note": dupont_note,
-        },
-        "quadrant": {
-            "x_ic_turnover": row.get("ic_turnover_x"),
-            "y_nopat_margin": row.get("nopat_margin_pct"),
-            "quadrant": row.get("roic_quadrant"),
-            "quadrant_code": row.get("roic_quadrant_code"),
-            "thresholds": {"nopat_margin_pct": 15.0, "ic_turnover_x": 1.0},
-            "universe_counts": {
-                "利厚轉快": summary.get("quadrant_hh"), "利厚轉慢": summary.get("quadrant_hl"),
-                "利薄轉快": summary.get("quadrant_lh"), "利薄轉慢": summary.get("quadrant_ll"),
-            },
-            "universe_points": build_roic_quadrant_universe_points(dd.get("stocks", [])),
         },
         "durability": {
             "roic_ltm_pct": row.get("roic"),
@@ -2815,132 +2057,28 @@ def build_card_roic_decomposition(row):
                 else None,
             },
         },
-        "funding": {
-            "ccc_days": row.get("ccc_days"),
-            "ccc_supplier_financed": row.get("ccc_supplier_financed"),
-            "lh_ccc_note": row.get("lh_ccc_note"),
-            "capex_pct_rev": row.get("capex_pct_rev"),
-            "capex_intensity_label": row.get("capex_intensity_label"),
-            "capex_fcf_pct": row.get("capex_fcf_pct"),
-            "sbc_pct_rev": row.get("sbc_pct_rev"),
-            "sbc_dilution_pct_yr": row.get("sbc_dilution_pct_yr"),
-            "buyback_fcf_pct": row.get("buyback_fcf_pct"),
-            "capalloc_mech_grade": row.get("capalloc_mech_grade"),
-            "fcf_ni_ratio": row.get("fcf_ni_ratio"),
-            "net_debt_ltm": fund.get("net_debt_ltm"),
-        },
         "gross_margin_line": {
             "ltm": fund.get("gm_ltm_pct"), "fy1": fund.get("gm_fy1_pct"),
             "fy2": fund.get("gm_fy2_pct"), "fy3": fund.get("gm_fy3_pct"),
         },
-        "decline_signals": row.get("decline_signals") or [],
-        "quality_veto_fails": row.get("quality_veto_fails") or [],
         "quality_veto_level": row.get("quality_veto_level"),
         "decline_signal_light": row.get("decline_signal_light"),
     }
 
 
 # ── ⑤內部人 ──────────────────────────────────────────────────────────────────
-def classify_insider_transaction_kind(text):
-    t = (text or "").lower()
-    if "sale" in t:
-        return "sell"
-    if "purchase" in t or "buy" in t:
-        return "buy"
-    return "other"
 
 
-def check_insider_cluster_buy(ticker_obj, as_of_date, window_days=INSIDER_CLUSTER_WINDOW_DAYS):
-    try:
-        raw = ticker_obj.insider_transactions
-    except Exception as e:  # noqa: BLE001
-        return {"status": "no_data", "reason": f"yfinance insider_transactions 例外：{e}"}
-    if raw is None or raw.empty:
-        return {"status": "no_data", "reason": "yfinance 未回傳 insider_transactions 資料"}
-    required_cols = {"Start Date", "Text", "Position", "Insider", "Shares", "Value"}
-    missing_cols = required_cols - set(raw.columns)
-    if missing_cols:
-        return {"status": "no_data", "reason": f"yfinance insider_transactions 缺欄位：{sorted(missing_cols)}"}
-
-    method = ("依 ~/v7-backtest 內部人回測規格：近 90 天內、2 位以上不同官員／董事（排除 10% 大股東）"
-              "在公開市場淨買超（買進金額大於賣出金額），只算 Purchase／Sale 兩類，不含股票獎酬、"
-              "選擇權履約、贈與。yfinance 沒有提供 SEC 原始交易代碼，買賣類別是用 Text 欄位文字判斷"
-              "（含 Sale 判賣出、含 Purchase／Buy 判買進）。回測顯示這類事件後 60 個交易日超額報酬 "
-              "+1.9%（t=4.2，n=1254），但驗證期把它做成投資組合，超額報酬是負的，這裡只當事件提醒，"
-              "不是進出場依據；賣出方向沒有驗證過，不解讀。")
-
-    raw = raw.copy()
-    raw["Start Date"] = pd.to_datetime(raw["Start Date"], errors="coerce")
-    cutoff = pd.Timestamp(as_of_date) - pd.Timedelta(days=window_days)
-    win = raw[raw["Start Date"] >= cutoff].copy()
-    if win.empty:
-        # 近 window_days 天內沒有任何揭露交易——這是「真的零筆」的正常狀態，不是抓取失敗，
-        # 直接回傳零值的 ok 結果。刻意不落到下面的 Position 布林篩選：win 是 0 列時
-        # win["Position"].apply(...) 產生的空 Series 會讓 win[empty_series] 連欄位一起
-        # 篩空（pandas 對「空布林遮罩」的已知行為），下面的 win["kind"] 就會 KeyError。
-        return {
-            "status": "ok", "window_days": window_days, "n_distinct_buyers": 0,
-            "buy_total_usd": 0.0, "sell_total_usd": 0.0, "net_usd": 0.0,
-            "cluster_buy_condition_met": False, "purchase_details": [], "method": method,
-        }
-    win["kind"] = win["Text"].apply(classify_insider_transaction_kind)
-
-    def is_officer_or_director(pos):
-        return "10%" not in (pos or "")
-
-    win = win[win["Position"].apply(is_officer_or_director)]
-    buys = win[win["kind"] == "buy"] if "kind" in win.columns else win.iloc[0:0]
-    sells = win[win["kind"] == "sell"] if "kind" in win.columns else win.iloc[0:0]
-
-    buy_by_insider = {}
-    for _, r in buys.iterrows():
-        name = r.get("Insider")
-        val = r.get("Value")
-        val = 0.0 if pd.isna(val) else float(val)
-        buy_by_insider[name] = buy_by_insider.get(name, 0.0) + val
-    buy_total = float(buys["Value"].fillna(0).sum())
-    sell_total = float(sells["Value"].fillna(0).sum())
-    n_distinct_buyers = sum(1 for amt in buy_by_insider.values() if amt > 0)
-    condition_met = n_distinct_buyers >= 2 and (buy_total - sell_total) > 0
-
-    detail_rows = [{
-        "date": r["Start Date"].strftime("%Y-%m-%d") if pd.notna(r["Start Date"]) else None,
-        "insider": r.get("Insider"), "position": r.get("Position"),
-        "shares": int(r["Shares"]) if pd.notna(r["Shares"]) else None,
-        "value_usd": int(r["Value"]) if pd.notna(r["Value"]) else None,
-    } for _, r in buys.sort_values("Start Date", ascending=False).iterrows()]
-
-    return {
-        "status": "ok",
-        "window_days": window_days,
-        "n_distinct_buyers": n_distinct_buyers,
-        "buy_total_usd": r2(buy_total, 0),
-        "sell_total_usd": r2(sell_total, 0),
-        "net_usd": r2(buy_total - sell_total, 0),
-        "cluster_buy_condition_met": condition_met,
-        "purchase_details": detail_rows,
-        "method": ("依 ~/v7-backtest 內部人回測規格：近 90 天內、2 位以上不同官員／董事（排除 10% 大股東）"
-                   "在公開市場淨買超（買進金額大於賣出金額），只算 Purchase／Sale 兩類，不含股票獎酬、"
-                   "選擇權履約、贈與。yfinance 沒有提供 SEC 原始交易代碼，買賣類別是用 Text 欄位文字判斷"
-                   "（含 Sale 判賣出、含 Purchase／Buy 判買進）。回測顯示這類事件後 60 個交易日超額報酬 "
-                   "+1.9%（t=4.2，n=1254），但驗證期把它做成投資組合，超額報酬是負的，這裡只當事件提醒，"
-                   "不是進出場依據；賣出方向沒有驗證過，不解讀。"),
-    }
-
-
-def build_card_insider(ticker, row, ticker_obj, as_of):
-    cluster = check_insider_cluster_buy(ticker_obj, as_of)
+def build_card_insider(row):
     fund = (row.get("fund") if row else None) or {}
     return {
         "status": "ok",
-        "cluster_buy": cluster,
         "dd_screener_net_buy_3m_usd": fund.get("insider_net_buy_3m"),
         "dd_screener_insider_signal": row.get("insider_signal") if row else None,
         "dd_screener_note": (
             "dd-screener 的近 3 個月淨買超金額跟 insider_signal，是把買進、賣出互抵後的淨額和方向，"
-            "賣出本身不當作訊號。上面的「群聚買進」判斷是另外用 yfinance 逐筆資料、照回測規格獨立算的，"
-            "兩者算法不同，結論可能不一致。"
-        ) if row is not None else "不在 dd-screener 名單（339 檔），只顯示 yfinance 的群聚買進判斷。",
+            "賣出本身不當作訊號。"
+        ) if row is not None else "不在 dd-screener 名單，沒有內部人淨買超資料。",
     }
 
 
@@ -2948,7 +2086,6 @@ def build_card_insider(ticker, row, ticker_obj, as_of):
 def build_card_dd_screener_fields(row, as_of, current_price):
     if row is None:
         return {"status": "no_data", "reason": "不在 dd-screener 名單（339 檔）"}
-    fund = row.get("fund") or {}
     dd_date = row.get("dd_date")
     days_ago = None
     if dd_date:
@@ -2964,27 +2101,11 @@ def build_card_dd_screener_fields(row, as_of, current_price):
         "dca_verdict": row.get("dca_verdict"), "dca_role": row.get("dca_role"),
         "dd_date": dd_date, "dd_days_ago": days_ago,
         "price_at_dd": price_at_dd, "price_chg_since_dd_pct": price_chg_since_dd_pct,
-        "upside_mid_pct": row.get("upside_mid_pct"), "upside_5y_pct": row.get("upside_5y_pct"),
         "bull_5y_price": row.get("bull_5y_price"), "bear_5y_price": row.get("bear_5y_price"),
         "p_bull_pct": row.get("p_bull_pct"), "p_bear_pct": row.get("p_bear_pct"),
-        "ev5y_pct": row.get("ev5y_pct"), "live_ev5y_pct": row.get("live_ev5y_pct"),
-        "target_upside_pct": row.get("target_upside_pct"),
-        "target_low": fund.get("target_low"), "target_avg": fund.get("target_avg"),
-        "target_high": fund.get("target_high"),
-        "moat_grade": row.get("moat_grade"), "moat_score": row.get("moat_score"),
+        "ev5y_pct": row.get("ev5y_pct"),
         "moat_trend": row.get("moat_trend"),
-        "signal": row.get("signal"), "trap": row.get("trap"), "val": row.get("val"),
-        "ai_risk": row.get("ai_risk"),
         "dd_path": row.get("dd_path"),
-        "price_ruler": [
-            {"label": "5年空頭價", "value": row.get("bear_5y_price")},
-            {"label": "DD時股價", "value": price_at_dd},
-            {"label": "目前股價", "value": r2(current_price, 2)},
-            {"label": "目標價低", "value": fund.get("target_low")},
-            {"label": "目標價均", "value": fund.get("target_avg")},
-            {"label": "目標價高", "value": fund.get("target_high")},
-            {"label": "5年多頭價", "value": row.get("bull_5y_price")},
-        ],
     }
 
 
@@ -3025,8 +2146,6 @@ def build_card_pattern_quality(row):
             "quality_score": row.get("quality_score"),
             "growth_durability": row.get("growth_durability"),
             "rule_of_40": row.get("rule_of_40"), "rule_of_40_flag": row.get("rule_of_40_flag"),
-            "cash_runway_months": row.get("cash_runway_months"),
-            "cash_runway_flag": row.get("cash_runway_flag"),
             "ol_divergence_pp": row.get("ol_divergence_pp"),
             "ol_divergence_label": row.get("ol_divergence_label"),
             "gm_yoy_pp": row.get("gm_yoy_pp"), "gm_trigger": row.get("gm_trigger"),
@@ -3044,7 +2163,6 @@ def build_card_pattern_quality(row):
             "quality_score": "研究報告給的整體體質分（1-10），非機械重算。",
             "growth_durability": "研究報告給的成長持續力分（1-10），非機械重算。",
             "rule_of_40": "營收成長率＋FCF 利潤率，只對尚未獲利的公司計算；<20 觸發旗標。",
-            "cash_runway_months": "以目前燒錢速度估的現金可撐月數，只對尚未獲利的公司計算；<12 個月觸發旗標。",
             "ol_divergence_pp": "營收成長與 EBIT 成長的差（operating leverage divergence），正值代表利潤率被壓縮。",
             "gm_yoy_pp": "毛利率年變化（百分點），< -1.5pp 觸發旗標。",
         },
@@ -3243,31 +2361,6 @@ def extract_dd_meta(path):
         return None, html
 
 
-def build_moat_history(ticker):
-    """掃這檔全部 DD 版本，把有 dd-meta 的每一份的護城河欄位收集起來，依日期排序。
-    舊版（無 dd-meta，或 schema 早於 v14 沒有 moat_trend／endo_growth_ceiling）就只填
-    有的欄位，其餘留 None——不用新版的值回填舊版，避免假造歷史。"""
-    history = []
-    for f in find_dd_files(ticker):
-        meta, _ = extract_dd_meta(f)
-        if not meta:
-            continue
-        history.append({
-            "date": meta.get("date"),
-            "moat": meta.get("moat"),
-            "moat_score": meta.get("moat_score"),
-            "moat_execution": meta.get("moat_execution"),
-            "moat_pricing_power": meta.get("moat_pricing_power"),
-            "moat_trend": meta.get("moat_trend"),
-            "growth_durability": meta.get("growth_durability"),
-            "endo_growth_ceiling": meta.get("endo_growth_ceiling"),
-            "schema": meta.get("schema"),
-            "dd_path": f"/dd/{f.name}",
-        })
-    history.sort(key=lambda h: h["date"] or "")
-    return history
-
-
 def _sections_by_id(html):
     return dict(re.findall(r'<section id="([^"]+)">(.*?)</section>', html, re.S))
 
@@ -3430,7 +2523,6 @@ def parse_dd_moat_section(html, dd_path):
 
 MOAT_DIR = ROOT / "docs" / "stock-dash" / "data" / "moat"  # 持久化判斷檔：v1 由 DD 建立，
 # 之後本腳本永遠不覆寫，只有「護城河複審」skill（另一支程式）會改它。
-MOAT_REVIEW_DAYS = 180  # 判斷超過這麼多天，複審觸發之一（見 compute_review_due_v2）
 
 
 def _table_rows_to_dicts(table, keys):
@@ -3458,176 +2550,6 @@ def _rival_tickers_from_table(rival_table, ticker):
         cand = m.group(1) if m else None
         if cand and cand != ticker:
             out.append(cand)
-    return out
-
-
-def fmt_arrow_zh(pct):
-    if pct is None:
-        return "—"
-    if pct <= -0.5:
-        return "下修"
-    if pct >= 0.5:
-        return "上修"
-    return "持平"
-
-
-MOAT_HURDLE_RATE_PCT = 10.0  # 資金成本假設門檻，opus 判斷腳印①ROIC 時的預設值（見 SKILL v1.0）
-
-
-def _parse_threshold_number_and_direction(threshold_text):
-    """從門檻敘述（如「連2季低於70%」）盡量抓一個數字＋方向；抓不到回
-    (None, None)——不是每句都能安全解析，抓不到就不自動判斷是否觸及。"""
-    if not threshold_text:
-        return None, None
-    m = re.search(r'([\d.]+)\s*%', threshold_text)
-    if not m:
-        return None, None
-    num = float(m.group(1))
-    if any(k in threshold_text for k in ("跌破", "低於", "降至", "低過")):
-        return num, "below_bad"
-    if any(k in threshold_text for k in ("突破", "超過", "高於")):
-        return num, "above_bad"
-    return num, None
-
-
-# metric_key（opus 判斷時自訂，盡量從這組既有名稱挑，見 moat_pipeline.py 判斷
-# prompt）→ dd-screener 欄位怎麼抓現在值。對不上的 metric_key（含 opus 自己標
-# 的 "manual"）一律 current_value=None、hit=False、needs_manual=True——機械層
-# 不亂猜對應關係，也不猜鬆不鬆動（那是判斷的事）。
-METRIC_KEY_RESOLVERS = {
-    "roic_ltm_pct": lambda row, fund: row.get("roic") if row else None,
-    "roic_3y_avg_pct": lambda row, fund: row.get("roic_3y_avg_pct") if row else None,
-    "roic_5y_avg_pct": lambda row, fund: row.get("roic_5y_avg_pct") if row else None,
-    "gm_ltm_pct": lambda row, fund: fund.get("gm_ltm_pct"),
-    "gm_fy1_pct": lambda row, fund: fund.get("gm_fy1_pct"),   # 今年度毛利率共識（年度）；v2.1 加入，key 清單見 check_moat_review.KNOWN_METRIC_KEYS
-    "gm_fy2_pct": lambda row, fund: fund.get("gm_fy2_pct"),   # 明年度毛利率共識（年度）
-    "incremental_roic_pct": lambda row, fund: row.get("incremental_roic_pct") if row else None,
-    "rev_yoy_fq0_pct": lambda row, fund: fund.get("rev_yoy_fq0_pct"),
-    "rev_yoy_fq1_pct": lambda row, fund: fund.get("rev_yoy_fq1_pct"),
-    "eps_fy_next_revision_pct": lambda row, fund: row.get("eps_fy_next_revision_pct") if row else None,
-    "eps_rev_3m_pct": lambda row, fund: row.get("eps_rev_3m_pct") if row else None,
-    "pe_ntm_x": lambda row, fund: fund.get("pe_ntm_x"),
-}
-
-
-def _is_moat_v3(moat_doc):
-    """moat-v3（SKILL v2.0 三題制）vs moat-v2（舊判斷制）。遷移期兩種都讀。"""
-    return (moat_doc or {}).get("schema") == "moat-v3"
-
-
-def _moat_watch_items(moat_doc):
-    """所有「什麼事會改變答案」條件的清單（就地可改的 dict 參照）。
-    v3：current.questions[].watch[]；v2：current.q3_review.conditions[]。"""
-    cur = (moat_doc or {}).get("current") or {}
-    if _is_moat_v3(moat_doc):
-        return [w for q in (cur.get("questions") or []) for w in (q.get("watch") or [])]
-    return cur.get("q3_review", {}).get("conditions") or []
-
-
-def _moat_date(cur):
-    """出題／判斷日期：v3 叫 date，v2 叫 judgment_date。"""
-    return cur.get("date") or cur.get("judgment_date")
-
-
-def update_moat_conditions(moat_doc, row):
-    """v1.0：每天只更新 q3_review.conditions[].current_value／hit，不再做任何
-    護城河訊號門檻判定（鬆不鬆動是 opus 判斷的事，機械層只更新「現在的值」，
-    不下結論——見 SKILL『數字是證據，不是判決』）。metric_key 對不上已知欄位
-    就 current_value=None、hit=False，標 needs_manual=True。就地修改
-    moat_doc，不回傳新物件。"""
-    if not moat_doc:
-        return
-    conditions = _moat_watch_items(moat_doc)
-    v3 = _is_moat_v3(moat_doc)
-    manual_key = "manual" if v3 else "needs_manual"
-    fund = (row.get("fund") if row else None) or {}
-    for c in conditions:
-        key = c.get("metric_key")
-        resolver = METRIC_KEY_RESOLVERS.get(key)
-        if not resolver:
-            c["current_value"], c["hit"], c[manual_key] = None, False, True
-            continue
-        current_value = resolver(row, fund)
-        c[manual_key] = False
-        if current_value is None:
-            c["current_value"], c["hit"] = None, False
-            continue
-        c["current_value"] = r2(current_value, 2)
-        num, direction = _parse_threshold_number_and_direction(c.get("threshold"))
-        if num is None or not direction:
-            c["hit"] = False  # 門檻文字解析不出方向，不猜，維持未觸及
-        else:
-            c["hit"] = (direction == "below_bad" and current_value <= num) or \
-                       (direction == "above_bad" and current_value >= num)
-
-
-def compute_review_due_v2(moat_doc):
-    """v1.0：review_due 只看兩件事——任一重看條件現在值觸及，或距判斷日期
-    >180 天。程式只管「該不該看」，不管「看了會不會改」。"""
-    if not moat_doc:
-        return {"due": False, "reasons": []}
-    current = moat_doc.get("current") or {}
-    reasons = []
-    for c in _moat_watch_items(moat_doc):
-        if c.get("hit"):
-            label = c.get("desc_zh") or c.get("condition")
-            reasons.append(f"重看條件觸及：「{label}」（現值 {c.get('current_value')}，門檻 {c.get('threshold')}）")
-    try:
-        judged = datetime.strptime(_moat_date(current), "%Y-%m-%d").date()
-        days_since = (datetime.now(timezone.utc).date() - judged).days
-        if days_since > MOAT_REVIEW_DAYS:
-            reasons.append(f"判斷已 {days_since} 天未更新（門檻 {MOAT_REVIEW_DAYS} 天）")
-    except Exception:  # noqa: BLE001
-        pass
-    return {"due": bool(reasons), "reasons": reasons}
-
-
-def build_moat_changes_table(ticker, row, moat_doc):
-    """收合區用的「上次判斷以來的變化表」：只有上次值→現在值→箭頭，**沒有判定
-    欄**（鬆不鬆動的判斷是 opus 的事，機械層不下結論）。上次值來自判斷當時存的
-    mechanical_snapshot_at_judgment（純機械快照，跟 opus 的 q1_shape.footprints
-    判斷脫鉤，見 moat_pipeline.py::assemble_current 的同名欄位）。"""
-    if not moat_doc:
-        return []
-    snap = (moat_doc.get("current") or {}).get("mechanical_snapshot_at_judgment") or {}
-    fund = (row.get("fund") if row else None) or {}
-    rows = []
-
-    def add(proxy, at_judgment, now):
-        if at_judgment is None and now is None:
-            return
-        direction = "—"
-        if at_judgment is not None and now is not None:
-            delta = now - at_judgment
-            direction = "上升" if delta > 0.05 else ("下滑" if delta < -0.05 else "持平")
-        rows.append({"proxy": proxy, "at_judgment": r2(at_judgment, 2) if at_judgment is not None else "無資料",
-                    "now": r2(now, 2) if now is not None else "無資料", "direction": direction})
-
-    add("毛利率(LTM)", snap.get("gm_ltm_pct"), fund.get("gm_ltm_pct"))
-    add("ROIC(LTM)", snap.get("roic_ltm_pct"), row.get("roic") if row else None)
-    add("增量ROIC", snap.get("incremental_roic_pct"), row.get("incremental_roic_pct") if row else None)
-    add("近4季營收年增(最新季)", snap.get("rev_yoy_fq0_pct"), fund.get("rev_yoy_fq0_pct"))
-    add("明年度EPS預估", snap.get("eps_fy_next"), row.get("eps_fy_next") if row else None)
-    return rows
-
-
-def build_moat_rival_comparison(moat_doc, dd_stocks):
-    """收合區用的「對手對照（現在值）」：current.rivals 只存 ticker 代號（頁面
-    正文不列名字，這裡是收合證據區，可以列），現在值即時從 dd_stocks 查，
-    不做 DD 時比較（判斷檔本身沒有存對手的歷史快照）。"""
-    if not moat_doc:
-        return []
-    rivals = (moat_doc.get("current") or {}).get("rivals") or []
-    stocks_by_ticker = {s.get("ticker"): s for s in (dd_stocks or [])}
-    out = []
-    for rt in rivals:
-        rr = stocks_by_ticker.get(rt)
-        if not rr:
-            out.append({"ticker": rt, "gm_ltm_pct": None, "roic": None, "rev_yoy_fq0_pct": None, "pe_ntm_x": None})
-            continue
-        rf = rr.get("fund") or {}
-        out.append({"ticker": rt, "gm_ltm_pct": r2(rf.get("gm_ltm_pct"), 1), "roic": r2(rr.get("roic"), 1),
-                    "rev_yoy_fq0_pct": r2(rf.get("rev_yoy_fq0_pct"), 1), "pe_ntm_x": r2(rf.get("pe_ntm_x"), 1)})
     return out
 
 
@@ -3667,6 +2589,14 @@ def build_moat_footprint(ticker, row, dd_stocks):
                     out["rival_source"] = "研究報告的對手損益表"
             except Exception:  # noqa: BLE001
                 pass
+    if not rival_tickers:  # 2026-12-09：研究報告解析不到時，用護城河年報檔的固定同業名單（docs/stock-dash/moat_years，進 git）
+        try:
+            my = json.loads((MOAT_YEARS_DIR / f"{ticker}.json").read_text(encoding="utf-8"))
+            rival_tickers = [x["t"] for x in my.get("peers") or [] if x.get("t") and x["t"] != ticker][:5]
+        except Exception:  # noqa: BLE001
+            rival_tickers = []
+        if rival_tickers:
+            out["rival_source"] = "固定同業名單（前兩家是直接對手）"
     if not rival_tickers and row and row.get("sector"):
         rival_tickers = [x["ticker"] for x in (dd_stocks or [])
                          if x.get("sector") == row.get("sector") and x.get("ticker") != ticker][:3]
@@ -3725,6 +2655,7 @@ def build_moat_footprint(ticker, row, dd_stocks):
 
 
 MOAT_JUDGE_DIR = ROOT / "docs" / "stock-dash" / "moat_judge"  # moat-judge skill 匯出檔（進 git，公開）
+MOAT_YEARS_DIR = ROOT / "docs" / "stock-dash" / "moat_years"  # build_moat_years.py 輸出（進 git）：年報十年數字與固定同業名單
 
 
 def load_moat_judge(ticker):
@@ -3749,88 +2680,33 @@ def load_moat_judge(ticker):
     return main
 
 
-def build_card_moat(ticker, row, dd_stocks):
-    """v1.0：只讀 docs/stock-dash/data/moat/{T}.json（本腳本絕不建立／覆寫判斷
-    本身——寫判斷檔是 scripts/moat_pipeline.py 的事），每天更新重看條件現在值／
-    review_due 並持久化回檔案（這是 SKILL 明文授權機械層做的兩件事，不算改
-    判斷），附一張純機械的「變化表」與「對手對照」供收合區顯示。沒有判斷檔＝
-    「缺」，不臨時生一份假判斷（見 SKILL『沒有現成研究的股票一樣做初判』——
-    初判是 moat_pipeline.py 的事，不是這裡）。回傳 (moat, changes_table,
-    rivals_now)。"""
-    path = MOAT_DIR / f"{ticker}.json"
-    if not path.exists():
-        return {"has_judgment": False, "reason": "站上尚無這檔的護城河判斷（缺）", "judgment": None}, [], []
-    try:
-        moat_doc = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as e:  # noqa: BLE001
-        return {"has_judgment": False, "reason": f"moat/{ticker}.json 讀取失敗：{e}", "judgment": None}, [], []
-
-    update_moat_conditions(moat_doc, row)
-    moat_doc["review_due"] = compute_review_due_v2(moat_doc)
-    try:
-        path.write_text(json.dumps(moat_doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    except Exception:  # noqa: BLE001
-        pass  # 寫不回去不影響本次 build 輸出，只是下次少了持久化的現在值
-    changes_table = build_moat_changes_table(ticker, row, moat_doc)
-    rivals_now = build_moat_rival_comparison(moat_doc, dd_stocks)
-    return {"has_judgment": True, "judgment": moat_doc}, changes_table, rivals_now
-
-
-# ═══════════════════════════════════════ 兩層改版（行情層每天／判斷層有觸發才動）═══
-# 2026-09-22：使用者要求「產生這份報告時，只改動有新的部分或會改變判斷的部分」。
-# 行情層（quote／K線／量價分布／選擇權／空單／大盤／股價×獲利卡片裡跟當日股價有關
-# 的部分）每次 build 都照算照更新；判斷層（投資摘要句、趨勢狀態、獲利預估表、財報
-# 驚喜/SUE、護城河章、ROIC耐久度、FunnelRank、內部人叢集買、dd-screener研究欄位）
-# 只有下面 T1-T8 任一條件觸發才換版，沒觸發就整段沿用上一版存的內容——數字不能因為
-# 每天重跑就悄悄被新值蓋掉。
+# ═══════════════════════════════════════ 版本機制（每天新數字＋標出變了什麼）═══
+# 2026-12-09（持有人拍板）：頁面上的卡永遠是當天算出的數字，不再用舊版內容蓋回去。
+# 版本機制只管「標出變了什麼」：每次 build 都拿當天的 snapshot 跟「上一個版本」的
+# snapshot（state 檔存的基準，不是昨天）比；下面 T1-T8 任一條件觸發才開新版本、更新
+# 基準 snapshot、寫改版紀錄、標出這版更新了哪些區塊，沒觸發就維持原版本號與徽章。
+# 比的是上一個版本而不是昨天，所以「EPS 預估 ±2%」「FunnelRank ±0.05」這類累積門檻
+# 的意思不變。
+# 取代 2026-09-22 的凍結規則（那時判斷層沒觸發就整段沿用舊版存的內容，數字不會隨每天
+# 重跑更新）。舊 state 檔可能帶 judgment、moat_*、cluster_buy_condition_met 等舊鍵，
+# 新程式讀到直接忽略，下次存檔時丟掉。
 STATE_DIR_DEFAULT = OUT_DIR / "state"  # docs/stock-dash/data/state/{T}.json，可用 --state-dir 覆寫（測試用）
 
-JUDGMENT_SECTIONS = ["trend_state", "eps_revision", "earnings_surprise", "moat", "roic_decomposition",
-                     "funnel_rank", "insider", "dd_screener_fields"]
+JUDGMENT_SECTIONS = ["trend_state", "eps_revision", "earnings_surprise", "roic_decomposition",
+                     "funnel_rank", "dd_screener_fields"]
 
-# T1-T8 觸發門檻（中文註解＝門檻的意義）。T6（護城河監測指標觸及）併入 T3。
+# T1-T8 觸發門檻（中文註解＝門檻的意義）。T6、T7 已拿掉（護城河三題、內部人群聚買進不再出現在頁面）。
 VERSION_TRIGGER_CONFIG = {
     "eps_forecast_change_pct": 2.0,   # T2：今年度或明年度 EPS 預估較上一版變動 ≥ 此百分比
     "funnel_rank_delta": 0.05,        # T4：FunnelRank 分數變動 ≥ 此絕對值
 }
 
-# 每條觸發影響哪些「判斷層」小節（版面上的 Exhibit 徽章依此標「本版更新」）。
+# 每條觸發影響哪些「判斷層」小節（改版紀錄的「變更小節」依此標「本版更新」的區塊）。
 TRIGGER_SECTIONS = {
     "init": JUDGMENT_SECTIONS, "manual": JUDGMENT_SECTIONS,
-    "T1": ["earnings_surprise"], "T2": ["eps_revision"], "T3": ["moat", "dd_screener_fields"],
-    "T4": ["funnel_rank"], "T5": ["trend_state"], "T7": ["insider"], "T8": ["roic_decomposition"],
+    "T1": ["earnings_surprise"], "T2": ["eps_revision"], "T3": ["dd_screener_fields"],
+    "T4": ["funnel_rank"], "T5": ["trend_state"], "T8": ["roic_decomposition"],
 }
-
-
-def _extract_judgment(out):
-    """從剛算好的完整 out dict 抽出「判斷層」子樹，供存進 state 檔／沒觸發時整包沿用。"""
-    full = out["full"]
-    jc = full["judgment_core"]
-    return {
-        "trend_state": out.get("trend_state"),
-        "eps_revision": jc.get("eps_revision"),
-        "earnings_surprise": jc.get("earnings_surprise"),
-        "moat": full.get("moat"),
-        "roic_decomposition": jc.get("roic_decomposition"),
-        "funnel_rank": jc.get("funnel_rank"),
-        "insider": jc.get("insider"),
-        "dd_screener_fields": jc.get("dd_screener_fields"),
-    }
-
-
-def _inject_judgment(out, judgment):
-    """把 judgment dict（沿用舊版或剛算好的新版）寫回 out 對應位置，蓋掉 build() 原本
-    算出來的新版判斷層內容（行情層欄位不受影響，維持每次都是新算的）。"""
-    full = out["full"]
-    jc = full["judgment_core"]
-    out["trend_state"] = judgment.get("trend_state")
-    jc["eps_revision"] = judgment.get("eps_revision")
-    jc["earnings_surprise"] = judgment.get("earnings_surprise")
-    full["moat"] = judgment.get("moat")
-    jc["roic_decomposition"] = judgment.get("roic_decomposition")
-    jc["funnel_rank"] = judgment.get("funnel_rank")
-    jc["insider"] = judgment.get("insider")
-    jc["dd_screener_fields"] = judgment.get("dd_screener_fields")
 
 
 def compute_version_snapshot(out):
@@ -3838,27 +2714,17 @@ def compute_version_snapshot(out):
     full = out["full"]
     jc = full["judgment_core"]
     c1, c3 = jc.get("eps_revision") or {}, jc.get("earnings_surprise") or {}
-    c5, c6, c7 = jc.get("insider") or {}, jc.get("dd_screener_fields") or {}, jc.get("funnel_rank") or {}
-    moat, roic = full.get("moat") or {}, jc.get("roic_decomposition") or {}
+    c6, c7 = jc.get("dd_screener_fields") or {}, jc.get("funnel_rank") or {}
+    roic = jc.get("roic_decomposition") or {}
 
     def _fy_row(idx):
         return c1["table"][idx] if c1.get("status") == "ok" and len(c1.get("table", [])) > idx else {}
 
     fy_curr, fy_next = _fy_row(0), _fy_row(1)
-    judgment_block = moat.get("judgment") if moat.get("has_judgment") else None
-    jcur = judgment_block["current"] if judgment_block else {}
     return {
         "last_earnings_date": c3.get("last_earnings_date"),
         "eps_fy_curr": fy_curr.get("current_estimate"), "eps_fy_next": fy_next.get("current_estimate"),
         "eps_fy_curr_revision_pct": fy_curr.get("vs_last_month_pct"), "eps_fy_next_revision_pct": fy_next.get("vs_last_month_pct"),
-        "moat_judgment_date": _moat_date(jcur) if judgment_block else None,
-        "moat_leans": "／".join(q.get("lean") or "—" for q in (jcur.get("questions") or [])) or None
-                      if judgment_block else None,
-        "moat_score": jcur.get("score") if judgment_block else None,
-        "moat_width": jcur.get("width") if judgment_block else None,
-        "moat_trend": jcur.get("trend") if judgment_block else None,
-        "moat_version": jcur.get("version") if judgment_block else None,
-        "moat_review_due": (judgment_block.get("review_due") or {}).get("due") if judgment_block else None,
         "dca_verdict": c6.get("dca_verdict") if c6.get("status") == "ok" else None,
         "dca_role": c6.get("dca_role") if c6.get("status") == "ok" else None,
         "funnel_rank": c7.get("funnel_rank") if c7.get("status") == "ok" else None,
@@ -3866,7 +2732,6 @@ def compute_version_snapshot(out):
         "funnel_v2_tiers": list((c7.get("funnel_v2") or {}).get("tiers_raw") or []) or None if c7.get("status") == "ok" else None,
         "funnel_v2_veto": sorted((c7.get("funnel_v2") or {}).get("veto") or []) if c7.get("status") == "ok" else None,
         "trend_state_code": (out.get("trend_state") or {}).get("state"),
-        "cluster_buy_condition_met": (c5.get("cluster_buy") or {}).get("cluster_buy_condition_met"),
         "quality_veto_level": roic.get("quality_veto_level") if roic.get("status") == "ok" else None,
         "decline_signal_light": roic.get("decline_signal_light") if roic.get("status") == "ok" else None,
     }
@@ -3894,10 +2759,7 @@ def check_version_triggers(new_snap, old_snap):
             fired.append({"id": "T2", "desc_zh": f"{label} EPS 一個月修正方向反轉",
                           "before": f"{org:+.2f}%", "after": f"{nr:+.2f}%"})
 
-    for key, label in [("moat_judgment_date", "護城河判斷日期"), ("moat_leans", "護城河三題證據偏向"), ("moat_score", "護城河分數"),
-                        ("moat_width", "護城河寬窄"), ("moat_trend", "moat_trend"),
-                        ("moat_version", "moat/{T}.json 版本"), ("moat_review_due", "護城河待複審旗標"),
-                        ("dca_verdict", "dd-screener 裁決"), ("dca_role", "dd-screener 角色")]:
+    for key, label in [("dca_verdict", "dd-screener 裁決"), ("dca_role", "dd-screener 角色")]:
         nv, ov = new_snap.get(key), old_snap.get(key)
         if nv != ov and (nv is not None or ov is not None):
             fired.append({"id": "T3", "desc_zh": f"{label}改變", "before": ov, "after": nv})
@@ -3919,10 +2781,6 @@ def check_version_triggers(new_snap, old_snap):
     if new_snap.get("trend_state_code") != old_snap.get("trend_state_code"):
         fired.append({"id": "T5", "desc_zh": "趨勢狀態切換",
                       "before": old_snap.get("trend_state_code"), "after": new_snap.get("trend_state_code")})
-
-    if new_snap.get("cluster_buy_condition_met") != old_snap.get("cluster_buy_condition_met"):
-        fired.append({"id": "T7", "desc_zh": "內部人群聚買進條件成立與否改變",
-                      "before": old_snap.get("cluster_buy_condition_met"), "after": new_snap.get("cluster_buy_condition_met")})
 
     for key, label in [("quality_veto_level", "體質五項 veto 等級"), ("decline_signal_light", "衰退訊號燈號")]:
         if new_snap.get(key) != old_snap.get(key):
@@ -3950,75 +2808,51 @@ def save_version_state(state, state_dir):
     _state_path(state["ticker"], state_dir).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-# 版本化卡片裡的即時子區塊：(判斷層小節, 子欄位)。每次 build 都用新值覆蓋。
-# 2026-10-09：FunnelRank 卡的四條件拆解（含通過數與 D/E 參考）也改成即時——
-# 成長條件改讀 Koyfin 後，數字變了但過／不過沒變的名字不會觸發 T4，卡上會一直停在
-# 舊的 yfinance 數字（持有人同日決定）。
-LIVE_SUBBLOCKS = [("eps_revision", "eps2y"), ("funnel_rank", "funnel_v2"),
-                  ("funnel_rank", "quality_criteria"), ("funnel_rank", "quality_pass_count"),
-                  ("funnel_rank", "de_reference")]
-
-
-def _overlay_live_subblocks(judgment, new_judgment):
-    judgment = dict(judgment)
-    for sec, key in LIVE_SUBBLOCKS:
-        old_card, new_card = judgment.get(sec), (new_judgment or {}).get(sec)
-        if isinstance(old_card, dict) and isinstance(new_card, dict) and key in new_card:
-            judgment[sec] = {**old_card, key: new_card[key]}
-    return judgment
-
-
 def apply_versioning(ticker, out, state_dir=None, force=False, dry_run=False):
-    """判斷層版本化主流程：有觸發才改版，沒觸發就沿用舊版判斷層內容，只有行情層照
-    新算的值走。就地修改並回傳 out（已經套用版本化的判斷層），加上版本中繼資料。"""
+    """版本機制主流程：out 裡的卡片一律是當天算出的數字，這裡不改它們，只加版本
+    中繼資料。拿今天的 snapshot 跟 state 檔存的「上一個版本」snapshot 比，有觸發才
+    開新版本（版本號 +1、基準 snapshot 換成今天、改版紀錄加一筆），沒觸發就維持原
+    版本與基準。就地修改並回傳 out。"""
     state_dir = state_dir or STATE_DIR_DEFAULT
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     new_snapshot = compute_version_snapshot(out)
-    new_judgment = _extract_judgment(out)
     old_state = load_version_state(ticker, state_dir)
 
     if old_state is None:
         triggers = [{"id": "init", "desc_zh": "首次建立", "before": None, "after": None}]
-        version, judgment, snapshot = 1, new_judgment, new_snapshot
+        version, snapshot = 1, new_snapshot
         section_versions = {s: {"last_changed_version": 1, "last_changed_date": today} for s in JUDGMENT_SECTIONS}
         changelog = [{"version": 1, "date": today, "triggers": triggers, "changed_sections": JUDGMENT_SECTIONS}]
     else:
         triggers = [{"id": "manual", "desc_zh": "手動強制改版", "before": None, "after": None}] if force \
             else check_version_triggers(new_snapshot, old_state.get("snapshot") or {})
+        # 舊 state 可能帶已拿掉的區塊鍵（moat、insider），不往下帶
+        section_versions = {k: v for k, v in (old_state.get("section_versions") or {}).items() if k in JUDGMENT_SECTIONS}
+        changelog = list(old_state.get("changelog") or [])
         if triggers:
             version = old_state.get("version", 0) + 1
-            judgment, snapshot = new_judgment, new_snapshot
+            snapshot = new_snapshot
             changed_sections = sorted(set(s for t in triggers for s in TRIGGER_SECTIONS.get(t["id"], [])))
-            section_versions = dict(old_state.get("section_versions") or {})
             for s in changed_sections:
                 section_versions[s] = {"last_changed_version": version, "last_changed_date": today}
-            changelog = list(old_state.get("changelog") or [])
             changelog.append({"version": version, "date": today, "triggers": triggers, "changed_sections": changed_sections})
         else:
             version = old_state.get("version", 1)
-            judgment = old_state.get("judgment") or new_judgment
             snapshot = old_state.get("snapshot") or new_snapshot
-            section_versions = old_state.get("section_versions") or {}
-            changelog = list(old_state.get("changelog") or [])
-            # 沿用舊版判斷層時，把「照抄 dd-screener 的即時子區塊」換成這次新算的值——
-            # 它們不是判斷，凍結在舊版只會讓頁面停在過期數字（新欄位也永遠出不來）。
-            judgment = _overlay_live_subblocks(judgment, new_judgment)
 
     version_date = next((e["date"] for e in changelog if e["version"] == version),
                          old_state.get("version_date") if old_state else today)
     latest_changes = next((e["triggers"] for e in reversed(changelog) if e["version"] == version), [])
 
     state = {"ticker": ticker, "version": version, "version_date": version_date,
-             "judgment": judgment, "snapshot": snapshot, "changelog": changelog, "section_versions": section_versions}
+             "snapshot": snapshot, "changelog": changelog, "section_versions": section_versions}
     if not dry_run:
         save_version_state(state, state_dir)
 
-    _inject_judgment(out, judgment)
     out["judgment_version"] = version
     out["judgment_version_date"] = version_date
     out["latest_changes"] = latest_changes
     out["changelog"] = changelog
-    out["section_versions"] = section_versions
     return out, triggers if (old_state is not None) else [{"id": "init", "desc_zh": "首次建立"}]
 
 
@@ -4089,8 +2923,6 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
         "support_resistance_fallback_notes": sr_notes,
     }
 
-    range_proj = compute_range_projection(df_full, atr_pct=atr_pct_now)
-
     # dd-screener/Koyfin row 提前查（原本在下面「研判核心」才查），因為
     # short_interest_info／analyst_targets 現在也要用它，不再各自叫 yfinance。
     dd_row, dd_meta = find_dd_screener_row(ticker)
@@ -4106,19 +2938,10 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     _short_pct = _short_fund.get("short_interest_pct_float")
     short_interest_info = {
         "shortPercentOfFloat_pct": r2(_short_pct, 2) if _short_pct is not None else None,
-        "shortRatio_days_to_cover": None,
-        "sharesShort": None,
-        "sharesShortPriorMonth": None,
         "dateShortInterest": dd_as_of if _short_pct is not None else None,
     }
     if short_interest_info["shortPercentOfFloat_pct"] is None:
         short_interest_info = {"status": "no_data", "reason": "latest.json 沒有 short_interest_pct_float（Koyfin）"}
-
-    insiders = fetch_insiders(t, as_of)
-
-    log_ret_20 = np.diff(np.log(df_full["Close"].tail(21).values))
-    hv20 = float(np.std(log_ret_20, ddof=1) * np.sqrt(252) * 100) if len(log_ret_20) >= 10 else None
-    options = fetch_options(t, price, hv20)
 
     universe_dist = ensure_universe_distribution(as_of.strftime("%Y-%m-%d"), force=refresh_universe)
     scores = compute_scores(df_full, universe_dist, short_vol_block, info)
@@ -4136,38 +2959,18 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
         "market_beta": market_beta,
     }
 
-    # ── full (18-panel) additions ──
-    avg_dollar_vol_20d = float((df_full["Close"] * df_full["Volume"]).tail(20).mean())
-    insider_score, insider_note = compute_insider_health(insiders, avg_dollar_vol_20d, INSIDER_WINDOW_DAYS)
-    insider_risk_score = (100 - insider_score) if insider_score is not None else None
-
     event_date, event_days, event_reason = compute_event_risk(t, as_of)
 
-    short_z_val = short_vol_block.get("z_score_recent30_vs_60") if short_vol_block.get("status") in ("ok", "partial") else None
-    risk_radar = compute_risk_radar(
-        df_full, scores["dims"]["trend"], atr_pctile_1y, short_z_val,
-        insider_risk_score, event_days, event_reason,
-    )
-    dim_states = compute_dim_states(scores, risk_radar)
     trend_state = compute_trend_state(ticker, scores, status_summary, short_vol_block, event_days)
-    health_gauges = compute_health_gauges(scores, insider_score, insider_note)
-
-    price_time_heatmap = compute_price_time_heatmap(df_full)
-    cost_distribution = compute_cost_distribution(df_full)
-    updown_volume = compute_updown_volume(df_full)
-    updown_strength = compute_updown_strength(df_full)
-    overheat_check = compute_overheat_check(df_full, info.get("sharesOutstanding"))
-    chip_changes = fetch_chip_changes(t, short_interest_info)
-    data_reliability = compute_data_reliability(as_of.strftime("%Y-%m-%d"), short_vol_block, insiders, options, dim_states)
 
     # ── 研判核心 (judgment core, Phase 7) ──
     # dd_row／dd_meta 已在上面（short_interest_info 之前）查過，這裡沿用。
     dd_stocks = dd_meta.get("stocks", []) if dd_meta.get("status") == "ok" else []
-    jc_card1 = build_card_eps_revision(ticker, dd_row, info, ANALYST_REVISIONS_30D_NO_DATA)
+    jc_card1 = build_card_eps_revision(ticker, dd_row, info)
     jc_card2 = build_card_price_vs_eps(ticker, dd_row, df_full, price, jc_card1, info)
     jc_card3 = build_card_earnings_surprise(ticker, dd_row, t, df_full, spy_full, price, as_of)
     jc_card4 = build_card_roic_decomposition(dd_row)
-    jc_card5 = build_card_insider(ticker, dd_row, t, as_of)
+    jc_card5 = build_card_insider(dd_row)
     jc_card6 = build_card_dd_screener_fields(dd_row, as_of, price)
     jc_card7 = build_card_funnel_rank(dd_row, dd_stocks)
     eps_prev_fy = fetch_prev_fy_actual_eps(dd_row, jc_card1)
@@ -4177,7 +2980,6 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     week52_low = float(display["Low"].min())
     week52_high = float(display["High"].max())
     analyst_targets = build_analyst_targets(dd_row, dd_as_of, price, week52_low, week52_high)
-    moat, moat_changes, moat_rivals = build_card_moat(ticker, dd_row, dd_stocks)
     moat_footprint = build_moat_footprint(ticker, dd_row, dd_stocks)
     moat_judge = load_moat_judge(ticker)
     catalyst_track = build_card_catalyst_track(ticker, as_of)
@@ -4195,23 +2997,10 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     }
 
     full = {
-        "dim_states": dim_states,
-        "health_gauges": health_gauges,
-        "risk_radar": risk_radar,
-        "price_time_heatmap": price_time_heatmap,
-        "cost_distribution": cost_distribution,
-        "updown_volume": updown_volume,
-        "updown_strength": updown_strength,
-        "overheat_check": overheat_check,
-        "chip_changes": chip_changes,
-        "data_reliability": data_reliability,
         "event": {"next_earnings_date": event_date, "days_to_earnings": event_days, "reason": event_reason},
         "judgment_core": judgment_core,
-        "moat": moat,
-        "moat_changes": moat_changes,
-        "moat_rivals": moat_rivals,
         "moat_judge": moat_judge,  # moat-judge 匯出（摘要＋威脅表），沒有判定檔為 None
-        "moat_footprint": moat_footprint,  # 護城河章實際顯示的內容（機械數字）；上面三個是舊判斷檔資料，頁面不再顯示
+        "moat_footprint": moat_footprint,  # 護城河章實際顯示的內容（機械數字）
         "cockpit": cockpit,  # 主控台陣容狀態，每次 build 都更新
         "analyst_targets": analyst_targets,  # 分析師目標價／52週區間，每次 build 都更新
         "catalyst_track": catalyst_track,  # 催化劑日曆＋DD 假設 EPS 對照共識的漂移，每次 build 都更新
@@ -4227,8 +3016,6 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
             "price": "yfinance Ticker.history(period='2y', interval='1d', auto_adjust=False)",
             "info": "yfinance Ticker.info",
             "short_volume": "FINRA Reg SHO daily short volume (cdn.finra.org)",
-            "insiders": "yfinance Ticker.insider_transactions",
-            "options": "yfinance Ticker.option_chain",
             "market_env": "docs/market/data/state.json + read.json (summarized into data/_market.json, fetched client-side) + yfinance SPY history",
             "scores": "docs/screener/latest.json universe + yfinance 2y history (summarized into data/_universe_dist.json, shared across tickers)",
             "judgment_core": "docs/dd-screener/latest.json (339 檔既有欄位，presentation-only，不重算，含 eps_year_ago／target_high/low/avg／short_interest_pct_float／insider_net_buy_3m／insider_signal 等 Koyfin 欄位) + docs/dd-screener/eps-estimates-snapshots/ + yfinance (earnings surprises / insider transactions) + ~/v7-backtest/results/pead/pead_events.csv (summarized into data/_sue_breaks.json)",
@@ -4253,11 +3040,8 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
         "status_summary": status_summary,
         "scores": scores,
         "volume_profile": vol_profile,
-        "range_projection": range_proj,
         "short_volume": short_vol_block,
         "short_interest_info": short_interest_info,
-        "insiders": insiders,
-        "options": options,
         "market_env": market_env,
         "trend_state": trend_state,
         "full": full,
@@ -4296,7 +3080,7 @@ def main():
                 extra = f"　{t.get('before')} → {t.get('after')}" if t.get("before") is not None or t.get("after") is not None else ""
                 print(f"  {t['id']}：{t['desc_zh']}{extra}")
         else:
-            print(f"[dry-run] {ticker}：沒有觸發任何判斷層版本條件，判斷層會沿用舊版（不寫 state 檔）")
+            print(f"[dry-run] {ticker}：沒有觸發任何判斷層版本條件，維持原版本號（不寫 state 檔）")
         return
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

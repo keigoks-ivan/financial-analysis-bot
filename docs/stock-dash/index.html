@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>個股儀表板 — InvestMQuest Research</title>
-<meta name="description" content="個股儀表板：券商研究報告式版面，投資摘要、獲利預估、估值、財報驚喜、護城河與報酬持續期（DD 基準＋機械追蹤）、價格與技術、風險、大盤，全部機械計算，判斷層只在觸發時改版。">
+<meta name="description" content="個股儀表板：券商研究報告式版面，投資摘要、獲利預估、估值、財報驚喜、護城河與報酬持續期（DD 基準＋機械追蹤）、價格與技術、風險、大盤，全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -506,15 +506,9 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
 
 <section class="chapter" id="sec6">
   <div class="chapter-head"><span class="ch-title">§6　風險</span></div>
-  <div class="chapter-body">
+  <div class="chapter-body single">
     <div>
       <div class="tbl-wrap"><table class="imq-table" id="s6Table"></table></div>
-    </div>
-    <div>
-      <div class="exhibit"><div class="ex-label"></div><div class="ex-title">選擇權 Put/Call 與隱含波動率</div>
-        <div class="tbl-wrap"><table class="imq-table" id="s6OptTable"></table></div>
-        <div class="ex-src">資料來源：yfinance Ticker.option_chain（近 45 天內最近 4 個到期日）</div>
-      </div>
     </div>
   </div>
 </section>
@@ -546,7 +540,7 @@ footer{margin-top:48px;padding:18px 0;border-top:1px solid var(--x-brass2);text-
   <div id="appendixBody"></div>
 </section>
 
-<footer id="pageFooter">個股儀表板（券商報告式）· 全部機械計算，判斷層只在觸發時改版 · 描述器紀律：不含買賣建議</footer>
+<footer id="pageFooter">個股儀表板（券商報告式）· 全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動 · 描述器紀律：不含買賣建議</footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -613,19 +607,13 @@ function noData(el, reason){ if(el) el.innerHTML = '<div class="nodata">無資�
 // 2026-09-26 新增：跟 noData 分開——這個專指「資料來源這次抓取失敗」（yfinance 逾時／擋掉等），
 // 不是「這檔本來就沒有這項資料」，讓讀者知道下次自動更新可能就有了，不用去別的地方找。
 function noDataSourceFail(el, reason){ if(el) el.innerHTML = '<div class="nodata">資料暫缺（來源失敗，下次更新重試）'+(reason?'：'+reason:'')+'</div>'; }
-// dd-screener 燈號轉文字（不猜測欄位精確語意，一律轉三段式中性詞）
-var TIER_TXT = {'🟢':'低', '🟡':'中', '🔴':'高'};
-function tierText(v){ return TIER_TXT[v] || v || '無資料'; }
 
 // ── 主要視圖模型：把 DATA(NVDA.json) + MARKET(_market.json) 整理成兩個原型都能直接讀的形狀 ──
 function buildVM(D, M){
   var jc = D.full.judgment_core;
   var c1 = jc.eps_revision, c2 = jc.price_vs_eps, c3 = jc.earnings_surprise,
       c4 = jc.roic_decomposition, c5 = jc.insider, c6 = jc.dd_screener_fields, c7 = jc.funnel_rank;
-  var moat = D.full.moat, moatChanges = D.full.moat_changes, moatRivals = D.full.moat_rivals;
   var analystTargets = D.full.analyst_targets;
-  var moatCurrent = (moat && moat.has_judgment) ? moat.judgment.current : null;
-  var MOAT_WIDTH_ZH = {wide:'寬', narrow:'窄', none:'無'};
 
   // 下次財報：全站一律用 dd-screener 口徑（c3 內已是 row.next_earnings_date／days_to_next_earnings）
   var nextEarn = c3.next_earnings_date, daysEarn = c3.days_to_next_earnings;
@@ -777,12 +765,12 @@ function buildVM(D, M){
 
   return {
     D:D, M:M, jc:jc, c1:c1, c2:c2, c3:c3, c4:c4, c5:c5, c6:c6, c7:c7,
-    moat:moat, moatCurrent:moatCurrent, moatChanges:moatChanges, moatRivals:moatRivals, moatFootprint:D.full.moat_footprint, moatJudge:D.full.moat_judge,
+    moatFootprint:D.full.moat_footprint, moatJudge:D.full.moat_judge,
     analystTargets:analystTargets,
     catalystTrack: D.full.catalyst_track, patternQuality: D.full.pattern_quality,
     nextEarn:nextEarn, daysEarn:daysEarn, keyData:keyData, summaryBullets:summaryBullets, finTable:finTable,
     judgmentVersion: D.judgment_version, judgmentVersionDate: D.judgment_version_date,
-    latestChanges: D.latest_changes || [], changelog: D.changelog || [], sectionVersions: D.section_versions || {}
+    latestChanges: D.latest_changes || [], changelog: D.changelog || []
   };
 }
 
@@ -813,20 +801,6 @@ function buildKLine(container, vm, opts){
   chart.timeScale().fitContent();
   window.addEventListener('resize', function(){ chart.applyOptions({width:container.clientWidth, height:container.clientHeight}); });
   return chart;
-}
-
-function buildSparkline(canvas, vm, days){
-  var ph = vm.D.price_history.slice(-(days||60));
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:ph.map(function(p){return p.date;}), datasets:[{data:ph.map(function(p){return p.close;}),
-      borderColor: vm.keyData.change>=0?COL.pos:COL.neg, borderWidth:1.4, pointRadius:0, fill:false, tension:0.15}]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{display:false}, y:{display:false}},
-      plugins:{legend:{display:false}, tooltip:{enabled:false}},
-      elements:{line:{borderJoinStyle:'round'}}
-    }
-  });
 }
 
 function buildEpsPathChart(canvas, vm){
@@ -977,64 +951,6 @@ function buildSurpriseChart(canvas, vm){
   });
 }
 
-function buildRoicQuadrantChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return noData(canvas.parentElement, c.reason);
-  var q = c.quadrant;
-  var XCAP=4, YCAP_LO=-20, YCAP_HI=100;
-  function cx(x){return x==null?null:Math.max(0,Math.min(XCAP,x));}
-  function cy(y){return y==null?null:Math.max(YCAP_LO,Math.min(YCAP_HI,y));}
-  new Chart(canvas, {
-    type:'scatter',
-    data:{datasets:[
-      {label:'其他個股', data:q.universe_points.filter(function(p){return p.ticker!==vm.D.ticker;}).map(function(p){return {x:cx(p.x), y:cy(p.y)};}), backgroundColor:COL.grey+'99', pointRadius:2.5},
-      {label:vm.D.ticker, data: q.x_ic_turnover!=null&&q.y_nopat_margin!=null?[{x:cx(q.x_ic_turnover), y:cy(q.y_nopat_margin)}]:[], backgroundColor:COL.gold, pointRadius:7, pointBorderColor:'#fff', pointBorderWidth:1.5}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{title:{display:true,text:'投入資本週轉率(x)',color:COL.muted,font:{size:9}}, min:0, max:XCAP, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}},
-              y:{title:{display:true,text:'NOPAT利潤率(%)',color:COL.muted,font:{size:9}}, min:YCAP_LO, max:YCAP_HI, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(ctx){return ctx.raw.x.toFixed(2)+'x, '+ctx.raw.y.toFixed(1)+'%';}}}}}
-  });
-}
-
-function buildDurabilityChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var dur = c.durability;
-  new Chart(canvas, {
-    type:'bar',
-    data:{labels:['5年均值','3年均值','LTM','增量ROIC'], datasets:[{data:[dur.roic_5y_avg_pct,dur.roic_3y_avg_pct,dur.roic_ltm_pct,c.incremental.incremental_roic_pct], backgroundColor:[COL.grey,COL.sky,COL.blue,COL.navy]}]},
-    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return v+'%';}}, grid:{color:COL.line}}, y:{ticks:{color:COL.sec,font:{size:10}}, grid:{display:false}}},
-      plugins:{legend:{display:false}}}
-  });
-}
-
-function buildCapitalChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var cap = c.incremental.capital;
-  new Chart(canvas, {
-    type:'bar',
-    data:{labels:['營收','EBIT','投入資本'], datasets:[
-      {label:'FY-3', data:[cap.rev_fy3,cap.ebit_fy3,cap.ic_fy3], backgroundColor:COL.grey},
-      {label:'FY', data:[cap.rev_fy,cap.ebit_fy,cap.ic_fy], backgroundColor:COL.navy}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:9.5}}, grid:{display:false}}, y:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return abbrevNum(v*1e6);}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:true,position:'bottom',labels:{color:COL.sec,font:{size:9.5},boxWidth:10}}}}
-  });
-}
-
-function buildGrossMarginChart(canvas, vm){
-  var c = vm.c4; if(c.status!=='ok') return;
-  var gm = c.gross_margin_line;
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:['LTM','FY1','FY2','FY3'], datasets:[{data:[gm.ltm,gm.fy1,gm.fy2,gm.fy3], borderColor:COL.navy, backgroundColor:COL.navy+'22', fill:true, pointRadius:3, borderWidth:1.8}]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:10}}, grid:{display:false}}, y:{ticks:{color:COL.muted,font:{size:9},callback:function(v){return v+'%';}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:false}}}
-  });
-}
-
 function buildVolumeProfileChart(canvas, vm){
   var vp = vm.D.volume_profile; if(!vp) return noData(canvas.parentElement,'無資料');
   var labels = vp.bins.map(function(b){return b.lo.toFixed(0);});
@@ -1127,27 +1043,6 @@ function buildFunnelBreakdownChart(canvas, vm){
   });
 }
 
-function buildMoatTrajectoryChart(canvas, vm){
-  var moat = vm.moat;
-  if(!moat || !moat.has_dd || !moat.judgment.history.length) return noData(canvas.parentElement, moat&&moat.reason||'無資料');
-  var hist = moat.judgment.history;
-  new Chart(canvas, {
-    type:'line',
-    data:{labels:hist.map(function(h){return h.date;}), datasets:[
-      {label:'Execution', data:hist.map(function(h){return h.moat_execution;}), borderColor:COL.navy, backgroundColor:COL.navy, pointRadius:4, borderWidth:2, spanGaps:true},
-      {label:'Pricing Power', data:hist.map(function(h){return h.moat_pricing_power;}), borderColor:COL.gold, backgroundColor:COL.gold, pointRadius:4, borderWidth:2, spanGaps:true, borderDash:[4,3]}
-    ]},
-    options:{responsive:true, maintainAspectRatio:false,
-      scales:{x:{ticks:{color:COL.sec,font:{size:9}}, grid:{display:false}}, y:{min:0,max:10, ticks:{color:COL.muted,font:{size:9}}, grid:{color:COL.line}}},
-      plugins:{legend:{display:true,position:'bottom',labels:{color:COL.sec,font:{size:9.5},boxWidth:10}},
-        tooltip:{callbacks:{afterBody:function(items){
-          var idx = items[0].dataIndex; var h = hist[idx];
-          return h.moat_trend ? '趨勢：'+h.moat_trend+'　等級：'+h.moat : '等級：'+h.moat;
-        }}}}
-    }
-  });
-}
-
 // ══════════════════════════════════════════════════════════════════════════
 // 附錄：方法、各格為什麼看、FunnelRank 完整拆解、資料來源與日期
 // 正文只留一行資料來源；細節全部收在這裡。
@@ -1157,26 +1052,24 @@ var WHY_TEXT = {
   trend: '3 到 5 年的報酬，三分之二來自獲利真的成長，只有三分之一是本益比變化（v7-backtest return_driver 回測）。這格把股價漲跌拆成兩塊：分析師調高了多少獲利估計、市場又多付了多少本益比。',
   surprise: '財報公布後，市場消化「意外程度」要花時間。v7-backtest 的 PEAD 回測分成五組，意外程度最高組（SUE 最高）比最低組年化贏 4 個百分點，訓練期和驗證期結果一致；事件後 60 個交易日，最高組超額報酬 +0.66%（t=3.7），最低組 −0.37%（t=−1.9）。',
   roic: '3 到 5 年的報酬，三分之二來自獲利真的成長（v7-backtest return_driver 回測）。公司自己能長多快，取決於賺錢效率（ROIC）乘上把賺到的錢再投入的比例。',
-  insider: '內部人群聚買進事件後 60 個交易日，超額報酬平均 +1.9%（t=4.2，n=1254，v7-backtest 內部人回測）。但把它當一套可以重複操作的策略、拉長到整個驗證期做成投資組合，超額報酬卻是負的，這裡只當事件提醒，不是進出場依據。',
   funnel: 'FunnelRank 是 investmquest.com/dd-screener/ 現在使用中的排序分，2026-07-03 與 2026-09-17 兩次拍板定案。品質關卡跟護城河評分反映的是已經發生的體質，獲利修正動能抓的是分析師剛剛改變的看法，抓得比較即時。這格只把既有分數拆開呈現，沒有另外算分數。'
 };
 
 function renderAppendix(container, vm){
-  var D = vm.D, c1=vm.c1,c2=vm.c2,c3=vm.c3,c4=vm.c4,c5=vm.c5,c7=vm.c7;
+  var D = vm.D, c1=vm.c1,c2=vm.c2,c3=vm.c3,c4=vm.c4,c7=vm.c7;
 
   var methodRows = [
     ['獲利預估與修正', (c1.status==='ok'?c1.table_method:'') + '　' + (c1.status==='ok'&&c1.fy_labels?c1.fy_labels.method:'')],
     ['股價趨勢×獲利', c2.status==='ok'?c2.period_method:''],
     ['財報驚喜（SUE）', (c3.sue&&c3.sue.status==='ok'?c3.sue.method:'') + '　' + (c3.sue_breaks&&c3.sue_breaks.status!=='no_data'?c3.sue_breaks.method:'')],
     ['ROIC 拆解', c4.status==='ok'?c4.dupont.note:''],
-    ['內部人群聚買進', c5.cluster_buy&&c5.cluster_buy.status==='ok'?c5.cluster_buy.method:''],
     ['FunnelRank v2（現行）', c7.status==='ok'&&c7.funnel_v2?c7.funnel_v2.footnote:''],
     ['FunnelRank v1（對照，將移除）', c7.status==='ok'?c7.footnote:'']
   ];
 
   var whyRows = [
     ['獲利預估與修正', WHY_TEXT.eps], ['股價趨勢×獲利', WHY_TEXT.trend], ['財報驚喜', WHY_TEXT.surprise],
-    ['ROIC 與資本效率', WHY_TEXT.roic], ['內部人', WHY_TEXT.insider], ['FunnelRank', WHY_TEXT.funnel]
+    ['ROIC 與資本效率', WHY_TEXT.roic], ['FunnelRank', WHY_TEXT.funnel]
   ];
 
   var funnelHtml = '';
@@ -1389,7 +1282,7 @@ function renderCover(vm){
   }).join('');
 
   document.getElementById('versionBar').innerHTML =
-    '判斷版本 v'+vm.judgmentVersion+'｜'+vm.judgmentVersionDate+' 更新｜行情資料 '+vm.D.as_of;
+    '判斷版本 v'+vm.judgmentVersion+'（'+vm.judgmentVersionDate+' 起）｜行情資料 '+vm.D.as_of;
 
   var changes = vm.latestChanges;
   if(changes && changes.length){
@@ -1682,40 +1575,24 @@ function renderPatternQuality(vm){
     ex_row('研究報告體質分（1-10）', q.quality_score!=null?q.quality_score:'無資料', ex.quality_score) +
     ex_row('研究報告成長持續力分（1-10）', q.growth_durability!=null?q.growth_durability:'無資料', ex.growth_durability) +
     ex_row('Rule of 40（未獲利公司適用）', q.rule_of_40!=null?(fmtNum(q.rule_of_40,1)+(q.rule_of_40_flag?'（低於20）':'')):'不適用（已獲利或無資料）', ex.rule_of_40) +
-    ex_row('現金可撐月數（未獲利公司適用）', q.cash_runway_months!=null?(fmtNum(q.cash_runway_months,1)+' 個月'+(q.cash_runway_flag?'（低於12個月）':'')):'不適用（已獲利或無資料）', ex.cash_runway_months) +
     ex_row('營收/EBIT成長背離', q.ol_divergence_pp!=null?(fmtNum(q.ol_divergence_pp,1)+'pp（'+(q.ol_divergence_label||'—')+'）'):'無資料', ex.ol_divergence_pp) +
     ex_row('毛利率年變化', q.gm_yoy_pp!=null?(fmtNum(q.gm_yoy_pp,2)+'pp'+(q.gm_trigger?'（觸發旗標）':'')):'無資料', ex.gm_yoy_pp) +
     '</tbody>';
 }
 
 function renderSec6(vm){
-  var D = vm.D, sii = D.short_interest_info, sv = D.short_volume, mb = D.market_env.market_beta, opt = D.options;
+  var D = vm.D, sii = D.short_interest_info, sv = D.short_volume, mb = D.market_env.market_beta;
   document.getElementById('s6Table').innerHTML =
     '<tbody>'+
     '<tr><td class="k">ATR%（近一年百分位）</td><td class="v">'+fmtNum(D.status_summary.atr_pct,2)+'%（'+fmtNum(D.status_summary.atr_pct_percentile_1y,0)+'百分位）</td></tr>'+
-    (opt.status==='ok'?'<tr><td class="k">20日已實現波動</td><td class="v">'+fmtNum(opt.aggregate.hv20_pct,1)+'%</td></tr>':'')+
     '<tr><td class="k">Beta（一年期）</td><td class="v">'+(mb?fmtNum(mb.beta,2)+'（相關係數'+fmtNum(mb.correlation,2)+'）':'無資料')+'</td></tr>'+
     '<tr><td class="k">空單佔流通股比例</td><td class="v">'+(sii&&sii.shortPercentOfFloat_pct!=null?fmtNum(sii.shortPercentOfFloat_pct,2)+'%':'無資料')+'</td></tr>'+
-    '<tr><td class="k">回補天數</td><td class="v">'+(sii&&sii.shortRatio_days_to_cover!=null?fmtNum(sii.shortRatio_days_to_cover,2)+' 天':'無資料')+'</td></tr>'+
     '<tr><td class="k">空單資料日期</td><td class="v">'+((sii&&sii.dateShortInterest)||'無資料')+'</td></tr>'+
     '<tr><td class="k">放空量30日 z 值</td><td class="v">'+(sv&&sv.z_score_recent30_vs_60!=null?fmtNum(sv.z_score_recent30_vs_60,2):'無資料')+'</td></tr>'+
-    '<tr><td class="k">內部人群聚買進</td><td class="v">'+(vm.c5.cluster_buy.status==='ok'?(vm.c5.cluster_buy.cluster_buy_condition_met?'條件目前成立':'條件目前不成立')+'（近90天'+vm.c5.cluster_buy.n_distinct_buyers+'位買進）':'資料暫缺（來源失敗，下次更新重試）・見下方 dd-screener 備援訊號')+'</td></tr>'+
     '<tr><td class="k">dd-screener近3個月淨買超</td><td class="v">'+fmtUsdM(vm.c5.dd_screener_net_buy_3m_usd)+(vm.c5.dd_screener_insider_signal?'（訊號：'+vm.c5.dd_screener_insider_signal+'）':'')+'</td></tr>'+
     '</tbody>';
-  if(opt.status==='ok'){
-    document.getElementById('s6OptTable').innerHTML =
-      '<thead><tr><th>到期日</th><th class="num">天數</th><th class="num">Call量</th><th class="num">Put量</th><th class="num">量比P/C</th><th class="num">ATM IV%</th></tr></thead><tbody>'+
-      opt.expiries.map(function(e){
-        return '<tr><td>'+e.expiry+'</td><td class="num">'+e.dte+'</td><td class="num">'+fmtNum(e.call_volume)+'</td><td class="num">'+fmtNum(e.put_volume)+'</td>'+
-          '<td class="num">'+fmtNum(e.pc_ratio_volume,2)+'</td><td class="num">'+(e.atm_iv_pct!=null?fmtNum(e.atm_iv_pct*100,1)+'%':'無資料')+'</td></tr>';
-      }).join('')+
-      '<tr><td colspan="2" class="k">彙總（30日ATM）</td><td class="num">'+fmtNum(opt.aggregate.call_volume_total)+'</td><td class="num">'+fmtNum(opt.aggregate.put_volume_total)+'</td>'+
-      '<td class="num">'+fmtNum(opt.aggregate.pc_ratio_volume,2)+'</td><td class="num">'+fmtNum(opt.aggregate.atm_iv_30d_pct*100,1)+'%</td></tr>'+
-      '</tbody>';
-  } else { noDataSourceFail(document.getElementById('s6OptTable'), opt.reason); }
 }
 
-var TONE_ZH = {good:'正向', warn:'留意', neutral:'中性', bad:'負向'};
 function renderSec7(vm){
   var M = vm.M;
   document.getElementById('s7EnvTable').innerHTML =
@@ -1877,14 +1754,14 @@ function renderDdBox(vm){
     '<div class="dd-note">以上是研究當天的判斷，不隨每日行情更新。</div></div>';
 }
 
-// 站上目前只服務 dd-screener 339 檔名單；不在名單裡的股票預設沒有既有研究報告，
+// 站上目前只服務 dd-screener 名單；不在名單裡的股票預設沒有既有研究報告，
 // EPS 修正、本益比 vs 5 年均值、護城河這幾格會是無資料——在最上面先講一次，
 // 不用讓讀者逐格自己發現。
 function renderOutOfListNotice(vm){
   var el = document.getElementById('outOfListNotice');
   if(!el) return;
   if(vm.jc.in_dd_screener === false){
-    el.innerHTML = '<div class="nodata">'+vm.D.ticker+' 不在 dd-screener 名單（339 檔）。'+
+    el.innerHTML = '<div class="nodata">'+vm.D.ticker+' 不在 dd-screener 名單。'+
       '§1 獲利預估修正、§2 本益比 vs 5 年均值、§4 護城河數字這幾格沒有資料。</div>';
   } else {
     el.innerHTML = '';
@@ -1903,7 +1780,7 @@ function render(D, M){
   buildFunnelBreakdownChart(document.getElementById('chartApxFunnel'), vm);
   renderAppendix(document.getElementById('appendixBody'), vm);
   var footerEl = document.getElementById('pageFooter');
-  if(footerEl) footerEl.textContent = D.ticker + ' 個股儀表板（券商報告式）· 全部機械計算，判斷層只在觸發時改版 · 描述器紀律：不含買賣建議';
+  if(footerEl) footerEl.textContent = D.ticker + ' 個股儀表板（券商報告式）· 全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動 · 描述器紀律：不含買賣建議';
 }
 
 var params = new URLSearchParams(location.search);
