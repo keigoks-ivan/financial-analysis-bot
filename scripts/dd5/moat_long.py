@@ -34,6 +34,8 @@ from pathlib import Path
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import yfcols  # noqa: E402  2026-12-08 起 Yahoo 損益表缺 Total Revenue／Diluted EPS／稀釋股數：補列，見 yfcols.py
+import datetime as _dt  # noqa: E402
+YMAX = _dt.date.today().year  # 年報收錄上限：今年（已申報的財年就收，2026-12-09 起；原本寫死 2025）
 yfcols.install()
 DATA = Path(os.environ.get("DD5_V7_DATA", str(Path.home() / "v7-backtest" / "data")))
 TAX = 0.21
@@ -169,7 +171,7 @@ def us_annual(t):
     cash2 = inst("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")  # 沒標上一個科目的公司（例如 GEV）用含受限現金的合計
     rows = {}
     for y in sorted(rev):
-        if y < 2010 or y > 2025 or not rev[y]:
+        if y < 2010 or y > YMAX or not rev[y]:
             continue
         end = ends.get(y)
         g = gp.get(y) if y in gp else (rev[y] - cogs[y] if y in cogs else None)
@@ -355,7 +357,7 @@ def tw_annual(t):
     rows = {}
     for y in sorted(x.y.unique()):
         s = x[x.y == y].set_index("type")
-        if "Revenue" not in s.index or s.loc["Revenue", "n"] < 4 or y < 2010 or y > 2025:
+        if "Revenue" not in s.index or s.loc["Revenue", "n"] < 4 or y < 2010 or y > YMAX:
             continue
         rv = float(s.loc["Revenue", "v"])
         if not rv:
