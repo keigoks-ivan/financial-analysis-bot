@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SharkNinja 護城河資料包</title>
+<meta name="claude:search" content="SharkNinja 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>SharkNinja 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。SharkNinja 2023 年 7 月才從 JS Global 分拆、在紐約上市，數字由程式從 SEC 申報資料算：報酬率表從 2021 年起，營業利益率圖只有 2023～2025 年，更早的數字來自上市文件（F-1）並標出處。會計年度是曆年；2026 年的數字來自季報與法說會，含關稅退款的會寫明。事實附編號，原文與出處在頁底；模型不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：利潤率從 2022 年低點回升，周轉跟同業差不多</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。租約只占投入資本約 6%，用帳面口徑；加回租約後 2025 年報酬率 26.0%。投入資本＝股東權益＋有息負債－現金，8.35 億美元商譽算在裡面。年報只有一個報導分部，報酬率只能看全公司。2021、2022 年是分拆時申報文件附的比較數字，那時還在 JS Global 旗下，是分拆前的合併報表，投入資本的口徑可能跟 2023 年以後不同：2022 年投入資本比 2021 年多 35%，營收卻持平。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2021</td><td class='num'>9.3%</td><td class='num'>× 2.43</td><td class='num'><b>22.5%</b></td></tr><tr><td>2022</td><td class='num'>6.8%</td><td class='num'>× 1.79</td><td class='num'><b>12.3%</b></td></tr><tr><td>2023</td><td class='num'>6.9%</td><td class='num'>× 2.00</td><td class='num'><b>13.9%</b></td></tr><tr><td>2024</td><td class='num'>9.2%</td><td class='num'>× 2.35</td><td class='num'><b>21.7%</b></td></tr><tr><td>2025</td><td class='num'>11.4%</td><td class='num'>× 2.43</td><td class='num'><b>27.6%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率的起落，主要是利潤率造成的。</b>2022 年 6.8% × 1.79 倍＝12.3%；2025 年 11.4% × 2.43 倍＝27.6%。利潤率多了 4.5 個百分點，周轉多了三成五，報酬率是 2022 年的 2.25 倍，約六成來自利潤率。2021 年是 9.3% × 2.43 倍＝22.5%，周轉跟 2025 年一樣，所以 2022 年那次下滑是利潤率掉下來。那一年營收持平，營業利益率從 11.8% 降到 8.6%：毛利率從 38.6% 降到 37.9%，只少 0.7 個百分點；營業費用占營收從 26.8% 升到 29.3%，多了 2.5 個百分點，上市文件沒有說明費用為什麼增加（H10）。2021、2022 年是分拆前口徑，跟 2025 年比要打折看。</li><li><b>利潤率高於同業中位數，周轉差不多。</b>近三年稅後營業利益率 9.2%，8 家上市對手中位數 5.0%；周轉 2.26 倍，中位數 1.99 倍。中位數被 Newell（0.1%）、Helen of Troy（−6.1%）、Whirlpool（3.0%）拉低：Whirlpool 以洗衣機、冰箱等大型家電為主，Newell 多數業務是書寫、嬰兒與戶外用品，Helen of Troy 另有家居與保健產品。跟業務最接近的兩家比，De&#x27;Longhi 9.2%、2.39 倍，Breville 9.4%、1.89 倍；SharkNinja 近三年報酬率 21.1%，落在兩家的 22.1% 與 17.7% 之間。這兩家的營業利益是 Yahoo 的調整後口徑；Breville 與 Helen of Troy 最近一年分別截至 2026 年 6 月底與 2026 年 2 月底。</li><li><b>沒有人替它出錢，反而是它替零售商墊錢。</b>家電出貨就認列營收，沒有訂閱或預收，也沒有遞延收入。供應商墊了一部分：2025 年底應付帳款 6.8 億美元，約是存貨 10.02 億的 68%。但應收帳款 16.67 億，是應付帳款的 2.45 倍，年底應收帳款除以全年營收，折算約 95 天，2024 年同樣算法約 84 天。第四季是旺季，這個算法會高估，公司沒有揭露付款天數；應收帳款一年增 31.6%，快過營收的 15.7%。扣掉 8.35 億商譽，2025 年報酬率是 40.4%。</li><li><b>近三年的增量報酬率很高，但起點是低谷。</b>2022～2025 年（起點是分拆前口徑）投入資本增加 5.64 億美元，稅後營業利益增加 4.73 億，增量報酬率 84.0%；再投資率 36.8%，兩者相乘推得年成長 30.9%，實際是 42.0%，多出來的部分是利潤率從 2022 年低點回升。從 2021 年算起（同樣是分拆前口徑），投入資本增加 10.99 億，稅後營業利益增加 3.81 億，增量報酬率 34.6%。淨投入資本有增加，但不是買來的：2023～2025 年商譽從 8.34 億到 8.35 億，幾乎沒變；同期資本支出 1.23 億、1.38 億、1.46 億，占營收 2.9%、2.5%、2.3%。</li><li><b>自由現金流只有稅後營業利益的五到七成。</b>2023～2025 年自由現金流對稅後營業利益是 53.5%、60.7%、67.1%，三年合計 9.55 億美元對 15.31 億；資產負債表上的應收帳款光 2025 年就增加 4.01 億。股票報酬 2025 年 0.44 億，占營收 0.7%、自由現金流 9.0%；2024 年是 0.85 億、1.5%、27.4%。2023 年分拆後發過一次特別股息約 1.50 億，等於當年自由現金流的 95%；2024、2025 年沒有配息也沒有買回，股數兩年多了 1.9%。2026 年 2 月才核准第一個買回計畫 7.5 億美元，前三季買回約 1.7 億（S23）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>近三年報酬率 21.1%，跟 De&#x27;Longhi 的 22.1% 差不多；2025 年的 27.6% 來自利潤率回升。營業利益率 14.4% 還低於 2020 年的 16.9%（H9），這個水準是常態，還是要靠每年押中新品才撐得住？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：四個品類、一個報導分部，靠三家零售商賣出去</h2>
+<p class="note">分段用 10-K 揭露營收的四個產品類別。年報只有一個報導分部（美國與國際兩個營運部門合併），沒有品類利潤，所以表上沒有分部利潤率。對手利潤率是稅後營業利益率近三年平均（全公司口徑）：De&#x27;Longhi、Breville 是 Yahoo 的調整後營業利益；Whirlpool 以大型家電為主，Newell 不相干業務占多數，Helen of Troy 含家居與保健產品；Breville、Helen of Troy 最近一年分別截至 2026 年 6 月底與 2026 年 2 月底；Roborock、Ecovacs 營收不全在美國。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Cleaning Appliances</b><div class="sub">清潔家電，Shark</div></td><td class="num"><span>22 億<br><span class="sub">占 34%</span></span></td><td>直立、無線與機器人吸塵器，拖地機、地毯清洗機；賣給一般家庭，經 Amazon、Costco、Walmart 等零售商與自家網站</td><td>Roborock 14%、Ecovacs 5%（中國，機器人吸塵器）；Dyson、Bissell（未上市）；iRobot 2025 年破產，由代工廠 Picea 取得（F9）</td><td>美國地板清潔家電按金額第一品牌，沒有百分比（F1）；美國吸塵器零售量份額 12%，Bissell 22%（F3，量的口徑）；全球智慧吸塵器出貨不在前五（F5）</td></tr><tr><td><b>Cooking and Beverage Appliances</b><div class="sub">調理與飲品家電，Ninja</div></td><td class="num"><span>18 億<br><span class="sub">占 28%</span></span></td><td>氣炸鍋、壓力鍋、義式咖啡機、烤箱、碳酸飲料機、戶外烤爐；賣給一般家庭</td><td>De&#x27;Longhi 9%、Breville 9%、Hamilton Beach Brands 5%、Instant Brands（未上市）、Newell Brands 0%</td><td>Ninja 是美國最暢銷的小型廚房家電品牌，沒有百分比（F1）；氣炸鍋、咖啡機等子品類份額查不到</td></tr><tr><td><b>Food Preparation Appliances</b><div class="sub">食物調理家電，Ninja</div></td><td class="num"><span>16 億<br><span class="sub">占 24%</span></span></td><td>調理機、果汁機、食物處理機，冷凍甜點與冷凍飲品機（Creami、Slushi）；2025 年營收年增 31.6%</td><td>Vitamix（未上市）、Whirlpool 3%、Cuisinart（未上市）、Breville 9%、Hamilton Beach Brands 5%</td><td>連續四年美國第一調理機品牌，沒有百分比（F1）；跟 Vitamix、Cuisinart 的金額份額查不到</td></tr><tr><td><b>Beauty and Home Environment</b><div class="sub">美容與居家環境，Shark</div></td><td class="num"><span>8.3 億<br><span class="sub">占 13%</span></span></td><td>吹風機與造型器（FlexStyle）、臉部護膚儀、風扇與空氣清淨機；2025 年營收年增 45.3%</td><td>Dyson（未上市）、Helen of Troy −6%、Conair（未上市）</td><td>查不到；公司自稱美國第一的護膚臉部儀器品牌（S7，2026-02 法說會）</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>利潤率是同業中位數的近兩倍。</b>近三年稅後營業利益率 9.2%，8 家上市對手中位數 5.0%。2025 年報酬率 27.6%；營業利益率 2023～2025 年是 8.8%、11.7%、14.4%，三年連升。</li><li><b>兩大品類在美國按金額排第一。</b>Shark 是美國地板清潔家電第一品牌，Ninja 是最暢銷的小型廚房家電品牌、連續四年第一調理機品牌（F1，公司引用 Circana）；截至 2025 年 10 月的 12 個月，Shark 是美國地板清潔份額增加最多的品牌（F4）。</li><li><b>對手倒下或縮小時，它還在長。</b>Instant Pot 母公司 2023 年聲請破產（F11），iRobot 2025 年聲請破產（F9），Dyson 2025 年營收減 6.7%（F22，二手轉述）。SharkNinja 2025 年營收增 15.7%，2026 年第一季增近 16%，公司說同期美國核心品類市場在縮（F33，摘要）。iRobot 留下的貨架流向誰沒有完整資料，見反方第三條。</li><li><b>管理層說 2025 年漲價後需求幾乎沒減。</b>2025 年上半年針對部分產品漲價，公司說需求幾乎沒有減少，漲幅與銷量變化都沒有量化（F18，報導轉述管理層）。新品也偏高定價，例如 ChillPill 定 149 美元，接近測價區間上限（S13）。</li><li><b>新品類一個接一個長大。</b>食物調理從 2023 年 6.5 億美元長到 2025 年 15.5 億；美容與居家環境從 3.4 億長到 8.3 億，占營收從 8.0% 升到 12.9%。公司已進入 41 個子品類，每年推約 25 款新品（S1、S2）。</li><li><b>成長不是買來的，增量報酬率高。</b>2022～2025 年投入資本增加 5.64 億美元，稅後營業利益增加 4.73 億，增量報酬率 84.0%；2023～2025 年商譽幾乎沒變，資本支出占營收 2.3% 到 2.9%。產品全部代工（F24）。</li><li><b>國際市場有一條照做過的路。</b>英國 2014 年從經銷改直營，2022 年銷售超過 4.9 億美元（H4，上市文件）；2025～2026 年在北歐、波蘭、荷比盧、義大利、西班牙照做（S5）。2026 年第三季國際營收年增超過 25%，公司估歐洲、中東與非洲的品類滲透率還不到 10%（F8、S6）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>跟最接近的對手比，報酬率差不多。</b>近三年報酬率 21.1%，De&#x27;Longhi 22.1%、Breville 17.7%；稅後營業利益率 9.2%，兩家是 9.2% 和 9.4%（調整後口徑）。高於同業中位數，有一部分是中位數被 Newell、Helen of Troy 這類多角化公司拉低。</li><li><b>用量算，美國吸塵器第一是 Bissell。</b>Euromonitor 2025 年美國吸塵器零售量份額 Bissell 22%、SharkNinja 12%（F3，摘要）；公司說的第一是金額口徑。</li><li><b>機器人吸塵器由中國品牌主導。</b>IDC 2025 年第一季全球智慧吸塵器出貨前五是 Roborock 19.3%、Ecovacs 13.6%、Dreame 11.3%、Xiaomi 9.9%、iRobot 9.3%，SharkNinja 不在其中；Roborock 北美上半年出貨增 65.3%（F5）。iRobot 2022 年起告 SharkNinja 的機器人吸塵器，ITC 曾初判侵害兩項專利；初判日期查不到，iRobot 被 Picea 接手後案件現況未確認（F14）。</li><li><b>三家零售商占近一半營收。</b>Amazon、Costco、Walmart 合計 45.7%，最大一家 23.8%（F15）。年報說無法保證零售商繼續進貨或給好位置，零售商可能轉推對手（F16）。應收帳款 2025 年增 31.6%，快過營收的 15.7%。</li><li><b>品牌要一直花大錢維持。</b>管理層說媒體與促銷每年花超過 15 億美元（2026 年 11 月的說法，F25）。廣告費 2024 年 5.85 億、占營收 10.6%（H12），2025 年 6.33 億、占營收 9.9%（SEC 年報）。2026 年第三季調整後營業費用占營收 34.4%，去年同期 32.6%（F25）。</li><li><b>熱門品類會退燒，利潤率跟著掉。</b>多功能電鍋銷售在截至 2023 年 4 月的 12 個月減 20%，Instant Pot 母公司隨後破產（F11）。SharkNinja 自己 2020 年營業利益率 16.9%，2022 年營收持平、利潤率降到 8.6%（H9、H10，上市文件）；2025 年的 14.4% 還低於 2020 年。</li><li><b>成本壓力還在，2026 年選擇不轉嫁。</b>財務長說第三季不計關稅退款的毛利率約降 1 個百分點，原因是看到退款後延後漲價，同時吸收原物料、油價與匯率成本，他稱這是「選擇」；這些壓力進 2027 年仍在（F20）。第四季指引調整後毛利率約降 1 個百分點（S30）。黑色星期五官網另加 15% 折扣（F34，只當線索）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：靠新品速度和廣告賣進零售通路，機器人吸塵器是弱項</h2>
+<h3>一、錢從哪裡來</h3><p>SharkNinja 2025 年營收 63.99 億美元，清潔家電占 34.5%，調理與飲品 28.4%，食物調理 24.2%，美容與居家環境 12.9%（F7）。產品全部委外代工，主要在中國，另有越南、馬來西亞、泰國、印尼、柬埔寨（F24）。賣法是透過零售商：美國 36 家、全球超過 180 家，Amazon、Costco、Walmart 合計占 45.7%（F15）。</p><p>2022～2025 年營收每年成長 19.8%。2023～2025 年營收增加 21.45 億，食物調理和美容兩類貢獻近 65%：食物調理三年從 6.5 億長到 15.5 億，2024 年一年增 80.3%，來自 Slushi、Creami 這類新品（H12）；美容與居家環境從 3.4 億長到 8.3 億。清潔家電仍是最大的一塊，2025 年 22.1 億，2026 年第二、三季各只增 4.1%（S10）。</p>
+<h3>二、什麼在保護它</h3><p>家電是一次買斷，沒有訂閱或預收，消費者下次換牌子沒有合約約束。看得到的保護有三樣：新品速度、廣告、零售商的貨架。</p><p>新品：公司每年推約 25 款新品，約 20 款放進既有品類，自稱「消費者問題解決公司」，不是清潔或廚房公司（S2、S9）。新品先定高價，賣不動再調（S13）。食物調理 2024 年增 80.3%，就是新品帶出來的（H12）。</p><p>廣告：廣告費 2023 年 4.09 億美元、占營收 9.6%，2024 年 5.85 億、10.6%（H12），2025 年 6.33 億、9.9%（SEC 年報）：金額年年增加，2025 年占營收略降。管理層說媒體加促銷每年超過 15 億（F25）。公司說消費者指名要買，所以零售商願意上架（F17，管理層說法）。年報的寫法比較保留：零售商可能轉推對手產品，實體零售商關店會讓出貨架給競爭者（F16）。</p><p>能拿來驗證的有兩件事。2025 年因應關稅漲價，公司說需求幾乎沒減，但漲幅沒有量化，只有報導轉述（F18）。份額上，Circana 稱 Shark 是截至 2025 年 10 月 12 個月美國地板清潔份額增加最多的品牌（F4）；2026 年第一季公司營收增近 16%，公司說美國核心品類市場同期下滑低到中個位數（F33）。專利不是主要保護：跟 Dyson 的吸塵器專利戰已和解；iRobot 2022 年起的案子 ITC 曾初判它侵權，初判日期查不到，現況未確認（F14）。</p>
+<h3>三、價格：漲過一次，2026 年選擇不漲</h3><p>2025 年上半年為關稅做「針對性漲價」（F18）。2026 年 5 月管理層說到年底的指引沒有規劃漲價（F19）。11 月財務長說原本要漲，看到關稅退款後延後；第三季不計退款的毛利率約降 1 個百分點，延後漲價和吸收原物料、油價與匯率成本都算在裡面，他說這是選擇（F20、S15）。</p><p>關稅退款要分開看。2026 年 2 月美國最高法院裁定依國際緊急經濟權力法（IEEPA）課的關稅無效（F12）。退款是減少銷貨成本，不進營收。第三季公司認列兩筆：屬於 2025 年的約 1.1 億美元排除在調整後業績外，其中一部分拿去認列應付代工廠約 4,500 萬，作為 2025 年關稅期間合作的回饋；屬於 2026 年的約 1.34 億留在調整後業績裡（F13）。所以 2026 年的調整後毛利率、調整後 EBITDA 與每股盈餘都含退款，營收不含。8 月公司預期屬於 2026 年的退款約 3,000 萬流到調整後 EBITDA，其餘再投資；11 月實際認列的 1.34 億比預期多，財務長說有更多空間再投資，沒有再給流到 EBITDA 的數字（S24）。</p><p>對手的價格：Dyson 在美國常見大折扣，2025 年 12 月亞馬遜部分機型最高打到 65% 折扣（F21）。SharkNinja 2026 年黑色星期五官網另加 15% 折扣，並保證同價比價退差價（F34，只當線索）。</p>
+<h3>四、對手：傳統小家電在縮，機器人吸塵器在中國品牌手上</h3><p>SharkNinja 定位中價位：多數對手比它便宜，Dyson 與 Vitamix 比它貴，公司說從兩頭搶份額（F2）。高價那頭，Dyson 2025 年營收 61.3 億英鎊、減 6.7%，營業利益約 6 億英鎊，增加靠降本裁員（F22，二手轉述）。多功能電鍋那頭，Instant Brands 2023 年聲請破產，家電事業賣給 Centre Lane Partners，2024 年脫離破產（F11）。上市對手裡，De&#x27;Longhi、Breville 的利潤率跟 SharkNinja 差不多。</p><p>機器人吸塵器是另一回事。IDC 統計 2025 年全球清潔機器人出貨 3,272 萬台、增 20.1%，智慧吸塵器前五名全是中國品牌（F6）。iRobot 太晚改用雷射測距（LiDAR）、價格偏高，加上債務與關稅，2025 年 12 月聲請破產，由貸款人兼代工廠 Picea 取得（F9、F10）。iRobot 退出後的貨架，一份市調業者的行銷稿說被 Roborock、Ecovacs、SharkNinja 搶下，只是線索（F30）。SharkNinja 在美國機器人吸塵器的份額查不到。</p>
+<div class="bars" aria-label="近三年稅後營業利益率（全公司）"><div class="bar"><span>Roborock</span><i style="width:100%"></i><span>13.7%</span></div><div class="bar"><span>Breville（調整後）</span><i style="width:69%"></i><span>9.4%</span></div><div class="bar"><span>De&#x27;Longhi（調整後）</span><i style="width:67%"></i><span>9.2%</span></div><div class="bar"><span>SharkNinja</span><i style="width:67%"></i><span>9.2%</span></div><div class="bar"><span>Ecovacs</span><i style="width:37%"></i><span>5.1%</span></div><div class="bar"><span>Hamilton Beach</span><i style="width:35%"></i><span>4.8%</span></div><div class="bar"><span>Whirlpool</span><i style="width:22%"></i><span>3.0%</span></div></div>
+<h3>五、AI 兩個方向都有</h3><p>對 SharkNinja 不利的一面在機器人：靠感測器與導航的產品，目前是中國品牌領先，iRobot 衰落的原因之一就是太晚換感測方式（F10）。年報把 AI、機器人、感測器列為必須投資的技術（F28）。家電本身是實體產品，這次沒有找到 AI 原生對手或客戶自己用 AI 做替代品的證據（F29）。</p><p>對它有利的一面在費用：媒體與促銷每年超過 15 億美元，公司用 Palantir 做促銷最佳化，第一階段 2026 年 7 月上線；跟 Amazon 的 AWS 做媒體投放系統，8 月說預計 9 月底上線，多數效益 2027 年才放大；管理層預期 AI 投資 2027、2028 年見效（S16、S25）。產品端在招約 100 名軟體工程師，2027 年新品加更多軟體功能（S11、S12）。另外跟 AI 與商務平台測試代理式購物，公司說還在早期（F28）。這些都還沒有營收或節省的數字。</p>
+<h3>六、利潤被誰拿走</h3><p>零售商拿最多。三家大零售商占 45.7%，應收帳款 2025 年底 16.67 億美元，年底應收除以全年營收折算約 95 天，2024 年約 84 天；第四季是旺季，這個算法會高估。給零售商的促銷與折讓先掛在應計客戶獎勵，2025 年底 4.10 億，一年增 40.6%。加上媒體，每年超過 15 億花在讓消費者看到、讓零售商願意擺（F25）。</p><p>代工廠拿多少看不到。全部代工，多數產品有雙重貨源，沒有實質依賴的長期合約（F24）。前母公司 JS Global 原本是主要代工與採購服務商，關係人銷貨成本占比從 2023 年 44% 降到 2025 年 3%（10-K 關係人附註，產業地圖整理），但年報說相關協議修改彈性有限（F23）。2026 年第三季另認列應付代工廠約 4,500 萬美元，作為 2025 年關稅期間合作的回饋（2026-11 法說會）。</p><p>政府拿關稅。最高法院判決後退回的只是依 IEEPA 課的部分，政府表示會改用另一條法源課全球 10% 關稅（F12）；公司假設的現行稅率是中國、越南、泰國 12.5%，印尼、馬來西亞、柬埔寨最低 10%（F13）。員工的股票報酬占營收 2023 年 1.1%、2024 年 1.5%、2025 年 0.7%，2025 年金額幾乎減半，原因沒查。</p>
+<h3>七、另一種讀法：流程還是週期</h3><p>正面讀法：SharkNinja 的優勢在一套重複推新品的流程，41 個子品類、每年 25 款新品，單一產品退燒影響有限。2022 年利潤率掉到 8.6%，三年後回到 14.4%，同一段時間 Instant Brands 與 iRobot 破產。管理層也這樣看，2026 年第三季說這是「擴大護城河」的時候，把退款拿去加碼投資（S32）。</p><p>反面讀法：同一組數字也可以讀成週期。2020 年疫情帶動居家需求，營業利益率 16.9%，兩年後掉一半（H9、H10）；2025 年的 14.4% 還沒回到 2020 年。報酬率跟 De&#x27;Longhi 差不多，賣的又是不用續約的家電，每年得靠新品和廣告重新贏一次。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：從吸塵器跨到廚房，換過一次大股東，2023 年才自己上市</h2>
+<p>SharkNinja 從 2008 年起由 Mark Barrocas 領導（早年職稱說法不一），至今沒有換人。2023 年 7 月分拆上市，營業利益率圖只有 2023～2025 年三年；更早的數字來自上市文件（F-1），寫在各段文字裡。事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2023 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收，會計年度是曆年。上市文件裡 2020～2022 年是 16.9%、11.8%、8.6%（H9、H10），不在圖上。2026 年的關稅退款不在圖上。</p>
+<div class="era"><h3>1994～2007　Euro-Pro：蒸氣清潔機與吸塵器</h3><p>Mark Rosenzweig 1994 年在加拿大蒙特婁成立 Euro-Pro，做蒸氣清潔機與直立式吸塵器，2003 年總部搬到麻州 Needham。2007 年推出 Shark 品牌，主打不失吸力的吸塵器。這段只有次要來源，上市文件沒有寫。<span class="f">維基百科（次要來源）</span></p></div>
+<div class="era"><h3>2008～2016　Barrocas 接手，加上 Ninja，英國改直營</h3><p>Barrocas 2008 年起領導公司，上市文件說當時 12 個月營收不到 2.5 億美元（截至 2008 年 3 月）。2009 年推出 Ninja 攪拌機，從吸塵器跨進廚房；Shark Navigator 2009 年、Lift-Away 2010 年推出。2014 年英國從經銷改直營，同年推出無線吸塵器，英國 2022 年銷售超過 4.9 億美元。2015 年 7 月公司從 Euro-Pro 改名 SharkNinja。<span class="f">F-1（2023）；維基百科；公司新聞稿 2015-07（全文未讀到）</span></p></div>
+<div class="era"><h3>2017～2022　王旭寧與鼎暉買下，併入 JS Global</h3><p>2017 年 8 月，九陽創辦人王旭寧透過上海力鴻、加上鼎暉投資（CDH），宣布跟公司達成投資協議，原股東保留約 30%；企業價值約 16 億美元。價格與持股比例只見於次要來源，交割時點查不到。JS Global 何時接手，兩個說法不一致：維基百科說 JS Global 2018 年成立、2019 年重組讓 SharkNinja 成為全資子公司；2025 年報說持有業務的 SharkNinja Global SPV 2017 年成立時就是 JS Global 的全資子公司。JS Global 在香港上市，把九陽、Shark、Ninja 放在同一家控股公司。2018 年推出 Ninja Foodi。營收從 2018 年約 15 億美元長到 2022 年 37 億，每年成長 26%。2020 年起擴到德國、法國，2021 年進入美容與空氣清淨。營業利益率 2020 年 16.9%、2021 年 11.8%，2022 年營收持平、利潤率 8.6%：毛利率只降 0.7 個百分點，營業費用占營收升 2.5 個百分點，上市文件沒有說明費用為何增加。<span class="f">CDH 新聞稿 2017-08；維基百科；F-1（2023）；2025 年報</span></p></div>
+<div class="era"><h3>2023　分拆，在紐約上市</h3><p>2023 年 7 月 31 日跟 JS Global 分拆，在紐約證交所掛牌。日本、亞太與大中華通路留在 JS Global，雙方簽過渡期供貨服務協議，並授權品牌給 JS Global 在特定市場使用。王旭寧預期控制約 54.7% 投票權。11 月發特別股息每股 1.08 美元、約 1.5 億美元。2023 年營收 42.54 億美元，營業利益率 8.8%。<span class="f">F-1（2023）；2024 年報</span></p></div>
+<div class="era"><h3>2024～2025　2024 年加碼廣告，2025 年碰上關稅</h3><p>2024 年營收 55.29 億美元、增 30.0%，食物調理增 80.3%；廣告費從 4.09 億加到 5.85 億，占營收從 9.6% 升到 10.6%，營業利益率 11.7%。2025 年廣告費 6.33 億，金額再增、占營收降到 9.9%；因應關稅針對性漲價（F18），供應鏈調整到美國銷量近 100% 可以在中國以外生產（S22）；營收 63.99 億，營業利益率 14.4%。<span class="f">2024 年第四季財報新聞稿；2024、2025 年報；2026-02 法說會</span></p></div>
+<div class="era"><h3>2026　關稅退款、延後漲價、第一次買回</h3><p>2 月最高法院裁定 IEEPA 關稅無效（F12），同月董事會核准第一個買回計畫 7.5 億美元（F31）。第三季認列關稅退款，屬於 2026 年的約 1.34 億美元大部分拿去加碼媒體、零售與 AI，並延後漲價（F13、S24、S15）。全年營收成長指引從 10%～11% 三度上調到 18%～19%；退款減的是銷貨成本，不在營收裡（S29）。<span class="f">2026-02、11 法說會；Norton Rose Fulbright 2026-02</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>利潤率兩年掉了一半，三年才回來一部分。</b>2020 年 16.9%，2022 年 8.6%，2025 年 14.4%。2022 年營收持平，毛利率只降 0.7 個百分點，營業費用占營收升了 2.5 個百分點，上市文件沒有說明費用為何增加（H10）。2026 年原物料、油價、匯率的壓力又出現，公司選擇不漲價（F20）。</li><li><b>同類品牌倒過兩家。</b>多功能電鍋銷售一年減 20%，Instant Pot 母公司 2023 年破產（F11）；iRobot 太晚換感測方式、價格偏高，2025 年破產（F10）。SharkNinja 的品類比它們多，但機器人吸塵器正是 iRobot 輸掉的同一個市場。</li><li><b>英國直營是國際擴張的樣板。</b>2014 年改直營，2022 年英國銷售超過 4.9 億美元（H4）。2025～2026 年在北歐、波蘭、荷比盧、義大利、西班牙照做，公司說這一波已經做完（S5）。</li><li><b>跟前母公司的關係越來越淡。</b>分拆時 JS Global 是主要代工與採購服務商，關係人銷貨成本占比從 2023 年 44% 降到 2025 年 3%（10-K 關係人附註，產業地圖整理）。年報風險章節說跟 JS Global 的供貨協議修改彈性有限，另外 JS Global 在特定市場使用公司的品牌（H11）。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：每年加品類、轉直營、把關稅退款拿去打廣告</h2>
+<p>出處是 2026 年 2 月到 11 月四次法說會與 2025 年報，括號是提到的月份；「管理層說」是公司自己的說法。執行長 Mark Barrocas、財務長 Adam Quigley 四季都是發言人。2026 年的調整後毛利率、EBITDA 與每股盈餘指引含屬於 2026 年的關稅退款，營收指引不含。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>每年加兩個子品類。</b>現有 41 個子品類，2027 年再進 2 個；每年約 25 款新品，約 20 款放進既有品類（11 月、8 月，S1、S2）。管理層說可服務市場約 1,300 億美元，三年前分析師引用的是 1,120 億，新增淨水與微波爐加了近 100 億（11 月，S3）。</li><li><b>國際改直營，這一波做完。</b>2025 年第四季轉北歐、波蘭、荷比盧，2026 年上半年轉義大利、西班牙，8 月說近期不再轉（S5）。法國、德國參與的品類一年增加超過 50%，管理層估歐洲、中東與非洲的品類滲透率不到 10%（8 月，S6）。</li><li><b>往美容、戶外與年輕客群延伸。</b>自稱美國第一的護膚臉部儀器品牌，2025 年進入丙烷烤爐與戶外火盆（2 月，S7）；18 到 24 歲家戶滲透率兩年增加超過 50%，到高個位數（11 月，S8）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>新品先定高價。</b>管理層說新品寧可先訂高一點再看數字調整，ChillPill 149 美元接近測價區間上限（5 月，S13）。</li><li><b>通路分散到社群電商與自家網站。</b>TikTok Shop 年底前上線 14 國，6 月底是 7 國，去年同期 0；管理層引用內部分析，平台內每 1 美元銷售帶動平台外 2 美元（11 月，S19）。官網合併成單一 sharkninja.com，預期 2027 年直營成長快過其他業務；拉美上 Mercado Libre、波蘭上 Allegro（11 月，S20、S21）。</li><li><b>產品加軟體與 AI。</b>在招約 100 名軟體工程師，2027 年新品加更多軟體功能，管理層改稱公司是「消費科技公司」（2 月、11 月，S11、S12）。</li><li><b>供應鏈移出中國。</b>美國銷量近 100% 可以在中國以外生產，2026 年是第一個完整優化年（2 月，S22）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>關稅退款拿去再投資。</b>第三季認列屬於 2026 年的退款約 1.34 億美元，比 8 月預期多。8 月說其中約 3,000 萬流到調整後 EBITDA，其餘投入媒體、零售活動、科技與 AI，部分延到第四季（8 月、11 月，S24）。屬於 2025 年的退款裡，認列應付代工廠約 4,500 萬，作為 2025 年關稅期間合作的回饋（11 月）。</li><li><b>第一次買回股票。</b>2 月核准 7.5 億美元，說是機動買回並抵銷股票報酬造成的稀釋；前三季各買回約 2,000 萬、1 億、5,000 萬，累計 1.7 億（S23）。年報說不預期定期配息（F31）。</li><li><b>研發與資本支出照增。</b>第三季調整後研發費用年增 24.4%；2026 年資本支出指引 1.9 億到 2.1 億美元（11 月，S27）。AI 主要用在每年超過 15 億的媒體與促銷，管理層預期 2027、2028 年見效（S25）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>調整後 EBITDA 要長得比營收快。</b>2026 年指引營收增 18% 到 19%，調整後 EBITDA 13.80 億到 13.91 億美元、增 21.5% 到 22.5%。調整後 EBITDA 含屬於 2026 年的關稅退款，營收不含，因為退款是減少銷貨成本。2027 年目標相同（11 月，S28）。</li><li><b>全年指引三度上調。</b>營收成長指引從 2 月的 10% 到 11%，5 月 11.5% 到 12.5%，8 月 16% 到 17%，11 月 18% 到 19%。退款不進營收；5 月的指引還不含退款，8 月起調整後 EBITDA 與每股盈餘指引才含屬於 2026 年的部分（S29）。</li><li><b>第四季成長放慢。</b>第四季指引營收約增 17%，調整後毛利率約降 1 個百分點，調整後 EBITDA 約增 9%；管理層說是退款再投資的時間差，不是需求變化（11 月，S30）。</li><li><b>國內要維持兩位數成長。</b>2026 年目標是國內（美國加加拿大）營收兩位數成長，第三季年增 19.4%（8 月、11 月，S31）。</li><li class="note">公司沒有給不含退款的毛利率與調整後 EBITDA。調整後口徑排除屬於 2025 年的退款約 1.1 億美元，含屬於 2026 年的部分。2027 年數字指引還沒給。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押新品和廣告，不押漲價。</b>2025 年漲過一次，2026 年看到退款就延後下一次，把錢投進媒體與零售活動，管理層說是趁現在「擴大護城河」（S32）。代價是不計退款的毛利率約降 1 個百分點，延後漲價和吸收成本都算在裡面。2027 年如果成本壓力還在、退款也用完，就要在漲價和繼續吸收之間選。</p><p><b>押通路分散。</b>自家網站、社群電商、區域電商平台，加上歐洲改直營，都是不經過實體零售商的路；管理層說這些平台繞過了零售商進貨速度的限制（S21）。但 2025 年三家零售商仍占 45.7%，公司沒有給直營占營收的比例。</p><p><b>押產品加軟體。</b>招 100 名軟體工程師、改稱消費科技公司，方向是讓家電加上軟體與 AI 功能。機器人吸塵器是最直接的考驗，2025 年前三季全球智慧吸塵器出貨前五都是中國品牌（F6，全球口徑，不是美國）。</p>
+<p class="note">管理層沒給的數字：不含關稅退款的毛利率與調整後 EBITDA、各品類利潤、直營與社群電商占營收比例、退貨率、零售商付款天數、AI 投資金額與節省、2027 年數字指引。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、報酬率跟 De&#x27;Longhi 差不多，利潤率高於同業中位數。它的優勢是品牌，還是每年押中新品的速度？新品押不中的那一年，利潤率會掉多少？（報酬率第二點，第二、七節，2017～2022）<br>二、2026 年不漲價、吸收約 1 個百分點毛利，是有本錢選擇不漲，還是漲不動？退款用完的 2027 年會給答案。（第三節，公司的策略選擇）<br>三、三家零售商占 45.7%，年底應收帳款折算約 95 天（旺季會高估，2024 年約 84 天）。零售商跟 SharkNinja，議價力在哪一邊？（報酬率第三點，第六節）<br>四、機器人吸塵器前五名都是中國品牌。這是 SharkNinja 守不住的一塊，還是本來就不是它的主場？（第四、五節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>2026 年第四季與 2027 年不含退款的毛利率；延後的漲價何時做，做了之後營收有沒有掉（F20、S30）。</li><li>清潔家電 2026 年第二、三季只增 4.1%，是不是持續落後全公司（S10）。</li><li>SharkNinja 有沒有進到 IDC 機器人吸塵器前五；iRobot 專利案在 Picea 接手後的現況（F5、F14）。</li><li>三家零售商占比與應收帳款天數有沒有繼續升（F15）。</li><li>食物調理與美容的成長放慢時，有沒有新的品類補上（S1）。</li><li>媒體與促銷的 AI 最佳化，2027、2028 年有沒有讓費用占營收下降（S25）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　10-K：Shark 是美國吸塵器／floorcare 按金額第一品牌，Ninja 是美國最暢銷小型廚房家電、連續四年美國第一調理機／料理機品牌，依據 Circana（截至 2026-01-03），沒有給份額百分比<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="2"><b>F2</b>　10-K 點名的競爭者：Shark 對 Dyson、Hoover、Bissell；Ninja 對 Vitamix、De&#x27;Longhi、Breville、Hamilton Beach、Cuisinart；美容線對 Dyson。公司說多數對手售價比它低，Dyson 與 Vitamix 例外，公司自稱靠中價位搶走高價與低價對手的份額<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="3"><b>F3</b>　Euromonitor 2025 年美國吸塵器零售量份額：Bissell 22%、SharkNinja 12%（量，不是金額；與公司的金額第一口徑不同；只看到報告頁摘要，更早年份要付費）<span class="note">　第三方・未讀原文・2026</span> <a href="https://www.euromonitor.com/vacuum-cleaners-in-the-us/report">出處</a></li><li value="4"><b>F4</b>　Circana 2026 年產業績效獎（12 個月至 2025-10）：Shark 是美國 Floor Care 市占增加最多者（獎項，無百分比）<span class="note">　第三方・未讀原文・2026</span> <a href="https://circana.com/post/2026-consumer-electronics-and-home-electronics-industry-performance-award-winners">出處</a></li><li value="5"><b>F5</b>　IDC 全球智慧吸塵器出貨份額 2025 年第一季：Roborock 19.3%、Ecovacs 13.6%、Dreame 11.3%、Xiaomi 9.9%、iRobot 9.3%；SharkNinja 不在前五。IDC 另稱 Roborock 在含美國的主要市場排第一，北美上半年出貨年增 65.3%<span class="note">　第三方・未讀原文・2025-06-24</span> <a href="https://www.idc.com/resource-center/press-releases/chinese-brands-suck-up-more-market-share-in-the-smart-vacuum-segment/">出處</a></li><li value="6"><b>F6</b>　IDC：2025 全年全球清潔機器人出貨 3,272 萬台、年增 20.1%；2025 前三季智慧吸塵器 1,742 萬台、年增 18.7%，前五名（Roborock、Ecovacs、Dreame、Xiaomi、Narwal）全是中國品牌，blog 無百分比<span class="note">　第三方・2025-12-18 與 2026-03-10</span> <a href="https://www.idc.com/resource-center/blog/the-rise-of-chinese-smart-vacuum-giants-and-the-fall-and-sale-of-irobot/">出處</a></li><li value="7"><b>F7</b>　10-K：SharkNinja 有兩個營運部門（Domestic、International），合併成一個報導部門，不另列部門營業利益；2025 年淨銷售 63.992 億美元，Cleaning 22.058 億（34.5%）、Cooking &amp; Beverage 18.163 億（28.4%）、Food Preparation 15.507 億（24.2%）、Beauty &amp; Home Environment 8.263 億（12.9%）。品類數字取自 10-K 與財報新聞稿的轉述，未在本次 primary 檔內核對<span class="note">　公司公布・未讀原文・FY2025</span> <a href="https://www.nasdaq.com/press-release/sharkninja-reports-fourth-quarter-and-full-year-2025-results-2026-02-11">出處</a></li><li value="8"><b>F8</b>　2026 年第三季：Domestic 淨銷售年增超過 19%、International 年增超過 25%，管理層說基本盤貢獻最大<span class="note">　管理層說法・2026-11-04</span></li><li value="9"><b>F9</b>　iRobot 2025-12-14 前後聲請預先包裝的 Chapter 11，由其貸款人兼主要代工廠 Picea Robotics 取得全部股權、舊股東股權歸零並免除債務；報導歸因：亞馬遜 14 億美元併購失敗、中國對手競爭、越南產品 46% 美國關稅（多花 2,300 萬美元）<span class="note">　第三方・未讀原文・2025-12-15</span> <a href="https://www.theregister.com/2025/12/15/irobot_chapter_11/">出處</a></li><li value="10"><b>F10</b>　IDC 分析 iRobot 衰落原因：太晚採用 LiDAR（用相機 vSLAM）、價格偏高而對手賣配備更好的中低價機、債務再融資加關稅加亞馬遜交易破局；預期 Picea 旗下可能成為「夠用的品牌」<span class="note">　第三方・2025-12-18</span> <a href="https://www.idc.com/resource-center/blog/the-rise-of-chinese-smart-vacuum-giants-and-the-fall-and-sale-of-irobot/">出處</a></li><li value="11"><b>F11</b>　Instant Brands（Instant Pot 母公司）2023-06 聲請 Chapter 11（資產與負債各逾 5 億美元），Circana：多功能電鍋銷售 2023-04 止 12 個月減 20%；家電事業賣給 Centre Lane Partners，2024-02-27 脫離破產<span class="note">　第三方・未讀原文・2023-06-14</span> <a href="https://www.npr.org/2023/06/14/1182073933/instant-pot-maker-seeks-bankruptcy-protection-as-sales-go-cold">出處</a></li><li value="12"><b>F12</b>　美國最高法院 6 比 3 裁定 IEEPA 不授權總統課關稅；退稅交由國際貿易法院，分析師估 12 到 18 個月；政府表示將以 Section 122 全球 10% 關稅取代部分<span class="note">　主管機關・未讀原文・2026-02-20</span> <a href="https://www.nortonrosefulbright.com/en-us/knowledge/publications/20f2de87/potential-refunds-us-supreme-court-overturns-ieepa-tariffs">出處</a></li><li value="13"><b>F13</b>　SharkNinja 第三季認列 IEEPA 關稅退款：2025 年部分約 1.1 億美元（排除在調整後業績外）、2026 年部分約 1.34 億美元；管理層假設現行關稅（印尼、馬來西亞、柬埔寨最低 10%，中國、越南、泰國 12.5%）持續到年底<span class="note">　管理層說法・2026-11-04</span></li><li value="14"><b>F14</b>　SharkNinja 與 Dyson 在德州與麻州的吸塵器專利戰通知法官已和解；iRobot 對 SharkNinja 的機器人吸塵器專利案 ITC 初判認定侵權兩項專利（2022 起）；2026-07-07 Optimum Vector Dynamics 專利案被法院以專利不適格駁回（with prejudice）<span class="note">　第三方・未讀原文・2026-07-07</span> <a href="https://www.knobbe.com/updates/knobbe-martens-secures-victory-for-sharkninja-with-dismissal-of-patent-infringement-lawsuit/">出處</a></li><li value="15"><b>F15</b>　10-K：2025 年最大客戶占淨銷售 23.8%；Amazon、Costco、Walmart 各占 10% 以上，合計約 45.7%（10-K 原文：三家合計 45.7%，已核對）；美國 36 家零售商、全球逾 180 家；公司稱不做零售獨家<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="16"><b>F16</b>　10-K 風險章節：無法保證現有零售商會繼續進貨或給好陳列位置，零售商可能轉推對手產品；實體零售商關店與破產可能讓出更多貨架給競爭者<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="17"><b>F17</b>　管理層：消費者要 SharkNinja 產品所以零售商想上架；2026 年起 Mercado Libre（拉美）、Allegro（波蘭）加入新通路；2025 年第四季法說（2026-02-11）說與主要零售商深化合作、取得更大的定價與促銷彈性。零售商端的具名轉單或同時用第二家：本次未找到<span class="note">　管理層說法・2026-11-04</span></li><li value="18"><b>F18</b>　2025 年 Q1–Q2：公司說為因應關稅做了「針對性漲價」，需求幾乎沒有減少，漲幅沒量化；Bissell 全年價格大致穩定<span class="note">　管理層說法・未讀原文・2025-08-07</span> <a href="https://www.nbcnews.com/select/shopping/brands-raising-prices-tariffs-rcna207152">出處</a></li><li value="19"><b>F19</b>　2026 年第一季：管理層說至年底的指引內沒有規劃漲價；新品測價後偏高定價，例如 Shark ChillPill 定價 149 美元<span class="note">　管理層說法・2026-05-06</span></li><li value="20"><b>F20</b>　2026 年第三季：若不計關稅退款毛利率約降 100bp，CFO 稱這是「選擇」，因看到退款後延後了漲價，同時吸收原物料、油價與匯率成本；進入 2027 這些逆風仍在<span class="note">　管理層說法・2026-11-04</span></li><li value="21"><b>F21</b>　Dyson 產品在美國常見大折扣：2025-01 Digital Slim 在亞馬遜半價、2025-12 亞馬遜部分機型最高 65% 折扣；UK 媒體稱 Dyson 2025 年因美國關稅悄悄漲價（單一二手來源）<span class="note">　第三方・未讀原文・2025-12</span> <a href="https://www.bobvila.com/reviews/dec-2025-dyson-deals-amazon.md">出處</a></li><li value="22"><b>F22</b>　Dyson 2025 年營收 61.3 億英鎊、年減 6.7%，營業利益約 6 億英鎊（+15%，靠降本裁員），EBITDA 11.1 億英鎊；Dyson 執行長稱美國關稅「特別傷」（二手轉述公司結果聲明）<span class="note">　第三方・未讀原文・2026-03-26</span> <a href="https://bmmagazine.co.uk/news/dyson-sales-drop-440m-us-tariffs/">出處</a></li><li value="23"><b>F23</b>　10-K 風險章節：SharkNinja 與前母公司 JS Global 及其關係企業簽有供貨與採購服務協議，修改彈性有限<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="24"><b>F24</b>　10-K：全部代工，主要在中國，另有越南、馬來西亞、泰國、印尼、柬埔寨；多數產品有雙重貨源，沒有實質依賴的長期製造合約；員工數 2021 年約 2,619 人到 2025 年約 4,143 人<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="25"><b>F25</b>　管理層：每年花超過 15 億美元在媒體與促銷兩項，並稱 AI 投資主要瞄準這兩項成本，預期 2027、2028 年見效。第三季調整後營業費用占淨銷售 34.4%，去年同期 32.6%<span class="note">　管理層說法・2026-11-04</span></li><li value="26"><b>F26</b>　SBC：10-K 現金流量表 2025 年股票報酬費用 43,872 千美元、2024 年 84,531 千美元（2023 年本次沒讀到）。併購商譽金額沒讀到，只見 10-K 稱 2025、2024 年均無商譽減損<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="27"><b>F27</b>　管理層：內部 AI 推廣計畫「Jailbreak SharkNinja」、2026 年再辦 Hack Week；AI 用於媒體與促銷支出最佳化；2025 年第四季法說（2026-02-11）說在招 100 名軟體工程師推進 AI 與機器人。沒有 AI 營收或 AI 收費<span class="note">　管理層說法・2026-11-04</span></li><li value="28"><b>F28</b>　管理層：與領先 AI 與商務平台合作測試「agentic commerce」消費體驗，稱仍在早期；10-K 把 AI、機器人、感測器列為必須投資的技術<span class="note">　管理層說法・2026-11-04</span></li><li value="29"><b>F29</b>　AI 原生對手與具名客戶、客戶自己用 AI 做同類產品、AI 計價方式變化：本次沒有證據（SN 是硬體家電，實體產品）<span class="note">　第三方・未讀原文・2026-12-08</span></li><li value="30"><b>F30</b>　機器人吸塵器的新增需求拿走者：IDC 報告全球份額集中在中國品牌，前五名無 SharkNinja；同廠牌報導稱 iRobot 破產後 Target、Costco、Home Depot 貨架被 Roborock、Ecovacs、SharkNinja 搶下（市調業者行銷稿，只當線索）<span class="note">　第三方・未讀原文・2025</span> <a href="https://www.marketresearch.com/Prof-Research-v4036/Global-Robot-Vacuum-Cleaner-Consolidation-44817065/">出處</a></li><li value="31"><b>F31</b>　2026-02-11：董事會核准首次庫藏股計畫 7.5 億美元，管理層說用意是機動買回並抵銷股票報酬造成的稀釋；10-K 的「Issuer Purchases」欄寫「None」，10-K 稱目前不預期定期配息<span class="note">　公司公布・未讀原文・2026-02-11</span> <a href="https://www.nasdaq.com/press-release/sharkninja-reports-fourth-quarter-and-full-year-2025-results-2026-02-11">出處</a></li><li value="32"><b>F32</b>　10-K：2025-12-31 未償債務 7.391 億美元；流通在外普通股 141,158,026 股<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1957132/000195713226000015/sharkninja-20251231.htm">出處</a></li><li value="33"><b>F33</b>　2026-Q1 法說稿摘要：公司淨銷售年增近 16%，同期美國核心品類市場下滑低到中個位數（公司說法）<span class="note">　管理層說法・未讀原文・2026-05-06</span> <a href="https://finance.yahoo.com/markets/stocks/articles/sharkninja-inc-q1-2026-earnings-165652166.html">出處</a></li><li value="34"><b>F34</b>　2026 年旺季促銷：公司官網黑色星期五頁面列額外 15% 折扣（至 2026-11-30）與同價比價退差價政策；折扣幅度多來自促銷聚合網站，日期不全，只當線索<span class="note">　公司公布・未讀原文・2026-11</span> <a href="https://www.sharkninja.com/black-friday.html">出處</a></li><li value="35"><b>F35</b>　SEC 年報 XBRL 廣告費（AdvertisingExpense）：2023 年 409.2 百萬美元、2024 年 585.3 百萬美元、2025 年 632.9 百萬美元<span class="note">　公司公布・2026-03</span> <a href="https://data.sec.gov/api/xbrl/companyfacts/CIK0001957132.json">出處</a></li></ol>
+<p class="note">出處：10-K、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2023, "m": 8.8}, {"y": 2024, "m": 11.7}, {"y": 2025, "m": 14.4}];const ERAS=[[2023, 2023, "分拆上市"], [2024, 2024, "加碼廣告"], [2025, 2025, "關稅"]];const EV={"2023": "分拆上市", "2024": "營收增 30%", "2025": "關稅漲價"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_SN";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
