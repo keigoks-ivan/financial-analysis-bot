@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle 護城河資料包</title>
+<meta name="claude:search" content="Oracle 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Oracle 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。Oracle 的會計年度在 5 月底結束，本頁年份一律照會計年度：FY2026 指 2025 年 6 月到 2026 年 5 月。最新一季是 FY2027 第一季（到 2026 年 8 月），第二季財報還沒出。數字從 SEC 年報算；事實附編號，原文與出處在頁底。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：周轉掉了一半，利潤率也降了一些</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。Oracle 的營業租賃負債 FY2026 為 302 億美元，約是加回前投入資本的 21%（加回後占 17.7%），所以用加回租賃的口徑：投入資本＝股東權益＋有息負債－現金＋營業租賃負債。租賃從 FY2020 起才上資產負債表。623 億美元的商譽算在投入資本裡。數字從 SEC 年報算，年份是會計年度（到當年 5 月底）。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2017*</td><td class='num'>27.0%</td><td class='num sub'>× 0.42</td><td class='num sub'><b>11.3%</b></td></tr><tr><td>2018*</td><td class='num'>26.6%</td><td class='num sub'>× 0.46</td><td class='num sub'><b>12.3%</b></td></tr><tr><td>2019*</td><td class='num'>27.1%</td><td class='num sub'>× 0.69</td><td class='num sub'><b>18.6%</b></td></tr><tr><td>2020</td><td class='num'>28.1%</td><td class='num'>× 0.81</td><td class='num'><b>22.6%</b></td></tr><tr><td>2021</td><td class='num'>29.7%</td><td class='num'>× 0.65</td><td class='num'><b>19.3%</b></td></tr><tr><td>2022</td><td class='num'>20.3%</td><td class='num'>× 0.82</td><td class='num'><b>16.6%</b></td></tr><tr><td>2023</td><td class='num'>20.7%</td><td class='num'>× 0.58</td><td class='num'><b>11.9%</b></td></tr><tr><td>2024</td><td class='num'>22.9%</td><td class='num'>× 0.57</td><td class='num'><b>13.1%</b></td></tr><tr><td>2025</td><td class='num'>24.3%</td><td class='num'>× 0.50</td><td class='num'><b>12.1%</b></td></tr><tr><td>2026</td><td class='num'>24.2%</td><td class='num'>× 0.39</td><td class='num'><b>9.5%</b></td></tr></tbody></table><p class="note">* 2017～2019 年租約還不在資產負債表，周轉與報酬率用帳面口徑，跟其他年份不能直接比。</p></div>
+<ol class="rl">
+<li><b>報酬率掉下來，主要是周轉造成的。</b>加回租賃的口徑，FY2020 稅後營業利益率 28.1% × 周轉 0.81 倍＝22.6%，FY2026 是 24.2% × 0.39 倍＝9.5%，是加回租賃有資料的 FY2020 起七年裡最低。13.1 個百分點的降幅裡，利潤率從 28.1% 降到 24.2%，貢獻 1.5～3.2 個，至少 9.9 個來自周轉。帳面口徑（不加回租賃）是 23.6% 降到 11.6%，周轉從 0.84 降到 0.48。FY2018～2020 的上升是另一回事：帳上現金以外的有價證券從 456 億美元降到 58 億。扣掉這些，FY2018～2021 報酬率都在 25.7%～26.6%（FY2018、FY2019 租賃還沒上資產負債表，是帳面口徑；FY2020 起加回租賃）。FY2022 是 16.8%，但含 HP 訴訟一次性費用 46.94 億，扣掉約 24%（F42）；真正往下是 FY2023 的 12.0%，那年併入 Cerner。</li><li><b>在同業裡是「利潤率高、周轉低」那一格。</b>近三年稅後營業利益率 23.8%，10 家對手中位數 4.6%；周轉 0.49 倍，約是中位數 0.92 倍的一半。跟三大雲端比：Microsoft 36.1% × 0.73 倍、Alphabet 24.1% × 1.01 倍，利潤率同一級，周轉是 Oracle 的 1.5 倍和 2.1 倍；Amazon 7.5% × 1.82 倍。對手都是全公司數字，Amazon 含零售，Alphabet 含搜尋廣告。</li><li><b>客戶的錢在帳上還不多，出租人的錢更多、但還沒入帳。</b>FY2026 底遞延收入（客戶已付、還沒認列的營收）154 億美元，算進投入資本，報酬率從 9.5% 變 8.7%。帳外的更大：剩餘履約義務（已簽約、還沒認列的營收）6,640 億，FY2027 第一季又收 113.6 億客戶預付（F23、F35）。出租人是另一筆。已起租的營業租賃負債 302 億已算進投入資本；還沒起租的資料中心租約 2,880 億，FY2027 第二季到 FY2029 起租，租期 15～19 年（F26）。年報風險章寫，如果高估客戶需求或大客戶無法履約，Oracle 可能被鎖在多年期的多餘資料中心承諾與相關融資裡，卻沒有對應營收（10-K 風險因素）。扣掉 623 億商譽，FY2026 報酬率是 15.0%。</li><li><b>近三年增量報酬率 7%，錢投下去和營收進來有時間差。</b>FY2023～2026 投入資本增加 843 億美元，稅後營業利益增加 59 億，增量報酬率 7.0%；再投資率 199%，投入的錢是同期稅後營業利益的兩倍，差額靠借款、租約與增資。兩者相乘換算每年成長 14.0%，實際是 16.3%。資本支出 FY2025 212 億、FY2026 557 億，花下去就算進投入資本，資料中心卻分好幾季交付：FY2027 第一季交付 850 MW，等於 FY2026 全年的 73%（F13、F37）。FY2021～2026 含 Cerner 帶來的商譽（商譽增加 183 億），增量報酬率 3.9%。更早的 FY2016～2021 淨投入資本沒有增加，FY2017～2021 每年資本支出 16 億～21 億。</li><li><b>FY2026 營運現金流付不出資本支出，股利照發。</b>FY2017～2021 自由現金流是稅後營業利益的 1.1～1.3 倍；FY2026 營運現金流 320 億、資本支出 557 億，自由現金流負 237 億。股利現金流量表付出 57.9 億（股東權益變動表記的普通股股利是 57.25 億、每股 2.00 美元，口徑不同）；同年發公司債 430 億、強制轉換特別股 50 億（F24）。買回只剩 0.95 億（現金流量表口徑，權益變動表是 0.93 億，F30）。員工股票報酬 48.1 億，占營收 7.1%。股數 FY2017 到 FY2023 少了 34%，FY2019～2022 買回 926 億；之後回升；FY2027 第一季 200 億 ATM 增資約 1.41 億股，11 月再發 8,620 萬股（F29）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率從 22.6% 掉到 9.5%，是蓋資料中心期間的過渡，還是 Oracle 從賣軟體改成出租算力之後的新水準？6,640 億的合約如果照公司說的轉成營收，周轉能回到多少？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：近九成營收在雲端與軟體，成長來自出租算力</h2>
+<p class="note">分段照 FY2026 年報的三個部門；雲端與軟體底下四個子項，年報只揭露營收。年報的部門 margin 是營收扣掉部門直接費用，沒有扣研發、管理費用、無形資產攤銷、重整與大部分股票報酬，不是營業利益：三個部門合計 380 億美元，合併營業利益 206 億。對手利潤率是稅後營業利益率近三年平均、全公司口徑：Amazon 含零售，Microsoft 含 Office 與 Windows，Alphabet 含搜尋廣告；SAP 是歐元、帳面口徑。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2026 營收（美元）</th><th class="num">分部貢獻利益率<br>2024→2026</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>雲端與軟體</b><div class="sub">Cloud and software</div></td><td class="num"><span>585 億<br><span class="sub">占 87%</span></span></td><td class="num"><span>64.1% → 58.9%</span></td><td>資料庫、中介軟體、企業應用與雲端算力，雲端與地端兩種交付；賣給大企業、政府與 AI 公司</td><td>Amazon 7%、Microsoft 36%、Google 24%、CoreWeave 3%、SAP 15%、Salesforce 14%、Workday 4%、MongoDB −8%、Snowflake −29%</td><td>全球雲端基礎設施支出 Oracle 約 4%，Amazon 26%、Microsoft 19%、Google 16%（2026 年第三季，F4，報導）；ERP 與資料庫份額查不到</td></tr><tr><td><b>其中雲端基礎設施 OCI</b></td><td class="num"><span>181 億<br><span class="sub">占 27%</span></span></td><td class="num"><span>沒有揭露</span></td><td>出租運算、儲存與 GPU 給企業與 AI 公司；FY2026 年增 77%，FY2027 第一季 73.9 億、年增 121%（F37）</td><td>Amazon 7%、Microsoft 36%、Google 24%、CoreWeave 3%</td><td>份額 2023 年第四季約 2%、2026 年第三季約 4%（F4，報導）；CoreWeave 2026 年第三季營收約 36.6 億、年增 168%（F10，報導）</td></tr><tr><td><b>其中雲端應用</b></td><td class="num"><span>159 億<br><span class="sub">占 24%</span></span></td><td class="num"><span>沒有揭露</span></td><td>Fusion ERP、人資、供應鏈、NetSuite、Oracle Health；FY2026 年增 11%</td><td>SAP 15%、Salesforce 14%、Workday 4%</td><td>Oracle 份額查不到；Workday 自稱 ERP SaaS 全球占 17.3%（F5，廠商自述）；SAP 2026 年第三季雲端營收年增約 25%（F8，報導）</td></tr><tr><td><b>其中軟體授權與支援</b></td><td class="num"><span>245 億<br><span class="sub">占 36%</span></span></td><td class="num"><span>沒有揭露</span></td><td>資料庫與中介軟體的永久授權（47.4 億，年減 9%），加上每年的支援合約（198 億，年增 1%）</td><td>MongoDB −8%、Snowflake −29%、SAP 15%</td><td>份額查不到；年報說幾乎所有授權客戶都買支援、幾乎所有支援客戶到期續約（F14）</td></tr><tr><td><b>硬體</b><div class="sub">Hardware</div></td><td class="num"><span>31 億<br><span class="sub">占 5%</span></span></td><td class="num"><span>62.5% → 65.4%</span></td><td>Exadata 等整合式系統、伺服器、儲存與硬體支援，賣給自建機房的企業</td><td>Dell Technologies 5%、Hewlett Packard Enterprise 3%</td><td>查不到；Oracle 硬體 31 億，Dell 全公司 1,135 億</td></tr><tr><td><b>服務</b><div class="sub">Services</div></td><td class="num"><span>57 億<br><span class="sub">占 9%</span></span></td><td class="num"><span>16.9% → 26.7%</span></td><td>導入顧問與客戶成功服務，幫客戶導入 Oracle 應用與基礎設施</td><td>系統整合與顧問公司（Accenture、Deloitte、IBM 等，沒有逐家比）</td><td>查不到</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>舊軟體客戶幾乎都續約。</b>年報說幾乎所有買授權的客戶同時買支援，幾乎所有支援客戶到期續約，沒有給續約率（F14）。軟體支援 FY2026 營收 198 億美元，占全公司 29%。</li><li><b>利潤率十四年都在三成以上。</b>FY2008～2021 營業利益率在 33.7%～39.5%，金融危機那年 FY2009 是 35.8%；FY2022 的 25.7% 含 HP 訴訟一次性費用，扣掉約 36.8%（F42）；FY2026 是 30.6%。</li><li><b>能改既有客戶的收費方式。</b>Java 從 2023 年起改按全公司員工數收費，Gartner 估多數企業成本是舊制的 2～5 倍（F18，報導）。GPU 到期續約或轉賣，價格比前約高 20%，多數 GPU 已用 4 年以上（共同執行長 Magouyrk，2026-09 法說會）。</li><li><b>客戶簽長約，還先付錢。</b>剩餘履約義務 6,640 億美元，管理層說約一半在 36 個月內轉成營收（F35）。FY2027 第一季收客戶預付 113.6 億；客戶自帶硬體或預付的 AI 合約累計 750 億（F22、F23）。</li><li><b>雲端算力成長快，份額在上升。</b>OCI 營收 FY2024 68 億、FY2026 181 億，FY2027 第一季 73.9 億、年增 121%（F37）。全球雲端基礎設施份額 2023 年第四季約 2%，2026 年第三季約 4%（F4，報導）。GPU 使用率 97.9%（2026-09 法說會）。</li><li><b>最大的對手也是通路。</b>Oracle 資料庫放進 Azure、AWS 與 Google 的機房賣，FY2027 第一季多雲資料庫營收年增 353%、客戶年增 180%（F17）；OCI 跟各大雲端私有互連，不收資料傳輸費。公司沒給多雲營收的金額。</li><li><b>利潤率跟兩家最大的雲端同一級。</b>近三年稅後營業利益率 23.8%，Microsoft 36.1%、Alphabet 24.1%、Amazon 7.5%（全公司數字）。財務長 Maxson 估 AI 專案穩態的投入資本報酬率在 20% 後段，這是她自訂的口徑，分子加回折舊（2026-06 法說會）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>報酬率掉到 FY2020 以來最低。</b>加回租賃的報酬率 FY2020 22.6%、FY2026 9.5%；周轉從 0.81 倍降到 0.39 倍。近三年增量報酬率 7.0%。</li><li><b>自由現金流轉負，還要再花更多。</b>FY2026 資本支出 557 億美元，是營收的 83%，自由現金流負 237 億。財務長 Maxson 說 FY2027 資本支出 900 億～950 億（2026-09 法說會）；公司目標 FY2028 下半年才轉正（2026-10-28 Investor Day 新聞稿，F28）。</li><li><b>錢是借來的，利率在上升。</b>借款 FY2026 底 1,295 億美元，一年前 926 億；利息費用 46.0 億，年增 29%。2026 年 11 月新發公司債票面 7.000%～8.650%，FY2026 發的是 4.45%～6.85%（F24、F25）。S&amp;P 7 月把評等降到 BBB-，投資等級最低一級（F27，報導）。</li><li><b>大客戶集中，公司不揭露。</b>10-K 說部分 OCI 產品集中在少數大客戶，但 10-K、10-Q 都沒有單一客戶占營收或合約的比例，也沒有出現 OpenAI 一詞（F19、F41）。媒體與 S&amp;P 說 6,380 億剩餘履約義務裡約一半跟 OpenAI 有關（F36，報導）。</li><li><b>還沒入帳的租約 2,880 億。</b>幾乎全是資料中心，FY2027 第二季到 FY2029 起租，租期 15～19 年，起租後就是固定成本；另有 341.5 億無條件採購義務（2026 年 8 月底，F26）。</li><li><b>新生意的利潤率比舊生意低。</b>共同執行長 Magouyrk 給的 AI 算力毛利率指引是 30%～40%（2026-03 法說會）。雲端與軟體部門 margin 率 FY2024 64.1%、FY2026 58.9%，FY2027 第一季 55%，年報說是 OCI 基礎設施成本上升（F2、F3）。</li><li><b>舊軟體不再成長，應用成長慢於對手。</b>軟體授權 FY2026 年減 9%，支援年增 1%、FY2027 第一季年減 1%（F2、F14）。Oracle 雲端應用 FY2027 第一季年增 10%（F9）；SAP 2026 年第三季雲端營收年增約 25%（F8，報導）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：舊軟體的客戶走不掉，新算力靠借款、租約和客戶預付在蓋</h2>
+<h3>一、錢從哪裡來</h3><p>FY2026 營收 673.6 億美元，雲端與軟體占 86.9%，硬體 4.6%，服務 8.5%（F1）。雲端與軟體底下四塊：軟體支援 198 億、OCI 181 億、雲端應用 158.9 億、軟體授權 47.4 億（F2）。成長幾乎都在 OCI：FY2026 年增 77%，FY2027 第一季年增 121%，單季 73.9 億，已經比軟體支援的 49 億多（F3）。</p><p>年報只揭露部門 margin，也就是營收扣掉部門自己的費用，沒有扣研發、管理費用、無形資產攤銷、重整和大部分股票報酬。三個部門 margin 合計 380 億，合併營業利益 206 億，中間差 174 億（F1）。雲端與軟體 58.9% 的 margin 率因此不能跟對手的營業利益率比。OCI 只揭露營收，年報沒有它的利潤率。</p>
+<h3>二、舊軟體：客戶幾乎都續約</h3><p>Oracle 賣資料庫、中介軟體與企業應用的授權，客戶買了授權之後每年付支援費。年報說幾乎所有買授權的客戶同時買支援、幾乎所有支援客戶到期續約，沒有給續約率（F14）。支援費 FY2026 198 億美元，占軟體營收 81%（F21）；顧問說支援合約有每年超過 8% 的調價條款（F21，報導）。</p><p>Oracle 也能改既有客戶的計價。Java 從 2023 年 1 月起改按全公司員工數收費，Gartner 估多數企業成本是舊制的 2～5 倍；Flexera 調查 38% 受訪者過去三年遇過 Oracle 稽核，前一年 24%（F18，報導）。能這樣收費，是客戶換掉 Oracle 不容易的證據之一。</p><p>地端客戶搬到雲端，營收會變多。共同執行長 Sicilia 說，客戶移到雲端後每年營收是原本支援費的 3～5 倍（2025-12 法說會）。但支援營收 FY2026 只增 1%、FY2027 第一季減 1%，雲端應用 FY2026 年增 11%（F2、F14）。</p>
+<h3>三、新生意：用長約和別人的錢蓋算力</h3><p>OCI 出租運算、儲存與 GPU。2024 年 6 月 Oracle 跟 Microsoft、OpenAI 合作，把 Azure AI 平台延伸到 OCI，替 OpenAI 增加算力；2025 年 1 月加入 Stargate。剩餘履約義務 FY2025 底 1,380 億美元、FY2026 底 6,380 億、FY2027 第一季底 6,640 億；公司預計 13% 在 12 個月內、約一半在 36 個月內轉成營收（F35）。</p><p>錢不全是 Oracle 出。客戶自帶硬體或預付的 AI 合約累計 750 億（F22），FY2027 第一季收客戶預付 113.6 億（F23）。代理財務長 Kehring 2025 年 12 月說，土地、建物與電力走租賃，資料中心與電力交付後才開始付租金。共同執行長 Magouyrk 2026 年 3 月說，透過夥伴拿到超過 10 GW 的資料中心與電力，90% 以上由夥伴出資。10-Q 另列 2026 年 8 月底還沒起租的資料中心租約 2,880 億、租期 15～19 年，沒有說出租人是誰，也沒說跟這 10 GW 怎麼對應（F26）。</p><p>Oracle 自己還是花了大錢。資本支出 FY2025 212 億、FY2026 557 億，FY2027 第一季 285 億（F23）。財務長 Maxson 2026 年 9 月說 FY2027 資本支出 900 億～950 億，淨現金資本支出不超過 700 億。她 6 月第一次用「淨現金資本支出」這個口徑時給約 700 億，同一場法說會先說這個數字包含客戶預付，回答分析師時又說不含 200 億～250 億的預付，兩個說法沒有釐清。</p>
+<div class="bars" aria-label="OCI 營收（億美元）"><div class="bar"><span>FY2024</span><i style="width:38%"></i><span>68 億</span></div><div class="bar"><span>FY2025</span><i style="width:56%"></i><span>102 億</span></div><div class="bar"><span>FY2026</span><i style="width:100%"></i><span>181 億</span></div></div>
+<h3>四、價格：公司說算力漲價，顧問說折扣變少</h3><p>公司說 AI 算力在漲價。Magouyrk 說，FY2026 第四季到期的 3.5 萬顆 GPU 來自 59 個客戶，49% 的客戶續約，這些客戶占到期 GPU 的 92%，沒續約的多半同季賣給別的客戶；FY2027 第一季到期的 GPU 續約或轉賣，價格比前約高 20%。他說供不應求時「價格通常不會降，會漲」，零件成本沒鎖定時合約價改成浮動。這些只有比例，沒有金額。</p><p>企業客戶那邊有另一個說法。The Register 引顧問說，近三到五年採用 OCI 的客戶續約時遇到大幅漲價，Oracle 降低企業折扣，部分客戶被推向隨用隨付的牌價；顧問估長約價格上調約 9%～10%（F15）。這是顧問個人說法，沒有 Oracle 回應。近五年 Oracle 主動降價、延後漲價或擴大免費方案的紀錄查不到（F20）。</p>
+<h3>五、對手：三大雲端占六成，應用端有 SAP 和 Workday</h3><p>2026 年第三季全球雲端基礎設施支出約 1,680 億美元、年增 55%，Amazon 占 26%、Microsoft 19%、Google 16%，Oracle 約 4%，一年前 3%（F4，報導）。Synergy 把 Oracle 跟 CoreWeave、Crusoe、Nebius 並列為第二梯隊裡成長最快的幾家。CoreWeave 第三季營收約 36.6 億、年增 168%，債務近 470 億，單季虧損 7.09 億（F10，報導）。</p><p>三大雲端同時是 Oracle 的通路。Oracle 資料庫放進 Azure、AWS、Google 的機房賣，多雲資料庫營收 FY2027 第一季年增 353%（F17）。Ellison 2025 年 12 月說，Oracle 在這塊最大的改變是讓資料庫在每家雲端都能買。</p><p>應用軟體的對手是 SAP、Workday、Salesforce。Oracle 雲端應用 FY2027 第一季年增 10%，其中 Fusion 14%，NetSuite 較慢（F9）；SAP 2026 年第三季雲端營收年增約 25%、雲端積壓訂單年增 28%（F8，報導）；Workday 自稱 2024 年 ERP SaaS 全球份額 17.3%（F5，廠商自述）。Oracle 在 ERP 與資料庫的第三方份額查不到。醫療資訊是另一塊：收購 Cerner 後，2023 年 Oracle Health 失去的急性照護機構合計 15,392 張床位，比 2022 年多（F7，報導）。</p>
+<div class="bars" aria-label="全球雲端基礎設施份額，2026 年第三季（報導）"><div class="bar"><span>Amazon</span><i style="width:100%"></i><span>26%</span></div><div class="bar"><span>Microsoft</span><i style="width:73%"></i><span>19%</span></div><div class="bar"><span>Google</span><i style="width:62%"></i><span>16%</span></div><div class="bar"><span>Oracle</span><i style="width:15%"></i><span>4%</span></div></div>
+<h3>六、AI：訂單在 OCI，風險在利潤率和應用</h3><p>AI 對 Oracle 最直接的好處是 OCI 的訂單：FY2026 第四季簽下 670 億 AI 基礎設施合約，FY2027 第一季再簽超過 300 億（F22）。應用端，公司把 OpenAI、Gemini、Grok、Llama 等模型放進 OCI 與應用，FY2027 第一季內建 AI 被使用超過 1.5 億次，客戶上線的 AI 代理超過 2,300 個（F39）。Sicilia 說 AI 是套裝應用的加速器，不會取代套裝應用，也說 AI 能把導入期從幾年縮到幾個月。這些都是用量，公司沒有揭露 AI 帶來的應用營收。</p><p>不利的一面有兩個。算力本身利潤率較低：AI 算力毛利率指引 30%～40%，FY2026 第三季 AI 容量毛利率 32%（Magouyrk，2026-03 法說會）；FY2026 全年毛利率下降約 5 個百分點（管理層說，F38）。另一個是 AI 可能讓應用軟體變便宜：Sicilia 自己說小型、單一功能的 SaaS 可能被 AI 取代，但 Oracle 不在其中。客戶改用 AI 自己做、換掉 Oracle 應用的具名案例查不到。</p>
+<h3>七、利潤被誰拿走</h3><p>債權人拿得越來越多。利息費用 FY2025 35.8 億美元、FY2026 46.0 億，FY2027 第一季 14.3 億，前一年同季 9.2 億（F24）。2026 年 11 月新發公司債票面 7.000%～8.650%（F25）。</p><p>員工的股票報酬 FY2026 48.1 億，占營收 7.1%、占合併營業利益的 23%；FY2017 只占營收 3.6%。2026 年 11 月股東會的薪酬案約 36% 反對（F34）。</p><p>供應商與出租人：無條件採購義務 2026 年 8 月底 341.5 億，5 月底 133.1 億；8 月底的口徑多了雲端設備零件的長期採購，5 月底主要是資料中心電力。還沒起租的租約 2,880 億（F26）。資料中心用地、電力、GPU 與記憶體可能買不到或價格不合理，是年報自己列的風險（F6、F41）。付給 NVIDIA 等供應商多少、條件如何，財報沒寫。</p><p>既有股東被稀釋：FY2027 第一季在市場上分批賣新股（ATM）200 億，發行約 1.41 億股；11 月再發 8,620 萬股，約 100 億（F25、F29）。</p>
+<h3>八、另一種讀法：公司說報酬率會回來</h3><p>管理層的算法不一樣。財務長 Maxson 說 AI 專案穩態的投入資本報酬率在 20% 後段，她自己說明是粗估：稅後營業利益率加回折舊，除以專案的總資本支出。分子加了折舊，跟本頁的報酬率不能直接比。Investor Day 目標：FY2030 營收 2,250 億以上、非 GAAP 營業利益率 40% 以上；資本支出 FY2027～2028 是高峰，FY2029 下降，當年自由現金流 300 億以上（F28）。</p><p>這個讀法要成立，6,640 億合約要照時程轉成營收，客戶也要付得出錢。S&amp;P 估自由現金流赤字可能擴大到約 420 億（F27，報導）；公司在 Investor Day 承諾維持投資等級。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：靠併購長大，雲端起步晚，現在借錢蓋算力</h2>
+<p>Oracle 1977 年創立。Ellison 當執行長到 2014 年 9 月，之後改任執行董事長兼技術長；Catz 與 Hurd 接任共同執行長，Hurd 2019 年 9 月因健康因素請假、10 月過世，Catz 獨任到 2025 年 9 月，再交給 Magouyrk 與 Sicilia 共同擔任。下面先看營業利益率，再看每一次改了什麼。年度數字從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2008 到 2026 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收，年份是會計年度（到當年 5 月底），資料從 FY2008 起；圖上色帶與事件用會計年度，下面各時代小標題用曆年。事件標在完成當天所屬的會計年度：Ellison 2014 年 9 月交棒標 FY2015，Cerner 2022 年 6 月完成標 FY2023。FY2022 從 37.6% 降到 25.7%，主要是 HP 訴訟一次性費用 46.94 億（判決 30 億加判決後利息與費用 17 億，年報說一般預期不會再發生），扣掉約 36.8%（F42）；真正往下是 FY2023 的 26.2%，那年併入 Cerner。</p>
+<div class="era"><h3>1977～2007　資料庫起家，用敵意併購買下應用軟體</h3><p>Ellison、Bob Miner 與 Ed Oates 1977 年創立 Software Development Laboratories，先接合約程式開發，後來改名 Oracle，1986 年 3 月在那斯達克上市。1990 年爆出業務在出貨前就把銷售入帳，處理後出現第一次季度虧損，裁掉美國員工約 400 人（只有次要來源）。2003 年 6 月對 PeopleSoft 發動敵意收購，起始出價約 51 億美元；2004 年 12 月對方董事會接受每股 26.50 美元、約 103 億，2005 年 1 月完成，Oracle 年報列總收購價 111 億。2005 年 9 月宣布買 Siebel，宣布值約 58.5 億。<span class="f">Britannica；UPI 1990-09；The Register 2005-01；SEC 10-K；SEC 8-K 2005-09</span></p></div>
+<div class="era"><h3>2008～2014　說雲端是胡說，買下 Sun 進入硬體</h3><p>Ellison 2008 年 9 月公開說「雲端運算」這個詞是「完全的胡說」；場合各報導說法不一，有的寫分析師會議，有的寫 OpenWorld。同年 1 月宣布以約 85 億美元買下 BEA。FY2008 營收 224.3 億、營業利益率 35.0%。2009 年 4 月宣布以每股 9.50 美元、約 74 億買下 Sun，2010 年 1 月完成，拿到 Java、Solaris 和伺服器硬體。2012 年 Ellison 說已不再抗拒雲端這個名稱。FY2013 營業利益率 39.5%，是 FY2008 以來最高。<span class="f">eWeek 2008；InfoWorld 2008-01；eWeek、phys.org 2010-01；10-K（計算值）</span></p></div>
+<div class="era"><h3>2014～2019　Ellison 交棒，用 NetSuite 與第二代雲補雲端</h3><p>2014 年 9 月 Ellison 改任執行董事長兼技術長，Catz（管財務、法務、製造）與 Hurd（管銷售、服務與產業事業）升任共同執行長；FY2014 營收 383 億、營業利益率 38.6%。2016 年 7 月宣布以每股 109 美元、約 93 億買下雲端 ERP 公司 NetSuite，11 月完成，年報列約 91 億。Ellison 關聯實體持有 NetSuite 約 40%，屬關係人交易；收購條件要求非關聯股東應賣過一定比例，延長兩次後 53% 應賣。2017 年 10 月推出自治資料庫，原本的 Bare Metal Cloud 改名 Oracle Cloud Infrastructure（OCI），2018 年 10 月以「第二代雲」推出。2019 年 9 月 Hurd 因健康因素請假，10 月過世，Catz 成為唯一執行長。FY2019 營收 395 億，五年幾乎沒長。<span class="f">Computerworld 2014-09；SEC 10-K 2019；Fortune 2016-11、2019-12；Computer Weekly 2017-10；eWeek 2018</span></p></div>
+<div class="era"><h3>2019～2024　Catz 獨任：大量買回，買下 Cerner，接下 OpenAI</h3><p>FY2019～2022 買回 926 億美元，股東權益在 FY2022 變成負 62.2 億。2021 年 12 月宣布以每股 95 美元、約 283 億買下醫療資訊公司 Cerner，2022 年 6 月完成，10-Q 列購買價約 282 億；商譽從 FY2022 的 438 億增加到 FY2023 的 623 億。2023 年 Oracle Health 失去的急性照護床位比 2022 年多（F7，報導）。2024 年 6 月跟 Microsoft、OpenAI 合作，把 Azure AI 平台延伸到 OCI，替 OpenAI 增加算力。FY2024 營收 530 億、營業利益率 29.0%。<span class="f">SEC 10-K（計算值）；Oracle 收購頁、Torys 2022-06；Oracle 新聞稿 2024-06</span></p></div>
+<div class="era"><h3>2025～2026　Stargate、新共同執行長、借錢蓋資料中心</h3><p>2025 年 1 月 OpenAI、SoftBank、Oracle 與 MGX 宣布 Stargate，初始 1,000 億美元、四年最多 5,000 億，Oracle 是技術夥伴。9 月原 OCI 總裁 Magouyrk 與原產業事業總裁 Sicilia 升任共同執行長，Catz 轉任董事會執行副主席。FY2026 營收 673.6 億、營業利益率 30.6%，資本支出 556.6 億，自由現金流負 236.9 億；借款 1,295.4 億，當年發公司債 430 億（F23、F24）。2026 年 4 月財務長換成 Maxson，7 月 S&amp;P 把評等降到 BBB-（F27，報導）。10 月 Investor Day 給出 FY2030 目標，11 月再發 100 億股票與 100 億公司債（F25、F28）。<span class="f">TechCrunch 2025-01；Oracle 新聞稿 2025-09；FY2026 10-K；FY2027 第一季 10-Q；8-K 2026-11</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>成長大多是買來的。</b>PeopleSoft 111 億、Siebel 約 58.5 億、BEA 約 85 億、Sun 約 74 億、NetSuite 約 91 億、Cerner 約 282 億美元；商譽 FY2009 188 億，FY2026 623 億。FY2012 到 FY2021 營收只多了 9%。</li><li><b>雲端起步晚，份額這三年才動。</b>2008 年說雲端是胡說，2018 年才以第二代雲推出 OCI。全球份額 2023 年第四季約 2%、2026 年第三季約 4%（F4，報導），上升的時間跟 2024 年起接 AI 訓練合約重疊。</li><li><b>舊軟體賺的錢，過去大多回給股東。</b>FY2019～2022 買回 926 億，股數 FY2017 到 FY2023 少了 34%，股東權益一度變負。現在方向相反：增資、發債，股數回升。</li><li><b>舊業務的利潤率很少大跌。</b>FY2008～2021 營業利益率都在 33.7%～39.5%，金融危機的 FY2009 是 35.8%。FY2022 的 25.7% 含 HP 訴訟一次性費用，扣掉約 36.8%（F42）；真正的下台階是 FY2023（那年併入 Cerner），FY2023～2024 在 26.2%～29.0%。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：用客戶與夥伴的錢蓋算力，應用端押 AI 代理</h2>
+<p>出處是 2025 年 12 月到 2026 年 9 月四次法說會、FY2026 年報、FY2027 第一季 10-Q 與 8-K，以及 2026 年 10 月 28 日 Investor Day 新聞稿（沒有逐字稿）；括號是最近一次提到的月份，「管理層說」是公司自己的說法。兩位共同執行長分工：Magouyrk 管 OCI 與資料庫，Sicilia 管應用；財務長 Maxson 2026 年 4 月到任。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>AI 算力是主戰場。</b>剩餘履約義務 6,640 億美元；FY2027 第一季再簽超過 300 億 AI 合約，Magouyrk 說不需要 Oracle 額外的現金，後來澄清這不等於不需要資本支出（9 月）。單季交付 850 MW、超過 30 萬顆 GPU（9 月，F37）。</li><li><b>想分散大客戶。</b>2025 年 12 月說當季簽下 Meta、NVIDIA；2026 年 6 月說單季有 4 個客戶簽約超過 80 億，沒說是各自或合計。年報承認部分 OCI 產品集中在少數大客戶（F41）。</li><li><b>資料庫放進所有雲端。</b>多雲資料庫在 Azure 與 AWS 內有 70 個區域，FY2027 第一季營收年增 353%（9 月，F17）；另把整套 OCI 放進客戶或夥伴機房，叫主權雲 Alloy（3 月）。</li><li><b>持有 TikTok 美國公司股權。</b>2026 年 1 月分拆完成，Oracle 持有 15% 並有一席董事，仍是技術供應商（代理財務長 Kehring，3 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>算力：漲價、成本不定就浮動計價。</b>到期 GPU 續約或轉賣價高 20%；零件成本沒鎖定時合約價浮動（Magouyrk，6 月、9 月）。</li><li><b>應用：AI 功能內建，另賣 token 包、按成果計價。</b>多數 AI 功能不另收費；6 月有限度推出 token 包，按成果計價要擴到全部應用，沒給收入占比（Sicilia，6 月）。</li><li><b>銷售：把地端客戶搬上雲。</b>產業應用與 Fusion 銷售團隊合併；Sicilia 說客戶移到雲端後年營收是支援費的 3～5 倍（2025 年 12 月）。</li><li><b>AI 的定位：加速應用，不取代應用。</b>Sicilia 說 AI 代理在既有流程與規則下執行；客戶上線的代理超過 2,300 個、季增 90%（9 月）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>FY2027 資本支出 900 億～950 億。</b>財務長 Maxson 9 月說淨現金資本支出不超過 700 億；6 月首次給這個口徑時，同一場對是否含預付說法前後不一（見細看第三節）。公司說 FY2027～2028 是資本支出高峰，FY2029 下降（10 月 Investor Day 新聞稿）。</li><li><b>籌資：說預期不再發債，11 月又發了。</b>代理財務長 Kehring 3 月複述 2 月的公告：最多籌 500 億債與股，預期 2026 曆年不會在這之外再發公司債；Maxson 6 月說不預期 2026 曆年再增加債務融資。11 月仍發了 100 億公司債和 100 億普通股（F25）。Investor Day 承諾 FY2027～2030 額外籌資上限 200 億，這兩筆算不算在上限內，公司沒說。</li><li><b>股利維持，買回停了。</b>每季每股 0.50 美元；FY2027 第一季沒有買回（F31）。Investor Day 的資本配置順序是維持投資等級、股利、成長，沒提買回。</li><li><b>用客戶與供應商的錢降低前期現金。</b>供應商出租晶片而不是賣斷、客戶自帶硬體與預付，公司說可以降低自由現金流轉正前的現金需求（2025 年 12 月、2026 年 10 月）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>FY2027 營收至少 900 億。</b>年增 34%，非 GAAP 每股盈餘 8.10 美元（Maxson，9 月；Investor Day 重申）。</li><li><b>FY2030 營收 2,250 億以上。</b>非 GAAP 營業利益率 40% 以上、每股盈餘 21 美元以上（Investor Day 新聞稿，F28）。</li><li><b>自由現金流 FY2028 下半年轉正。</b>FY2029 要到 300 億以上，淨負債對調整後 EBITDA 低於 3.5 倍；Maxson 9 月還說不給時間表，10 月才給（F28）。</li><li><b>AI 算力毛利率 30%～40%。</b>Magouyrk 3 月說指引仍成立；Maxson 說最後要看的是營業利益率，不是毛利率（3 月、9 月）。</li><li class="note">非 GAAP 是公司調整後的數字；年報口徑 FY2026 營業利益率 30.6%。Investor Day 只有新聞稿，看不到誰講了哪個數字。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押 AI 算力需求撐得住合約。</b>FY2026 資本支出 557 億、借款 1,295 億，加上 2,880 億還沒起租的租約，都建立在 6,640 億合約會照時程轉成營收。這些合約有多少集中在一家客戶，公司沒說；媒體與 S&amp;P 說約一半跟 OpenAI 有關（F36，報導）。</p><p><b>押別人出錢。</b>客戶預付、自帶硬體，供應商出租晶片，夥伴蓋資料中心，公司要讓自己出的現金少於資本支出。代價是 15～19 年的租金，以及預付款要另認的利息；評等已降到投資等級最低一級（F27，報導）。</p><p><b>押舊軟體客戶搬上雲。</b>支援費 198 億是最穩的一塊。客戶移到雲端如果真的帶來 3～5 倍營收，應用與資料庫會再成長；目前支援營收持平、雲端應用一成左右成長，搬了多少客戶公司沒有揭露。</p>
+<p class="note">管理層沒給的數字：單一客戶占營收或合約的比例、OCI 的利潤率、AI 合約全年毛利率、支援與雲端的續約率、多雲資料庫與 Oracle Health 的營收金額、11 月發的股與債算不算進 200 億籌資上限、FY2029 以後的資本支出。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、舊軟體的支援費幾乎全數續約，利潤率十四年守在三成以上。這種轉換成本，能不能跟著客戶搬到雲端應用和多雲資料庫？（第二節，正反第一條與第七條）<br>二、OCI 毛利率指引三到四成、周轉 0.39 倍，GPU 續約還能漲價 20%。這是有護城河的雲端，還是供不應求時期的算力出租？（報酬率第一、二點，第三、四、六節）<br>三、6,640 億合約如果有一半來自同一家客戶，誰比較離不開誰？（第三節，正反第四條）<br>四、增量報酬率 7% 是錢跟營收之間的時間差，還是新水準？公司說專案報酬率在 20% 後段，口徑跟本頁不同。（報酬率第四點，第八節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>FY2027 第二季財報（公司預定 2026 年 12 月 14 日）：OCI 成長、雲端與軟體 margin 率有沒有低於 55%、剩餘履約義務的變化。</li><li>剩餘履約義務轉成營收的速度，公司說約一半在 36 個月內（F35）。</li><li>S&amp;P 會不會再調降評等，新發公司債的利率（F25、F27）。</li><li>2,880 億租約的起租時程，以及報導中的資料中心延後（F12、F26）。</li><li>公司會不會揭露單一客戶占比或 OCI 利潤率（F19）。</li><li>軟體支援營收是否開始連續下降（F14）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　FY2026（2026-05-31 止）三個營運部門：雲端與軟體營收 $58,530M（占總營收 $67,357M 的 86.9%），硬體 $3,084M（4.6%），服務 $5,743M（8.5%）。部門利益（total margin，不含研發、管理費用、無形資產攤銷與股票報酬）：雲端與軟體 $34,468M、硬體 $2,017M、服務 $1,533M，合計 $38,018M，占比約 90.7%、5.3%、4.0%。年報只揭露部門 margin，沒有部門營業利益，合併營業利益 $20,606M<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="2"><b>F2</b>　FY2026 雲端與軟體部門內的營收：雲端應用（SaaS）$15,888M 年增 11%；雲端基礎設施（OCI／IaaS）$18,101M 年增 77%；軟體授權 $4,737M 年減 9%；軟體支援 $19,804M 年增 1%。同部門 margin 率 59%，前一年 63%（年報說因 OCI 基礎設施成本上升）。雲端合計 $33,989M，軟體合計 $24,541M<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="3"><b>F3</b>　FY2027 Q1（2026-08-31 止）：總營收 $19,345M 年增 30%；OCI $7,388M（前年同期 $3,347M，年增 121%）；雲端應用 $4,219M（$3,839M）；軟體授權 $655M、軟體支援 $4,895M（前年 $766M、$4,955M）；硬體 $774M；服務 $1,414M。雲端與軟體部門 margin $9,358M、margin 率 55%（前年同期 60%）；硬體 margin 率 58%（67%）；服務 31%（25%）<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="4"><b>F4</b>　全球雲端基礎設施份額（Synergy Research，經媒體轉述）：2026 年第三季市場約 $168B、年增 55%；Amazon 26%、Microsoft 19%、Google 16%，Oracle 4%（一年前 3%），排第四；2023 年第四季 Oracle 約 2%。前三大合計約 61%（相加算出），2025 年第三季 63%。Synergy 說 Oracle 與 CoreWeave、Crusoe、Nebius 等 neocloud 是第二梯隊成長最快的幾家<span class="note">　第三方・未讀原文・2026-11</span> <a href="https://www.datacenterdynamics.com/en/news/synergy-enterprise-cloud-infrastructure-spending-jumped-55-yoy-in-q3/">出處</a></li><li value="5"><b>F5</b>　Gartner 口徑 ERP 軟體市場 2024 年約 $66B、年增 11.3%，Gartner 摘要列 SAP、Workday、Oracle、UKG、Sage 為主要供應商；Workday 自稱 2024 年全球 ERP SaaS 營收占 17.3%（廠商自述，未能對 Gartner 原文核對）。Gartner 2025 年各家份額百分比要付費才看得到，這次查不到 Oracle 在 ERP、資料庫的份額數字<span class="note">　第三方・未讀原文・2025-2026</span> <a href="https://www.gartner.com/en/documents/6524002">出處</a></li><li value="6"><b>F6</b>　Oracle 年報競爭段：收購 Cerner 後，在醫療資訊系統另外面對 Allscripts、Arcadia、athenahealth、Epic、InterSystems 等；年報同時說 OCI 需要的資料中心用地、電力、網路設備與 GPU、記憶體等關鍵零件都可能買不到或價格不合理<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="7"><b>F7</b>　Oracle Health（Cerner）流失：Bloomberg 引 KLAS 數據，2023 年 Oracle Health 失去的急性照護機構合計床位 15,392 張，比 2022 年多；Bloomberg 另報導 Cerner 營收被收購後下滑。2026 年的 KLAS 數字沒查到。Oracle 在 Q1 FY27 稱 Oracle Health 業務「持續加速」，未給營收數字<span class="note">　第三方・未讀原文・2024-05</span> <a href="https://www.bloomberg.com/news/articles/2024-05-20/oracle-s-cerner-unit-lost-market-share-to-epic-in-2023-klas-data-show">出處</a></li><li value="8"><b>F8</b>　SAP 2026 年第三季（2026-10-21 公布）：總營收 €10.27B，雲端營收 €6.67B 年增約 25%，當期雲端積壓訂單 €24.1B（年增 28%，固定匯率 26%），雲端毛利率 74.3%（前一年 75.1%）；公司預期積壓訂單成長率「略微放緩」<span class="note">　第三方・未讀原文・2026-10-21</span> <a href="https://aiweekly.co/alerts/sap-clears-first-10b-quarter-as-cloud-revenue-grows-25-to-67b-and-backlog-hits">出處</a></li><li value="9"><b>F9</b>　Oracle Fusion 雲端 ERP 與 SaaS：Q1 FY27 SaaS 年增 10%、Fusion 年增 14%、產業應用年增超過 20%，NetSuite 成長低於其他（管理層說去年決策週期變慢）；FY26 全年雲端應用 $15.9B 年增 11%。Microsoft、Salesforce、Workday 的同期營收這次沒有抓取<span class="note">　管理層說法・2026-09-10</span></li><li value="10"><b>F10</b>　新進者與退出：CoreWeave 2026 年第三季營收約 $3.66B（年增 168%），積壓訂單約 $132.5B（6 月底約 $104B），債務近 $47B，單季虧損 $709M；Synergy 說 CoreWeave 即將進入全球雲端前十。CoreWeave 2024 年的 S-1 寫兩個客戶占其營收 77%（舊資料）<span class="note">　第三方・未讀原文・2026-11-10</span> <a href="https://pulse2.com/coreweave-record-q3-revenue-reaches-3-66-billion-as-backlog-grows-to-132-5-billion/">出處</a></li><li value="11"><b>F11</b>　Oracle 自己追趕大三家：2023 年第四季份額約 2%，2026 年第三季約 4%，三年約增 2 個百分點；公司把 OCI 定位為第二代雲，年報稱 OCI 在「少數大客戶」較集中。大三家的資本支出與 2026 年同期的 AWS、Azure、Google 營收成長這次沒有抓取<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="12"><b>F12</b>　Stargate 擴建變動：2026-03 Bloomberg 報導 Oracle 與 OpenAI 放棄 Abilene 再擴建（從 1.2GW 擴到最高 2GW），原因是融資條件與 OpenAI 預測需求困難，Meta 被報導可能承接 Crusoe 的未建容量；Oracle 說該報導不正確，4.5GW 合約仍在進行。Bloomberg 另報導數個大型站的交付從 2027 年延到 2028 年（材料與人力短缺），Oracle 反駁過。以上為媒體報導，公司否認部分內容<span class="note">　第三方・2026-03-07</span> <a href="https://www.theregister.com/2026/03/07/openai_oracle_dc/">出處</a></li><li value="13"><b>F13</b>　Oracle 管理層在 2026-09 法說會回應新墨西哥州與威斯康辛州站「延遲」的傳言：兩站各約 1GW，Q1 交付的 850MW 不含這些站；大站是分數季逐步交付，不會單季一次進來。Abilene 8 棟樓中 6 棟（618MW、總容量 75%）已交付客戶<span class="note">　管理層說法・2026-09-10</span></li><li value="14"><b>F14</b>　授權支援續約：10-K 寫「幾乎所有（substantially all）軟體授權客戶在購買授權時會同時買支援」「幾乎所有軟體支援客戶在到期時續約」，沒有給續約率百分比。軟體支援營收 FY26 $19,804M 年增 1%，Q1 FY27 $4,895M 年減 1%（前年 $4,955M）<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="15"><b>F15</b>　OCI 客戶對漲價的反應：The Register 引顧問說，近三至五年採用 OCI 的客戶遇到續約大幅漲價，Oracle 降低企業折扣、部分客戶被推向隨用隨付牌價，許多客戶找人協助降低 OCI 用量或談長約；顧問估鎖長約的價格上調約 9%～10%。這是顧問個人說法，未見 Oracle 回應<span class="note">　第三方・2026-04-13</span> <a href="https://www.theregister.com/2026/04/13/oracle_job_losses_ai_impact_support/">出處</a></li><li value="16"><b>F16</b>　GPU 續約價格：Oracle 說 2026 年第一季到期的 GPU 容量，續約或轉賣的價格比前一份合約高 20%，其中多數 GPU 已使用 4 年以上；GPU 使用率 97.9%；Abilene 客戶驗收縮短到 24 小時<span class="note">　管理層說法・2026-09-10</span></li><li value="17"><b>F17</b>　多雲資料庫：Q4 FY26 多雲營收年增 404%、訂單年增 325%；Q1 FY27 多雲資料庫營收年增 353%、多雲客戶年增 180%；Azure 與 AWS 內的 Oracle 資料庫區域擴到 70 個、119 個可用區；並推出 Oracle Interconnect for AWS，OCI 與所有大型雲端之間無資料傳輸費。未揭露絕對金額，Oracle 在 Q4 說雲端資料庫營收年增 29%<span class="note">　管理層說法・2026-09-10</span></li><li value="18"><b>F18</b>　Java 授權：2023-01 起 Java SE 改按全公司員工數計價（Universal Subscription），Gartner 估計多數企業成本是舊制的 2～5 倍；2026 年顧問說 Oracle 恢復「傳統稽核」，Flexera 基準顯示 38% 受訪者過去三年遇過 Oracle 稽核（前一年 24%）；歐盟監管機關正在蒐集 Oracle 授權做法的資料，尚未正式調查<span class="note">　第三方・未讀原文・2026-07-15</span> <a href="https://itassetmanagement.net/2026/07/15/oracle-audit-risk/">出處</a></li><li value="19"><b>F19</b>　大型客戶：Q2 FY26（2025-12）法說會說當季簽約包括 Meta、NVIDIA 等，RPO 到 $523.3B；Oracle 沒有在年報或 10-Q 揭露任何單一客戶占營收或 RPO 的比例，OpenAI 一詞沒有出現在 FY2026 10-K<span class="note">　管理層說法・2025-12-10</span></li><li value="20"><b>F20</b>　OCI 與 GPU 價格：Oracle 說到期 GPU 續約高於原價 20%（見客戶行為）；同時 The Register 引顧問說 Oracle 降低企業折扣。這次沒查到 Oracle 近五年主動降價、延後漲價或擴大免費方案的公開紀錄<span class="note">　管理層說法・2026-09-10</span></li><li value="21"><b>F21</b>　客戶端的支援費用：顧問引述「每年超過 8% 的通膨調整」（支援費自動調漲條款），為顧問說法，未在年報核對。以年報數字自算，軟體支援占軟體營收約 81%（$19,804M／$24,541M）<span class="note">　第三方・未讀原文・2026-04-13</span> <a href="https://www.theregister.com/2026/04/13/oracle_job_losses_ai_impact_support/">出處</a></li><li value="22"><b>F22</b>　Oracle 的「自帶硬體」與預付合約：FY26 Q4 簽下 $67B AI 基礎設施合約，多數為客戶自帶硬體或預付，使此類合約累計 $75B，公司稱毛利沒有比其他合約差；Q1 FY27 又收到客戶預付 $11.4B（含重大融資成分），並簽下超過 $30B 新 AI 合約，管理層說「不需要 Oracle 額外資本」。S&amp;P 估這類預付與客戶出資硬體合計 $75B<span class="note">　管理層說法・2026-09-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526387905/orcl-ex99_1.htm">出處</a></li><li value="23"><b>F23</b>　資本支出與自由現金流：FY2026 營運現金流 $31,977M、資本支出 $55,663M、自由現金流 −$23,686M（FY2025 −$394M）；FY2027 Q1 營運現金流 $23,103M（含客戶預付 $11,363M）、資本支出 $28,499M、自由現金流 −$5,396M。管理層對 FY27 資本支出給 $900～950 億，淨現金資本支出（扣預付）不超過 $700 億<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="24"><b>F24</b>　債務：2026-05-31 借款帳面 $129,541M（FY2025 $92,568M），FY26 發行 $43.0B 公司債與 $5.0B 強制轉換特別股；2026-08-31 借款流動 $7,625M＋非流動 $117,712M＝$125.3B。FY26 利息費用 $4,599M（FY25 $3,578M）；Q1 FY27 利息費用 $1,428M（前年同期 $923M）<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="25"><b>F25</b>　2026-11-04 再融資：發行 $10B 普通股（86,206,897 股，約 $116 每股）與 $10B 公司債，票面利率 7.000%（2029）、7.450%（2031）、7.850%（2033）、8.000%（2037）、8.650%（2046）；FY26 發行的公司債票面利率為 4.45%～6.85%<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526447507/d131790d8k.htm">出處</a></li><li value="26"><b>F26</b>　資料中心租賃與採購承諾：2026-08-31 另有 $288B 尚未入帳的租賃承諾（幾乎全是資料中心，預計 FY27 Q2 至 FY29 起租，租期 15～19 年；2026-05-31 為 $260B）；已入帳營業租賃負債 $34,621M、融資租賃負債 $9,185M；無條件採購義務 $34,150M。FY26 年報另載 Oracle 為出租人最多 $3.3B 借款提供擔保<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="27"><b>F27</b>　信用評等（媒體）：S&amp;P 2026-07-09 將 Oracle 長期評等降到 BBB-（投資等級最低一級），原因為債務增加與現金流大幅為負，若 2028 年沒有轉正或槓桿不降可能再調降；Moody&#x27;s 展望為負；Oracle 10 年期債券殖利率約 6.5%；S&amp;P 估自由現金流赤字可能擴大到約 $420 億。公司在 Investor Day 承諾維持投資等級<span class="note">　第三方・2026-07-09</span> <a href="https://www.computing.co.uk/news/2026/ai/oracle-under-pressure-after-ratings-downgrade-over-ai-expansion">出處</a></li><li value="28"><b>F28</b>　Investor Day（2026-10-28）財務承諾：FY30 營收 $2,250 億以上（FY26 起年複合成長 35% 以上）、非 GAAP 營益率 40% 以上、非 GAAP EPS $21 以上；FY28 下半年自由現金流轉正、FY29 自由現金流 $300 億以上；FY27～FY30 額外籌資上限 $200 億（股權 $100 億、毛債務 $100 億，不含舊債再融資，另加已完成的 $200 億 ATM 股權）；FY29 淨債務對調整後 EBITDA 低於 3.5 倍。FY27 營收至少 $900 億、非 GAAP EPS $8.10（重申）<span class="note">　公司公布・2026-10-28</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526435853/d75538dex991.htm">出處</a></li><li value="29"><b>F29</b>　股權稀釋：Q1 FY27 完成 $200 億 ATM 增資，發行約 1.41 億股，淨額 $19.9B；2026-11 再發行 8,620 萬股（$100 億）。FY26 股本發行主要為員工股票計畫<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="30"><b>F30</b>　員工股票報酬與買回：股票報酬 FY2024 $3,974M、FY2025 $4,674M、FY2026 $4,811M；Q1 FY27 $1,127M。庫藏股買回（不含扣稅回購）FY24 $1,200M、FY25 $600M、FY26 $93M，Q1 FY27 為零；為員工稅款預扣而買回的股份 FY24 $2,040M、FY25 $900M、FY26 $111M。年報說自 2023-06 起累計潛在稀釋年化 1.0%<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="31"><b>F31</b>　股利：普通股股利 FY24 $4,391M（每股 $1.60）、FY25 $4,743M（$1.70）、FY26 $5,725M（$2.00）；每季 $0.50（FY27 Q1 付 $1,565M，含特別股）。強制轉換特別股 6.50% Series D 2026-02 發行 $5.0B<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="32"><b>F32</b>　Cerner 併購：2022 年 Oracle 現金支付約 $28.2B（含承接股票獎勵 $55M），商譽 $17,871M（取自當年 10-Q 資料）。2026-08-31 合併商譽 $62,267M（FY26 年報說 2026-03-01 的商譽測試未減損，FY25、FY24 也沒有減損）；年報未單獨揭露 Oracle Health 營收或利益<span class="note">　公司公布・未讀原文・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000156459022039278/Financial_Report.xlsx">出處</a></li><li value="33"><b>F33</b>　重整與人力：FY26 重整及其他費用 $1,838M（FY25 $374M）；員工約 141,000 人（美國 49,000）；The Register 報導 2026-04 Oracle 把 FY26 重整預估上調 $5 億、最高約 $21 億，並有數千人裁員；顧問說裁員後支援品質下降（個人說法）<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="34"><b>F34</b>　經營階層：FY26 年報列 Magouyrk（39 歲，2025-09 起）與 Sicilia 為共同執行長，Catz 自 2025-09 起轉任董事會執行副主席，Ellison（81 歲）為執行董事長兼技術長，Maxson 為財務長（Q4 法說會她說「到職兩個月」）。2026-11-18 股東會 13 席董事全部當選，薪酬案贊成 1,498,894,432 票、反對 851,426,736 票（反對約 36%）。Ellison 2026-09-12 取消其 10b5-1 賣股計畫（未賣出任何股票）<span class="note">　公司公布・2026-11-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526470351/orcl-20261118.htm">出處</a></li><li value="35"><b>F35</b>　RPO：2026-05-31 $638B（FY25 $138B，年增 363%）；2026-08-31 $664B（2025-08-31 $455B）。預期認列：12% 在未來 12 個月（Q4 時說 12%、13～36 個月 34%），Q1 時為 13%、第 13～36 個月 37%、第 37～60 個月 34%，其餘更久。管理層說約一半 RPO 會在未來 36 個月轉為營收<span class="note">　公司公布・2026-09-11</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm">出處</a></li><li value="36"><b>F36</b>　RPO 集中度：公司沒有公布。媒體：WSJ 引知情人士說 OpenAI 約 $3,000 億、五年的合約占 2025 年第一季 RPO 增量的大部分；S&amp;P 說 $638B 中約一半與 OpenAI 有關；Motley Fool 寫 54%（非公司數字）。OpenAI 年化營收約 $250 億（Motley Fool 2026-07 引述）。這些是媒體與評等機構的說法<span class="note">　第三方・未讀原文・2026-07-09</span> <a href="https://www.computing.co.uk/news/2026/ai/oracle-under-pressure-after-ratings-downgrade-over-ai-expansion">出處</a></li><li value="37"><b>F37</b>　OCI 營收與成長：FY26 OCI $18.1B 年增 77%；Q4 年增 93%；Q1 FY27 $7.4B 年增 121%，Q2 FY27 預期總營收年增 30%～34%、雲端年增 65%～71%（美元）。Q1 交付 850MW、超過 30 萬顆 GPU，約為 Q4 交付量的 3 倍，也是 FY26 全年交付量的 73%；首批 NVIDIA Vera Rubin 預計 Q2 交付客戶<span class="note">　公司公布・2026-09-10</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526387905/orcl-ex99_1.htm">出處</a></li><li value="38"><b>F38</b>　Q1 FY27 非 GAAP 營業利益 $8.2B（年增 31%），營益率 42% 大致持平；毛利率下降（資料中心上線與基礎設施營收占比上升）但被費用下降抵消；GAAP 營業利益 $6,728M（前年 $4,277M）。FY26 全年毛利率下降約 5 個百分點（管理層說法）。雲端與軟體部門 margin 率 59%→55% 見分部資料<span class="note">　管理層說法・2026-09-10</span></li><li value="39"><b>F39</b>　Oracle 把自己的 AI 資料平台與模型（OpenAI、Gemini、Grok、Llama）放進 OCI 與應用，並宣稱 AI 是應用的加速器而非取代：Q1 內建 AI 被使用超過 1.5 億次（季增 42%），正式上線的 AI agent 超過 2,300 個，Fusion 用掉 9,000 億個 token；NetSuite AI Connector 讓客戶接 ChatGPT 與 Claude，已有超過 10,000 個客戶使用。這些是公司自述的用量，沒有對應營收揭露，也沒有 AI 功能的單獨收費方式說明<span class="note">　管理層說法・2026-09-10</span></li><li value="40"><b>F40</b>　AI 對軟體業的衝擊與客戶自建：Oracle 管理層在法說會說 AI 使客戶不必完全照系統設計的流程操作，SaaS 導入可「從數年壓到數月」；對手說法（Workday、Salesforce、Microsoft）這次沒有抓取。第三方對 AI 取代企業應用軟體的具名客戶案例這次查不到<span class="note">　管理層說法・2026-09-10</span></li><li value="41"><b>F41</b>　OCI 容量風險（公司自述）：年報風險段說 OCI 部分產品對少數大客戶較集中，資料中心擴建依賴用地、電力、網路設備、GPU 與記憶體；政府可能限制資料中心興建；信用評等被調降可能影響資料中心租約條款、CP 取得與客戶資格<span class="note">　公司公布・2026-06-22</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm">出處</a></li><li value="42"><b>F42</b>　FY2022（2022-05-31 止）HP（Itanium）訴訟一次性費用：年度內付清 30 億美元判決與 17 億美元判決後利息與訴訟費，列在「acquisition related and other expenses」。該項 FY2022 合計 $4,713M，其中 Other, net $4,694M；FY2021 合計 $138M（Other, net $129M）。年報說訴訟相關費用 $4.7B「generally do not expect to recur」（MD&amp;A 與附註 16 Hewlett-Packard Company Litigation）<span class="note">　公司公布・2022-06-21</span> <a href="https://www.sec.gov/Archives/edgar/data/1341439/000156459022023675/orcl-10k_20220531.htm">出處</a></li></ol>
+<p class="note">出處：FY2026 10-K、FY2027 第一季 10-Q 與 8-K、最近四次法說會逐字稿、2026 年 10 月 28 日 Investor Day 新聞稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2008, "m": 35.0}, {"y": 2009, "m": 35.8}, {"y": 2010, "m": 33.8}, {"y": 2011, "m": 33.8}, {"y": 2012, "m": 36.9}, {"y": 2013, "m": 39.5}, {"y": 2014, "m": 38.6}, {"y": 2015, "m": 36.3}, {"y": 2016, "m": 34.0}, {"y": 2017, "m": 34.2}, {"y": 2018, "m": 33.7}, {"y": 2019, "m": 34.3}, {"y": 2020, "m": 35.6}, {"y": 2021, "m": 37.6}, {"y": 2022, "m": 25.7}, {"y": 2023, "m": 26.2}, {"y": 2024, "m": 29.0}, {"y": 2025, "m": 30.8}, {"y": 2026, "m": 30.6}];const ERAS=[[2008, 2016, "授權與支援"], [2017, 2022, "轉雲端、大量買回"], [2023, 2026, "Cerner 與 AI 算力"]];const EV={"2010": "併入 Sun", "2015": "Ellison 交棒", "2017": "併入 NetSuite", "2023": "併入 Cerner", "2025": "Stargate", "2026": "資本支出 557 億"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_ORCL";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
