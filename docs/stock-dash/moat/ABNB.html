@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airbnb 護城河資料包</title>
+<meta name="claude:search" content="Airbnb 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Airbnb 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字從 SEC 年報算（到 2025 年，會計年度是曆年；2026 年的數字來自季報與法說會）；事實附編號，原文與出處在頁底；這份資料包不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：投入資本比房客預付的錢還小</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉，稅後＝營業利益 ×（1－21%）。租約只占投入資本約 7%，用帳面口徑。投入資本＝股東權益＋有息負債－現金；有價證券沒有扣掉，算在投入資本裡。房客預付、還沒轉給房東的房款（應付房東款）是負債，不在投入資本裡。2019、2020 年算不出報酬率（2019 年股東權益是負的）。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2019</td><td class='num'>−8.2%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2020</td><td class='num'>−84.0%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2021</td><td class='num'>5.7%</td><td class='num'>× 8.46</td><td class='num'><b>47.9%</b></td></tr><tr><td>2022</td><td class='num'>16.9%</td><td class='num'>× 49.70</td><td class='num'><b>842.4%</b></td></tr><tr><td>2023</td><td class='num'>12.1%</td><td class='num'>× 3.02</td><td class='num'><b>36.5%</b></td></tr><tr><td>2024</td><td class='num'>18.2%</td><td class='num'>× 3.13</td><td class='num'><b>56.9%</b></td></tr><tr><td>2025</td><td class='num'>16.4%</td><td class='num'>× 3.36</td><td class='num'><b>55.2%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>2023 到 2025 年報酬率往上，主要是利潤率造成的。</b>2023 年 12.1% × 3.02 倍＝36.5%；2025 年 16.4% × 3.36 倍＝55.2%。利潤率多了 4.3 個百分點，相對增加三成多；周轉只多一成。2023 年營業利益只有 15.2 億美元，其中非所得稅（所得稅以外的稅費）8.94 億，2024 年降到 2.37 億。更早的數字不能比：2022 年投入資本只有 1.7 億，報酬率算出 842%，那是分母太小。投入資本的變動多半是有價證券：2022～2025 年投入資本增加 34.7 億，其中 22.1 億是多買的有價證券，約占 64%。把有價證券扣掉，營運用的資本 2025 年是負 8.2 億，2021 年起只有 2023 年是正的（0.9 億）。</li><li><b>利潤率在同業中間，周轉能比的對手只有兩家。</b>近三年稅後營業利益率 15.6%，4 家上市對手中位數 14.8%：Booking Holdings 24.2%、Trip.com 20.3%、MakeMyTrip 9.4%、Expedia 8.0%。對手都是全公司數字，含飯店、機票、租車；MakeMyTrip 的會計年度到 2026 年 3 月，其餘到 2025 年。周轉能比的只有 Expedia 4.87 倍與 MakeMyTrip 1.01 倍，Airbnb 3.17 倍，三家都是近三年平均。Booking 的周轉算不出來；Trip.com 算出 0.14 倍，營收與投入資本的幣別沒有驗證，不採用。同樣做線上訂房的 Expedia，周轉比 Airbnb 高，報酬率 41.4%。</li><li><b>房客先付的錢，比投入資本大一倍。</b>2025 年底應付房東與客戶款 69.6 億美元，是投入資本 36.4 億的 1.9 倍；這筆錢跟「代客戶持有款」這項資產同額，屬於房東，但入住前由 Airbnb 持有。另有預收服務費 17.4 億，是已經收、入住前不認列的手續費。把預收服務費算進投入資本，2025 年報酬率是 37.3%；連應付房東款一起算，是 16.3%；這是把房東的錢也當成 Airbnb 的資本來算，只當對照，不是同業可比的報酬率。2025 年利息收入 7.05 億，等於營業利益的 28%，不在營業利益裡，也不在上面的報酬率裡。</li><li><b>近三年多投的錢，大半是有價證券，不是生意要用的。</b>2022～2025 年投入資本增加 34.7 億美元，稅後營業利益增加 5.9 億，增量報酬率 16.9%；再投資率（增加的投入資本 ÷ 同期稅後營業利益）66.4%，兩者相乘 11.2%，實際每年成長 12.2%，營收每年成長 13.4%。但增加的投入資本有 22.1 億是有價證券，這個 16.9% 量的是現金放在哪裡，不是生意多用了多少錢。同期資本支出 2021、2022 年各 0.25 億，2023、2024 年這份資料沒有取到，2025 年購置不動產與設備 0.33 億，約營收的 0.3%。併購很小：三年商譽只增加 1.04 億，2023 年買 GamePlanner.AI，報導約 2 億美元（F25）。</li><li><b>現金流是稅後營業利益的兩倍多，約八成用來買回。</b>2023 年起 SEC 申報資料沒有取到資本支出這一行，這裡的自由現金流以營業現金流計；2025 年購置不動產與設備約 0.33 億美元，影響不到 1%。2025 年營業現金流 46.5 億，是稅後營業利益的 2.3 倍（2023～2025 年在 2.2 到 3.2 倍之間）。主要差在三項：股票報酬 15.9 億不用付現；利息收入 7.05 億不在營業利益裡；預收服務費增加帶進 1.22 億（SEC 申報資料的現金流量表科目）。三項合計約 24 億，跟兩者差額 26.4 億 還差約 2 億，沒有拆。股票報酬占營收 13.0%、約等於自由現金流的 34%。2025 年買回 37.9 億，約是自由現金流的八成。2022～2025 年買回合計 109.7 億，同期股票報酬 50.5 億；加權平均稀釋股數從 2022 年 6.80 億股降到 2025 年 6.23 億股，少 8.4%。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>投入資本 36 億比房客預付的 70 億還小。報酬率 55% 有多少來自房東出房子、房客先付錢這個模式本身，有多少是 Airbnb 比對手做得好？同樣做線上訂房的 Expedia，報酬率也有 41%。</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：一個分部，四個地區，對手都是賣飯店和機票的大公司</h2>
+<p class="note">Airbnb 只有一個報告分部，年報不揭露地區利潤；這裡的分段是年報另外揭露的地區營收，依房源所在地，不是房客所在地。對手利潤率是稅後營業利益率近三年平均，全公司口徑，含飯店、機票、租車，不是純短租。地區短租份額都查不到，只有全球口徑。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>北美</b><div class="sub">依房源所在地</div></td><td class="num"><span>52 億<br><span class="sub">占 42%</span></span></td><td>美國、加拿大等地房源的住宿、體驗與服務；訂單金額占 44%、間夜只占 30%，平均每筆住 4.1 晚；美國單國營收 48.1 億美元（F8）</td><td>Expedia Group（含 Vrbo）8%、Booking Holdings 24%（全公司，含飯店、機票）</td><td>地區份額查不到。美國短租物件 51% 只掛 Airbnb、21% 只掛 Vrbo、28% 兩邊都掛（F7，AirDNA，報導）</td></tr><tr><td><b>歐洲、中東與非洲</b></td><td class="num"><span>47 億<br><span class="sub">占 39%</span></span></td><td>這個地區房源的營收；間夜 2.15 億、占 40%，是間夜最多的地區，2025 年營收年增 14%</td><td>Booking Holdings 24%、Expedia Group 8%（全公司，含飯店、機票）；歐洲是 Booking.com 的主場</td><td>全球短租營收份額 Airbnb 44%、Booking.com 18%、Expedia/Vrbo 9%（F1，Skift 估，不分地區）</td></tr><tr><td><b>拉丁美洲</b></td><td class="num"><span>12 億<br><span class="sub">占 9%</span></span></td><td>拉美房源的營收；營收占 10%、間夜占 17%，2025 年間夜年增 18%、營收年增 20%</td><td>Booking Holdings 24%、Expedia Group 8%（全公司，含飯店、機票）</td><td>查不到；Booking、Expedia 都不揭露拉美短租營收</td></tr><tr><td><b>亞太</b></td><td class="num"><span>12 億<br><span class="sub">占 9%</span></span></td><td>亞太房源的營收；營收占 9%、間夜占 13%，2025 年營收年增 17%；2022 年起不做中國境內房源（H11）</td><td>Trip.com 20%、Booking Holdings（含 Agoda）24%、MakeMyTrip 9%（全公司，以飯店、機票為主）</td><td>查不到；Trip.com、MakeMyTrip 的替代住宿占比沒有揭露</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>房子是房東的，Airbnb 幾乎不用出資本。</b>2025 年購置不動產與設備 0.33 億美元，約營收的 0.3%；500 萬以上房東自己負擔房貸、清潔、維修與保險（F5）。投入資本扣掉有價證券是負 8.2 億。</li><li><b>房客先付錢，入住後才付給房東。</b>2025 年底應付房東與客戶款 69.6 億美元、預收服務費 17.4 億，加起來是投入資本的 2.4 倍。2025 年利息收入 7.05 億，不在營業利益裡。</li><li><b>短租營收份額是第二名的兩倍多。</b>Skift 估 2024 年全球短租營收 Airbnb 44%、Booking.com 18%、Expedia/Vrbo 9%（F1，報導）；AirDNA 估訂單數也占近一半（F2，報導）。</li><li><b>規模最大，成長還比對手快。</b>2026 年第三季間夜年增 16%，扣掉先訂後付約 13%；Booking.com 替代住宿同期 7%（F3、F4）。全年營收成長指引從年初的低雙位數，三次調高到十幾個百分點的高段。</li><li><b>房源多數只在 Airbnb。</b>管理層說獨家房源超過 60%；第三方的美國數字是 51% 只掛 Airbnb、21% 只掛 Vrbo（F7，報導）。</li><li><b>流量多半不用花錢買。</b>10-K 說品牌讓它對付費行銷的依賴較低；App 訂房占間夜 2025 年第四季 64%、2026 年第三季 66%，App 間夜第三季年增 29%（F19）。</li><li><b>累積了新進者沒有的信任資料。</b>2 億個已驗證身分、90% 訂房者會先發訊息、經手超過 1,000 億美元付款（F6，管理層 2026-02）；AirCover 給房東每次入住最高 300 萬美元的財損保障。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>房東也在別家上架。</b>美國短租物件 28% 同時掛 Airbnb 與 Vrbo，管理 21 間以上的專業房東約 60% 多平台上架（F7，報導）；房東流失率與留存率從未揭露（F18）。</li><li><b>供給由地方政府決定。</b>紐約 30 天以下房源 2024 年 7 月年減 83%（F12，報導）；巴塞隆納 2028 年 11 月起不續發約 10,000 張牌照（F13）；阿姆斯特丹房源 2019～2024 年少了 54%（F15）；歐盟登記規則 2026 年 5 月起適用（F14）。</li><li><b>公司常鼓勵房東降價。</b>財務長說訂價策略是給房東工具、讓房價更有競爭力，許多情況會鼓勵房東降價、有些情況則提醒房東別少賺；執行長說動態定價可能壓低整體房價、換更高入住率，還沒有數據。改單一 15.5% 費率後，許多房東沒有調高標價，2025 年第四季房客付的均價小幅下降（F36）。單一費率本身不是降價，公司預期抽成率略升（F20）。</li><li><b>新業務走進 Booking.com 的主場。</b>管理層說飯店是商品、非獨家，要用效能行銷，請 Booking.com 前住宿主管來管（F11）、；飯店訂房另給價格比對保證與最高 15% 回饋金。</li><li><b>大型 AI 訂房入口沒有列它。</b>Google AI Mode 2026 年 8 月推出代理式訂飯店，合作夥伴有 Booking.com、Expedia、Trip.com，沒有 Airbnb（F33，報導）；Booking.com 與 Expedia 已上 ChatGPT，Airbnb 2025 年 10 月暫緩（F32，報導）。執行長說 AI 是公司的存亡風險。</li><li><b>股票報酬約等於自由現金流的三分之一。</b>股票報酬 2025 年 15.9 億美元，占營收 13.0%，約等於自由現金流的 34%，這是不付現的費用。2022～2025 年買回 109.7 億，加權平均稀釋股數只少 8.4%。</li><li><b>房東對新規則有反彈。</b>第三方整理：房東端費率從約 3% 升到 15.5%，房東不調價時每晚淨收入從 100 美元變 84.5 美元（F22，報導）；2026 年 11 月 20 日新房屋守則生效；生效前有報導說部分房東計畫停訂或離開，生效後的人數查不到（F39，報導）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：房東出房子、房客先付錢，供給的上限在地方政府手上</h2>
+<h3>一、錢從哪裡來</h3><p>Airbnb 2025 年營收 122.4 億美元，房客訂的總金額（訂單金額）913 億，營收約是訂單金額的 13.4%。營收是房客與房東付的服務費；房款扣掉服務費後轉給房東，不算 Airbnb 的營收。公司每季公布的隱含抽成率，2026 年第三季是 17.6%。這是單季數字：營收在入住時認列，季節與先訂後付會讓單季偏離全年，跟全年的 13.4% 不能直接比。</p><p>依房源所在地，北美占營收 42%、歐洲中東非洲 39%、拉丁美洲 10%、亞太 9%。間夜最多的是歐洲中東非洲，占 40%；北美訂單金額占 44%、間夜只占 30%，每晚金額比其他地區高。管理層 2026 年 2 月說約 70% 營收來自 5 個國家。2026 年第三季營收 49 億美元、年增 19%（F4）。</p>
+<h3>二、什麼在保護它</h3><p>第一是兩邊的規模。公司稱有 500 萬以上房東、累計 25 億人次入住（F5）。Skift 估 2024 年全球短租營收 Airbnb 占 44%，第二名 Booking.com 18%（F1，報導）。管理層說獨家房源超過 60%；第三方的美國數字是 51% 只掛 Airbnb、21% 只掛 Vrbo、28% 兩邊都掛，專業房東約 60% 多平台上架（F7，報導）。兩個數字口徑不同，前者是管理層說法，後者只有美國。</p><p>第二是不用買的流量。10-K 寫品牌與公關讓它對付費行銷的依賴較低。App 訂房占間夜 2025 年第四季 64%，2026 年第三季 66%，直接與免付費流量占比沒有揭露（F19）。管理層把民宿和飯店分開：飯店用效能行銷，核心民宿不靠效能行銷。</p><p>第三是交易資料。2 億個已驗證身分、90% 訂房者會先發訊息、經手超過 1,000 億美元付款（F6，管理層 2026-02）；AirCover 給房東每次入住最高 300 萬美元財損保障、100 萬美元第三方責任保障。這些是新平台要從零開始累積的東西。</p>
+<h3>三、價格：費率改到房東端，房客端付得晚，均價有升有降</h3><p>2024 年 2 月公司說近 40% 活躍房源不收清潔費，約 30 萬筆房源移除或降低清潔費（F38，報導）。2025 年 4 月配合美國聯邦貿易委員會的不實收費規則，預設顯示含費總價，Booking.com、Vrbo 同期跟進（F21）。</p><p>2025 年 10 月起，接物業管理軟體的房東改收單一 15.5% 房東端服務費，房客端費用拿掉；2026 年 10 月幾乎所有房東都已轉換（F20）。第三方整理的例子：房東費從約 3% 升到 15.5%，房東不調價，每晚淨收入從 100 美元變 84.5 美元（F22，報導）。管理層說這不是降價，預期抽成率小幅上升（F20）。管理層在 2026 年 2 月法說會說，許多房東沒有調高標價，2025 年第四季房客付的均價小幅下降，這是第四季成長的原因之一（F36）。均價也有往上的一面：2025 年歐洲中東非洲每晚均價年增 8%；財務長說均價上升有一部分來自大房型成長較快，訂價方針是給房東工具、讓房價更有競爭力。</p><p>2026 年再加兩項。先訂後付讓房客晚付款，可用範圍超過 40% 的訂單金額，第三季讓間夜多 3 個百分點，取消率約從 16% 升到 19%。動態定價上線約一個月，執行長舉例每晚少收 10 美元換更高入住率，還沒有數據（F37）。第三季隱含抽成率 17.6%、比去年略低，財務長說主因是先訂後付讓訂單金額先增、營收延後認列；第四季預期比去年略升。在搜尋範圍內，近五年查不到降價、延後或取消漲價的紀錄，只找到費率結構的改變。</p>
+<h3>四、對手：Booking.com 在歐洲，Vrbo 在美國</h3><p>Booking.com 年底約有 390 萬筆替代住宿（家、公寓等），占平台房源約 89%；替代住宿間夜占平台約 37%，2026 年第三季年增 7%、供給成長 9%（F3，報導）。Booking Holdings 全公司營收 269 億美元，是 Airbnb 的 2.2 倍，近三年稅後營業利益率 24.2%，比 Airbnb 的 15.6% 高；這是全公司數字，含飯店、機票與 Agoda。</p><p>Expedia 的 Vrbo 約有 240 萬筆可線上訂的替代住宿，賣整棟度假屋給家庭與團體。Skift 估 Expedia/Vrbo 全球短租營收份額約 9%（F1，報導）。Expedia 全公司近三年稅後營業利益率 8.0%。</p><p>2026 年 9 月，Booking.com 前住宿主管 Rijvers 轉任 Airbnb 首席業務長，管民宿、飯店與國際擴張（F11）。</p>
+<div class="bars" aria-label="2026 年第三季間夜年增率"><div class="bar"><span>Airbnb</span><i style="width:100%"></i><span>+16%</span></div><div class="bar"><span>Airbnb（扣掉先訂後付）</span><i style="width:81%"></i><span>約 +13%</span></div><div class="bar"><span>Booking.com 替代住宿</span><i style="width:44%"></i><span>+7%</span></div></div>
+<h3>五、法規：供給可以被地方政府砍掉</h3><p>紐約 Local Law 18 生效後，Airbnb 30 天以下的房源 2024 年 7 月年減 83%，總房源減 24%（F12，報導）。巴塞隆納宣布 2028 年 11 月起不再續發約 10,000 張旅遊住宅牌照；西班牙消費部要求下，Airbnb 已下架近 65,000 筆沒有登記號的房源（F13，報導）。阿姆斯特丹 2019 年起每年上限 30 晚，2019～2024 年 Airbnb 房源少了 54%，這是 Airbnb 自己發布的分析（F15）。</p><p>歐盟短租規則自 2026 年 5 月 20 日起適用，平台要跟會員國登記系統串接、回報間夜數（F14）。10-K 也寫義大利等多國要求平台代扣代繳或提高稅負（F16）。歐洲中東非洲第三季營收成長仍在十幾個百分點的中段（F17）。</p><p>公司的回應是在法規限制民宿供給的城市先引進飯店。執行長 2026 年 8 月說，AI 是存亡風險，法規是長期管理的風險。</p>
+<h3>六、AI 兩個方向都有證據</h3><p>對 Airbnb 不利的一面：Google AI Mode 2026 年 8 月推出代理式訂飯店，合作夥伴有 Booking.com、Expedia、Hotels.com、Priceline、Trip.com 與飯店集團，沒有 Airbnb 與 Vrbo（F33，報導）。2025 年 10 月 Airbnb 說技術沒準備好，暫緩 ChatGPT 整合，Expedia 與 Booking.com 已經上線（F32，報導）。Booking Holdings 另設 AI 新創 Vayo，OpenAI 2026 年 11 月買下 AI 旅遊代理 Odessia（F34、F40，報導）。執行長說他去年就告訴公司 AI 是存亡風險。</p><p>對 Airbnb 有利的一面：管理層說來自聊天機器人的流量轉換率高於 Google，但這類流量 10 月初到高點後持平（F30、F31）。Booking Holdings 說 AI 聊天機器人帶來的訂房遠低於 Booking.com 間夜的 1%（F33，轉述）；Booking.com 與 Expedia 主管也說 AI 代理帶來的流量很少（F41，報導、未讀原文）。管理層的說法是，預訂、付款、客服都在 Airbnb 手上，外部代理難以做到（F29）。</p><p>公司自己的做法：自建旅遊 AI 代理，2027 年上半年對房客推出，不做通用代理、。AI 客服在第三季約 40% 的問題不經真人解決（第二季約三分之一）；2026 年 8 月另說過 45%，那個口徑是「從 AI 助理開始的問題」，兩個數字不能直接比。每筆訂單的客服成本年減超過 17%。</p>
+<h3>七、利潤被誰拿走</h3><p>支付處理商與員工各拿走一成多營收。2025 年支付處理與拒付費用 16.66 億美元，占營收 14%，這是付給處理商的成本；整合支付涵蓋約 50 種貨幣，部分處理商是單一供應商（F26）。</p><p>股票報酬 2025 年 15.9 億美元，占營收 13.0%，每年都在增加（2022 年 9.3 億）。10-K 說關鍵人員靠股權激勵留任（F26）。管理層在四次法說會都沒有提股票報酬的目標。</p><p>政府拿走的是稅費：非所得稅 2023 年 8.94 億美元，2024 年降到 2.37 億。新業務的優惠也在拿：財務長說沒有飯店與新業務的優惠和點數，全年抽成率會略高。反方向有一筆：利息收入 2025 年 7.05 億美元，來自公司持有的現金，包括入住前的房客預付款，不在營業利益裡。</p>
+<h3>八、另一種讀法：一站式旅遊是延伸，還是走進別人的主場</h3><p>執行長把公司分三階段：民宿、一站式旅遊、再到居住與其他人際連結。精品與獨立飯店已在 60 多個目的地上架數千家；8 月時飯店只占間夜個位數百分比，成長約民宿的 3 倍；11 月說未來幾年飯店營收會到數十億美元。服務已有雜貨、租車、接機、餐點外送、洗衣，體驗供給年增近 80%。10 月與美國運通獨家合作，管理層說近 1/4 訂單來自新客。</p><p>支持延伸的證據是回訂率：首次訂飯店的客人一年內回訂民宿，2026 年 5 月法說會說約 55%，8 月與 11 月改說約 35%，公司沒說明口徑是否不同。兩個數字差 20 個百分點，不知道是哪一個口徑變了。</p><p>另一邊的證據是，飯店是 Booking.com 的本業，管理層自己說飯店是商品，要給優惠、要用效能行銷。上一次往外擴是 2019 年，公司投資體驗、高端、Plus、中國與飯店，說是未來十年的基礎（H5）；2020 年疫情時縮減飯店與高端，回到民宿（H8）。這次是在全年營收成長指引三次調高的時候做。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：一次往外擴、一次縮回，再往外擴</h2>
+<p>Airbnb 2008 年註冊成立，共同創辦人 Chesky 一直是執行長。下面先看營業利益率（年報數字從 2019 年開始），再看每一次改了什麼。事件出處在每段後面，只有次要來源的另外標出。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2019 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收。2020 年 −106% 含上市時一次認列的股票報酬（當年股票報酬 30.0 億美元），跟其他年份不能直接比。2023 年含 8.94 億美元非所得稅。</p>
+<div class="era"><h3>2007～2011　充氣床墊起家，連續募資</h3><p>2007 年在舊金山公寓出租充氣床墊，2008 年 6 月以 AirBed &amp; Breakfast 註冊，2010 年 11 月改名 Airbnb。2009 年進 Y Combinator，以 6% 股權換 2 萬美元，同年 Sequoia 種子輪 60 萬美元（次要來源）。2011 年 3 月歐洲出現仿製的 Wimdu，6 月報導募資 9,000 萬美元，Airbnb 沒有收購；同年 7 月 Airbnb 募 1.12 億美元。<span class="f">S-1；公司沿革；Wikipedia（次要來源）；TechCrunch 2011-06</span></p></div>
+<div class="era"><h3>2014～2019　高估值擴張：體驗、高端、飯店</h3><p>2014 年 TPG 投 4.5 億美元、估值 100 億美元，2017 年估值 310 億美元（次要來源）。2016 年 11 月推出體驗（Experiences），2017 年買下高端別墅業者 Luxury Retreats，媒體估 2 億至 3 億美元。2018 年推出經驗證房源 Plus 與高端 Beyond。2019 年 3 月宣布收購當日訂飯店的 HotelTonight，金額有 4 億與 4.414 億美元兩種說法，都沒有一手文件。營收 2018 年 36.5 億美元、2019 年 48.1 億，2019 年淨損 6.74 億、營業利益率 −10.4%。<span class="f">S-1；公司沿革；Skift 2017-02；Wikipedia（次要來源）</span></p></div>
+<div class="era"><h3>2020　疫情：裁員四分之一，縮回民宿，上市</h3><p>4 月向 Silver Lake 與 Sixth Street 取得 20 億美元，其中 10 億是利率 9% 至 11.5% 的債務，股權估值 180 億美元，低於 2017 年的 310 億（次要來源）。5 月裁員約 1,900 人、約四分之一，暫停運輸與 Airbnb Studios，縮減飯店與高端投入，回到房東與民宿；Chesky 說旅遊復甦後型態會改變，公司不能再做過去所有的事。12 月上市，發行價 68 美元，募資約 35 億美元。全年營收 33.8 億美元，營業利益率 −106%，其中股票報酬 30.0 億。<span class="f">Chesky 致員工信 2020-05；公司新聞稿 2020-12；S-1；Wikipedia（次要來源）</span></p></div>
+<div class="era"><h3>2021～2023　復甦、首次全年獲利、退出中國境內</h3><p>營收 2021 年 59.9 億、2022 年 84.0 億美元，營業利益率 7.2%、21.5%；2022 年首次全年獲利，淨利 19 億（公司新聞稿，摘要）、自由現金流 34 億。2022 年 5 月推出分類搜尋、分段住宿與 AirCover 的改版。同月宣布 7 月 30 日起關閉中國境內房源，約 15 萬筆下架，報導說境內約占業務 1%，公司沒給理由。2023 年營業利益率 15.3%，當年非所得稅 8.94 億美元。2023 年 12 月宣布財務長 Stephenson 轉任首席業務長，Mertz 2024 年 3 月接任財務長。<span class="f">公司新聞稿 2022-05、2023-02；8-K 2023-12；NBC 2022-05</span></p></div>
+<div class="era"><h3>2024～2025　法規收緊、推服務、改費率</h3><p>紐約 Local Law 18 實施後，30 天以下房源 2024 年 7 月年減 83%（報導）；西班牙要求下架近 65,000 筆無登記號房源。2025 年 4 月預設顯示含費總價（F21）。5 月推出 Services 與重做的 Experiences，起步 10 類服務、260 個城市（次要來源）。10 月起接物業管理軟體的房東改收單一 15.5% 服務費。2025 年營收 122.4 億美元、營業利益率 20.8%。<span class="f">Skift 2024-12；歐盟 2024/1028；公司 2025 夏季發表會；10-K 2025</span></p></div>
+<div class="era"><h3>2026　找 Booking.com 的人管飯店，自建 AI 代理</h3><p>第一季取得投資等級評等，發行 25 億美元無擔保債。9 月由 Booking.com 前住宿主管 Rijvers 出任首席業務長；飯店上架到 60 多個目的地、。管理層說自建的 AI 代理預計 2027 年上半年對房客推出。11 月新增 120 億美元買回授權。<span class="f">2026-02、05、08、11 法說會</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>上一次往外擴，疫情一來就收掉。</b>2019 年投資體驗、高端、Plus、中國與飯店，公司說是未來十年的基礎；2020 年 5 月縮減飯店與高端，回到民宿（H5、H8）。現在又往飯店與服務走，這次是在公司公布 2025 年自由現金流 46 億美元的時候做。</li><li><b>法規可以直接砍掉一個城市的供給。</b>紐約 30 天以下房源 2024 年 7 月年減 83%、總房源減 24%，公司說活動轉往地下平台（F12）；阿姆斯特丹 2019～2024 年少了 54%（Airbnb 自己的分析）。公司整體營收 2023 年 99.2 億、2025 年 122.4 億美元。歐盟規則是第一次整個區域一起上路（F14）。</li><li><b>2022 年退出中國境內市場。</b>公司沒給理由，報導引述境內成本高、營運複雜，加上清零政策（H11）；保留中國旅客出境。亞太現在營收占 9%，對手有 Trip.com、Agoda、MakeMyTrip。</li><li><b>改費率時，房東多半沒有跟著漲價。</b>2025 年 10 月改收單一 15.5% 房東端服務費，許多房東沒有調高標價，房客付的均價小幅下降（F36）。費率改動由房東吸收了一部分，房東端的流失沒有人數資料（F39）。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：從民宿擴成一站式旅遊，自建 AI 代理，讓房東定價更有競爭力</h2>
+<p>出處是 2026 年 2 月到 11 月四次法說會與 2025 年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>從民宿擴成一站式旅遊。</b>執行長分三階段：民宿、一站式旅遊、再到居住與其他人際連結（8 月）。精品與獨立飯店已在 60 多個目的地上架數千家，11 月說未來幾年飯店營收會到數十億美元。</li><li><b>飯店當拉新入口，挑能補民宿缺口的。</b>首次訂飯店的客人一年內回訂民宿，5 月說約 55%，8 月與 11 月改說約 35%，口徑沒有說明。財務長說先從法規限制民宿供給的城市做起，再擴到前 20 大城市（8 月）。</li><li><b>服務與體驗。</b>5 月起加雜貨、租車、接機、行李寄放，11 月再加餐點外送、洗衣、嬰兒用品；體驗供給年增近 80%（8 月）。多數服務走合作夥伴，成本由履約方負擔、。</li><li><b>海外擴張市場。</b>擴張市場間夜成長是近 3 年最快，印度 +60% 以上、巴西 +30% 以上（11 月）；世足賽主辦城市有 15 萬間房源第一次上架（8 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>訂價：費率改單一，房客可以晚付。</b>幾乎所有房東改收 15.5% 單一服務費（10 月完成），管理層說不是降價、抽成率預期略升（F20）；先訂後付可用範圍超過 40% 的訂單金額（11 月）；AI 動態定價上線約一個月，執行長說定價是最大的槓桿之一，沒有給數據。</li><li><b>產品：自建旅遊 AI 代理。</b>2027 年上半年對房客推出，不做通用代理，對外部代理走 MCP 介面對接；執行長說要比通用代理好好幾倍，房客才會轉（11 月）、、。第三季出貨 50 多項產品與功能，比去年多近 70%。</li><li><b>通路：夥伴與 App。</b>10 月與美國運通獨家合作，上架超過 100 萬筆房源；另有 Delta、Qantas、TAP 航空。第三季 App 占間夜 66%。</li><li><b>行銷：民宿靠品牌，飯店用效能行銷。</b>執行長說飯店單價高，效能行銷有效率，核心民宿不靠效能行銷（11 月）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>買回用掉大部分現金。</b>2025 年買回 38 億美元，用掉 80% 以上自由現金流；2026 年第一、二季各 11 億、第三季 7 億；11 月新增 120 億美元授權，原授權還剩 27 億。</li><li><b>效率省下的錢再投入。</b>財務長說多數效率會再投入行銷與產品技術（2 月）；AI 支出明顯增加，但人力不再照過去速度增（8 月）；AI 客服讓每筆訂單客服成本年減超過 17%（11 月）。</li><li><b>不用大筆資本支出。</b>執行長說成長不需要大筆資本投資（2 月）。財務長 11 月說，第三季購置不動產與設備增加 7,500 萬美元，來自紐約新辦公大樓，單季增加的金額就高於 2025 全年的 0.33 億。第一季發行 25 億美元無擔保債；併購以自建優先。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>營收成長指引調高三次。</b>年初低雙位數，5 月低到中十幾，8 月至少中十幾，11 月十幾的高段；第四季營收 32.2 億至 32.8 億美元、年增 16% 至 18%，含約 2 個百分點匯率順風。</li><li><b>調整後 EBITDA 利潤率約 36%。</b>2 月說持平，之後三次上調（11 月）；財務長說 2027 年規劃仍以延續成長動能為最優先。</li><li><b>抽成率與間夜另給口徑。</b>第三季隱含抽成率 17.6%、略低於去年，第四季預期略升；間夜成長另報扣掉先訂後付的數字，第三季約 13%。</li><li class="note">調整後 EBITDA 是公司自訂口徑；年報口徑 2025 年營業利益率 20.8%。公司沒有多年期財務目標。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押在一站式旅遊，代價是抽成率。</b>飯店、服務、體驗一起推，並給新業務優惠與點數；財務長說沒有這些誘因，全年抽成率會略高。飯店客人回訂民宿的比例從 55% 改說 35%，還沒有固定口徑可以追。上一次往外擴是 2019 年，2020 年疫情時收掉（H5、H8）。</p><p><b>押在自己的 AI 代理，不靠別人的入口。</b>執行長說 AI 是存亡風險，又說外部代理是像 Google 的發現管道、。自家代理 2027 年上半年才推出；Google 的代理式訂房夥伴目前沒有 Airbnb（F33，報導）。</p><p><b>押在讓房東定價更有競爭力，換更高入住率。</b>財務長說訂價策略是給房東工具、讓房價更有競爭力；先訂後付讓房客晚付款，動態定價還沒有數據、。營收成長指引調高三次；第三季抽成率略降，主因是先訂後付讓營收延後認列，第四季預期略升、。房東端有沒有流失，公司沒有給數字。</p>
+<p class="note">管理層沒給的數字：房東流失率與留存率、獨家房源比例怎麼算、動態定價成效、飯店與服務的營收和抽成率、AI 支出金額、贊助房源時程、多年期財務目標、股票報酬目標。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、房東 28% 同時掛 Vrbo、專業房東六成多平台上架，「房源多數只在 Airbnb」能讓房東留多久？（正反對照、第二節）<br>二、紐約、巴塞隆納、阿姆斯特丹的房源被砍，是個別城市的事，還是歐盟規則上路後會變成整體供給的上限？（第五節、過往的策略轉變 2024～2025）<br>三、AI 代理是另一個像 Google 的流量來源，還是會讓房客不必打開 Airbnb？（第六節、公司的策略選擇）<br>四、進飯店與服務，是用民宿的客人往外延伸，還是用優惠和抽成率在 Booking.com 的主場買成長？（第四、八節，過往的策略轉變 2019～2020）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>第四季抽成率是否如指引小幅上升，動態定價有沒有開始揭露成效、。</li><li>自家 AI 代理 2027 年上半年上線後的使用量；Google、OpenAI 的旅遊代理有沒有納入 Airbnb（F33、F40）。</li><li>Booking.com 替代住宿間夜成長有沒有追上 Airbnb（F3、F4）。</li><li>歐盟登記規則上路後，各國要求下架的房源數（F14）。</li><li>飯店客人回訂民宿的比例，公司有沒有統一口徑。</li><li>房東流失率或多平台上架比例有沒有新資料（F7、F18）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　Skift Research：2024 年全球短租營收份額 Airbnb 44%、Booking.com 18%、Expedia/Vrbo 9%，三家合計 71%；Skift 估市場規模 1,830 億美元。2022 年 Booking.com 約 15%、Vrbo 約 10%、其餘約 35%（搜尋摘要，Airbnb 2022 年份額未讀到）<span class="note">　第三方・未讀原文・2025-03</span> <a href="https://skift.com/2025/03/14/short-term-rentals-airbnbs-dominance-and-bookings-gains-in-1-chart/">出處</a></li><li value="2"><b>F2</b>　AirDNA 估 Airbnb 約占全球短租訂單近一半（2025-07），口徑為訂單數，與 Skift 營收口徑不同；AirDNA 原頁打不開<span class="note">　第三方・未讀原文・2025-07</span> <a href="https://hospitable.com/competitors-for-airbnb">出處</a></li><li value="3"><b>F3</b>　Booking.com 替代住宿 2025 年第三季 1.17 億間夜，占平台間夜約 36%；2026 年第三季替代住宿間夜年增 7%（第二季 4%），占約 37%，供給成長 9%<span class="note">　第三方・未讀原文・2025-11</span> <a href="https://www.rentalscaleup.com/booking-com-q3-2026-earnings/">出處</a></li><li value="4"><b>F4</b>　Airbnb 2026 年第三季間夜與座位 +16%（扣除 Reserve Now Pay Later 約 +13%），GBV 近 280 億美元 +21%，營收 49 億美元 +19%；Booking.com 替代住宿同期間夜 +7%<span class="note">　公司公布・2026-11-05</span></li><li value="5"><b>F5</b>　10-K 列出的競爭者：Booking Holdings（含 Booking.com）、Expedia Group（含 Vrbo）、Trip.com 與區域 OTA；公司稱有 500 萬以上房東、累計 25 億人次入住<span class="note">　公司公布・2026-02-12</span> <a href="https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm">出處</a></li><li value="6"><b>F6</b>　管理層：房源多數只在 Airbnb；2 億個已驗證身分；90% 訂房者會發訊息；經手超過 1,000 億美元付款。2026-02 法說會說法<span class="note">　管理層說法・2026-02-12</span></li><li value="7"><b>F7</b>　2024 年美國短租物件 28% 同時掛 Airbnb 與 Vrbo、51% 只掛 Airbnb、21% 只掛 Vrbo；管理 21 間以上的專業房東約 60% 多平台上架（AirDNA，原頁 403，搜尋摘要）<span class="note">　第三方・未讀原文・2024</span> <a href="https://www.airdna.co/blog/list-vacation-rental-on-multiple-sites">出處</a></li><li value="8"><b>F8</b>　Airbnb 為單一營運與報導部門；2025 年營收 122.4 億美元（美國 48.1 億、國際 74.3 億），2023 年 99.2 億、2024 年 111.0 億；任一國際國家均未達營收 10%。營業利益分部拆分不存在<span class="note">　公司公布・未讀原文・2026-02-12</span> <a href="https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm">出處</a></li><li value="9"><b>F9</b>　2026 年第三季隱含抽成率 17.6%，略低於去年同期；2026 年第四季預估抽成率小幅上升。擴張中的新業務：飯店數千家、60 多個目的地，首單訂飯店的客人約 35% 一年內回訂民宿；租車、餐點、洗衣等服務<span class="note">　管理層說法・2026-11-05</span></li><li value="10"><b>F10</b>　Sonder 於 2025-11 在 Marriott 終止授權後申請第七章清算，約 9,000 間房源、40 個城市訂單取消；Vacasa 於 2025-05 被 Casago 併購（次級來源）<span class="note">　第三方・未讀原文・2025-11</span> <a href="https://commercialobserver.com/2025/11/sonder-bankruptcy-marriott/">出處</a></li><li value="11"><b>F11</b>　Booking Holdings 以前 Booking.com 住宿主管 Pepijn Rijvers 2026-09 轉任 Airbnb 首席業務長，管理層稱因飯店是商品化、需要效能行銷經驗；執行長稱效能行銷對民宿核心不重要<span class="note">　管理層說法・2026-11-05</span></li><li value="12"><b>F12</b>　紐約市 Local Law 18 生效後，Airbnb 短租（30 天以下）房源 2024-07 年減 83%，總房源減 24%（Skift 引述）；Airbnb 自己的報告稱飯店均價創高，並稱活動轉往地下平台（公司倡議資料）<span class="note">　第三方・未讀原文・2024-12</span> <a href="https://skift.com/2024/12/27/takeaways-from-nycs-near-ban-on-airbnb">出處</a></li><li value="13"><b>F13</b>　巴塞隆納宣布 2028-11 不再續發約 10,000 張旅遊用住宅牌照；西班牙消費部要求下，Airbnb 已下架近 65,000 筆無登記號房源，另有 54,728 筆被指缺登記號<span class="note">　第三方・未讀原文・2025-07</span> <a href="https://www.catalannews.com/business/item/airbnb-removes-almost-65000-illegal-listings-at-request-of-spains-consumer-affairs-ministry">出處</a></li><li value="14"><b>F14</b>　歐盟短租規則 Regulation (EU) 2024/1028 自 2026-05-20 起適用：平台須與會員國登記系統串接並回報間夜數；Airbnb 說已準備好，但擔心會員國未就緒<span class="note">　第三方・未讀原文・2026-05-20</span> <a href="https://eur-lex.europa.eu/eli/reg/2024/1028/oj">出處</a></li><li value="15"><b>F15</b>　阿姆斯特丹 2019 年起每年 30 晚上限，2019–2024 年 Airbnb 房源減 54%（Airbnb 自己發布的分析）；巴黎 2026 年第一季罰款近 100 萬歐元並設 150 人稽查隊；夏威夷 SB 2919 授權各郡逐步淘汰住宅區短租<span class="note">　公司公布・未讀原文・2026-03</span> <a href="https://news.airbnb.com/new-analysis-shows-stringent-str-regulations-have-failed-to-improve-the-housing-situation-in-amsterdam-and-barcelona/">出處</a></li><li value="16"><b>F16</b>　10-K 風險章節：義大利、歐洲多國已提出或通過要求短租平台代扣代繳或提高稅負的法律；住宿稅、VAT、數位服務稅等間接稅適用仍在演變<span class="note">　公司公布・2026-02-12</span> <a href="https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm">出處</a></li><li value="17"><b>F17</b>　2026 年第四季展望：管理層稱持續觀察歐洲（特別是法國）動盪與中東衝突，但未假設重大持續影響；EMEA 第三季成長中段十幾趴<span class="note">　管理層說法・2026-11-05</span></li><li value="18"><b>F18</b>　管理層：Reserve Now, Pay Later 擴大使第三季間夜淨增 3 個百分點；單一服務費讓房東定價更有競爭力。未揭露房東流失率或留存率<span class="note">　管理層說法・2026-11-05</span></li><li value="19"><b>F19</b>　2025 年第四季 App 訂房占間夜 64%；第一時間訂房者年增雙位數（第二季 15%）。未揭露直接與免付費流量占比，10-K 僅提到仰賴直接與免付費管道<span class="note">　公司公布・未讀原文・2026-02</span> <a href="https://s26.q4cdn.com/656283129/files/doc_financials/2025/q4/Airbnb_Q4-2025-Shareholder-Letter.pdf">出處</a></li><li value="20"><b>F20</b>　2025-10-27 起接物業管理軟體的房東改收單一 15.5% 房東端服務費（巴西 16%），取代房客房東分攤；2026-10 公司稱幾乎所有剩餘房東已完成轉換。管理層稱此舉使房東可定價更有競爭力，抽成率預估小幅上升（非降價）<span class="note">　公司公布・2026-10</span></li><li value="21"><b>F21</b>　2025-04-21 Airbnb 搭 FTC 不實收費規則（2025-05-12 生效）預設顯示含費總價；Booking.com、Vrbo 同期跟進。原因：法規<span class="note">　第三方・未讀原文・2025-04</span> <a href="https://www.bloomberg.com/news/articles/2025-04-21/airbnb-to-show-fees-in-price-display-to-comply-with-ftc-rule">出處</a></li><li value="22"><b>F22</b>　第三方整理：2025 年 Airbnb 宣布房東費由約 3% 升到 15.5% 的單一費率，房客端費用移除；房東若不調價每晚淨收入由 100 美元變 84.5 美元。降價或延後漲價：搜尋沒找到<span class="note">　第三方・未讀原文・2025</span> <a href="https://www.hostfully.com/blog/airbnb-host-fees/">出處</a></li><li value="23"><b>F23</b>　員工股票報酬：10-K 損益表 2025 年 15.92 億美元、2024 年 14.07 億美元（2023 年未讀到）；2025 年回購 38 億美元、2,970 萬股 A 類股（10-K MD&amp;A）。另有第三方報導 2025 年回購 42.1 億美元，與 10-K 口徑不同，現金流量表逐行數字未讀到<span class="note">　公司公布・2026-02-12</span> <a href="https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm">出處</a></li><li value="24"><b>F24</b>　2026 年第三季回購 7 億美元，原授權剩 27 億，另批准新增 120 億美元回購；第三季自由現金流 14 億美元，過去 12 個月 49 億美元（利潤率 35%）<span class="note">　公司公布・2026-11-05</span></li><li value="25"><b>F25</b>　併購：GamePlanner.AI（2023-11）報導約 2 億美元、部分以 877,062 股支付；HotelTonight（2019）以 320 萬股 A 類股支付（次級來源）。商譽占投入資本 2021 年 100%、2022 年 405%（報酬率口徑檔），2023 年起降至約 21–24%<span class="note">　第三方・未讀原文・2023-11</span> <a href="https://news.airbnb.com/airbnb-has-acquired-gameplanner-ai/">出處</a></li><li value="26"><b>F26</b>　10-K 風險：關鍵人員靠股權激勵留才，股價下跌會影響；依賴多家支付處理商，部分為單一供應商<span class="note">　公司公布・2026-02-12</span> <a href="https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm">出處</a></li><li value="27"><b>F27</b>　2026 年第三季 Adjusted EBITDA 25 億美元、利潤率 52%（去年 50%），管理層歸因於營收成長與 AI 客服等效率<span class="note">　公司公布・2026-11-05</span></li><li value="28"><b>F28</b>　AI 客服：2026 年第三季約 40% 客服問題不經真人解決（第二季約 1/3），AI 助理支援 50 多種語言，將擴及美國語音客服；客服每筆訂單成本下降（搜尋摘要稱降 17% 以上）<span class="note">　管理層說法・2026-11-05</span></li><li value="29"><b>F29</b>　自家 AI 代理：管理層稱不認為通用 AI 代理會取代專業平台，Airbnb 自建 AI 代理，預計 2027 上半年向房客推出（搜尋摘要）；稱預訂、付款、客服都在 Airbnb，外部代理難以做到<span class="note">　管理層說法・2026-11-05</span></li><li value="30"><b>F30</b>　管理層（2026-02）：來自聊天機器人的流量轉換率高於來自 Google 的流量；各模型廠商模型不獨家；Airbnb 打算微調模型、延攬前 Llama 模型作者 Ahmad Al-Dahle<span class="note">　管理層說法・2026-02-12</span></li><li value="31"><b>F31</b>　管理層（2026-11）：不視 AI 代理為威脅，視為如同 Google 的發現管道；聊天機器人流量 10 月初達高峰後持平；預期未來所有旅遊垂直都有 MCP 與 API；贊助房源另行開發<span class="note">　管理層說法・2026-11-05</span></li><li value="32"><b>F32</b>　2025-10 Airbnb 暫緩 ChatGPT 應用整合，稱技術未準備好；Expedia 與 Booking.com 已在 ChatGPT 上線應用（eMarketer）<span class="note">　第三方・未讀原文・2025-10-21</span> <a href="https://fortune.com/2025/10/21/brian-chesky-openai-tools-not-ready/">出處</a></li><li value="33"><b>F33</b>　Google AI Mode 2026-08 推出代理式訂飯店，合作夥伴為 Booking.com、Expedia、Hotels.com、Priceline、Trip.com 與飯店集團，名單未列 Airbnb、Vrbo；Booking Holdings 稱 AI 聊天機器人訂房遠低於 Booking.com 間夜 1%（rentalscaleup 轉述）<span class="note">　第三方・未讀原文・2026-08-27</span> <a href="https://techcrunch.com/2026/08/27/googles-ai-mode-can-now-track-flight-prices-help-book-hotels-and-more/">出處</a></li><li value="34"><b>F34</b>　AI 原生對手：Booking Holdings 籌設 Vayo（私測，2026-10，報導稱約 1 億美元）；Lake.com 募 260 萬美元（自稱出現在 47% 美國 AI 度假屋回答）；Odessia、Atlas 等；皆無具名 Airbnb 客戶流失<span class="note">　第三方・未讀原文・2026-10-14</span> <a href="https://skift.com/2026/10/14/booking-holdings-second-ai-startup-vayo-launches-in-private-beta/">出處</a></li><li value="35"><b>F35</b>　Q1 2026 法說會：世足賽 16 個主辦城市新增約 10 萬筆房源；以巴黎為例，賽後 6 個月仍留下超過一半為賽事新增的房源<span class="note">　管理層說法・2026-05-07</span></li><li value="36"><b>F36</b>　Q4 2025 法說會：房東費遷移為單一費率時，許多房東沒有調高標價，給房客的有效 ADR 小幅下降，管理層稱這是第四季成長的貢獻因素之一<span class="note">　管理層說法・2026-02-12</span></li><li value="37"><b>F37</b>　Q3 2026 法說會：動態定價推出，管理層稱可降低市場整體價格、房東總收入仍增加（例：每晚少收 10 美元換更高入住率）；新任首席業務長稱定價「是許多個 Reserve Now Pay Later」；未揭露動態定價數據<span class="note">　管理層說法・2026-11-05</span></li><li value="38"><b>F38</b>　Airbnb 2024-02 財報稱近 40% 活躍房源不收清潔費，約 30 萬筆房源移除或降低清潔費（TechCrunch 搜尋摘要；為 2024 年資料，早於近五年中段）<span class="note">　公司公布・未讀原文・2024-02-13</span> <a href="https://techcrunch.com/2024/02/13/airbnb-is-making-progress-to-get-rid-of-those-hated-cleaning-fees">出處</a></li><li value="39"><b>F39</b>　Fortune：Airbnb 新房屋守則 2026-11-20 生效，部分房東計畫當天關日曆停訂、威脅離開或提價；無離開人數數字（搜尋摘要）<span class="note">　第三方・未讀原文・2026-10-28</span> <a href="https://fortune.com/2026/10/28/airbnb-guests-no-dishes-strip-beds-hosts-boycott-cleaning-fees/">出處</a></li><li value="40"><b>F40</b>　OpenAI 於 2026-11-10 併購 AI 旅遊代理 Odessia（Sonder 共同創辦人 Francis Davidson 創辦，種子輪 600 萬美元由 Sequoia 領投，價格未揭露），獨立服務已關閉；OpenAI 未宣布旅遊產品；無具名 Airbnb 客戶流失（搜尋摘要）<span class="note">　第三方・未讀原文・2026-11-10</span> <a href="https://skift.com/2026/11/10/a-year-after-sonders-collapse-francis-davidson-sells-his-ai-travel-startup-to-openai/">出處</a></li><li value="41"><b>F41</b>　Business Insider Japan：Booking.com 與 Expedia 主管稱 AI 代理至今帶來的流量很少（搜尋摘要，未讀原文）<span class="note">　第三方・未讀原文・2026-11</span> <a href="https://www.businessinsider.jp/article/2611-airbnb-ceo-ai-agents-muse-instinct-done-few-bookings-traffic/">出處</a></li></ol>
+<p class="note">出處：10-K、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2019, "m": -10.4}, {"y": 2020, "m": -106.3}, {"y": 2021, "m": 7.2}, {"y": 2022, "m": 21.5}, {"y": 2023, "m": 15.3}, {"y": 2024, "m": 23.0}, {"y": 2025, "m": 20.8}];const ERAS=[[2019, 2020, "上市前、疫情"], [2021, 2022, "復甦"], [2023, 2025, "獲利、擴張新業務"]];const EV={"2019": "收購當日訂飯店", "2020": "裁員四分之一、上市", "2022": "首次全年獲利", "2023": "非所得稅偏高", "2025": "推服務、改費率"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_ABNB";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
