@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palantir 護城河資料包</title>
+<meta name="claude:search" content="Palantir 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Palantir 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字由程式從 SEC 年報算（到 2025 年，會計年度 12 月底結束；2026 年的數字來自法說會與公開報導）；事實附編號，原文與出處在頁底；模型不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：利潤率兩年拉高 20 個百分點，營運幾乎不用資本</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉，稅後營業利益照 21% 稅率算。租約只占投入資本 4% 左右，用帳面口徑。投入資本＝股東權益＋有息負債－現金，有價證券沒有扣掉，2025 年底占投入資本九成以上。2022 年以前股東權益曾是負的，投入資本不是缺值就是接近零；2021 年投入資本接近零（現金幾乎等於股東權益），那年的報酬率沒有意義。表上只看 2023～2025 年。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2018</td><td class='num'>−82.7%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2019</td><td class='num'>−61.3%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2020</td><td class='num'>−84.9%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2021</td><td class='num'>−21.1%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2022</td><td class='num'>−6.7%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2023</td><td class='num'>4.3%</td><td class='num'>× 0.84</td><td class='num'><b>3.6%</b></td></tr><tr><td>2024</td><td class='num'>8.6%</td><td class='num'>× 0.99</td><td class='num'><b>8.4%</b></td></tr><tr><td>2025</td><td class='num'>25.0%</td><td class='num'>× 0.75</td><td class='num'><b>18.7%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率往上，全部來自利潤率。</b>2023 年 4.3% × 0.84 倍＝3.6%；2025 年 25.0% × 0.75 倍＝18.7%。利潤率多了 20.7 個百分點，周轉反而下降。周轉下降是因為投入資本從 26.4 億美元增加到 59.6 億，其中有價證券從 28.4 億增加到 57.5 億：投入資本只扣現金、不扣有價證券，錢從現金移到有價證券，投入資本就變大。扣掉有價證券，2023、2024 年營運用的資本是負的（−2.0 億、−2.3 億），2025 年是 2.1 億，報酬率 531%。</li><li><b>對手中位數是虧損，它在「利潤率高、周轉差不多」那一格。</b>近三年稅後營業利益率 12.6%，4 家上市對手（C3.ai、Snowflake 等）中位數是 −2.4%；中位數是負的，高低用倍數比沒有意義。周轉 0.86 倍對 0.91 倍，差不多。拿全公司口徑的近三年平均比：Microsoft 36.1%、Alphabet 24.1%、Snowflake −28.9%、C3.ai −101.4%。Palantir 的三年平均被 2023 年拉低，2025 年單年是 25.0%。兩個分部的貢獻利益率 2025 年都在 66% 左右，但沒扣研發、一般管理與股票報酬，不能跟這些營業利益率比。</li><li><b>客戶預付的錢不多，分母主要是自己的有價證券。</b>2025 年底遞延收入 4.55 億美元，加上客戶終止時要按比例退還的客戶存款 3.57 億，合計約 8.1 億；剩餘履約義務 41 億，約 38% 在 12 個月內認列。把遞延收入算進投入資本，報酬率從 18.7% 變成 17.4%，變化不大。年報說公司已經從多年預收改成年付或後付。夥伴出的是人：Accenture 有超過 2,000 名通過 Palantir 認證的人員做導入，分潤條件沒公開（F18）。</li><li><b>成長沒有用到營運資本，增加的是有價證券。</b>2022～2025 年營收每年成長 32.9%；2022 年稅後營業利益還是虧損，算不出年增率。2023～2025 年稅後營業利益增加 10.2 億美元，投入資本增加 33.2 億，照帳面算增量報酬率約 31%。但增加的投入資本裡有 29.1 億 是有價證券，扣掉後營運資本只增加 4.1 億。同期資本支出 1,511 萬、1,263 萬、3,388 萬美元，占營收 0.7%、0.4%、0.8%。這段期間沒有併購。</li><li><b>賺的是現金，三分之一發給員工。</b>2025 年自由現金流 21.0 億美元，是稅後營業利益的 1.9 倍，差距大部分是不花現金的股票報酬。股票報酬 6.84 億，占營收 15.3%、占自由現金流 32.6%；把股票報酬當成現金成本，自由現金流剩 14.2 億。股票報酬占營收 2022 年 29.6%、2025 年 15.3%，中間 2024 年曾回到 24.1%。2025 年買回 0.75 億，占自由現金流 3.6%，沒有配息；基本加權股數從 2021 年 19.24 億股增加到 2025 年 23.70 億股，多了約 23%（10-K 每股盈餘附註）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率 18.7% 的分母九成以上是有價證券，扣掉後是 531%；把股票報酬當成現金成本，自由現金流少三分之一。這門生意本身的報酬率該用哪個數字看？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：政府和商業各占一半，兩邊的對手不同</h2>
+<p class="note">分段照 2025 年報的兩個分部，另列出各自的美國部分。年報的分部利潤是貢獻利益：分部營收減銷貨成本與銷售費用，還沒扣研發、一般管理與股票報酬，所以分部貢獻利益率不跟對手的營業利益率比高低。美國商業與美國政府只揭露營收；美國政府營收是用地區表的美國營收扣掉美國商業推算的估計值。對手利潤率是全公司稅後營業利益率近三年平均，Alphabet、Microsoft 含大量跟政府與企業 AI 平台無關的業務。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th class="num">分部貢獻利益率<br>2023→2025</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>政府</b><div class="sub">國防、情報、文職機關</div></td><td class="num"><span>24 億<br><span class="sub">占 54%</span></span></td><td class="num"><span>59.3% → 65.6%</span></td><td>Gotham、Foundry、AIP、Maven Smart System，賣給美國與盟國的國防、情報與文職機關</td><td>Anduril（未上市）、Google 24%、Scale AI（未上市）、ChapsVision（未上市）</td><td>第三方份額查不到；陸軍企業協議上限 Palantir 100 億美元、Anduril 200 億，都是上限、不是已撥款（F43、F46）</td></tr><tr><td><b>其中美國政府</b><div class="sub">營收為推算值</div></td><td class="num"><span>19 億<br><span class="sub">占 41%</span></span></td><td class="num"><span>沒有揭露</span></td><td>國防部（Maven、陸軍企業協議）、情報、國土安全、財政部等；2026 年第三季 9.53 億美元、年增 96%（F38）</td><td>Anduril（未上市）；國防部 AI 入口 GenAI.mil 上的 Google、OpenAI、xAI（F48）</td><td>查不到；國防部數位與 AI 長官說所有作戰司令部都用 Maven（F45）</td></tr><tr><td><b>商業</b><div class="sub">企業客戶</div></td><td class="num"><span>21 億<br><span class="sub">占 46%</span></span></td><td class="num"><span>51.9% → 65.9%</span></td><td>Foundry 與 AIP，賣給能源、製造、保險、醫療、金融等行業的企業</td><td>Snowflake −29%、Databricks（未上市）、Microsoft 36%、C3.ai −101%</td><td>IDC 2023 年全球 AI 平台軟體份額 Microsoft 13.8%、Palantir 7.5% 排第二，不分政府商業（F7，轉述）；2021 年排第一（F8）</td></tr><tr><td><b>其中美國商業</b></td><td class="num"><span>15 億<br><span class="sub">占 33%</span></span></td><td class="num"><span>沒有揭露</span></td><td>美國企業客戶 686 家；2026 年第三季 9.84 億美元、年增 148%，第一次超過美國政府（F2、F4）</td><td>Snowflake −29%、Databricks（未上市）、Microsoft Fabric；OpenAI、AWS 也派工程師進企業（F15、F16）</td><td>查不到；Databricks 稱有 100 家以上客戶兩家並用（F19）</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>兩個分部的貢獻利益率都升到 66% 左右。</b>政府分部 2023～2025 年從 59.3% 升到 65.6%，商業分部從 51.9% 升到 65.9%（貢獻利益，未扣研發、一般管理與股票報酬）。全公司營業利益率同期從 5.4% 升到 31.6%。</li><li><b>營運幾乎不用資本。</b>扣掉 57.5 億美元有價證券，2025 年營運用的資本只有 2.1 億，報酬率 531%；資本支出 3,388 萬美元，占營收 0.8%。</li><li><b>Maven 成為國防部的正式計畫。</b>2026 年 3 月升為 program of record（編注：美軍採購用語，指納入正式預算、長期編列經費的計畫），使用者超過 10 萬人、開放給所有軍種（F42、F44）。國防部數位與 AI 長官說它取代了原本分散的六、八、十套系統（F45）。2027 會計年度預算要求超過 15 億美元擴大 Maven，國會還沒通過（F44）。</li><li><b>客戶在加買。</b>全公司淨美元留存率從 2025 年第四季 139% 升到 2026 年第三季 165%；美國商業近 12 個月平均單客營收年增 88%（F4、F6）。前二十大客戶平均營收從 2024 年 6,460 萬美元增加到 2025 年 9,390 萬（F21）。</li><li><b>美國商業成長比資料平台對手快。</b>2026 年第三季美國商業營收年增 148%；Databricks 全公司年化營收年增 80% 以上，Snowflake 產品營收年增 45%（F2、F9、F10）。三個數字的口徑與期間都不同，Palantir 這邊只是一個分部。美國商業 2025 年 14.65 億美元，2026 年指引至少 35.59 億（F3、2026-11 法說會）。</li><li><b>陸軍把 75 份合約整併成一份。</b>2025 年 7 月的企業協議最長 10 年、上限 100 億美元，國防部其他單位也能在期內採購（F43）。上限是最大可能金額，不是已撥款。</li><li><b>大型資料平台跟它並用。</b>Databricks 稱有 100 家以上客戶兩家一起用；Microsoft 說 Fabric 與 Foundry 並用的客戶超過 17,000 家（F11，搜尋摘要；F19）。搜尋沒找到具名客戶從 Palantir 轉走的報導。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>很多合約客戶可以隨時解約。</b>年報說許多合約允許客戶為方便而終止，也承認曾有客戶減少支出或終止合約、退還部分款項（F20、F41）。前三大客戶占 2025 年營收 16%。年報把客戶自建軟體列為競爭來源之一（F1）。</li><li><b>陸軍給 Anduril 的上限是兩倍。</b>2026 年 3 月陸軍與 Anduril 簽 10 年企業合約，上限 200 億美元，首筆任務單 8,700 萬（F46，報導）。下一代指揮管制系統的通用資料層由 Anduril 領導，Palantir 是夥伴、沒有自己的主承包（F47）。</li><li><b>歐洲政府在找替代。</b>法國國內情報機關 2026 年 6 月宣布改用 ChapsVision，荷蘭國防部要在兩年內找替代；英國 NHS 曾評估 2027 年終止 3.3 億英鎊的合約，報導說最後延到 2029 年（F49、F50，報導）。執行長說歐洲機構業務已不符經濟利益（2026-08 法說會）。</li><li><b>模型商和雲端也開始派工程師進企業。</b>OpenAI 2026 年 2 月推出企業代理平台 Frontier，AWS 6 月成立 10 億美元的前置部署工程師組織（F15、F16）。分析師在法說會引 Anthropic 上市文件說，約半數客戶直接跟 Anthropic 合作（F24）。</li><li><b>新簽合約跟不上營收。</b>2026 年第三季美國商業營收年增 148%，同季新簽合約總值只年增 11%，政府新簽年增 6%；財務長說多筆八位數合約年限比平常短（F5、F39）。美國商業客戶數年增率從 49% 放慢到 29%（F4）。</li><li><b>員工拿走自由現金流的三分之一。</b>2025 年股票報酬 6.84 億美元，占營收 15.3%、自由現金流 32.6%；基本加權股數 2021 年以來多了約 23%。買回 0.75 億，只占自由現金流 3.6%。</li><li><b>政府收入受預算與政治左右。</b>2027 會計年度國防預算還沒通過；美國政府課責署（GAO）調查 74 個採購計畫，36 個受臨時撥款案影響（F44、F55）。移民執法合約引起科技員工連署、議員退回政治捐款（F51，報導）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：國防部把 Maven 變成正式計畫，商業端靠每個客戶加買</h2>
+<h3>一、錢從哪裡來</h3><p>Palantir 2025 年營收 44.75 億美元，政府分部占 54%、商業分部占 46%，美國客戶占 74%（F37）。政府分部 24.02 億，商業分部 20.73 億。兩個分部的貢獻利益加起來 29.4 億，扣掉研發 4.2 億、一般管理 4.2 億 和股票報酬 6.84 億，剩下營業利益 14.14 億，營業利益率 31.6%。年報沒有分部營業利益。</p><p>2026 年成長的重心移到美國商業。第三季營收 23.13 億美元，美國商業 9.84 億、年增 148%，第一次超過美國政府的 9.53 億（年增 96%）；國際政府 1.92 億、國際商業 1.84 億（F2、F38）。全年營收指引中點 85.32 億、年增 91%（2026-11 法說會）。 前三大客戶占 2025 年營收 16%（F20）。</p>
+<h3>二、政府：Maven 從專案變成正式計畫</h3><p>2018 年 Google 因員工反對退出國防部的 Project Maven，之後由 Palantir 主導。 2024 年 5 月陸軍授予 Maven Smart System 五年合約，上限 4.8 億美元；2025 年 5 月上限調到約 13 億。2026 年 3 月國防部副部長 Feinberg 用備忘錄把它升為 program of record（F44）。這是美軍採購用語，指納入正式預算、長期編列經費的計畫（編注）。</p><p>使用範圍跟著擴大。Maven 使用者超過 10 萬人，已開放給所有軍種，不只作戰司令部（F42）。國防部數位與 AI 長官 Stanley 2026 年 9 月說，所有作戰司令部都用 Maven，取代原本分散的六、八、十套系統，並延伸到整備、供應鏈、預算與模擬（F45）。2027 會計年度預算要求把這個項目從 2026 年約 2.4 億美元提高到超過 20 億，其中超過 15 億用在擴大 Maven；2028～2031 年每年規劃超過 19 億（F44）。這些是預算要求，國會還沒通過。</p><p>陸軍 2025 年 7 月把 75 份 Palantir 合約（15 份主合約、60 份相關合約）整併成一份企業協議，最長 10 年、上限 100 億美元，國防部其他單位也能用（F43）。上限是最大可能金額，實際撥款多少查不到。十年前的關係不一樣：2016 年 Palantir 控告陸軍，主張陸軍採購情報系統時沒有先評估現成商用產品，同年 11 月勝訴，2018 年上訴法院維持原判。</p>
+<h3>三、政府：對手變多，政治在兩邊</h3><p>Anduril 搶的是同一批國防預算。陸軍 2026 年 3 月跟 Anduril 簽 10 年企業合約，上限 200 億美元，是 Palantir 那份的兩倍，範圍含軟體、硬體、算力與服務；Anduril 總裁說這是合約載具、沒有附資金，首筆任務單 8,700 萬（F46，報導）。下一代指揮管制系統（NGC2）的通用資料層 2026 年 6 月由 Anduril 領導，Anduril 的 Lattice 與 Palantir 的 Foundry 一起用，但 Palantir 沒有自己的主承包；10 月陸軍再給 Anduril 1.628 億美元在第一軍團實作，選擇權全用可到 18 億（F47）。</p><p>採購也變快了。國防部的 AI 入口 GenAI.mil 先放 Google Gemini，再加入 OpenAI 與 xAI；國防部說 Tradewinds 採購市集讓選商時間從幾個月縮到個位數天數。Scale AI 與國防部的協議上限從 1 億調到 5 億美元（F48，單一來源）。</p><p>歐洲在往外推。法國國內情報機關 2026 年 6 月宣布停用 Palantir、改用 ChapsVision，Palantir 的三年合約 2025 年 12 月才續約；同月歐洲 120 多個團體要求取消公部門合約。荷蘭國防部要在兩年內找替代（F50，報導）。英國 NHS 聯邦資料平台合約 3.3 億英鎊，政府評估過 2027 年終止，報導說最後決定再給兩年、退出延到 2029 年（F49，單一來源）。北約則在 2026 年 3 月說它用的 Maven Smart System 達到完整技術作戰能力（F50）。執行長 2026 年 8 月說，在歐洲支援機構已經不符經濟利益，仍繼續做。</p><p>美國國內也有爭議。移民及海關執法局的移民作業系統合約累計約 6,000 萬美元、未經競標，引起科技員工連署與議員退回政治捐款，查不到合約被取消的報導（F51，報導）。執行長說會把國家安全放在所有變數之上，也這樣告訴商業客戶；第一季國防工業需求急迫時，技術長說從商業部門調人過去（2026-05 法說會）。 訂單面，第三季政府新簽合約總值 29.18 億美元、年增 6%（F39）；第一、二季另報的「按金額加權期限」成長（135%、129%），第三季沒有再報。</p>
+<h3>四、商業：成長來自每個客戶買更多</h3><p>美國商業 2024 年營收 7.02 億美元，2025 年 14.65 億、年增 109%（F3）。2025 年第四季到 2026 年第三季，四季年增率是 137%、133%、149%、148%。同期客戶數從 571 家增加到 686 家，年增率從 49% 放慢到 29%；營收沒有跟著放慢，因為近 12 個月平均單客營收年增 88%（F4）。</p><p>賣法是 bootcamp：幾天內用客戶的真實資料做出可用流程，取代長時間試點（F25）。第三季法說會舉的例子：一家工業材料公司 300 萬美元試點轉成 2,900 萬的年合約價值，運動品牌 160 萬轉約 2,100 萬，家電公司 100 萬轉 300 萬、再擴到 1,500 萬（F23，管理層說法、客戶未具名）。執行長形容起手金額從 25 萬美元級變成 2,500 萬（2026-11 法說會）。</p><p>全公司淨美元留存率從 2025 年第四季 139% 升到 2026 年第三季 165%（F6）。這是全公司口徑，不分美國商業與政府，也不含過去 12 個月的新客戶。</p><p>訂單成長比營收慢。美國商業剩餘交易價值第三季年增 79%，第一季是 112%；第三季單季新簽合約總值 14.63 億美元、年增 11%（F5）。財務長說這一季簽了多筆八位數合約，年限比平常短。 第一季有一個美國商業專案轉成美國政府客戶，讓商業營收少算，扣掉後年增 143%（F22）。</p>
+<h3>五、商業：資料平台在旁邊一起長大</h3><p>Palantir 在企業端碰到的是資料平台。Databricks 2026 年第二季年化營收超過 70 億美元、年增 80% 以上（F9）；Snowflake 截至 2026 年 10 月那一季產品營收 16.8 億美元、年增 45%，淨營收留存 129%（F10）；Microsoft Fabric 付費客戶超過 40,000 家、年增 60% 以上（F11，搜尋摘要）。年報把客戶自建軟體列為競爭來源之一（F1）。</p><p>目前看到的是並用多過替換。Databricks 稱有 100 家以上客戶兩家一起用，包括 bp 與 United Airlines；Snowflake 與 Palantir 有原生整合；Fabric 與 Foundry 並用的客戶超過 17,000 家（F11、F19）。搜尋沒找到具名客戶從 Palantir 轉走的報導。企業 AI 應用的直接對手 C3.ai 在縮小：2026 會計年度營收 2.503 億美元，第三季年減 46%，裁員約 26%（F13）。</p><p>份額只有舊資料。IDC 2021 年把 Palantir 排在全球 AI 軟體第一；2023 年 AI 平台軟體份額 Microsoft 13.8%、Palantir 7.5% 排第二（F7、F8，百分比出自轉述）。2024 年以後查不到。</p>
+<div class="bars" aria-label="營收年增率（口徑與期間都不同，僅供參考）"><div class="bar"><span>Palantir 美國商業分部營收（2026Q3）</span><i style="width:100%"></i><span>+148%</span></div><div class="bar"><span>Palantir 美國營收合計（2026Q3）</span><i style="width:80%"></i><span>+119%</span></div><div class="bar"><span>Databricks 全公司年化營收（2026Q2）</span><i style="width:54%"></i><span>+80% 以上</span></div><div class="bar"><span>Snowflake 產品營收，不含服務（2026-10 季）</span><i style="width:30%"></i><span>+45%</span></div></div>
+<h3>六、價格：沒有牌價，看得到的是起手金額</h3><p>Palantir 不公布牌價，AIP 也沒有公開價格；搜尋沒找到公司降價、折扣或免費方案的紀錄（F26、F33）。進門的方式是 bootcamp 和 Developer Tier：美國等地可以有限使用 Foundry 與 AIP，不用前期企業採購成本，年報沒說怎麼收費（F25）。</p><p>看得到的價格訊號：商業端起手金額變大。第三季調整後毛利率 85%、調整後營業利益率 62%，兩者都排除股票報酬（F26）；利潤率也受成本與產品組合影響，只能當旁證。政府端，陸軍企業協議有量大折扣、去掉經銷與轉包層的加價，幅度沒公布（F53，陸軍公告）。2026 年第一季執行長說，客戶開始問能不能改用比較便宜的模型（F27）。</p>
+<h3>七、AI 兩個方向都有證據</h3><p>對 Palantir 不利的一面：模型商與雲端開始做它在做的事。OpenAI 2026 年 2 月推出企業代理平台 Frontier，強調接上既有資料倉儲、不用換平台（F15）。AWS 6 月成立 10 億美元的前置部署工程師組織，把工程師派進客戶端建語意層與知識圖（F16）；Palantir 自己也是派工程師嵌入客戶現場（F29）。OpenAI 與 Anthropic 也各自成立部署服務單位，報導說兩家合計約 800 名嵌入工程師（F17，報導）。Menlo Ventures（Anthropic 的投資人）的報告說新增企業 AI 支出 55% 來自新預算、22% 來自軟體預算，Anthropic 與 OpenAI 的企業 API 支出份額合計從 67% 升到 86%，報告沒提 Palantir（F35）。</p><p>法說會上分析師兩次問到這件事。2026 年 5 月有人問有些客戶只用模型商的企業方案，管理層談 Ontology 與 AIG，沒給有多少客戶（F32）；11 月分析師引 Anthropic 上市文件說約半數客戶直接跟 Anthropic 合作，執行長回答需求超過供給、不需要還沒被說服的人。 AIG 兩家都用：Palantir 說 AIG 的核保流程跑在 AIP 上，Anthropic 的 AIG 個案頁只寫 Claude（F24）。</p><p>對 Palantir 有利的一面：它把自己放在客戶與模型之間，模型可以換。執行長說美國政府已在用可以切換模型的產品，被單一模型綁住會讓供應商抬價。 技術長說 AIP 要做成用客戶資料後訓練開放權重模型的流程，後訓練出的模型本身是商品；公司與 NVIDIA 合作在客戶環境微調開放模型，客戶擁有權重（2026-08、11 法說會）。 AI 需求目前有流到它身上：美國商業年增 148%，全公司淨美元留存率 165%（F2、F6）。</p>
+<h3>八、利潤被誰拿走</h3><p>員工拿最多。股票報酬 2025 年 6.84 億美元，占營收 15.3%、自由現金流 32.6%；2026 年第三季單季 3.19 億，另有雇主稅 2,300 萬（F28）。比例比上市時低很多：2020 年上市那年股票報酬 12.71 億，是營收的 1.16 倍；占營收 2022 年 29.6%、2025 年 15.3%，中間 2024 年曾回到 24.1%。基本加權股數從 2021 年 19.24 億股增加到 2025 年 23.70 億股，多了約 23%。財務長說會繼續投資頂尖技術人才，第三季調整後費用年增 53%；年報說股權獎勵吸引力下降會影響留才（F29）。</p><p>政府和夥伴拿走一部分。陸軍企業協議的量大折扣幅度沒公布（F53，陸軍公告）。Accenture 有超過 2,000 名通過 Palantir 認證的人員，Deloitte、PwC 也有聯盟，分潤比例都沒公開（F18、F30）。調整後毛利率 2025 年第四季 86%，2026 年第一季 88%、第二季 86%、第三季 85%。財務長說第二季下降是因為接下一個政府客戶的雲端代管，代管成本算進銷貨成本；第三季 85% 沒給原因。</p><p>股東拿到的很少。2025 年買回 0.75 億美元，占自由現金流 3.6%，沒有配息。現金與美國公債到 2026 年第三季累積到 104 億美元，法說會沒說要怎麼用。 執行長說不做收購，原因是文化要契合，收購也會稀釋公司的數字。</p>
+<h3>九、另一種讀法：成長有一部分是 AI 預算一起變大</h3><p>2026 年的成長也可以讀成企業 AI 預算突然變大，客戶綁得多深還看不出來。Menlo 的報告說企業 AI 總支出到 2026 年 9 月是 1,768 億美元、年增 5.4 倍，新增支出多半是新預算（F12、F35）。第三季 Palantir 的八位數新合約年限比平常短，新簽總值成長遠低於營收，執行長 5 月也說今年美國成長 100% 已經是極限，受限於供給；第三季美國營收年增 119%，已高於這個說法。</p><p>如果預算潮退了，短約到期時客戶續不續、續多少，公司目前沒有揭露美國商業的留存率。反過來，如果客戶續約時把合約拉長、金額放大，就是 bootcamp 換到的是長期客戶。政府端也是同一個問題：Maven 的預算要求很大，但要國會通過、陸軍實際撥款，才會變成營收。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：二十年政府軟體，上市後才把商業做起來</h2>
+<p>Palantir 2003 年設立，Karp 一直是執行長。下面先看營業利益率，再看每一段改了什麼。年度數字由程式從 SEC 年報算（從 2018 年起），事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2018 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收，會計年度 12 月底結束。2020 年股票報酬 12.71 億美元，超過當年營收。</p>
+<div class="era"><h3>2003～2015　替情報機關做軟體</h3><p>SEC 文件記載公司 2003 年 5 月設立，一般常寫 2004 年。Thiel 等人創辦，Karp 任執行長，產品賣給情報與國防機關，用來整合資料、找出關聯。 早期投資人包括中央情報局的創投 In-Q-Tel，金額只見於次要來源。 第一個平台 Gotham 是替國防與情報分析師做的，接下來近十年主要靠政府合約。<span class="f">SEC S-1（2020）；CNBC 2022-10；Wikipedia（次要來源）</span></p></div>
+<div class="era"><h3>2016～2019　告贏陸軍，開始做商業</h3><p>2016 年 Palantir 控告美國陸軍，主張陸軍採購情報系統 DCGS-A2 時沒有先評估現成商用產品；同年 11 月聯邦求償法院判 Palantir 勝訴，2018 年 9 月上訴法院維持原判。 同一段時間，面向企業的 Foundry 跟 Airbus 合作，2017 年 6 月 Airbus 推出以 Foundry 為底的航空資料平台 Skywise。 2018 年 Google 因員工反對退出 Project Maven，之後由 Palantir 主導。 2018 年營收 5.95 億美元，營業利益率 −104.7%；2019 年 7.43 億，−77.6%。<span class="f">聯邦巡迴上訴法院判決 2018-09；Airbus 新聞稿 2017-06；SEC 10-K（計算值）</span></p></div>
+<div class="era"><h3>2020～2022　直接上市，虧損收斂</h3><p>2020 年 9 月在紐約證交所直接上市，不發新股，參考價 7.25 美元，開盤 10 美元。媒體轉述 S-1，2020 年上半年政府占營收 54%、商業 46%。 當年營收 10.93 億美元，股票報酬 12.71 億，營業利益率 −107.4%。之後虧損逐年縮小，營業利益率 2021 年 −26.7%、2022 年 −8.5%。2022 年第四季第一次單季淨利為正，3,088 萬美元，但同季營業利益仍是虧損。<span class="f">Bloomberg 2020-09；Palantir 新聞稿 2023-02；SEC 10-K（計算值）</span></p></div>
+<div class="era"><h3>2023～2024　推出 AIP，改用 bootcamp 賣</h3><p>2023 年 4 月推出 AIP，把大型語言模型接上客戶的資料與營運流程。 下半年改用 bootcamp，5 天內用客戶真實資料做出可用流程，取代長期試點；報導轉述公司說法，2023 年 11 月約 300 家組織用過 AIP。 2023 年營收 22.25 億美元，營業利益率 5.4%，是 2018 年以來第一個全年營業利益為正的年度。2024 年 5 月拿到 Maven 五年合約，上限 4.8 億美元；9 月納入 S&amp;P 500。 2024 年營收 28.66 億，營業利益率 10.8%。<span class="f">The Stack 2023；Constellation Research 2023-11；Bloomberg 2024-05；Fortune 2024-09</span></p></div>
+<div class="era"><h3>2025～2026　陸軍整併合約，美國商業超過美國政府</h3><p>2025 年 5 月 Maven 上限調到約 13 億美元，7 月陸軍把 75 份合約整併成企業協議，上限 100 億美元（F43、F44）。 2025 年營收 44.75 億美元，營業利益率 31.6%。2026 年 3 月 Maven 升為正式計畫；同月陸軍跟 Anduril 簽上限 200 億的企業合約（F44、F46）。6 月法國國內情報機關宣布停用 Palantir（F50）。第三季美國商業營收 9.84 億，第一次超過美國政府的 9.53 億（F2）。<span class="f">army.mil 2025-07；DefenseScoop 2026-05；Nextgov 2026-03；2026-11 法說會</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>政府端的位置，最早是打官司打出來的。</b>2016 年要靠法院讓陸軍評估商用產品；2025 年陸軍把 75 份合約整併成一份。但同一個陸軍 2026 年給 Anduril 兩倍的上限，國防部也把選商時間縮到幾天（F46、F48）。</li><li><b>Google 讓出 Maven，現在回到國防部。</b>2018 年 Google 因員工反對退出 Maven，Palantir 接手；2026 年國防部 AI 入口 GenAI.mil 的首批工具是 Google Gemini（F48）。兩者不是同類產品，搶的是同一批國防 AI 預算。</li><li><b>商業做了快十年才變大。</b>Foundry 2017 年跟 Airbus 推出 Skywise；美國商業 2024 年營收還只有 7.02 億美元，2025 年 14.65 億。變大的時間在 2023 年推出 AIP、改用 bootcamp 之後（F3）。</li><li><b>政府和商業的比例，2020 年上半年與 2025 年全年都是 54 比 46。</b>2020 年上半年的數字是媒體轉述 S-1，2025 年全年出自年報（F37）；兩個期間長短不同。2026 年第三季已經變成政府 49.5%、商業 50.5%（F38）。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：國防押 Maven，商業押主權 AI，錢花在人身上</h2>
+<p>出處是 2026 年 2 月到 11 月四次法說會與 2025 年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。執行長 Karp、技術長 Sankar、財務長 Glazer 這四季都沒有變動。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>國防：讓 Maven 變成各軍種共用的平台。</b>Maven 開放給所有軍種，不限作戰司令部（11 月）。 另外有一個政府的正式計畫選 Maven 當運行平台，這跟 2026 年 3 月 Maven 本身升為正式計畫是兩件事（8 月）。 技術長說國防部給公司的近 12 個月營收還不到五角大廈預算的 25 個基點（8 月）。</li><li><b>商業：主推主權 AI。</b>推出時點各場說法不一：8 月法說會已在談主權 AI 的客戶動能，11 月營收長兼法務長 Taylor 說是「上一季推出」。第三季起美國商業的轉換主要靠主權 AI bootcamp（11 月，F26）。</li><li><b>國防工業：延伸到造船廠與供應商。</b>第四季推出 ShipOS，用在潛艦生產與維修；第一季說國防工業需求急迫，從商業部門調人過去（2 月、5 月）。</li><li><b>歐洲：不賺錢也繼續。</b>執行長說在歐洲支援機構已經不符經濟利益，仍因信念繼續做（8 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>用 bootcamp 換掉長試點。</b>從接觸到上線的時間縮短，合約先短、再快速擴大；執行長說起手金額從 25 萬美元級變成 2,500 萬（11 月）。第三季多筆八位數合約年限比平常短。</li><li><b>模型可以換。</b>政府用的產品可以切換模型；AIP 要做成用客戶資料後訓練開放權重模型的流程，跟 NVIDIA 合作在客戶環境微調，客戶擁有權重（8 月、11 月）。</li><li><b>銷售團隊刻意很小。</b>執行長說約 70 名銷售、真的在賣的只有 7 人，同規模公司會有約 7,000 人（5 月，口述）。 另外在找技術強的夥伴，允許偶爾跟夥伴競爭（8 月）。</li><li><b>不去搶模型商的客戶。</b>執行長說很少去搶 AI 實驗室的客戶，等客戶發現不合用再來，同時向客戶說明只用封閉模型的風險（11 月）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>不做收購。</b>執行長說原因是文化要契合，收購也會稀釋公司的數字（2 月）。</li><li><b>錢花在人與研發。</b>第三季調整後費用 8.87 億美元、季增 20%，主要是新進畢業生入職與平台投資；財務長說仍承諾維持 GAAP 獲利（11 月）。</li><li><b>現金越堆越多。</b>第三季現金與美國公債 104 億美元，全年調整後自由現金流指引調高到 48 億至 50 億；法說會沒說用途（11 月）。 2025 年買回 0.75 億，沒有配息。</li><li><b>接政府客戶的雲端代管，毛利率讓一點。</b>調整後毛利率 2025 年第四季 86%，2026 年第一季 88%、第二季 86%、第三季 85%。財務長說第二季下降是代管成本進了銷貨成本，換來更快的價值實現（8 月）；第三季沒給原因。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>2026 年營收成長 91%。</b>全年指引中點 85.32 億美元，比上一季的 81.54 億高；第四季營收指引 26.49 億至 26.53 億（11 月）。</li><li><b>美國商業至少 35.59 億，年增至少 143%。</b>年初指引是 31.44 億、年增至少 115%，之後一路上調（11 月，F3）。</li><li><b>執行長的 18 個月目標。</b>8 月原話：「我在推動業務在未來 18 個月以等於或高於我們在美國商業的速度成長」，原話沒說「業務」指全公司還是美國商業。 5 月他說今年美國成長 100% 已經是極限，受限於供給、不是需求。</li><li><b>用 Rule of 40 對外衡量。</b>營收成長加調整後營業利益率，第三季 158%，連續 13 季上升（11 月）。 政府訂單第一、二季報過「按金額加權期限」的成長，第三季沒再報。</li><li class="note">2027 年指引還沒給。調整後營業利益率排除股票報酬（F28）；年報口徑 2025 年營業利益率 31.6%。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>國防押 Maven 成為共用平台。</b>Maven 升為正式計畫、開放所有軍種、2027 年預算要求超過 15 億美元，這是公司在國防部最大的一筆押注。對手不只 Anduril：陸軍給 Anduril 的企業合約上限是兩倍，NGC2 的資料層由 Anduril 領導，國防部也把選商時間縮到幾天。國會通過預算、Maven 延伸到整備與預算，是對它有利的一邊；陸軍把 NGC2 那種 Anduril 領導、Palantir 當夥伴的做法擴大，是不利的一邊。</p><p><b>商業押客戶想自己擁有模型。</b>主權 AI 的說法是客戶自己定義營運、自己擁有權重，模型隨時可以換。這會碰上也在派工程師的 OpenAI、Anthropic 與 AWS，公司選擇不去搶它們的客戶，等客戶自己回來。目前站在它這邊的證據是美國商業年增 148%；另一邊是合約變短、新簽總值只年增 11%。</p><p><b>押人手，不押收購與買回。</b>不收購、很少買回、現金放著，錢花在工程師與新進畢業生。執行長說頻寬不夠服務所有想進來的客戶，要把資源集中在轉換中的客戶。 成長的限制在人手，股票報酬是付給這些人的主要方式之一。</p>
+<p class="note">管理層沒給的數字：美國商業與政府各自的留存率、分部營業利益、AIP 營收與計價方式、新合約的平均年限、陸軍企業協議實際撥款、量大折扣幅度、104 億美元現金的用途、股票報酬占營收的目標、2027 年指引。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、Maven 升為正式計畫、陸軍整併 75 份合約，說明國防部要長期用 Palantir；陸軍給 Anduril 兩倍上限、選商縮到幾天，說明國防部在分散供應商。哪一邊比較能代表政府這一半的營收？（第二、三節，過往 2016～2019）<br>二、美國商業單客營收年增 88%、淨美元留存率 165%，是客戶越用越深，還是 AI 預算變大時的短約加買？新簽合約總值只年增 11%。（第四、九節）<br>三、模型商和 AWS 也派工程師進客戶公司。Palantir 的本體論加上可換模型，是它們需要的一層，還是會被它們自己做掉的一層？（第七節，公司的策略選擇）<br>四、報酬率 18.7% 的分母九成以上是有價證券，扣掉後是 531%；員工股票報酬占自由現金流三分之一。這門生意實際替股東賺多少？（報酬率第一、五點，第八節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>2027 會計年度國防預算有沒有通過、Maven 超過 15 億美元的要求留下多少（F44）。</li><li>陸軍企業協議的實際撥款金額；Anduril 在 NGC2 的範圍有沒有擴到更多軍團（F43、F47）。</li><li>美國商業新簽合約總值與合約年限：這批短約到期後，續約金額有沒有放大（F5）。</li><li>美國商業客戶數年增率是否繼續放慢（F4）。</li><li>歐洲政府的去留：荷蘭國防部找替代的進度、英國 NHS 合約 2029 年的決定（F49、F50）。</li><li>股票報酬占營收與股數增加的速度（F28）。</li><li>公司會不會開始揭露美國商業的留存率或分部營業利益。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　10-K 競爭章節：公司自述競爭對手為大型企業軟體公司、政府承包商、系統整合商與新進公司，並與客戶內部自建軟體競爭；未點名具體對手、未給份額（此條不分政府商業）<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="2"><b>F2</b>　Q3 2026 美國商業營收 9.84 億美元（年增 148%、季增 29%；去年同季 3.97 億），首度超過美國政府（9.53 億美元，年增 96%）。美國商業占總營收約 42.5%（自算，總營收 23.13 億）。公司不報分部營業利益<span class="note">　公司公布・2026-11-02</span></li><li value="3"><b>F3</b>　美國商業營收各季：2025 Q4 5.07 億（年增 137%）、2026 Q1 5.95 億（年增 133%）、Q2 7.64 億（年增 149%）、Q3 9.84 億（年增 148%）；2025 全年 14.65 億美元（年增 109%，約占總營收 4.475 十億的 33%，自算）<span class="note">　公司公布・2026-11-02</span></li><li value="4"><b>F4</b>　美國商業客戶數：2025 Q4 571 家（年增 49%）、2026 Q1 615 家（年增 42%）、Q2 653 家（年增 35%）、Q3 686 家（年增 29%、季增 5%）；客戶數成長逐季放慢，營收成長維持，來自單客營收（近 12 個月平均單客營收年增 88%）<span class="note">　公司公布・2026-11-02</span></li><li value="5"><b>F5</b>　美國商業剩餘交易價值 Q3 2026 年增 79%（季增 4%）；Q1 時年增 112%（季增 12%），成長率下降。全公司剩餘交易價值 134 億美元（年增 55%）；美國商業近 12 個月新簽 TCV 61.14 億美元（年增 62%）；Q3 單季美國商業 TCV 14.63 億美元（年增 11%），低於營收成長<span class="note">　公司公布・2026-11-02</span></li><li value="6"><b>F6</b>　全公司淨美元留存率：2025 Q4 139%、2026 Q1 150%、Q2 157%、Q3 165%（公司只報全公司，不分美國商業；公司說明淨留存不含過去 12 個月新客戶）<span class="note">　公司公布・2026-11-02</span></li><li value="7"><b>F7</b>　IDC 2023 年全球 AI 平台軟體份額：Microsoft 13.8%、Palantir 7.5%（第二）、OpenAI 5.8%；市場 279 億美元。百分比出自轉述，IDC 官方稿只列前五名；此為全球、不分政府商業；2024、2025 年份額查不到（本次再搜仍只有 2023）<span class="note">　第三方・未讀原文・2024-07-29</span> <a href="https://www.computerworld.com/article/3479076/idc-rapid-innovations-in-ai-to-drive-156b-in-sales-by-28.html">出處</a></li><li value="8"><b>F8</b>　IDC 2021 年同系列報告 Palantir 排第一（無份額百分比，市場 142 億美元）；2023 年降為第二<span class="note">　公司公布・未讀原文・2022-09-20</span> <a href="https://www.palantir.com/newsroom/press-releases/palantir-ranked-no1-idc-worldwide-ai-software-study/">出處</a></li><li value="9"><b>F9</b>　Databricks 2026 年 Q2 營收年化超過 70 億美元、年增 80% 以上；年化超過 100 萬美元客戶 1,000 家以上、超過 1,000 萬美元 100 家以上；資料倉儲（Lakehouse）年化 15 億美元、年增 100% 以上；Lakebase 年化超過 1 億美元；Agent Bricks 無數字；未報淨留存<span class="note">　公司公布・2026-08-13</span> <a href="https://www.databricks.com/company/newsroom/press-releases/databricks-grows-80-yoy-surpasses-7b-revenue-run-rate-scales">出處</a></li><li value="10"><b>F10</b>　Snowflake 2027 會計年度 Q3（截至 2026-10-31）：產品營收 16.8 億美元（年增 45%）、淨營收留存 129%（上季 126%）、剩餘履約義務 95.7 億美元（年增 21%）、年消費超過 100 萬美元客戶 906 家（年增 32%）；公司自家 AI 產品 CoWork 在 8,500 多個帳戶；新聞稿未提 Palantir<span class="note">　公司公布・2026-12-02</span> <a href="https://investingnews.com/snowflake-reports-financial-results-for-the-third-quarter-of-fiscal-2027/">出處</a></li><li value="11"><b>F11</b>　Microsoft FY26 Q4 電話會議：Fabric 付費客戶超過 40,000 家，年增 60% 以上（FY26 Q3 為 35,000 家；FY26 Q2 年化營收超過 20 億美元、客戶 31,000 家）；Fabric 與 Foundry 並用客戶超過 17,000 家。本次只讀到搜尋摘要，未讀逐字稿原文<span class="note">　公司公布・未讀原文・2026-07-29</span> <a href="https://microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q4">出處</a></li><li value="12"><b>F12</b>　Menlo Ventures（Anthropic 投資人）2026 企業 AI 報告：企業 LLM API 支出份額 Anthropic 55%（前一年 40%）、OpenAI 31%（27%）、Google 9%（21%）；企業 AI 總支出到 2026-09 為 1,768 億美元（年增 5.4 倍）；新預算占新增 AI 支出 55%、軟體預算 22%；報告未提 Palantir；Databricks 與 Snowflake 在資料科學類占 88%<span class="note">　第三方・2026-11-03</span> <a href="https://menlovc.com/2026-the-state-of-enterprise-ai/">出處</a></li><li value="13"><b>F13</b>　C3.ai 2026 會計年度營收 2.503 億美元，Q3 年減 46%，裁員約 26%；Siebel 2026-05-08 回任 CEO（企業 AI 應用對手萎縮，非 Palantir 直接客戶流向證據）<span class="note">　第三方・未讀原文・2026-05</span> <a href="https://siliconangle.com/2026/02/25/c3-ai-shares-plunge-earnings-miss-shrinking-sales-weak">出處</a></li><li value="14"><b>F14</b>　Futurum（研調）2026-06 分析：Microsoft、Salesforce、ServiceNow、AWS、Google 五家在爭企業 AI 代理的控制層；Palantir 與 IBM、SAP、Oracle、UiPath 歸入走「本體論導向」路線的另一組，文中沒有 Palantir 單獨分析、沒有份額數字<span class="note">　第三方・2026-06-01</span> <a href="https://futurumgroup.com/insights/who-will-control-the-enterprise-agentic-workforce-cios-face-a-new-platform-war/">出處</a></li><li value="15"><b>F15</b>　OpenAI 2026-02-05 推出 Frontier（企業 AI 代理建置與管理平台）；首批客戶 HP、Intuit、Oracle、State Farm、Thermo Fisher、Uber，試用 BBVA、Cisco、T-Mobile；頁面無定價、未點名對手，強調接上既有資料倉儲與 CRM、不需換平台<span class="note">　公司公布・2026-02-05</span> <a href="https://openai.com/index/introducing-openai-frontier/">出處</a></li><li value="16"><b>F16</b>　AWS 2026-06-30 成立 10 億美元的前置部署工程師（FDE）組織，把工程師派進客戶端建置代理式 AI，並在客戶 AWS 帳戶內建語意層與知識圖；具名客戶 Allen Institute、Cox Automotive、NBA、Ricoh、Southwest Airlines、NFL；無定價，稱按共同目標與成果而非計時<span class="note">　公司公布・2026-06-30</span> <a href="https://www.aboutamazon.com/news/aws/aws-1-billion-forward-deployed-ai-engineers">出處</a></li><li value="17"><b>F17</b>　OpenAI 與 Anthropic 2026-05 各成立前置部署服務單位（OpenAI「DeployCo」收購 Tomoro，約 150 名 FDE，募資超過 40 億美元；Anthropic 與 Blackstone、Hellman &amp; Friedman 合設服務公司，金額各報導不同）；Barron&#x27;s 稱 2026-11 底兩家合計約 800 名嵌入工程師。轉述自貿易媒體，數字未對原始公告<span class="note">　第三方・未讀原文・2026-11</span> <a href="https://fourweekmba.com/ai-openai-and-anthropic-have-800-embedded-engineers-barrons/">出處</a></li><li value="18"><b>F18</b>　Accenture 與 Palantir 2025-12-16 成立 Accenture Palantir Business Group，Accenture 為 Palantir「企業轉型首選全球夥伴」，超過 2,000 名通過 Palantir 技能認證的 Accenture 人員；財務條件、期限未公布。另 Deloitte（2025-07）、PwC（2026-09 擴大）也有聯盟<span class="note">　公司公布・2025-12-16</span> <a href="https://newsroom.accenture.com/news/2025/accenture-and-palantir-expand-global-strategic-partnership-to-drive-ai-reinvention">出處</a></li><li value="19"><b>F19</b>　Databricks 稱已有 100 家以上客戶同時用 Databricks 與 Palantir（含 bp、United Airlines）；Snowflake 與 Palantir 另有原生整合夥伴關係。兩者目前呈夥伴與重疊並存，搜尋沒找到 2026 年具名客戶從 Palantir 轉單的報導（廠商自述）<span class="note">　公司公布・未讀原文・2026</span> <a href="https://www.databricks.com/blog/beyond-partnership-how-100-customers-are-already-transforming-business-databricks-and-palantir">出處</a></li><li value="20"><b>F20</b>　10-K：前三大客戶占營收 2025 年 16%、2024 年 17%（含政府，不分商業）；承認部分客戶過去曾減少支出或終止合約；許多合約客戶可隨時為方便而終止<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="21"><b>F21</b>　前二十大客戶近 12 個月平均營收：10-K 2025 年底 9,390 萬美元、2024 年底 6,460 萬美元；Q3 2026 第三方分析頁（轉述 10-Q）稱 1.46 億美元（年增 76%）。全公司口徑，不分政府商業<span class="note">　第三方・未讀原文・2026-11-04</span> <a href="https://sec-api.io/insights/palantir-pltr-q3-2026-earnings-us-commercial-overtakes-us-government-sec-filing-analysis">出處</a></li><li value="22"><b>F22</b>　2026 Q1 電話會議：一個美國商業客戶專案轉為美國政府客戶，使 Q1 美國商業營收少計；扣除後成長率為年增 143%、季增 22%（對外報 133%、18%）。這是營收從商業移到政府，不是流失<span class="note">　公司公布・2026-05-04</span></li><li value="23"><b>F23</b>　Q3 2026 電話會議列舉轉換案例：工業材料公司 3 百萬美元試點轉 2,900 萬美元年合約價值（ACV）、運動品牌 160 萬試點轉約 2,100 萬 ACV、家電公司 100 萬試點轉 300 萬再擴到 1,500 萬 ACV、服飾公司 AgentCamp 後 250 萬試點轉 1,150 萬 ACV；另稱簽下多筆 8 位數合約，但期限比平常短（管理層說法，客戶未具名）<span class="note">　管理層說法・2026-11-02</span></li><li value="24"><b>F24</b>　Palantir 稱 AIG 的核保流程跑在 AIP 上，由 Palantir 與 AIG 實作；Anthropic 的 AIG 個案頁只寫 Claude、未提 Palantir（AIG 同時用兩家）。分析師亦指出 Anthropic S-1 稱約半數客戶直接與 Anthropic 合作<span class="note">　管理層說法・2026-11-02</span></li><li value="25"><b>F25</b>　10-K：公司以 AIP bootcamp 在數天內用客戶真實資料做出可用流程，並提供 Developer Tier（美國等地有限使用 Foundry 與 AIP、無需前期企業採購成本），作為擴大客戶範圍的方式；未說明收費<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="26"><b>F26</b>　Q3 2026 電話會議：2026 Q2 起推「主權 AI」bootcamp，管理層說客戶不再需要長時間試點；毛利率與營益率走高（調整後毛利率 85%、調整後營益率 62%），未見降價；公司未公布降價、折扣或免費方案紀錄<span class="note">　管理層說法・2026-11-02</span></li><li value="27"><b>F27</b>　2026 Q1 電話會議：模型 token 價格下降「正如我們預測」，客戶開始問能否改用更便宜的模型（管理層說法，未講 Palantir 自己降價）<span class="note">　管理層說法・2026-05-04</span></li><li value="28"><b>F28</b>　員工股票報酬：2025 全年 6.84 億美元（占營收 4.475 十億約 15%，自算）；2026 Q3 單季 3.19 億美元（占營收約 13.8%）加雇主稅 2,300 萬美元。調整後營益率 62% 排除股票報酬<span class="note">　公司公布・2026-11-02</span></li><li value="29"><b>F29</b>　10-K 風險章節：工程人才競爭激烈、股權獎勵吸引力下降會影響留才；公司採前置部署、嵌入客戶現場，客戶數成長增加對合格人員的壓力；未列大客戶壓價事件<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="30"><b>F30</b>　合作夥伴分潤：Accenture、Deloitte、PwC 為實作夥伴，分潤比例與合約條件未公開（見 Accenture 公告）；10-K 風險章節列出渠道銷售與策略聯盟風險，未列金額<span class="note">　公司公布・未讀原文・2025-12-16</span> <a href="https://newsroom.accenture.com/news/2025/accenture-and-palantir-expand-global-strategic-partnership-to-drive-ai-reinvention">出處</a></li><li value="31"><b>F31</b>　Q3 2026 電話會議：Palantir 稱自己是 AI 的「擴散層」，AI 實驗室讓市場變大、Palantir 服務已落地的部分；稱客戶要「主權 AI」、自己定義營運而非依賴模型商（管理層說法，無份額數字）<span class="note">　管理層說法・2026-11-02</span></li><li value="32"><b>F32</b>　Q1 2026 電話會議分析師提問：Anthropic、Google、OpenAI 都已推企業方案，有些客戶只用它們；管理層回答強調 Ontology 與 AIG 例子，未給有多少客戶只用模型商<span class="note">　管理層說法・2026-05-04</span></li><li value="33"><b>F33</b>　公司未單獨揭露 AIP 營收，也未公布計價方式變化；稱美國商業需求來自 AI（主權 AI 於 2026 Q2 推出）。AIP 無公開牌價<span class="note">　管理層說法・2026-11-02</span></li><li value="34"><b>F34</b>　Anthropic S-1：截至 2026-09-30 年付 10 萬美元以上客戶超過 11,900 家、100 萬美元以上超過 1,900 家（約 250 家超過 1,000 萬）；風險章節稱企業買方常透過雲端市集採購、可能要求代理行為的完整紀錄。S-1 搜尋摘要未見 Palantir 比較<span class="note">　第三方・未讀原文・2026-10-26</span> <a href="https://venturebeat.com/technology/anthropic-files-to-go-public-on-nasdaq-as-ant-with-16-3b-in-revenue-for-first-six-months-of-2026">出處</a></li><li value="35"><b>F35</b>　Menlo 報告：Anthropic 與 OpenAI 合計企業 LLM API 支出份額由 67% 升到 86%；每 1 美元花在建模型，企業花約 1.7 美元在用 AI；新增 AI 支出 55% 來自新預算、22% 來自軟體預算（新增企業 AI 支出多給了模型商與基礎設施，不是平台軟體；報告未提 Palantir）<span class="note">　第三方・2026-11-03</span> <a href="https://menlovc.com/2026-the-state-of-enterprise-ai/">出處</a></li><li value="36"><b>F36</b>　Karp 2026-07 訪談：前沿模型商要取得企業專有知識，Palantir 定位為客戶與模型之間的中介層、可換模型；SiliconANGLE 指出無公開證據顯示 Anthropic 或 OpenAI 違約使用客戶資料<span class="note">　管理層說法・2026-07-05</span> <a href="https://siliconangle.com/2026/07/05/alex-karp-frontier-models-real-fight-enterprise-ai/">出處</a></li><li value="37"><b>F37</b>　10-K：2025 年營收 45 億美元中，政府分部占 54%、商業分部占 46%；美國客戶占 74%、海外占 26%<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="38"><b>F38</b>　Q3 2026 政府分部營收 11.46 億美元（年增 81%、季增 16%），首度破 10 億；美國政府 9.53 億（年增 96%、季增 18%）、國際政府 1.92 億（年增 31%、季增 6%）；政府分部約占總營收 49.5%（自算，總營收 23.13 億）。公司只報營收，不報分部營業利益<span class="note">　公司公布・2026-11-02</span></li><li value="39"><b>F39</b>　Q3 2026 政府 TCV（合約總價值）新簽 29.18 億美元，年增 6%；同季美國商業新簽 14.63 億（年增 11%）。2025 年底剩餘交易價值 112 億美元，其中商業 68 億、政府 44 億<span class="note">　公司公布・2026-11-02</span></li><li value="40"><b>F40</b>　公司自述：剩餘履約義務（RPO）不含期限不到 12 個月的合約，也不含終止條款之外的義務，政府業務多數屬此類。10-K：許多合約可由客戶隨時為方便而終止；美國聯邦政府不得提前超過一年行使合約選擇權；預算延遲、臨時撥款案（continuing resolution）可能影響收入<span class="note">　公司公布・2026-11-02</span></li><li value="41"><b>F41</b>　10-K 風險章節：美國聯邦政府會計年度 9 月 30 日結束，政府客戶採購集中在第三、四季；公司稱曾有客戶減少支出或終止合約並退還部分已付款項<span class="note">　公司公布・2026-02-17</span> <a href="https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm">出處</a></li><li value="42"><b>F42</b>　Q3 2026：陸軍以主承包商身分授予 8 套 TITAN 系統生產合約；Maven 使用者超過 10 萬人，已開放給所有軍種，不限於作戰司令部；Q2 2026 首個以 Maven 為運作平台的 program of record 出現<span class="note">　管理層說法・2026-11-02</span></li><li value="43"><b>F43</b>　美國陸軍 2025-07-31 與 Palantir 簽企業協議（Enterprise Agreement）：期限最長 10 年、上限 100 億美元（為最大潛在金額、非承諾支出），整併 75 份合約（15 份主合約、60 份相關合約），國防部其他單位也可在期內採購；量大折扣，並去除經銷與轉包層的加價<span class="note">　公司公布・2025-07-31</span> <a href="https://www.army.mil/article/287506/">出處</a></li><li value="44"><b>F44</b>　Maven：2024-05 初始合約 4.8 億美元、五年 IDIQ；2025-05 上限調到約 13 億美元（至 2029 年）。2026-03-09 國防部副部長 Feinberg 備忘錄將 Maven Smart System 升為正式 program of record。FY2027 預算要求：Mission Command Applications 項下超過 20 億美元（FY2025 約 1.03 億、FY2026 約 2.4 億），其中超過 15 億美元用於擴大 MSS 使用；FY2028–FY2031 每年規劃超過 19 億美元。預算要求尚未經國會通過<span class="note">　第三方・2026-05-28</span> <a href="https://defensescoop.com/2026/05/28/dod-fy27-budget-cjadc2-maven-smart-system-palantir/">出處</a></li><li value="45"><b>F45</b>　國防部數位與 AI 長官 Stanley（2026-09-09 演說）：所有作戰司令部都用 MSS，取代原本「六、八、十套」分散 IT 系統，並延伸到整備、供應鏈、預算與模擬；數字與用量為官員口述，無金額<span class="note">　第三方・2026-09-09</span> <a href="https://www.defenseone.com/technology/2026/09/maven-becoming-pentagons-everything-app/415882/">出處</a></li><li value="46"><b>F46</b>　陸軍 2026-03 與 Anduril 簽 10 年企業合約，上限 200 億美元（五年基期加五年選擇權），整併 120 多筆採購；Anduril 總裁說這是合約載具、未附資金，首筆任務單 8,700 萬美元。範圍含軟體、硬體、算力與服務，上限為 Palantir 陸軍協議的兩倍<span class="note">　第三方・未讀原文・2026-03</span> <a href="https://www.nextgov.com/defense/2026/03/army-anduril-enter-new-20b-enterprise-agreement/412153/">出處</a></li><li value="47"><b>F47</b>　陸軍下一代指揮管制（NGC2）：2025-07 Anduril 團隊拿 9,960 萬美元原型協議，Palantir 為夥伴；2026-06-22 陸軍選 Anduril 領導通用資料層基線，Anduril 與 Palantir 以 Lattice 加 Foundry 做邊緣到雲端的資料網；Lockheed Martin 領導第 25 步兵師的實作。2026-10 陸軍另給 Anduril 1.628 億美元在第一軍團實作，選擇權全上可到 18 億美元（五年）。Palantir 沒有自己的 NGC2 主承包<span class="note">　第三方・2026-10-13</span> <a href="https://defensescoop.com/2026/06/22/army-taps-anduril-lead-ngc2-common-data-layer-baseline/">出處</a></li><li value="48"><b>F48</b>　國防部 AI 入口 GenAI.mil 除 Google Gemini 外，加入 OpenAI 與 xAI 的工具；Tradewinds 市集讓廠商以約五分鐘影片滿足競爭要求，選商時間由數月縮到個位數天數（國防部 CDAO 說法）。Scale AI 與國防部協議上限由 1 億調到 5 億美元（2026-05，單一來源）<span class="note">　第三方・未讀原文・2026-09-09</span> <a href="https://www.defenseone.com/technology/2026/09/maven-becoming-pentagons-everything-app/415882/">出處</a></li><li value="49"><b>F49</b>　英國 NHS 聯邦資料平台（FDP，3.3 億英鎊、2023 年簽）：2026 年春夏英國政府評估是否在 2027 年行使終止條款，國會議員 2026-07 要求規劃離開；2026-11 報導政府決定不行使、再給 Palantir 兩年，退出時點延到 2029（City AM 單一來源，細節未交叉確認）<span class="note">　第三方・2026-11</span> <a href="https://www.cityam.com/?p=2480106">出處</a></li><li value="50"><b>F50</b>　法國國內情報機關 DGSI 2026-06-16 宣布停用 Palantir，改用法國 ChapsVision 的 ArgonOS；Palantir 的三年合約是 2025-12 才續約。換手時程與金額未揭露。同月 120 多個歐洲工會與團體要求取消公部門 Palantir 合約；法德 2026-07 宣布要建歐洲主權數位骨幹。德國軍方報導說法不一（有稱未列入新軍用 AI 平台短名單）；荷蘭國防部要兩年內找替代；北約 2026-03 稱其 Maven Smart System 達完整技術作戰能力<span class="note">　第三方・未讀原文・2026-06-16</span> <a href="https://thenextweb.com/news/frances-intelligence-service-is-dropping-palantir-for-a-homegrown-rival">出處</a></li><li value="51"><b>F51</b>　美國國土安全：ICE「移民生命週期作業系統」合約 2025-04 簽 3,000 萬美元、2025-09 續約，累計約 6,000 萬美元，未經競標（ICE 引用緊急需要）；另有報導稱與國土安全部有 10 億美元採購協議。2026-01 報導 ELITE 工具使用 Medicaid 資料；科技員工連署與議員退回政治捐款。查無任何合約被取消的報導<span class="note">　第三方・未讀原文・2026-04</span> <a href="https://fortune.com/2025/12/09/palantir-new-contract-uscis-ice/">出處</a></li><li value="52"><b>F52</b>　美國財政部 2025-09 宣布授予 Palantir 建「統一 API 層」合約；Wired 報導 Palantir 與 DOGE 2025 年曾參與 IRS「mega API」，兩者關係不明<span class="note">　第三方・未讀原文・2025-09</span> <a href="https://www.aol.com/articles/palantir-courts-major-federal-contracts-170000722.html">出處</a></li><li value="53"><b>F53</b>　陸軍企業協議含量大折扣條款（採購量越大單價越低）並去除經銷與轉包層費用，屬政府側的價格讓步；公司沒公布折扣幅度<span class="note">　公司公布・2025-07-31</span> <a href="https://www.army.mil/article/287506/">出處</a></li><li value="54"><b>F54</b>　國防部 FY2027 預算要求中 AI 相關資金約 585 億美元（含多年期），其中 460 億美元為多年期強制性「主權 AI 兵工廠」投資；FY2027 國防授權法（NDAA）尚未通過。2026-12-09 查不到 FY2027 撥款或臨時撥款案現況<span class="note">　第三方・未讀原文・2026-06</span> <a href="https://www.arrow.com/globalecs/immixgroup/government-sales-insider/cyber-ai-and-autonomous-systems-top-white-house-FY2027-defense-budget/">出處</a></li><li value="55"><b>F55</b>　GAO 2026-01 報告：調查的 74 個採購計畫中 36 個回報受臨時撥款案影響（如合約授予延遲、成本增加）；為一般國防採購，非 Palantir 專屬<span class="note">　第三方・未讀原文・2026-01</span> <a href="https://news.usni.org/2026/01/22/gao-report-on-the-effects-of-continuing-resolutions-on-programs-critical-to-national-security">出處</a></li></ol>
+<p class="note">出處：10-K、最近四次法說會逐字稿、國防部公告與公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2018, "m": -104.7}, {"y": 2019, "m": -77.6}, {"y": 2020, "m": -107.4}, {"y": 2021, "m": -26.7}, {"y": 2022, "m": -8.5}, {"y": 2023, "m": 5.4}, {"y": 2024, "m": 10.8}, {"y": 2025, "m": 31.6}];const ERAS=[[2018, 2019, "上市前"], [2020, 2022, "上市、虧損收斂"], [2023, 2025, "AIP、轉盈"]];const EV={"2018": "接手 Maven", "2020": "直接上市", "2022": "首次單季淨利", "2023": "推出 AIP", "2024": "Maven 合約", "2025": "陸軍企業協議"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_PLTR";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>

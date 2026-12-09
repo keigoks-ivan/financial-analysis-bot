@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salesforce 護城河資料包</title>
+<meta name="claude:search" content="Salesforce 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Salesforce 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字從 SEC 年報算（到 2026 會計年度，2026 年 1 月底結束；之後的數字來自季報與法說會）；事實附編號，原文與出處在頁底；這份資料包不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：近三年靠利潤率回升，投入資本近九成是併購商譽</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉，稅率用 21%。Salesforce 的租約只占投入資本 4% 左右，用帳面口徑。投入資本＝股東權益＋有息負債－現金，579 億美元商譽算在裡面。會計年度 1 月底結束，「2026 會計年度」指 2025 年 2 月到 2026 年 1 月；寫到月份的是日曆日期。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2017</td><td class='num'>2.0%</td><td class='num'>× 0.98</td><td class='num'><b>2.0%</b></td></tr><tr><td>2018</td><td class='num'>3.4%</td><td class='num'>× 1.10</td><td class='num'><b>3.8%</b></td></tr><tr><td>2019</td><td class='num'>3.2%</td><td class='num'>× 0.82</td><td class='num'><b>2.6%</b></td></tr><tr><td>2020</td><td class='num'>1.4%</td><td class='num'>× 0.53</td><td class='num'><b>0.7%</b></td></tr><tr><td>2021</td><td class='num'>1.7%</td><td class='num'>× 0.56</td><td class='num'><b>0.9%</b></td></tr><tr><td>2022</td><td class='num'>1.6%</td><td class='num'>× 0.42</td><td class='num'><b>0.7%</b></td></tr><tr><td>2023</td><td class='num'>2.6%</td><td class='num'>× 0.51</td><td class='num'><b>1.3%</b></td></tr><tr><td>2024</td><td class='num'>11.4%</td><td class='num'>× 0.58</td><td class='num'><b>6.5%</b></td></tr><tr><td>2025</td><td class='num'>15.0%</td><td class='num'>× 0.62</td><td class='num'><b>9.4%</b></td></tr><tr><td>2026</td><td class='num'>15.8%</td><td class='num'>× 0.63</td><td class='num'><b>9.9%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率往上，幾乎都是利潤率造成的。</b>2023 會計年度 2.6% × 0.51 倍＝1.3%；2026 會計年度 15.8% × 0.63 倍＝9.9%。利潤率多了 13.3 個百分點，周轉只多兩成多。更早幾年周轉是往下走的：2018 會計年度 1.10 倍，2022 年 0.42 倍，投入資本從 96 億美元增加到 633 億，同期商譽從 73 億增加到 479 億，中間完成了 MuleSoft、Tableau、Slack 三筆併購（H8～H10）。帳上金融資產的影響不大：扣掉金融資產，2025、2026 年報酬率是 10.2%、10.3%。2025 到 2026 年帳面報酬率多 0.6 個百分點，扣掉金融資產只多 0.04 個百分點：金融資產從 51.8 億減到 22.4 億，同一年商譽多了 66.6 億（Informatica 2025 年 11 月併入）。</li><li><b>在同業裡是「利潤率中等、周轉低」那一格。</b>近三年（2024～2026 會計年度）稅後營業利益率 14.1%，8 家上市對手中位數 12.2%，差不多；周轉 0.61 倍，對手中位數 1.06 倍，低了四成，報酬率 8.6%。三年平均含 2024 年的 11.4%，利潤率還在往上。對手多是全公司數字：Microsoft 36.1%、Adobe 26.9%、Oracle 23.8%、SAP 15.4%、ServiceNow 9.1%，HubSpot −3.1%、Snowflake −28.9%；CRM 只占 Microsoft、Oracle、SAP 的一小塊。周轉低的原因在投入資本裡的商譽，見下一點。</li><li><b>扣掉商譽，營運用的錢不多，客戶也預付了一部分。</b>2026 會計年度投入資本 663 億美元，商譽 579 億，占 87%。扣掉商譽剩 83 億，用期末數算報酬率 79.2%，這是把併購成本整個排除的算法；這 83 億裡還有約 68 億是併購取得的無形資產。商譽來自併購：Slack 277 億、Tableau 157 億、MuleSoft 65 億（F23、H8～H10），三筆宣布時的價格合計 499 億。客戶已預付的是遞延收入 243 億；另有剩餘履約義務（已簽約、還沒認列的營收）724 億，不全是已收款，其中 12 個月內要認列的約 351 億、年增 16%（10-K）。若把客戶預付的遞延收入也當成公司用到的資金、加進分母，報酬率是 7.3%；這是把預收款視為資本占用的看法。</li><li><b>併購期的增量報酬率很低，近三年利潤增加沒有對應新增的非商譽資本。</b>2016～2021 會計年度投入資本增加 330 億美元，其中商譽 225 億；稅後營業利益只多 2.7 億，增量報酬率 0.8%，同期營收每年成長 26.1%。2021～2026 年投入資本再增加 283 億，商譽增加 316 億，比投入資本增加得還多（Slack、Informatica）；稅後營業利益多 62 億，增量報酬率 22.0%。只看 2023～2026 年：稅後營業利益多 57.7 億，投入資本只多 43 億，其中商譽多 94 億，扣掉商譽的投入資本反而少了 51 億。2026 年營收如果用 2023 年 2.6% 的利潤率算，稅後營業利益只有 10.8 億，實際是 65.8 億。同期資本支出每年 5.9 億到 8.0 億，2026 年占營收 1.4%。2026 會計年度營收成長 9.6%，扣掉 Informatica 併入的 3.99 億約 8.5%。</li><li><b>賺的是現金，幾乎全部發回股東，員工拿走自由現金流的四分之一。</b>2026 會計年度自由現金流 144 億美元，是稅後營業利益的 2.2 倍。差距 78 億 裡，股票報酬這種不付現金的費用占 35 億；資本支出只占營收 1.4%。遞延收入餘額一年增加 36 億，含併入的 Informatica，不全是現金流入。股票報酬 35.1 億，占營收 8.5%、自由現金流 24%。買回 126 億加股利 15.9 億，用現金流量表算等於自由現金流的 98%。股數 2017 會計年度 7.0 億股，2019 到 2022 年從 7.75 億增加到 9.74 億，這段完成了全股票的 Tableau 與部分付股票的 Slack（H9、H10）；2023 年 9.97 億是高點，2026 年 9.56 億，2017 年以來多了 37%。2026 年 3 月起的 250 億美元加速買回已經完成，營運暨財務長說流通股數因此少了約 14%（S22）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率 9.9% 算進了併購的商譽，扣掉商譽是 79%。看 Salesforce 該用哪一個？買下 Slack、Tableau、Informatica 的錢，是這門生意維持地位的成本，還是可以分開看的投資？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：銷售與客服是本業，其餘幾塊多半是買來的</h2>
+<p class="note">公司只有一個營運部門，年報不揭露分部利潤；下面五列是年報的各雲訂閱與支援營收，合計 393.9 億美元，不含專業服務 21.4 億。2027 會計年度起改用新的營收揭露框架，第三季起新聞稿不再列各雲營收（F8）。對手利潤率是稅後營業利益率近三年平均、全公司口徑：CRM 只占 Microsoft、Oracle、SAP 的一小塊，Adobe 含創意軟體，Shopify 含支付。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2026 營收（美元）</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Agentforce Sales</b><div class="sub">舊稱 Sales Cloud</div></td><td class="num"><span>90 億<br><span class="sub">占 22%</span></span></td><td>銷售團隊用的客戶管理與銷售自動化軟體，加 AI 代理，賣給各種規模的企業</td><td>Microsoft 36%、HubSpot −3%、SAP 15%、Oracle 24%</td><td>全 CRM 市場（不分雲）2025 年 20.0%，連續第 13 年第一，公司轉引 IDC（F1）；2023 年 Microsoft 5.9%、Oracle 4.4%、SAP 3.5%（F2，轉述）；單雲份額查不到</td></tr><tr><td><b>Agentforce Service</b><div class="sub">舊稱 Service Cloud</div></td><td class="num"><span>98 億<br><span class="sub">占 24%</span></span></td><td>客服中心與現場服務軟體，加客服 AI 代理；五個雲裡營收最大</td><td>Microsoft 36%、ServiceNow 9%、SAP 15%、Zendesk、Intercom 與 AI 原生客服新創（未上市）</td><td>單雲份額查不到；全 CRM 市場見上一列</td></tr><tr><td><b>Agentforce 360 Platform、Slack 與其他</b><div class="sub">含 Data 360、Informatica</div></td><td class="num"><span>89 億<br><span class="sub">占 21%</span></span></td><td>應用開發平台、Slack 協作、Data 360 與 Informatica 資料管理；2026 會計年度年增 22.6%，扣掉 Informatica 約 17%</td><td>Microsoft 36%、ServiceNow 9%、Snowflake −29%</td><td>查不到；Slack 新客戶數年增 41%（F14），屬成長數字</td></tr><tr><td><b>Agentforce Marketing 與 Commerce</b><div class="sub">行銷＋電商</div></td><td class="num"><span>54 億<br><span class="sub">占 13%</span></span></td><td>行銷自動化、電子郵件與電商平台，主要來自 2013 年買 ExactTarget、2016 年買 Demandware（H6、H7）；2026 會計年度年增 2.8%，五個雲最慢</td><td>Adobe 27%、HubSpot −3%、Shopify 1%、SAP 15%</td><td>查不到；2023 年 Adobe 在全 CRM 市場 3.4%（F2，轉述）；公司 2026-12 法說會說電商仍弱（F8）</td></tr><tr><td><b>Agentforce Integration 與 Analytics</b><div class="sub">MuleSoft、Tableau</div></td><td class="num"><span>62 億<br><span class="sub">占 15%</span></span></td><td>企業系統串接（MuleSoft，2018 年買）與商業分析（Tableau，2019 年買）</td><td>Microsoft 36%、Snowflake −29%、Oracle 24%、Boomi、Qlik（未上市）</td><td>查不到；公司 2026-05 法說會說 Tableau 的訂單與續約轉弱（S6）</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>CRM 市場第一，十三年沒換人。</b>公司轉引 IDC：2025 年份額 20.0%，連續第 13 年第一（F1）。Microsoft 2016 年推 Dynamics 365，2018 年份額 3.4%，2023 年 5.9%，不到 Salesforce 的三成（F2、F3、F9，轉述）。</li><li><b>營運用的錢由客戶先付。</b>扣掉商譽，投入資本只有 83 億美元，報酬率 79.2%，這是排除併購成本的算法，跟反方 579 億商譽是同一組數字；遞延收入 243 億，已簽約未認列 724 億。先收款是訂閱軟體的共同特性，這點沒有跟對手比。</li><li><b>漲了兩次價，管理層說流失率在低點。</b>2023 年牌價平均漲約 9%，七年來第一次；2025 年 Enterprise 與 Unlimited 再漲約 6%，Slack Business+ 漲 20%（F18、F19）。Benioff 2026 年 8 月說流失率接近歷來最低，銷售、客服、Slack 的席位都比去年多（F15）；公司不公布數字。</li><li><b>賺的是現金。</b>2026 會計年度自由現金流 144 億美元，是稅後營業利益的 2.2 倍；資本支出只占營收 1.4%。</li><li><b>AI 營收先賣給既有客戶。</b>2026 會計年度第四季，Agentforce ARR（年度經常性營收）8 億美元、年增 169%，Agentforce 加 Data 360 的 ARR 逾 29 億（含併入的 Informatica Cloud 約 11 億），新增訂單六成以上來自既有客戶擴充；2026 年 8 月 Agentforce ARR 15 億，AI 與資料 ARR 接近 40 億（F28、F29）。</li><li><b>AI 公司來接它的資料。</b>2026 年 11 月與 Microsoft 推 Copilotforce，12 月推 ChatGPTforce 與 Amazon 的 Quickforce；外部代理透過 MCP（讓 AI 代理呼叫軟體的通用介面）呼叫 Salesforce 的次數連兩季各增 6 倍（F35）。</li><li><b>大企業還在加碼。</b>2027 會計年度第三季 cRPO（12 個月內要認列的已簽約營收）336 億美元、年增 14%，含 Informatica；8 家客戶單筆新訂單超過 1,000 萬美元，大單年增 167%（F8、F14）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>年報自己說進入門檻低。</b>10-K 競爭段寫市場「進入門檻低」，並把 AI 原生新創列為對手，說它們「可能繞過傳統業務流程或取代既有介面」（F4）。</li><li><b>併購花了大錢，報酬率不到一成。</b>投入資本 663 億美元有 579 億是商譽，2026 會計年度報酬率 9.9%；2016～2021 年投入資本增加 330 億，增量報酬率 0.8%。</li><li><b>有機成長大致持平在 8% 多，成長越來越靠併購。</b>2026 會計年度營收成長 9.6%，扣掉 Informatica 約 8.5%；銷售、客服兩個本業雲各成長 8.5%、8.4%，行銷與電商 2.8%（F7）。2027 會計年度第三季成長 13%，含 Informatica 4.7 億（F8）；以 4.7 億對去年同期約 103 億推算，約占 4.6 個百分點，未計匯率，是推算值。扣掉後約 8.4%，跟前一年差不多。財務長在講第四季 cRPO 指引時說，Informatica 滿一年後約 4 個百分點的成長會消失，原文沒指明是營收還是 cRPO。併購貢獻從 2026 會計年度全年 3.99 億，變成 2027 會計年度第三季單季 4.7 億。</li><li><b>份額連兩年下降。</b>公司與媒體轉引的 IDC 數字：2023 年 21.7%、2024 年 20.7%、2025 年 20.0%（F1、F2、F3）。</li><li><b>AI 代理可能讓客戶少買席位。</b>10-K 說客戶沒有續約義務，部分客戶續約時減少席位或改買低價方案，並把消費計價普及列為流失率可能上升的原因（F13）。分析師認為代理取代人工後，需要的席位會減少（F32，意見）。公司 2027 會計年度第三季起不再公布 Agentforce ARR（F28）。</li><li><b>員工和股票併購拿走一大塊。</b>股票報酬 35.1 億美元，占營收 8.5%、自由現金流 24%；股數 2017～2026 會計年度多了 37%。買回加股利用掉自由現金流的 98%，2026 年 5 月還發債支應（S22）。</li><li><b>對手在中小企業和 Microsoft 陣營長得更快。</b>HubSpot 2026 年 7～9 月營收年增 17%、客戶 311,704 家，但淨營收留存 101%、第四季指引降到年增約 12%（F6）。Microsoft Dynamics 365 在 2025 年 10～12 月年增 19%，之後改列的產業方案雲（含 Dynamics 365 與 LinkedIn 人才方案，範圍比前一個數字大）年增 10%（F5，轉述）。Salesforce 同期可比的是 2026 年 8～10 月那一季 13%，扣掉 Informatica 約 8.4%。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：本業成長不到一成，成長與報酬率越來越受併購影響</h2>
+<h3>一、錢從哪裡來</h3><p>Salesforce 2026 會計年度營收 415 億美元，95% 是訂閱與支援，其餘 21.4 億是專業服務。訂閱分五個雲：客服 98.2 億、銷售 90.3 億、平台與 Slack 88.8 億、整合與分析 62.3 億、行銷與電商 54.3 億（F7）。客戶多半簽 12 到 36 個月的合約，沒有續約義務（F13）。公司以直營業務為主，業務約 15,000 到 16,000 人（S16、S21）。</p><p>五個雲裡，銷售與客服是公司自己做起來的，平台從 2008 年前後的 Force.com 開始。行銷、電商、系統串接、商業分析、協作和資料管理主要是買來的：ExactTarget、Demandware、MuleSoft、Tableau、Slack、Informatica（H5～H10、H15）。成長最快的是平台與 Slack，但有 5.4 個百分點 來自 Informatica 併入。</p>
+<div class="bars" aria-label="2026 會計年度訂閱營收年增率"><div class="bar"><span>平台與 Slack（含 Informatica）</span><i style="width:100%"></i><span>+22.6%</span></div><div class="bar"><span>銷售</span><i style="width:38%"></i><span>+8.5%</span></div><div class="bar"><span>客服</span><i style="width:37%"></i><span>+8.4%</span></div><div class="bar"><span>整合與分析</span><i style="width:35%"></i><span>+7.9%</span></div><div class="bar"><span>行銷與電商</span><i style="width:12%"></i><span>+2.8%</span></div></div>
+<h3>二、什麼在保護它</h3><p>第一是客戶的資料和流程放在 Salesforce 上。銷售與客服紀錄、審批流程、跟其他系統的串接都建在它的平台，AppExchange 上有數千個夥伴應用（10-K）。公司 2026 年 12 月推出的 Maestro 是搬家工具，先幫客戶從 ServiceNow 搬進 Salesforce，之後支援 Microsoft、Oracle、SAP，測試客戶超過 1,000 家（S14）。</p><p>最直接的證據是客戶留不留下來，但公司不公布流失率（F15）。管理層的說法是：Benioff 2026 年 8 月說，懷疑者認為客戶會離開，流失率卻接近歷來最低，銷售、客服、Slack 的席位都比去年多；營運暨財務長 12 月說「our seats have been durable」（F14、F15）。10-K 寫的是另一面：部分客戶續約時減少席位、縮短合約或改買低價方案（F13）。</p><p>份額是另一個證據。Microsoft 2016 年推 Dynamics 365，2018 年份額 3.4%，2023 年 5.9%（F2、F3、F9）。Salesforce 自己 2023 年 21.7%，之後連兩年下降，2025 年 20.0%（F1）。這些都是公司或媒體轉引的 IDC 數字，原表要付費。</p>
+<h3>三、價格：漲過兩次，也在亞洲打折</h3><p>2023 年 8 月起牌價平均漲約 9%，Enterprise 每人每月從 150 美元漲到 165 美元，是七年來第一次，只適用新客戶與既有客戶加買新雲（F18，報導）。2025 年 8 月 Sales、Service 等的 Enterprise 與 Unlimited 再漲約 6%，Slack Business+ 漲 20%（F19）。Gartner 稱 Agentforce 版本重組後，採購主管應預期續約價至少高 12%（F26，轉述）。</p><p>銷售、客服兩個雲 2026 會計年度各成長 8.5%、8.4%；公司不拆價格與數量，漲價貢獻多少看不出來。</p><p>另一頭有折扣。2026 年日本、泰國、韓國、台灣等亞洲市場，新客戶的 Starter 方案打 3 折、Pro 打 7 折（F20）。公司也在推含 AI 的高階版：2026 年 8 月說價格比標準版高 60% 到 80%；12 月說高階版占客戶基礎的比例一季從 4.4% 升到 5.7%。整包買比單買便宜，單買合計約貴一倍（S7、S38）。</p>
+<h3>四、對手：Microsoft 追得慢，中小企業與 AI 新創追得快</h3><p>Microsoft 規模最大。Dynamics 365 在 2025 年 12 月那一季年增 19%，之後改了申報方式不再單獨揭露；新的產業方案雲年增 10%，管理層說訂單趨勢放緩（F5，轉述）。ServiceNow 在客服與 IT 服務重疊，Salesforce 說 Agentforce IT service 有 450 多家客戶，部分從 ServiceNow 轉來（S14）。</p><p>HubSpot 打中小企業，2026 年第三季營收年增 17%、客戶 311,704 家，但淨營收留存 101%，第四季營收指引降到年增約 12%，它自己也在放慢（F6）。</p><p>AI 原生的 CRM 新創開始拿到錢：Attio B 輪 5,200 萬美元、約 5,000 付費客戶；Dreamteam 募 5,300 萬，自稱在一家醫療公司取代了 Salesforce（F10、F11，新創自述）。最常被引用的離開案例是 Klarna：執行長 2024 年說停用 Salesforce，後來澄清是整併到自建資料層與其他軟體，報導說省約 200 萬美元，他也說不認為別家會跟進（F16）。具名大客戶轉走的獨立報導查不到。</p><p>自己的弱項在買來的業務：管理層 2026 年 5 月把行銷、電商與 Tableau 列為拖累，12 月仍說電商疲軟（S6、F8）。</p>
+<h3>五、AI 兩個方向都有證據</h3><p>對 Salesforce 不利的一面：它按席位收費，代理做掉人的工作，席位可能變少（F32，分析師意見）。10-K 把 AI 原生新創列為對手（F4），也把消費計價普及列為流失率可能上升的原因（F13）。2027 會計年度第三季起公司不再公布 Agentforce ARR，改報代理累計完成的工作量（F28）。第三季財報後股價盤後跌約 11%，2026 年累計約跌三成（F32，報導）。</p><p>有利的一面：Agentforce ARR 從 2026 會計年度第四季 8 億美元增加到 2026 年 8 月 15 億，AI 與資料 ARR 接近 40 億（F28、F29）。公司轉引 IDC，代理建置市場 2025 年份額 17.5%、排第二（F33）。營運暨財務長 2026 年 2 月說短期毛利率持平，不會因 AI 變差（S29）。</p><p>公司選擇開放資料：Headless 平台讓任何外部代理、模型、介面直接用 Salesforce 的資料與流程，Claudeforce 公開測試超過 2,600 家客戶（S4）。用戶自己的 ChatGPT、Claude 等個人代理用席位內含額度，不另收費；跨組織的企業代理按工作量用 Flex Credits 付費，每 10 萬點 500 美元（F21、F22）。但 Slack 在 2025 年 6 月改了 API 條款，禁止第三方永久儲存和索引 Slack 訊息，Glean 受影響；批評者說是鎖客，公司說是加強資料保護（F27，報導）。代理多了，是增加用量收入，還是減少席位，現在的數字還分不出來。</p>
+<h3>六、利潤率怎麼從 3% 升到 20%</h3><p>2022 會計年度營業利益率 2.1%，2023 年 3.3%，2024 年 14.4%，2026 年 20.1%。中間發生的事是激進投資人進場：Starboard 2022 年 10 月、Elliott 2023 年 1 月，ValueAct 的 Morfit 等三人進董事會，據報導要求提高營益率、少做大併購（F12、H12）。公司 2023 年 1 月宣布裁員約 10%、縮減辦公室，重組費用最多約 21 億美元，Benioff 說疫情期間招了太多人（H12）。</p><p>有出處的成本變化只有幾項。股票報酬從 2023 會計年度 32.8 億美元降到 2024 年 27.9 億，占營收從 10.5% 降到 8.0%。工程師約 15,000 人，兩年大致持平，Benioff 說不再多招工程師是利潤率的關鍵（S27）。各項因素各占多少，公司沒有拆。</p><p>公司另報調整後營業利益率，2027 會計年度指引 34.3%；年報口徑指引從 2 月的 20.9% 一路下修到 20.0%（S26、F25）。兩個口徑差 14.3 個百分點，引用時要分清楚。</p>
+<h3>七、利潤被誰拿走</h3><p>員工拿得最多：股票報酬 2026 會計年度 35.1 億美元，占營收 8.5%；2017～2023 會計年度一直在營收的 9.5% 到 10.5%。</p><p>併購的賣方拿走另一塊。Tableau 用全股票、Slack 用現金加股票，股數 2019 到 2022 會計年度多了 2 億股（H9、H10）。Benioff 2026 年 2 月說，Slack、Tableau 這類收購稀釋了股東，現在是把股票買回來的時候，債務是好用的工具（S23）。</p><p>雲端基礎設施由第三方代管，公司跟基礎設施服務商的合約承諾約 167 億美元，12 個月內要付 37 億，10-K 沒點名是哪幾家（10-K 承諾附註）。合作夥伴與顧問公司的佣金、付給 AI 模型商的費用都查不到。</p>
+<h3>八、另一種讀法：買產品、靠業務賣出去</h3><p>報酬率 9.9% 也可以這樣讀：扣掉商譽是 79%，產品本身用不到多少錢，花錢的是買產品。管理層說，被收購的公司放進 16,000 名業務的通路後，成長率多半是原來的兩到三倍；Informatica 併入後訂單與營收的成長率翻倍以上（S2、S20）。照這個讀法，要看的是通路與客戶關係，產品可以買。</p><p>反過來讀：2016～2021 年的增量報酬率只有 0.8%，現在最慢的行銷、電商與 Tableau 也都是買來的。公司仍在買：Informatica 宣布時公司說股權價值約 80 億美元、每股 25 美元現金，扣掉已持有的股份（H15）；年報收購附註記收購對價的公允價值約 96 億，其中現金 95.4 億，扣掉取得的現金 14.1 億，淨流出約 81 億（10-K 收購附註）。2025 年 11 月公司借滿 60 億美元信貸，用來付部分現金對價、償還 Informatica 原有債務與相關費用（10-K 風險因素）。兩個數字一個是宣布時的股權價值，一個是年報的收購對價，差額沒有逐項拆開。2027 會計年度又併入 Contentful、Fin、Qualified 等，並同意收購 Braze（S2、F34）。2026 年 2 月 Benioff 說有了新的收購公式，要「對業務加分、不稀釋股東」，後悔沒有在整個公司歷史都用（S25）。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：先做平台，再靠併購長大，2023 年起改看利潤率</h2>
+<p>Benioff 1999 年創辦 Salesforce，2001 年起任執行長，中間兩度有共同執行長（Keith Block、Bret Taylor），2023 年 1 月底起又是他一個人。下面先看營業利益率，再看每一次改了什麼。年度數字由程式從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2008 到 2026 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收。圖上年份是會計年度（1 月底結束），例如 Slack 2021 年 7 月完成，落在 2022 會計年度。2012～2015 會計年度是營業虧損。</p>
+<div class="era"><h3>1999～2004　網路上賣的 CRM，用訂閱收費</h3><p>Benioff 與 Parker Harris 等四人 1999 年 3 月創立公司，做網路上的銷售自動化軟體，用訂閱制賣、不裝在客戶機房，2000 年 2 月以「The End of Software」為標語推出。Benioff 2001 年 11 月起任執行長兼董事長。2004 年 6 月在紐約證交所上市，代號 CRM，募資 1.1 億美元、每股 11 美元。<span class="f">Salesforce 公司歷史頁；維基百科（H1～H3）</span></p></div>
+<div class="era"><h3>2005～2012　從應用延伸到平台</h3><p>2005 年推出 AppExchange，讓第三方開發者在平台上賣應用，首發約 70 個（另有 2006 年 1 月才正式上線的說法）。2008 年前後推出 Force.com，讓客戶與開發者用 Salesforce 的資料庫與流程工具自己做應用（另有 2007 年先宣布的說法）。2009 會計年度營收 10.8 億美元、營業利益率 5.9%，2010 年 8.8%；之後利潤率往下，2012 會計年度轉為營業虧損。<span class="f">Salesforce 公司歷史頁；internetnews；SEC 10-K（計算值）（H4、H5）</span></p></div>
+<div class="era"><h3>2013～2021　用併購擴產品線</h3><p>2013 年 7 月買 ExactTarget（約 25 億美元，媒體轉述），進入行銷；2014 會計年度營業利益率 −7.0%。2016 年買 Demandware（約 28 億美元現金），進入電商；2018 年買 MuleSoft（企業價值約 65 億美元，現金加股票）；2019 年用全股票買 Tableau（約 157 億美元）；2020 年 12 月宣布、2021 年 7 月完成買 Slack（企業價值約 277 億美元），是公司史上最大。營收從 2013 會計年度 30.5 億美元增加到 2022 年 264.9 億，營業利益率這十年最高約 4.3%（2018 會計年度）；商譽從 15.3 億增加到 479 億。<span class="f">Salesforce 新聞稿 2013-07、2016-07、2018-03、2019-06、2021-07；Fortune；SEC 10-K（計算值）（H6～H10）</span></p></div>
+<div class="era"><h3>2021～2023　共同執行長、激進投資人與裁員</h3><p>Bret Taylor 2021 年 11 月升任共同執行長，2023 年 1 月底離職。Starboard 2022 年 10 月進場，Elliott 2023 年 1 月進場；ValueAct 的 Morfit 等三人進董事會，Elliott 3 月提名董事後跟公司和解。公司 2023 年 1 月宣布裁員約 10%、縮減辦公室，重組費用最多約 21 億美元；買回授權從 100 億擴到 200 億美元（媒體轉述）。營業利益率 2023 會計年度 3.3%，2024 年 14.4%。<span class="f">CNBC 2021-11；Fortune 2023-01；TechCrunch（H11、H12）</span></p></div>
+<div class="era"><h3>2024～2026　發股利、推 Agentforce、再買 Informatica</h3><p>2024 年 2 月第一次配發現金股利，每股 0.40 美元，買回授權再加 100 億美元。2024 年 9 月推出 Agentforce，從賣席位的軟體延伸到賣 AI 代理。2025 年 5 月宣布買 Informatica，公司說股權價值約 80 億美元（扣掉已持有的股份）；年報收購附註記收購對價的公允價值約 96 億，兩者口徑不同，2025 年 11 月完成。2026 年 3 月把買回授權擴到 500 億美元，以 250 億美元做加速買回。營業利益率 2025 會計年度 19.0%，2026 年 20.1%。<span class="f">SEC 8-K 2024-02；Salesforce 新聞稿 2024-09、2025-05、2026-03；10-K 2026（H13～H16）</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>營收成長和利潤率可以分開很久。</b>2013 到 2022 會計年度營收成長到 8.7 倍，營業利益率最高約 4.3%；投資人進場後兩年升到 19.0%。公司沒有拆出裁員、股票報酬與其他因素各占多少。</li><li><b>執行長 2026 年 2 月承認股票併購稀釋了股東。</b>Tableau 全股票、Slack 部分付股票，股數 2019 到 2022 會計年度增加 2 億股。Benioff 2026 年 2 月說，Slack、Tableau 這類收購稀釋了股東，現在是把股票買回來的時候，債務是好用的工具；他也說有了新的收購公式（S23、S25）。2027 會計年度仍在買。</li><li><b>平台曾經是它擴張的方式。</b>2005 年的 AppExchange 和 2008 年前後的 Force.com，讓別人在 Salesforce 上做應用。現在的 Headless 平台方向相同，對象換成外部的 AI 代理，使用者的入口在 ChatGPT、Claude、Copilot 手上（S4、S18）。</li><li><b>到 IDC 2023 年，Microsoft 追了七年，份額還不到 Salesforce 的三成。</b>Dynamics 365 2016 年推出，2018 年份額 3.4%、2023 年 5.9%（F2、F3、F9，轉述）；2024、2025 年 Microsoft 的份額查不到。這是過去對手追不上的證據；現在的新進者多是 AI 原生新創，不是另一套 CRM 套件。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：AI 代理賣給既有客戶，資料開放給外部代理，現金用在買回與併購</h2>
+<p>出處是 2026 年 2 月到 12 月四次法說會與 2026 會計年度年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。執行長與財務長沒有換人；2026 年 8 月起 Miguel Milano 任營運長，Robin Washington 職銜加上總裁（S36）。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>三個支柱。</b>AI CRM 應用、代理基礎設施（Headless 平台、安全套件、MuleSoft Agent Fabric）、自有與主權模型；Missionforce Foundry 賣給政府與受管制產業（12 月，S1、S15）。</li><li><b>Slack 當人和代理共用的工作介面。</b>Slack 新客戶數年增 41%，上面有 23.8 萬個第三方代理；5 月說 Slack 占百萬美元以上新單近一半（12 月，S3）。</li><li><b>客群偏大型企業與中小企業。</b>美國、歐洲大陸、巴西訂單雙位數成長，英國、日本、加拿大合計小幅下降；商用中型市場較弱，科技與公部門是亮點（12 月，S5）。</li><li><b>用小型收購補產品線。</b>Qualified、Fin、Cresta、Listen Labs、Contentful 等已併入，Braze 已同意收購；管理層說被收購公司放進業務通路後，成長多為原本的兩到三倍（12 月，S2、S20）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>計價：席位加用量。</b>個人代理用席位內含額度，不另收費；企業代理按工作量用 Flex Credits 付費；按人、按代理、按用量、按成果四種買法並存。營運暨財務長說席位仍是成長的主要部分（12 月、8 月、2 月，S8～S11）。</li><li><b>升級：推含 AI 的高階版。</b>2026 年 8 月說高階版價格比標準版高 60% 到 80%；12 月說高階版占客戶基礎的比例一季從 4.4% 升到 5.7%；整包比單買便宜（S7、S38）。</li><li><b>通路：放進 AI 公司與雲端平台。</b>Claudeforce、Copilotforce、ChatGPTforce、Quickforce；AWS Marketplace 累計銷售超過 80 億美元，最近 7 個月新增 30 億（12 月，S18、S19）。</li><li><b>業務：多招賣的人，派人到客戶端。</b>能獨立銷售的業務比去年多 15% 到 17%；有派人協助的客戶，成為穩定 AI 用戶的機率高 8 倍以上；Maestro 幫客戶從 ServiceNow 搬進來（2 月、12 月，S14、S16、S17）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>買回放第一位。</b>250 億美元加速買回已完成，管理層說流通股數少約 14%；授權總額 500 億。公司說 2026 會計年度約 99% 的自由現金流發回股東，用現金流量表算是 98%（12 月，S22）。</li><li><b>借錢支應。</b>2026 年 5 月發債支應，營運與自由現金流成長指引降到 4% 到 5%；股利調高 5.8% 到每季 0.44 美元（S22）。Benioff 說資產負債表的槓桿太低，Slack、Tableau 這類收購稀釋了股東，現在是把股票買回來的時候，債務是好用的工具（2 月，S23）。</li><li><b>併購要不稀釋股東。</b>Benioff 說有新的收購公式，要對業務加分、不稀釋股東；營運暨財務長說股價下跌時，買回自家股票是最穩當的投資（2 月，S24、S25）。</li><li><b>工程不加人，錢花在業務與基礎設施。</b>工程師約 15,000 人兩年大致持平，全公司約 8.5 萬人；2027 會計年度加碼 Hyperforce 第三方基礎設施、業務產能與客戶端人力（12 月、2 月，S27、S28）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>2030 會計年度營收 630 億美元。</b>2026 年 2 月由 600 億調高，2026 到 2030 會計年度每年成長 11%，含 Informatica；同時要達到「Rule of 50」，公司沒定義口徑（12 月，S30、S31）。</li><li><b>2027 會計年度營收 462.5 億到 464 億美元。</b>12 月把中位數調高 1.75 億（固定匯率）；第四季 cRPO 預期年增約 10%，Informatica 併入滿一年，約 4 個百分點的貢獻會消失（12 月，S32、F8）。</li><li><b>有機成長下半年重新加速。</b>2 月承諾，12 月營運暨財務長說「已經到來」；衡量方式是淨新增年合約額成長是否快過整體年合約額（12 月、8 月，S33、S34）。</li><li class="note">2028 會計年度指引還沒給。調整後營業利益率 2027 會計年度指引 34.3%，年報口徑 20.0%（S26）。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押既有客戶加買 AI。</b>2026 會計年度第四季，AI 與資料的新增訂單六成以上來自既有客戶擴充（F29），高階版與 Flex Credits 都是向已經在用 Salesforce 的公司多收錢。這要成立，代理帶來的用量收入要大過它可能減少的席位；公司說席位還在增加，但流失率、淨留存率都不公布，Agentforce ARR 也從第三季起不再報。</p><p><b>把資料開放給外部代理。</b>Headless 平台和 Claudeforce、ChatGPTforce、Copilotforce 讓別家的 AI 直接用 Salesforce 的資料與流程，個人代理額度含在席位裡不另收費。押的是外部代理越多，客戶越需要把資料留在 Salesforce；代價是使用者的入口換到別人手上。Headless 怎麼收費，營運暨財務長 2026 年 8 月說還在摸索（S37）。</p><p><b>成長缺口用併購補。</b>2030 會計年度目標含 Informatica，2027 會計年度又買了 Contentful、Fin 等，並同意收購 Braze；同時借錢買回、自由現金流幾乎全數發回。檢驗點是買來的營收併入滿一年後還長不長：Informatica 在第四季滿一年，第三季 cRPO 固定匯率年增 15%，第四季指引約 10%（F8、S39）。</p>
+<p class="note">管理層沒給的數字：流失率與淨留存率、價格與數量各貢獻多少、各雲營業利益、2027 會計年度第三季起的各雲營收與 Agentforce ARR、AI 運算成本、Headless 內含額度大小、Rule of 50 的口徑、Informatica 的營業利益貢獻、2028 會計年度指引。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、報酬率 9.9% 算進了併購的商譽，扣掉商譽是 79%。買 Slack、Tableau、Informatica 的錢，該算這門生意維持地位的成本，還是另一筆投資？（報酬率第三、四點，第八節）<br>二、漲了兩次價，管理層說流失率在低點，份額卻連兩年小降、本業兩個雲只成長 8% 多。這是客戶走不了、市場已經滿了，還是客戶在縮席位？（第二、三、四節）<br>三、AI 代理會讓客戶少買席位，還是讓 Salesforce 多一條按用量收費的路？公司停報 Agentforce ARR，你怎麼解讀？（第五節，公司的策略選擇）<br>四、2013 到 2022 年利潤率不到 5%，投資人進場後兩年升到 19%。過去是花得太多，還是競爭需要？下一次要投資時，這個利潤率守得住嗎？（第六節，過往的策略轉變）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>第四季 cRPO 是否接近指引的約 10%；Informatica 併入滿一年後，有機成長有沒有像公司說的重新加速（F8、S33）。</li><li>公司會不會恢復揭露 Agentforce ARR，或開始揭露流失率、淨留存率（F15、F28）。</li><li>席位與高階版：高階版占比從 5.7% 繼續往上，還是 10-K 說的減席位、改買低價方案變多（S7、F13）。</li><li>IDC 2026 年 CRM 份額，是否從 20.0% 繼續往下（F1）。</li><li>HubSpot、Microsoft Dynamics 的成長，以及 AI 原生 CRM 新創拿到的具名客戶（F5、F6、F10）。</li><li>Braze 等新併購的價格、商譽增加多少，以及 2028 會計年度指引（S2）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　IDC 2025 年 CRM 份額 Salesforce 20.0%、連續第 13 年第一；2024 年 20.7%（第 12 年）；公司稱 Agentforce 在 IDC「Agent Build and Deploy」市場份額由 6.9% 升到 17.5%、排名由第 4 到第 2。數字由 Salesforce 轉引 IDC，Microsoft 等對手份額頁面未列<span class="note">　公司公布・未讀原文・2026-04</span> <a href="https://www.salesforce.com/news/stories/idc-crm-market-share-ranking-2025/">出處</a></li><li value="2"><b>F2</b>　IDC 2023 年 CRM 份額 Salesforce 21.7%、Microsoft 5.9%、Oracle 4.4%、SAP 3.5%、Adobe 3.4%（CX Today 轉述）<span class="note">　第三方・未讀原文・2024-05</span> <a href="https://www.cxtoday.com/crm/salesforce-crowned-king-of-crm-for-the-11th-year-running">出處</a></li><li value="3"><b>F3</b>　IDC 2018–2020 年份額 Salesforce 16.8%、18.4%、19.5%；Microsoft 3.4%、3.7%、4.0%（Motley Fool 轉述）。合計 2020 到 2025 年 Salesforce 先升後連兩年降（19.5→21.7→20.7→20.0）<span class="note">　第三方・未讀原文・2021-05</span> <a href="https://www.fool.com/investing/2021/05/20/should-salesforce-investors-be-worried-about-micro">出處</a></li><li value="4"><b>F4</b>　10-K 競爭章節列出對手類型：套裝軟體與雲端應用廠商、AI 原生新創（「可能繞過傳統業務流程或取代既有介面」）、免費或捆綁銷售的軟體、垂直與產業專用軟體、生產力工具與電郵廠商；並稱市場「進入門檻低」（low barriers to entry）<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm">出處</a></li><li value="5"><b>F5</b>　Microsoft FY27 Q1（2026-09 止）起改兩部門申報，Dynamics 365 不再單獨列營收；其所在的 Industry solutions 雲營收年增 10%（含 Dynamics 365 與 LinkedIn 人才方案），管理層稱訂單趨勢持續放緩。前一期 FY26 Q2（2025-12 止）Dynamics 365 年增 19%（固定匯率 17%）。對照 Salesforce FY26 整體年增約 9.6%、Q3 FY27 年增 13%（含 Informatica 4.7 億美元）。搜尋摘要轉述，未取得 Microsoft 原文<span class="note">　第三方・未讀原文・2026-10-29</span> <a href="https://redmondmag.com/articles/2026/10/30/microsoft-revenue-jumps-as-azure-and-ai-demand--fuel-growth.aspx">出處</a></li><li value="6"><b>F6</b>　HubSpot 2026 Q3（9 月止）營收年增 17%，客戶 311,704 家（年增 12%，單季淨增 5,300，Q2 為 7,000），淨營收留存 101%（Q2 約 102%，公司稱全年將比去年低約 2 個百分點，原因是交叉銷售與升級減少；客戶金額留存穩定在高 80%），Q4 營收指引年增約 12%，並預期全年新增 ARR 下降。2025 年全年營收 31.3 億美元年增 19%、非 GAAP 營益率 18.6%。留存口徑今年重算過，與去年不能直接比。HubSpot 是中小企業端主要替代品<span class="note">　公司公布・未讀原文・2026-11-04</span> <a href="https://www.morningstar.com/news/business-wire/20261104002061/hubspot-reports-q3-2026-results">出處</a></li><li value="7"><b>F7</b>　FY26 訂閱與支援營收 393.88 億美元：Sales 90.28（年增 8.5%）、Service 98.18（8.4%）、Platform/Slack/其他 88.82（22.6%，含 Informatica 3.88 億）、Marketing 與 Commerce 54.28（2.8%）、Integration 與 Analytics 62.32（7.9%）；公司僅一個營運部門，不分部揭露營業利益<span class="note">　公司公布・未讀原文・2026-02-25</span> <a href="https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/">出處</a></li><li value="8"><b>F8</b>　Q3 FY27（2026-11 止）營收 116 億美元年增 13%，含 Informatica 4.7 億；訂閱與支援 111 億美元，固定匯率年增 14%；cRPO 336 億美元年增 14%（固定匯率 15%）；Q4 cRPO 指引約 +10%（固定匯率），CFO 稱屆時 Informatica 併入滿一年，其貢獻約 4 個百分點成長會消失。Apps 固定匯率年增 9%，含 Fin 與 Contentful 併入、商務雲仍疲弱；Data 360、Platform 與其他年增 26%（Informatica 推動）<span class="note">　公司公布・2026-12-02</span></li><li value="9"><b>F9</b>　Microsoft 2016 年推 Dynamics 365，至 IDC 2023 年份額 5.9%，約 7 年份額由 3.4%（2018）升到 5.9%，仍不到 Salesforce 的三成；十年財報程式資料：2013–2026 財年本檔與同業中位數營收皆無年減 5% 以上，未經下行<span class="note">　第三方・未讀原文・2024-05</span> <a href="https://www.cxtoday.com/crm/salesforce-crowned-king-of-crm-for-the-11th-year-running">出處</a></li><li value="10"><b>F10</b>　2026 年 AI 原生 CRM 新進者募資：Attio B 輪 5,200 萬美元（GV 領投，約 5,000 付費客戶，具名 Lovable、Granola、Modal、Replicate；2025-08 公告，公司自述）<span class="note">　第三方・未讀原文・2025-08-26</span> <a href="https://www.balderton.com/news/attio-raises-52m-to-scale-the-first-ai-native-crm-for-go-to-market-builders/">出處</a></li><li value="11"><b>F11</b>　Dreamteam 5,300 萬美元（Accel），自稱在醫療公司 DMS Health 取代 Salesforce（新進者自述，未獨立查證）<span class="note">　第三方・未讀原文・2026-11-16</span> <a href="https://thenextweb.com/news/dreamteam-ai-native-crm-53m-accel">出處</a></li><li value="12"><b>F12</b>　2022–2023 年 Starboard、Elliott、ValueAct、Inclusive 四家活躍投資人同時進場，要求提高營益率並少做大併購；公司裁員並提前拉高調整後營益率目標（無破產或紓困）<span class="note">　第三方・未讀原文・2023-03</span> <a href="https://techcrunch.com/2023/01/26/as-activist-investors-target-salesforce-whats-next-for-the-crm-giant">出處</a></li><li value="13"><b>F13</b>　10-K：客戶沒有續約義務，合約期通常 12 至 36 個月，部分客戶續約時減少席位、縮短合約期或改買低價方案；風險因素把「漲價或計價改變，例如消費計價普及」列為流失率可能上升的原因<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm">出處</a></li><li value="14"><b>F14</b>　Q3 FY27 法說會：Benioff 稱連續兩季續約健康、各客群合約期拉長；CFO 稱「our seats have been durable」；8 家客戶單筆新訂單逾 1,000 萬美元，大單年增 167%；Q3 後管理層稱「seats have been durable」並稱核心 Sales 與 Service 應用「durable」，Slack 新客戶數年增 41%<span class="note">　管理層說法・2026-12-02</span></li><li value="15"><b>F15</b>　Q2 FY27 法說會：管理層稱「Skeptics said customers would leave, but attrition was near its lowest level ever」；Q2 流失率「near record low」，貢獻 cRPO 優於預期。公司不給流失率數字（Q1 法說會：we&#x27;re not going to give guidance on attrition）<span class="note">　管理層說法・2026-08-26</span></li><li value="16"><b>F16</b>　Klarna 執行長 2024 年宣稱停用 Salesforce 與 Workday；後續澄清為整併到自建資料層與其他 SaaS，並非單靠 AI，Bloomberg 報導省約 200 萬美元；他並稱不認為別家會跟進<span class="note">　第三方・未讀原文・2025-03-04</span> <a href="https://techcrunch.com/2025/03/04/klarna-ceo-doubts-that-other-companies-will-replace-salesforce-with-ai">出處</a></li><li value="17"><b>F17</b>　10-K：FY26、FY25、FY24 無單一客戶占營收逾 10%（舊檔轉引；primary 業務與風險章節 grep 未找到，待 MD&amp;A 確認）<span class="note">　公司公布・未讀原文・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm">出處</a></li><li value="18"><b>F18</b>　2023-08 起全產品線牌價平均漲約 9%（Professional 75→80、Enterprise 150→165、Unlimited 300→330 美元），為七年來首次；僅適用新客戶與既有客戶加買新雲；公司稱因 22 次版本更新與生成式 AI<span class="note">　第三方・未讀原文・2023-07</span> <a href="https://www.salesforceben.com/salesforce-announces-9-price-increase-effective-august-2023/">出處</a></li><li value="19"><b>F19</b>　2025-08-01 起 Sales、Service、Field Service 與部分 Industries 的 Enterprise 與 Unlimited 牌價平均漲約 6%；Foundations、Starter、Pro 不變；公司原話：「reflect the significant ongoing innovation and customer value delivered through our products」；Slack Business+ 同期漲 20%<span class="note">　公司公布・2025-06-17</span> <a href="https://www.salesforce.com/news/stories/pricing-update-2025/">出處</a></li><li value="20"><b>F20</b>　日本、泰國、韓國、台灣等亞洲市場新客戶 Starter Suite 用代碼 STARTER70 打 3 折，Pro Suite 用 GETPRO 打 7 折，日本頁載明至 2026-07-31；韓國頁載明僅限新客戶、首次購買、不可併用<span class="note">　公司公布・未讀原文・2026-07-31</span> <a href="https://www.salesforce.com/jp/your-account/promotional-pricing/">出處</a></li><li value="21"><b>F21</b>　Agentforce 計價：由每次對話 2 美元改 Flex Credits（每標準動作約 0.10 美元，公司稱簡單互動約 0.30 至 0.60 美元）；2025-08 增加隨用隨付與預先承諾；Agentforce Coworker 使用者授權每人每月 50 美元；Flex Credits 每 10 萬點 500 美元，未用完不展延<span class="note">　公司公布・未讀原文・2026-12-02</span> <a href="https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/Flex-Credits-Rate-Card-12.2.26.pdf">出處</a></li><li value="22"><b>F22</b>　Q3 FY27：Headless 平台下，隨席位附個人代理內含額度（「every user gets that capacity with their seat」，Starter 到 Max 各版本皆含）；企業代理另以 Flex Credits 計；2026-12-02 公布的新價目，Headless 標準動作 2 點（0.01 美元）、進階動作 0.10 美元<span class="note">　管理層說法・2026-12-02</span></li><li value="23"><b>F23</b>　併購：Slack 277 億美元（2020-12 宣布）、Tableau 157 億美元（2019 年、全股票）、MuleSoft 65 億美元（2018）；Informatica 2025-11-18 完成。FY26 年底商譽 579.41 億美元（FY25 底 512.83 億）<span class="note">　公司公布・未讀原文・2026-01-31</span> <a href="https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/">出處</a></li><li value="24"><b>F24</b>　FY26 股票報酬費用（現金流量表）35.09 億美元（非 GAAP 口徑 34.80 億）；FY26 回購 125.96 億美元、股利 15.87 億美元，合計回饋股東 143 億美元；2026-03 起另有 250 億美元加速回購，Q3 FY27 結算完成，共買回 1.33 億股（流通股數減 14%）<span class="note">　公司公布・未讀原文・2026-12-02</span> <a href="https://investor.salesforce.com/news/news-details/2026/Salesforce-Delivers-Record-Fourth-Quarter-Fiscal-2026-Results/">出處</a></li><li value="25"><b>F25</b>　FY26 營益率 20.1%（FY25 19.0%、FY24 14.4%、FY22 2.1%）；Q3 FY27 GAAP 營益率 22.8%，FY27 GAAP 營益率指引由 20.9% 下修到 20.0%（公司稱費用時點）、非 GAAP 維持 34.3%<span class="note">　管理層說法・2026-12-02</span></li><li value="26"><b>F26</b>　10-K 風險因素：對大型企業客戶銷售有較長且昂貴的銷售週期、「pricing pressure」與導入困難；Gartner 稱採購主管應預期 Agentforce 版本重組後續約價至少高 12%，顯示買方壓價尚未壓過公司（Gartner 轉述，未取得原文）<span class="note">　公司公布・2026-03-02</span> <a href="https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm">出處</a></li><li value="27"><b>F27</b>　Slack API 條款 2025-06 禁止第三方永久儲存與索引 Slack 訊息，Glean 受影響；批評者稱鎖客，Salesforce 稱為加強資料保護<span class="note">　第三方・未讀原文・2025-06-11</span> <a href="https://finance.yahoo.com/news/salesforce-blocks-ai-rivals-using-014746612.html">出處</a></li><li value="28"><b>F28</b>　Agentforce ARR：FY26 Q4（2026-01）8 億美元年增 169%；Q1 FY27 突破 10 億；Q2 FY27 達 15 億（Benioff 在 2026-08-26 法說會稱 hit $1.5 billion）。Q3 FY27 新聞稿與法說會不再報 Agentforce ARR，新聞稿改列 Agentic Work Units（累計 152 億次，Q3 72 億次，計入 Fin 與 Qualified 代理）。Q3 FY27 AI 產品訂單年增 180%、Flex Credits 消耗季增近 150%；頭部 AI 客戶的 ARR 增量自 Agentforce 推出後翻倍以上<span class="note">　公司公布・2026-12-02</span> <a href="https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/">出處</a></li><li value="29"><b>F29</b>　Q2 FY27 法說會稱 AI 與資料 ARR 即將突破 40 億美元；Agentforce ARR 15 億美元。FY26 Q4 時 Agentforce 加 Data 360 ARR 逾 29 億（含 Informatica Cloud 11 億），逾 60% 新增訂單來自既有客戶擴充<span class="note">　管理層說法・2026-08-26</span></li><li value="30"><b>F30</b>　Q3 FY27：Platform and Data 季成長受 Informatica 推動；Premium 授權約占 Sales 與 Service 授權 6%、季增近 30%；Salesforce MCP 伺服器每週呼叫量季增逾 6 倍；Data 360 單季匯入 177 兆筆紀錄<span class="note">　公司公布・2026-12-02</span> <a href="https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/">出處</a></li><li value="31"><b>F31</b>　客戶自建與雙軌：Q2 FY27 法說會（2026-08-26）有三家客戶上台：Xero（自 2014 年起用 Salesforce，深度用 Agentforce）、Legora（法律 AI 原生公司，員工用 Claude 工作，公司稱其為 Salesforce 客戶中從 100 萬到 1 億美元 ARR 最快者）、Replit（自家 AI 開發平台）；Q3 FY27 法說會（2026-12-02）Cognition 共同創辦人上台，說明在 Slack 上跑 Devin Bots，Salesforce 稱 Cognition 是 Headless 平台新客戶。三者說法皆為公司安排的客戶見證<span class="note">　管理層說法・2026-12-02</span></li><li value="32"><b>F32</b>　分析師意見：代理取代人工後所需席位減少；Q3 FY27 後股價盤後跌約 11%，2026 年股價累計約跌三成；KeyBanc 2026-07 降評，稱 Agentforce 客戶採用證據不足；消費計價較難編預算。以上為意見，非事實<span class="note">　第三方・未讀原文・2026-12-02</span> <a href="https://thenextweb.com/news/salesforce-is-selling-the-ai-future-harder-than-it-is-delivering-it">出處</a></li><li value="33"><b>F33</b>　AI 新增需求給誰：IDC Agent Build and Deploy 市場 Salesforce 2025 年份額 17.5% 排第二（2024 年 6.9%，第四）；Salesforce 在 CRM 本業份額 20.0%。第一名與總市場規模頁面未列<span class="note">　公司公布・未讀原文・2026-04</span> <a href="https://www.salesforce.com/news/stories/idc-crm-market-share-ranking-2025/">出處</a></li><li value="34"><b>F34</b>　FY27 併購：Contentful（無頭內容管理系統）2026-09-01 完成，價格公司未公布，The Information 轉述 10 至 15 億美元（二手、未證實）；Q3 FY27 法說會另提已併入的 Fin（AI 客服代理，稱解決率 76%）、Qualified、Cresta、Listen Labs，價格本次未查到；Informatica 於 2025-11 完成，Q3 貢獻營收 4.7 億美元<span class="note">　管理層說法・未讀原文・2026-12-02</span> <a href="https://app.dealroom.co/news/note/salesforce-acquires-contentful-the-berlin-born-headless-cms">出處</a></li><li value="35"><b>F35</b>　與 AI 公司的合作與分銷：Q3 FY27 法說會稱 MCP 呼叫量連兩季各增 6 倍；2026-11 宣布與 Microsoft 的 Copilotforce、12-02 前後與 Amazon 的 Quickforce、當日宣布 ChatGPTforce；Claudeforce 公開測試中；Agentforce Coworker 兩個月達近 20 萬使用者；AWS Marketplace 累計銷售逾 80 億美元（7 個月增 30 億）。方向是讓外部 AI 代理呼叫 Salesforce 資料與流程，公司稱 OpenAI 等是在以意想不到的方式呼叫其服務<span class="note">　管理層說法・2026-12-02</span></li><li value="36"><b>F36</b>　Q3 FY27 同日宣布更彈性的代理計價（Flex Credits 與隨席位附內含額度，見 F21、F22）；法說會稱目的是讓客戶更容易編預算與擴大 AI 支出。GAAP 營益率 FY27 指引由 20.9% 調為 20%、非 GAAP 維持 34.3%；Q3 非 GAAP 營益率 36.4%<span class="note">　管理層說法・2026-12-02</span></li></ol>
+<p class="note">出處：10-K、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2008, "m": 2.7}, {"y": 2009, "m": 5.9}, {"y": 2010, "m": 8.8}, {"y": 2011, "m": 5.9}, {"y": 2012, "m": -1.5}, {"y": 2013, "m": -3.6}, {"y": 2014, "m": -7.0}, {"y": 2015, "m": -2.7}, {"y": 2016, "m": 1.7}, {"y": 2017, "m": 2.6}, {"y": 2018, "m": 4.3}, {"y": 2019, "m": 4.0}, {"y": 2020, "m": 1.7}, {"y": 2021, "m": 2.1}, {"y": 2022, "m": 2.1}, {"y": 2023, "m": 3.3}, {"y": 2024, "m": 14.4}, {"y": 2025, "m": 19.0}, {"y": 2026, "m": 20.1}];const ERAS=[[2008, 2013, "自建產品與平台"], [2014, 2022, "大併購"], [2023, 2026, "激進投資人之後"]];const EV={"2014": "ExactTarget 併入", "2020": "Tableau 併入", "2022": "Slack 併入", "2023": "裁員約一成", "2025": "推出 Agentforce", "2026": "Informatica 併入"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_CRM";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
