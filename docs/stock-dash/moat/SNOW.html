@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowflake 護城河資料包</title>
+<meta name="claude:search" content="Snowflake 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Snowflake 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。會計年度在 1 月底結束，FY2026 指 2025 年 2 月到 2026 年 1 月；年度數字由程式從 SEC 年報算到 FY2026，FY2027 的數字來自季報與法說會。事實附編號，原文與出處在頁底；這份資料不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：GAAP 口徑是負的，虧損多半是員工股票報酬</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉，用年報 GAAP 營業利益，含員工股票報酬。租約占投入資本 34%，用加回租賃的口徑。FY2026 投入資本 18.4 億美元＝股東權益 19.2 億＋可轉債 22.8 億－現金 28.3 億＋租賃負債 4.6 億；短期與長期投資 19.6 億沒有扣，扣掉之後是負 1.2 億。利潤率是負的時候，投入資本越小、報酬率負得越多，所以先看利潤率，再看周轉。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2019</td><td class='num'>−151.6%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2020</td><td class='num'>−106.9%</td><td class='num'>× —</td><td class='num'><b>—</b></td></tr><tr><td>2021</td><td class='num'>−72.6%</td><td class='num'>× 0.14</td><td class='num'><b>−9.9%</b></td></tr><tr><td>2022</td><td class='num'>−46.3%</td><td class='num'>× 0.29</td><td class='num'><b>−13.5%</b></td></tr><tr><td>2023</td><td class='num'>−32.2%</td><td class='num'>× 0.43</td><td class='num'><b>−14.0%</b></td></tr><tr><td>2024</td><td class='num'>−30.8%</td><td class='num'>× 0.76</td><td class='num'><b>−23.3%</b></td></tr><tr><td>2025</td><td class='num'>−31.7%</td><td class='num'>× 1.19</td><td class='num'><b>−37.6%</b></td></tr><tr><td>2026</td><td class='num'>−24.2%</td><td class='num'>× 2.55</td><td class='num'><b>−61.7%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率越來越負，是周轉造成的，利潤率其實在變好。</b>FY2023 稅後營業利益率 −32.2%、周轉 0.43 倍，報酬率 −14.0%；FY2026 利潤率 −24.2%、周轉 2.55 倍，報酬率 −61.7%。利潤率好了 8.0 個百分點，周轉變成將近 6 倍，因為投入資本從 47.7 億美元縮到 18.4 億。照公式拆：股東權益少 35.3 億，現金多 18.9 億，這兩項讓投入資本減少 54.2 億；可轉債多 22.8 億、租賃負債多 2.1 億，讓它增加 24.9 億，淨減 29.3 億。權益減少的同期，現金買回股票共 34.0 億（FY2024 5.92 億，FY2025、FY2026 見 F23），GAAP 也每年虧損，員工股票報酬記回權益抵掉一部分。短期與長期投資同期少 21.8 億，錢有一部分從投資轉成現金，投資本來就不在這個公式裡。投入資本若維持 FY2023 的水準，FY2026 報酬率是 −23.8%。</li><li><b>在同業裡是「利潤率低、周轉高」那一格。</b>近三年平均利潤率 −28.9%、周轉 1.50 倍、報酬率 −40.9%，三個數字各自取平均，相乘不等於報酬率平均；6 家上市對手中位數利潤率 15.6%、周轉 0.90 倍。周轉高出約七成，來自第一點的投入資本變小，不代表資產用得特別省。對手裡賺錢的 Microsoft 36%、Alphabet 24%、Oracle 24%、Amazon 7% 都是全公司數字，含跟 Snowflake 無關的業務；規模和階段比較接近的 MongoDB −8.0%、Datadog −0.2%，利潤率也在零以下。</li><li><b>營運用的是客戶預付的錢，薪水有一大塊由股東出。</b>FY2026 底遞延收入 33.6 億美元，比投入資本 18.4 億還多；剩餘履約義務（已簽約、還沒認列的營收）98 億（F14、F16）。把遞延收入算進投入資本，FY2026 報酬率是 −21.8%，不是 −61.7%。另一筆不在投入資本裡的錢是員工股票報酬：FY2026 16.0 億，占營收 34%，GAAP 營業損失約是它的 90%（F21）。這筆薪資沒有付現金，由股東用持股被稀釋來付。</li><li><b>淨投入資本沒有增加，營收五年變成 7.9 倍。</b>FY2021～FY2026 投入資本減少 24.8 億美元，營收每年成長 51.2%，稅後營業損失多了 7.0 億，增量報酬率算不出來。同期資本支出 FY2024 0.35 億、FY2025 0.46 億、FY2026 1.02 億，占營收 1.3%～2.2%；產品跑在公有雲上，運算是租的（F3、F22）。成長花的錢多半記成費用，不進投入資本。併購要分開看：商譽五年增加 11.9 億，來自 Streamlit、Neeva（1.854 億）、Crunchy Data（1.645 億）等收購；FY2027 買的 Observe（5.96 億）還沒算進來（F24）。</li><li><b>自由現金流是正的，一部分因為薪水用股票付，一部分是客戶預付。</b>FY2026 營運現金流減資本支出是 11.2 億美元，占營收 24%；公司自己的調整後自由現金流率是 25.5%，FY2027 財測 23%，含約 1.5 個百分點的併購影響。同年稅後營業損失 11.3 億（F25）。員工股票報酬是自由現金流的 143%，薪資若全付現金，自由現金流是 −4.8 億。買回能抵掉一部分稀釋，抵掉的比例起伏很大：FY2025 買回 19.3 億，超過當年股票報酬 14.79 億；FY2026 買回 8.7 億，只抵掉 55%；FY2027 前三季買回 3.0 億，股票報酬 12.65 億，只抵掉 24%（F21、F23）。不發股利；加權平均股數 FY2022～FY2026 增加 12.4%。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率是負的，自由現金流卻是正的。把員工股票報酬當成真的薪資成本，這門生意現在賺不賺錢？GAAP 轉正之後，18 億美元的投入資本會讓報酬率看起來很高，那時該看哪個數字？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：一個產品段，主要對手也是它的雲端供應商</h2>
+<p class="note">年報只有一個營運分部，不揭露分部營業利益，所以沒有分部利潤率欄；這裡依營收明細拆成產品、專業服務兩列。營收欄的 2025 指 FY2026（截至 2026-01）。對手利潤率是稅後營業利益率近三年平均，各家最近一年到 2025 或 FY2026（儲存格內標明）：Microsoft、Alphabet、Oracle、Amazon 是全公司口徑，含跟 Snowflake 無關的業務，不能直接比；Databricks 未上市，數字是公司自報、未經審計。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>產品</b><div class="sub">用量計費的資料平台</div></td><td class="num"><span>45 億<br><span class="sub">占 95%</span></span></td><td>資料倉儲、資料湖（含 Iceberg 開放格式）、資料工程、Cortex AI 與 Snowflake Intelligence、Postgres、可觀測性（Observe）；賣給企業資料團隊，按用量收費，客戶可預購容量</td><td>近三年平均稅後營業利益率：MongoDB −8.0%（到 FY2026）、Datadog −0.2%（到 2025）、Oracle 23.8%（到 FY2026）、Alphabet 24.1%（到 2025）、Microsoft 36.1%（到 FY2026）、Amazon 7.5%（到 2025）；後四家是全公司口徑。Databricks 未上市，數字自報</td><td>營收份額查不到（Gartner 付費）。資料庫管理系統市場前五名是 AWS、Microsoft、Oracle、Google Cloud、IBM，Snowflake 列在「較小但正在崛起」（F4，摘要）。Databricks 自報年化營收超過 70 億美元，Snowflake 產品營收年化約 67 億（F5）</td></tr><tr><td><b>專業服務與其他</b></td><td class="num"><span>2.1 億<br><span class="sub">占 5%</span></span></td><td>導入、資料遷移與訓練；毛利為負（FY2026 −0.66 億美元），由產品毛利補貼</td><td>系統整合商與顧問公司（沒有年報數字）</td><td>查不到</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>老客戶每年多花兩成以上。</b>淨營收留存率 FY2026 底 125%，FY2027 第三季回到 129%：同一批滿兩年的客戶，一年多花 29%（F12）。年產品營收超過 100 萬美元的客戶從 FY2024 底 449 家增加到 906 家（F13）。</li><li><b>客戶先付錢，執行長說承諾沒有變短。</b>剩餘履約義務 FY2026 底 98 億美元、年增 42%，遞延收入 33.6 億（F14、F16）。執行長 2026-12 說平均合約年限沒變，明年要改業務獎金讓客戶簽更長的續約。</li><li><b>成長連續四季加速。</b>FY2027 第三季產品營收年增 45%，去年同期 29%；全年產品營收財測從 56.6 億美元一路調到 62.32 億，年增 39%（F28）。</li><li><b>大合約越簽越大。</b>FY2026 第四季簽下當時最大、總值超過 4 億美元的合約，當季 7 筆 9 位數合約，去年同期 2 筆；FY2027 第三季簽下史上最大的三年合約，客戶每年花 1 億（F15）。年產品營收超過 1,000 萬美元的客戶從 56 家增加到 73 家（F13）。</li><li><b>運算向公有雲租，毛利率還有七成以上。</b>FY2026 非 GAAP 產品毛利率 75.8%，GAAP 產品毛利率 72%（F19）。新任財務長說 FY2019 產品毛利率 58%，到 FY2023 做到 75%（2026-12 法說會）。</li><li><b>客戶分散，大企業多。</b>FY2024 到 FY2026 沒有單一客戶占營收 10% 以上；790 家 Forbes Global 2000 客戶貢獻約 43% 營收（F13、F17）。</li><li><b>AI 帶來新用量。</b>執行長 2026-09 說 AI 產品約貢獻成長加速的一半；32% 的使用者在用編碼代理 CoCo，55% 的搬遷案用 AI 搬遷工具，Cisco 搬 1.2 PB 資料比原定提早一年（F9、F26）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>年報自己說鎖定變少。</b>採用 Iceberg 等開放格式讓資料留在客戶自己的環境，年報寫「鎖定」變少，支援開放格式也可能降低換廠商的成本（F1）。管理層在法說會沒有談 Iceberg 怎麼收費。</li><li><b>留存率從 177% 降到 125%。</b>淨營收留存率 2021-01 為 168%，2022-01 為 177%，之後 158%、131%、126%、125%；FY2027 第三季回到 129%（F12）。年報與管理層都說長期會往下走；年報也寫客戶持續優化用量、縮短承諾年限（F17）。</li><li><b>主要對手也是它的供應商。</b>絕大部分業務跑在 AWS 上，年報承認三大雲可能搭售競品、給 Snowflake 不利的價格（F3）。2026-05 跟 AWS 簽 5 年 60 億美元合約，這是 Snowflake 付給 AWS 的採購承諾（F22）。</li><li><b>Databricks 長得更快。</b>Databricks 2026-08-13 新聞稿自報的 Q2（起迄月份未揭露）年化營收年增超過 80%，資料倉儲產品年增超過 100%；Snowflake 產品營收 FY2027 第三季（2026-08～10）年增 45%（F5，公司自報、未經審計）。Iceberg 團隊 Tabular、Postgres 新創 Neon 都是 Databricks 先買（F7）。</li><li><b>AI 讓毛利率往下。</b>FY2027 非 GAAP 產品毛利率財測從 75% 降到 74%，再降到 73.5%，原因是 AI 工作負載貢獻的毛利較低（F19）；執行長沒有給底部。</li><li><b>從沒有 GAAP 獲利，薪資一大塊用股票付。</b>FY2026 GAAP 營業利益率 −30.6%，員工股票報酬占營收 34%；公司說 FY2028 第四季才做到 GAAP 獲利（F21）。FY2026 買回只抵掉股票報酬的 55%。</li><li><b>管理層換得快。</b>財務長三年三人：Scarpelli、Robins、Floering（F11）；共同創辦人 Dageville 2026-06 起不管日常營運。2024 年客戶帳號被盜用，通知約 165 個組織（F10）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：收入跟著用量走，三大雲既是供應商也是對手</h2>
+<h3>一、錢從哪裡來</h3><p>FY2026 營收 46.8 億美元，產品營收 44.7 億，占 95.5%，其餘是毛利為負的專業服務（F2）。產品按用量收費：客戶買 credit 跑運算、存資料，可以先買一年或多年的容量，沒用完的額度可以滾到下期，超用也照收（F16）。客戶 13,328 家（FY2026 底），790 家 Forbes Global 2000 大企業貢獻約 43% 營收，沒有單一客戶超過 10%（F13、F17）。</p><p>營收跟著客戶的用量走。老客戶多用就多付，淨營收留存率在 125% 以上；客戶省著用，營收也會馬上反映。年報風險段寫客戶持續優化用量、縮短承諾年限、縮短資料保存期限（F17）。</p>
+<h3>二、什麼在保護它</h3><p>最直接的證據是留存與承諾。同一批滿兩年的客戶，一年多花 25%～29%；剩餘履約義務 FY2026 底 98 億美元、年增 42%；執行長 2026-12 說沒有看到客戶要求縮短合約年限，平均年限沒變（F12、F14）。</p><p>反方向的證據也來自公司。2024 年起 Snowflake 把 Iceberg 開放表格式當成「一等公民」，資料可以留在客戶自己的儲存，其他引擎也能讀（F8）。年報風險段寫：產品用在外部環境時，客戶的「鎖定」變少，支援開放格式也可能降低換廠商的成本（F1）。管理層在法說會沒談 Iceberg 怎麼收費，也沒談鎖定變少的影響。</p><p>公司的動作顯示搬進 Snowflake 在變容易：第三季 55% 的搬遷案用 AI 搬遷工具；執行長說數家合作夥伴因為有把握，改用固定價承接搬遷專案（F9）。編碼代理 CoCo 也支援 Glue、Airflow、dbt，甚至 Databricks，執行長說任何程式碼轉換都能加快，搬遷是其中一例（F9）。這些都是搬進來的案子，資料裡沒有搬遷成本的數字。</p>
+<h3>三、價格：找不到調牌價的紀錄，AI 產品先求用量</h3><p>年報與四次法說會都找不到調整每 credit 牌價的紀錄（F18）。找不到調牌價的紀錄，不等於客戶的實際單價沒變；新產品與新規格的費率這份資料沒有核對。</p><p>AI 產品的方向是讓客戶敢用。2026-02 說要為 Snowflake Intelligence 加每用戶上限；2026-12 執行長說 CoWork 沒有月費，管理員可以設每人每月上限（F18）。新任財務長把「建立支持客戶採用的定價模型」列為三項優先事項之一，沒給細節。</p><p>毛利率有過一次先衝營收、再優化的紀錄。新任財務長 2026-12 說，FY2019 產品毛利率 58%，FY2023 做到 75%。這一次方向相反：FY2026 非 GAAP 產品毛利率 75.8%，FY2027 財測從 75% 降到 73.5%，公司說原因是 AI 工作負載的毛利較低（F19）。</p>
+<h3>四、對手：Databricks 和三大雲</h3><p>Databricks 賣給同一批企業資料團隊，兩家在開放表格式和 Postgres 兩條線上先後出手。Databricks 2024-06 買下 Iceberg 原創團隊的 Tabular，公司只說價格超過 10 億美元，報導說 Snowflake 也競標過；2025-05 Databricks 買 Postgres 新創 Neon，約兩到三週後 Snowflake 買 Crunchy Data（F7，報導）。Databricks 2026-08-13 新聞稿自報的 Q2（起迄月份未揭露）年化營收超過 70 億美元、年增超過 80%，資料倉儲產品年化超過 15 億、年增超過 100%（F5，公司自報、未經審計）。Snowflake FY2027 第三季產品營收乘 4 約 67 億，兩邊營收規模已經相近，但 Databricks 含資料工程與 AI 等 Snowflake 沒有直接對應的部分。</p><p>三大雲是另一種對手。Redshift、BigQuery、Fabric 是各家內建的替代品，Snowflake 絕大部分業務又跑在 AWS 上；年報承認它們可能搭售競品、給不利價格（F3）。三家的利潤率都是全公司數字，拆不出資料倉儲這一塊。執行長 2026-05 被問到時說，雲端商在資料領域「一直有自己的產品」，同時也是夥伴。</p>
+<div class="bars" aria-label="營收年增率（Databricks 為公司自報的年化數字，期間是它自報的 Q2，起迄月份未揭露；Snowflake 為 FY2027 Q3，2026-08～10）"><div class="bar"><span>Databricks 資料倉儲產品</span><i style="width:100%"></i><span>+100% 以上</span></div><div class="bar"><span>Databricks 全公司</span><i style="width:80%"></i><span>+80% 以上</span></div><div class="bar"><span>Snowflake 產品（FY2027 Q3）</span><i style="width:45%"></i><span>+45%</span></div></div>
+<h3>五、AI 兩個方向都有證據</h3><p>對 Snowflake 有利的一面：執行長 2026-09 說 AI 產品約貢獻成長加速的一半，沒給金額。FY2027 產品營收財測一年內上調超過 5.7 億美元，到 62.32 億、年增 39%（F28）。32% 的使用者在用編碼代理 CoCo，CoWork 帳戶超過 8,500，只經 CoWork 進來的使用者占第三季新增使用者 21%。AI 產品照用量收費，模型可以選 OpenAI、Anthropic、Google，由 Snowflake 依客戶設定路由（F26、F27）。</p><p>對 Snowflake 不利的一面：AI 的毛利較低，管理層把採用放在毛利前面，沒說毛利率底部在哪。模型由外部廠商提供，產品主管說靠模型商持續降價讓成本可控（F27）。CoCo 也能操作 Databricks 上的程式，同一類工具會不會被用來搬出 Snowflake，公司沒談；這是推測，資料裡沒有證據。</p>
+<h3>六、利潤被誰拿走</h3><p>員工拿最多。FY2026 股票報酬 16.0 億美元，占營收 34%，比 GAAP 營業損失 14.35 億還多；公司目標 FY2027 降到 27%，前三季是 27.1%（F21）。</p><p>雲端廠商是第二個。產品成本主要是向公有雲租的運算，FY2026 底不可取消的購買承諾 26.8 億美元；2026-05 再跟 AWS 簽 5 年 60 億的合約，這是 Snowflake 付給 AWS 的採購承諾，不是營收；2026-12 又跟 Microsoft 簽數十億美元的合約（F22）。AWS 分部 2025 年營收 1,287 億、營業利益 456 億（F31）。付給各家多少、折扣多少，查不到。</p><p>可轉債持有人是第三個。2026-09 發行零息可轉債，8-K 基本發行額 37.5 億美元，加超額配售後約 43 億，用來買回 2027 年到期的舊債、支付價差選擇權的費用、買回股票，剩下的可能用於收購與一般用途（F23）。轉換時會稀釋股東，價差選擇權可以抵銷一部分；轉換價與抵銷幅度這份資料沒有。</p>
+<h3>七、人和信任</h3><p>財務長三年三人：Scarpelli 2019-08 起任，2025-09 換成外部找來的 Robins，2026-12 Robins 因家庭因素離任，由在公司近十年、管過定價與雲端成本的 Floering 接任（F11）。執行長說策略與優先順序不變，FY2028 不給財測。共同創辦人 Dageville 2026-06 起不管日常營運。</p><p>2024 年 5、6 月，駭客用從惡意程式與黑市取得的客戶帳密，登入客戶在 Snowflake 上的帳號，通知約 165 個組織，含 AT&amp;T、Ticketmaster（F10）。Snowflake 與 Mandiant 稱平台本身沒被入侵，被盜的是客戶帳號；事件細節來自媒體報導，信心中等。年報仍列有多起相關集體訴訟，客戶流失或和解金額查不到。</p>
+<h3>八、另一種讀法：GAAP 虧損，現金在進來</h3><p>換成公司調整後的口徑，FY2026 非 GAAP 營業利益率 10.5%，FY2027 財測 15%，第三季 17%（F19、F21）。FY2026 GAAP 營業利益率改善 9.5 個百分點，其中 6.6 個百分點是股票報酬占營收下降。公司說 FY2028 第四季做到 GAAP 獲利；投入資本只有 18 億美元左右，GAAP 一轉正，報酬率會很高。</p><p>反過來讀：股票報酬是真的薪資，FY2027 前三季買回只抵掉 24%；FY2026 加權平均股數比前一年多 1.4%。非 GAAP 利潤率把這筆成本排除在外，兩種口徑要分開看。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：先衝營收，再換人收斂成本</h2>
+<p>Snowflake 2012 年成立，上市前後由 Slootman 帶，2024 年 2 月換成 Ramaswamy。下面先看營業利益率，再看每段改了什麼。年度數字由程式從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2019 到 2026 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報 GAAP 營業利益 ÷ 營收，含員工股票報酬。橫軸是會計年度，FY2026 指截至 2026 年 1 月底的那一年。　圖的資料：SEC 10-K（companyfacts）</p>
+<div class="era"><h3>2012～2019　創立：雲端上的資料倉儲</h3><p>2012-07 在德拉瓦州設立，2014 年首次對外銷售，核心用途是雲端資料倉儲。FY2019 營收 0.97 億美元，營業利益率 −191.9%。2019-04 Slootman 接任執行長，同月改名 Snowflake Inc.；8 月 Scarpelli 任財務長。<span class="f">招股書；FY2024 10-K（計算值）</span></p></div>
+<div class="era"><h3>2020～2022　上市，留存率見頂</h3><p>2020-09 在紐約證交所上市，IPO 價 120 美元，淨募資 37 億美元；Salesforce Ventures 與 Berkshire Hathaway 各以 IPO 價認購 2.5 億。淨營收留存率 2021-01 為 168%，2022-01 到 177%；FY2022 營收年增 106%，營業利益率 −58.6%。2022-03 買下開源資料應用框架 Streamlit。<span class="f">招股書；FY2021～FY2023 10-K</span></p></div>
+<div class="era"><h3>2023～2024　成長放慢，換執行長</h3><p>留存率 2023-01 降到 158%，2024-01 為 131%；營收年增從 FY2023 的 69% 降到 FY2024 的 36%。2023-05 以 1.854 億美元現金買下生成式 AI 搜尋新創 Neeva，創辦人 Ramaswamy 加入。2024-02 Slootman 退休，Ramaswamy 接任；同日公布的 FY2025 財測被市場認為偏低，股價隔日跌約兩成（報導）。2024 年 5、6 月發生客戶帳號被盜用事件（F10）。<span class="f">FY2024 10-K；8-K 2024-02；TechCrunch、Yahoo Finance 報導</span></p></div>
+<div class="era"><h3>2024～2025　開放格式、補交易型資料庫</h3><p>2024-06 推出 Iceberg 開放目錄 Polaris Catalog，7 月開源；Iceberg 資料表在 FY2025 正式上市。FY2026 年報承認開放格式可能降低換廠商的成本（F1）。2025-06 以 1.645 億美元現金買下 Crunchy Data，之後推出 Snowflake Postgres。2025-03 換營收長，2025-09 財務長由 Scarpelli 換成 Robins。FY2026 營業利益率 −30.6%。<span class="f">FY2025、FY2026 10-K；8-K 2025-02、2025-09；公司部落格</span></p></div>
+<div class="era"><h3>2026　AI 帶動再加速，財務長再換</h3><p>2026-02 買下可觀測性公司 Observe，對價約 5.96 億美元；5 月跟 AWS 簽 5 年 60 億美元的採購承諾，並宣布買 Natoma；9 月發行可轉債約 43 億；12 月 Robins 離任，Floering 接任財務長。第三季產品營收年增 45%，連續四季加速（F28）。<span class="f">FY2026 10-K；8-K 2026-09、2026-11；2026-05、2026-12 法說會</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>留存率見頂之後掉得很快。</b>2022-01 的 177%，兩年後是 131%，同期營收年增從 106% 降到 36%。現在的 129% 是回升，這一輪是不是 AI 帶來的另一個高點，要看接下來幾季。</li><li><b>先衝營收、再拉毛利，公司做過一次。</b>產品毛利率 FY2019 58%、FY2023 75%，新任財務長拿這段經驗說明為什麼敢讓 AI 先壓低毛利。這次管理層列的做法包括跟模型廠商、三大雲談價，以及自行託管開放模型。</li><li><b>開放格式和 Postgres，都是 Databricks 先出手。</b>Databricks 2024-06 買 Tabular，同月 Snowflake 推 Polaris Catalog；2025-05 Databricks 買 Neon，約兩到三週後 Snowflake 買 Crunchy Data（F7）。</li><li><b>公司說開放能帶進工作負載，年報說也可能讓客戶好走。</b>公司說開放互通用來帶進更多工作負載（F8），年報則承認鎖定變少（F1）。開放之後留存率從 126% 到 125%，再回到 129%，還看不出哪一邊的影響比較大。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：衝 AI 用量、保持中立，用股票撐到 GAAP 獲利</h2>
+<p>出處是 2026 年 2 月到 12 月四次法說會與 FY2026 年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。新任財務長 12 月 1 日才上任，執行長說策略與優先順序不變。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>從分析擴到應用。</b>Snowflake Postgres 在 FY2027 第一季正式上市，Postgres 資料鏡像也已上市；年報把「交易」列為新的產品類別（12 月，F29）。</li><li><b>買進相鄰市場。</b>Observe 對價約 6 億美元，做可觀測性，已放進最大的三年合約；Natoma 約 20 人，併入 Cortex AI Gateway（2 月、5 月，F6）。</li><li><b>新客戶優先。</b>財務長說兩年前改了業務獎金，近兩年淨增近 5,000 家客戶，第三季淨增 612 家，含 8 家 Forbes Global 2000（12 月，F30）。</li><li><b>從資料團隊擴到業務部門。</b>CoWork 帳戶超過 8,500；前任財務長說採購決定者已包括客戶的財務長、營收長、行銷長（9 月、12 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>訂價：照用量收，給上限。</b>找不到調 credit 牌價的紀錄；CoWork 不收月費，管理員可設每人每月上限，執行長拿它跟每月數百美元的 BI 工具訂閱比（12 月，F18）。</li><li><b>雲和模型都不選邊。</b>跑在 AWS、Azure，Oracle 將在 OCI 以第一方服務提供 Snowflake；模型有 OpenAI、Anthropic、Gemini。產品主管說中立是競爭優勢（9 月、12 月，F27）。</li><li><b>開放格式當賣點。</b>Iceberg 是「一等公民」，Snowflake 可以管寫入，其他引擎也能讀；執行長說跟封閉的廠商比，客戶不必回頭找廠商才能延伸專案（2 月、9 月，F8）。</li><li><b>用 AI 把客戶搬進來。</b>第三季 55% 的搬遷案用 AI 搬遷工具；數家夥伴改用固定價承接搬遷；前線工程服務只在交付成果時收錢（9 月、12 月，F9）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>股票報酬往下壓，人力少加。</b>占營收從 41% 降到 34%，FY2027 目標 27%；今年前三季淨增 353 人，含 Observe 併進來的 173 人，去年同期約 1,200 人（2 月、5 月、12 月，F21）。</li><li><b>買回放慢，改發可轉債。</b>FY2027 第一季買回 3.0 億美元之後沒再買，原 45 億授權在 5 月剩約 8 億；9 月發行約 43 億可轉債，用於換掉舊債、買回股票、可能的收購（5 月、12 月，F23）。</li><li><b>簽大額雲端承諾換成本。</b>AWS 5 年 60 億、Microsoft Azure 數十億美元；前任財務長說 AWS 合約帶來較低的頻寬成本，用來抵銷 AI 產品較低的毛利（5 月、12 月，F22）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>FY2027 產品營收 62.32 億美元，年增 39%。</b>年初財測 56.6 億，逐季上調；第四季財測 17.19 億至 17.24 億（12 月，F28）。</li><li><b>非 GAAP 營業利益率 15%。</b>從 12.5% 一路調到 13.5%、14.5%、15%，第四季 15.5%；非 GAAP 自由現金流率 23%（12 月）。</li><li><b>FY2028 第四季 GAAP 獲利。</b>9 月與 12 月重申；FY2028 全年不給財測（12 月）。</li><li><b>看留存率與大客戶數。</b>淨營收留存率 129%，年產品營收超過 100 萬美元的客戶 906 家，超過 1,000 萬美元的 73 家，用例年增 55%（12 月，F12、F13）。</li><li class="note">非 GAAP 排除員工股票報酬等項目；FY2026 GAAP 營業利益率是 −30.6%。FY2027 非 GAAP 產品毛利率財測 73.5%。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押 AI 用量，毛利之後再談。</b>管理層把 CoCo、CoWork 的採用列為最優先，接受毛利率從 75% 降到 73.5%，還沒給底部。前一次先衝營收、再把毛利從 58% 拉到 75%；這次要壓的成本有一部分在模型廠商和三大雲手上，管理層說會跟它們談價。</p><p><b>押中立與開放，換更多工作負載。</b>跑在三大雲、模型隨客戶選、Iceberg 開放給其他引擎讀，賣點是客戶的選擇權。代價寫在年報裡：鎖定變少，換廠商的成本可能降低（F1）；供應商同時是對手（F3）。</p><p><b>押用股票發薪，撐到 GAAP 獲利。</b>股票報酬占營收目標 27%，GAAP 獲利排在 FY2028 第四季；買回已經放慢，改用可轉債籌錢。這段期間的稀釋由股東承擔。這兩個目標都是執行長在 2026 年提出的，12 月換了財務長；「押用股票發薪」是這份資料的歸納，管理層沒這樣說。</p>
+<p class="note">管理層沒給的數字：AI 營收金額與毛利率、Iceberg 怎麼收費、付給各雲端與模型廠商多少、FY2028 以後的營收與利潤率目標、FY2027 之後股票報酬的路徑、客戶同時用 Databricks 的比例、新定價模型的內容。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、Snowflake 自己開放 Iceberg，年報承認鎖定變少。資料可以留在客戶那邊之後，還有什麼讓客戶留下？（第二節，2024～2025）<br>二、留存率從 177% 降到 125%，第三季回到 129%。這次回升是 AI 帶來的長期用量，還是一波會退的高點？（第五節，過往的策略轉變）<br>三、運算向三大雲租，三大雲也賣替代品，AI 又讓毛利率往下。七成五上下的毛利率守得住嗎？（第三、四、六節）<br>四、自由現金流 11.2 億美元是正的，員工股票報酬 16.0 億。把股票報酬當成薪資成本，這門生意現在賺錢嗎？（報酬率第三、五點，第八節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>淨營收留存率能不能守在 125% 以上（F12）。</li><li>非 GAAP 產品毛利率會不會跌破 73.5%，管理層會不會給底部（F19）。</li><li>股票報酬占營收能不能如期降到 27%、買回抵掉多少稀釋、FY2028 第四季 GAAP 有沒有轉正（F21、F23）。</li><li>Databricks 如果上市，經審計的營收、成長與利潤率（F5）。</li><li>新任財務長的定價模型會不會動到 credit 牌價（F18）。</li><li>公司會不會揭露 AI 營收，或 Iceberg 工作負載的占比。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　年報競爭段列出的對手：AWS、Azure、GCP 三大公有雲（也是 Snowflake 的供應商）、較小的公有與私有雲公司、傳統資料庫與大數據廠商、既有可觀測性廠商、新進者。年報同時寫明：採用 Apache Iceberg 等開放格式讓資料留在客戶自己的環境，「鎖定」變少；支援開放格式也可能降低客戶換廠商的成本<span class="note">　公司公布・2026-03-20</span></li><li value="2"><b>F2</b>　FY2026（截至 2026-01-31）營收 $4,683.9M，產品營收 $4,472.3M（占 95.5%），專業服務與其他約 $211.6M。單一營運部門，不揭露分部營業利益。合併 GAAP 營業損失 $1,435.2M（營業利益率 -30.6%），淨損 $1,331.6M<span class="note">　公司公布・2026-03-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="3"><b>F3</b>　年報寫「絕大部分業務」跑在 AWS 上；三大雲也是主要競爭對手，年報風險段承認它們可能把競品搭售、給 Snowflake 不利價格或利用客戶關係排除 Snowflake<span class="note">　公司公布・2026-03-20</span></li><li value="4"><b>F4</b>　Gartner 資料庫管理系統市場（2024 年規模約 1,197 億美元、年增 13.4%）營收前五名為 AWS、Microsoft、Oracle、Google Cloud、IBM，Snowflake、Databricks、MongoDB 被稱為「較小但正在崛起」；付費報告，Snowflake 的份額百分比公開查不到（12-07 查到，本次未重查）<span class="note">　第三方・未讀原文・2025</span> <a href="https://crn.com.au/news/aws-oracle-google-microsoft-top-cloud-dbms-market-gartner-605261">出處</a></li><li value="5"><b>F5</b>　Databricks（未上市）自報：2026 年 8 月年化營收超過 $70 億、年增超過 80%；其資料倉儲產品（Lakehouse／Databricks SQL）年化營收超過 $15 億、年增超過 100%。Snowflake FY2027 Q3 單季產品營收 $1.68B（年化約 $67 億）。兩者營收規模已相近，但 Databricks 含資料工程與 AI 等 Snowflake 沒有直接對應的部分<span class="note">　管理層說法・未讀原文・2026-08-13</span> <a href="https://www.databricks.com/company/newsroom/press-releases/databricks-grows-80-yoy-surpasses-7b-revenue-run-rate-scales">出處</a></li><li value="6"><b>F6</b>　Snowflake 對外部競爭的併購：2025-06 買 Crunchy Data（Postgres 託管，FY2026 10-K 寫現金對價 $1.645 億（2025-06-06）；媒體曾報約 $2.5 億、年化營收約 $3,000 萬）；2026-02-02 買 Observe（可觀測性，購買對價約 $5.96 億，含現金 $2.862 億與約 150 萬股）；2026-05 宣布買 Natoma（AI 代理連接平台）；另有 TensorStax 等小型併購<span class="note">　第三方（Crunchy 價格）／公司公布（Observe）・未讀原文・2025-06 至 2026-05</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="7"><b>F7</b>　Databricks 2024-06 買 Iceberg 原創團隊成立的 Tabular，價格公司只說超過 $10 億，華爾街日報報導約 $10 億至 $20 億；Snowflake 與 Confluent 據報也曾競標。Databricks 另於 2025-05 買 Postgres 新創 Neon（Neon 2025-05-14 宣布；Snowflake 2025-06-06 完成收購 Crunchy，相隔約兩到三週）。兩家在開放表格式與 Postgres 兩條線上同步擴張<span class="note">　第三方・未讀原文・2024-06 至 2025-06</span> <a href="https://techcrunch.com/2024/08/14/databricks-reportedly-paid-2-billion-in-tabular-acquisition">出處</a></li><li value="8"><b>F8</b>　Snowflake 對 Iceberg 的立場：10-K 與 2026-02 法說會都說 Iceberg 是「一等公民」，可由 Snowflake 管寫入、甚至管區塊儲存，讓其他引擎也能讀；管理層說開放互通用來帶進更多工作負載。Snowflake 自己的部落格稱 Databricks Unity Catalog 只做單向互通；Databricks 稱 Unity Catalog 最互通。雙方都是自家說法<span class="note">　管理層說法・2026-02-25 至 2026</span></li><li value="9"><b>F9</b>　Snowflake 的 CoCo（Cortex Code）編碼代理已擴充到可操作 Amazon Glue、Airflow、dbt Cloud，「甚至 Databricks」（執行長 2026-05 法說會）；2026-12 法說會說已有 55% 的 Q3 遷移用 AI 遷移工具，Cisco 用 CoCo 在計畫前一年完成 1.2 PB 資料遷入<span class="note">　公司公布・2026-12-02</span></li><li value="10"><b>F10</b>　2024 年客戶資料外洩：駭客用客戶帳號被竊的憑證登入 Snowflake 客戶環境（非 Snowflake 系統本身被攻破）。Mandiant 與 Snowflake 當時通知約 165 個組織；涉及 AT&amp;T、Ticketmaster 等客戶。2026 年報仍列有「多起」與資安事件相關的集體訴訟<span class="note">　第三方／公司公布・未讀原文・2024-06 至 2026-03</span> <a href="https://techcrunch.com/2024/06/10/mandiant-hackers-snowflake-stole-significant-volume-data-customers">出處</a></li><li value="11"><b>F11</b>　領導層異動：2024-02 Sridhar Ramaswamy 接 Frank Slootman 任執行長；2025-03 新營收長；2025-09 Brian Robins 接 Michael Scarpelli 任財務長；2026-12-02 宣布 Robins 因家庭因素卸任，Brad Floering（內部、約十年、管過定價與雲端成本團隊）接任。三年內換兩任財務長<span class="note">　公司公布・2024-02 至 2026-12-02</span></li><li value="12"><b>F12</b>　淨營收留存率（NRR，兩年期同批客戶、不含未滿 24 個月客戶）：FY2024 年底 131%（FY2024、FY2025 10-K 原文）、FY2025 126%、FY2026 125%；FY2027 Q1 126%、Q2 126%、Q3 129%。年報與管理層都說長期會往下走；Q3 NRR 與近 12 個月產品營收成長的差距為 8 個百分點（去年同期 4），表示近兩年新客戶貢獻在變大<span class="note">　公司公布・2026-12-02</span></li><li value="13"><b>F13</b>　年產品營收超過 $100 萬的客戶：FY2024 年底 449、FY2025 576、FY2026 733、FY2027 Q1 779、Q2 828、Q3 906（Q3 單季淨增 78）；超過 $1,000 萬的客戶 Q3 為 73（FY2026 年底 56）。Forbes Global 2000 客戶 790 家（FY2026），貢獻約 43% 營收；總客戶 13,328（FY2026）、約 15,000（2026-12）<span class="note">　公司公布・2026-12-02</span></li><li value="14"><b>F14</b>　剩餘履約義務（RPO）：FY2025 年底 $69 億、FY2026 年底 $98 億（年增 42%，其中約 46% 於 12 個月內認列）、2026-04-30 $92 億、07-31 $90 億（年增 30%，約 54% 於 12 個月內認列）、10-31 $96 億。管理層說客戶偏好第四季續約，所以 RPO 在第四季衝高、其他季回落；RPO 不含沒有最低承諾的隨用隨付合約<span class="note">　公司公布・2026-12-02</span></li><li value="15"><b>F15</b>　單季最大合約：FY2026 Q4 簽下 TCV 超過 $4 億的最大合約（7 筆 9 位數合約，去年同期 2 筆）；FY2027 Q3 簽下史上最大三年合約，客戶承諾每年花 $1 億（含 Snowflake Postgres、駐點工程與 Observe）。年報與逐字稿都沒有單一客戶占營收 10% 以上<span class="note">　公司公布・2026-12-02</span></li><li value="16"><b>F16</b>　遞延收入（流動）：FY2024 年底 $22.0 億、FY2025 $25.8 億、FY2026 $33.5 億；FY2026 年報說當年認列的營收中有 $22 億來自上年底遞延收入餘額。客戶可超用合約額度，也可把未用完的額度滾入下期<span class="note">　公司公布・2026-03-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="17"><b>F17</b>　年報風險段承認客戶「持續優化用量、縮短承諾合約年限、縮短資料保存期限」，且大客戶議價力強；年報財報附註寫明 FY2024 至 FY2026 沒有單一客戶占營收 10% 以上<span class="note">　公司公布・2026-03-20</span></li><li value="18"><b>F18</b>　本次在年報與四份逐字稿中，沒有找到 Snowflake 公告調整每 credit 牌價的紀錄。已知定價動作：2026-02 說將為 Snowflake Intelligence 推出「每用戶上限」，管理層稱要做到「用量計費但價格可預測」、避免客戶感到價格驚嚇；2026-12 新任財務長把「建立支持客戶採用的定價模型」列為三項優先事項之一<span class="note">　公司公布・2026-12-02</span></li><li value="19"><b>F19</b>　毛利壓力來自 AI 工作負載：非 GAAP 產品毛利率 FY2026 為 75.8%；FY2027 財測由 75%（2026-02、05）降到 74%（09）再到 73.5%（12），公司說原因是 AI 工作負載的貢獻毛利較低；FY2027 Q3 非 GAAP 營業利益率 17%（年增 5.8 個百分點）。GAAP：FY2026 產品毛利率 72%（FY2025 71%）、總毛利率 67.2%；FY2027 前三季總毛利率 66.5%（$3,106.9M／$4,673.1M）<span class="note">　公司公布・2026-12-02</span></li><li value="21"><b>F21</b>　員工股票報酬（SBC）：FY2024 $11.68 億、FY2025 $14.79 億、FY2026 $16.00 億（占營收 34%，FY2025 為 41%）；公司預計 FY2027 降到營收的 27%。FY2027 前三季 SBC $12.65 億，占營收 27.1%。GAAP 營業損失 FY2026 -$14.35 億，約為 SBC 的 90%；非 GAAP 營業利益率 FY2026 10.5%，FY2027 財測 15%<span class="note">　公司公布・2026-03-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="22"><b>F22</b>　雲端供應商成本與承諾：產品成本主要是向公有雲租的運算（含 GPU 與 AI 推論）。FY2026 年底不可取消購買承諾合計 $26.8 億（FY2027 $6.6 億、FY2028 $8.0 億、FY2029 $6.6 億、2030 $0.5 億、之後 $5.2 億），其中一份雲端協議承諾 2023-06 至 2028-05 至少花 $10 億、剩 $5.3 億；未達標要補差額。2026-05 與 AWS 簽 5 年 $60 億合約（較 FY2023 那份增加一倍以上，AWS 承諾擴大共同行銷）；2026-12 與 Microsoft 簽「數十億美元」合約並增加與 Oracle、Nebius 的容量，預計 Q4 到位。FY2026 年底後的 $60 億承諾不在年報表內<span class="note">　公司公布・2026-12-02</span></li><li value="23"><b>F23</b>　庫藏股：現金買回 FY2025 $19.3 億、FY2026 $8.74 億（490 萬股、均價 $177.37）；2026-02 至 03-20 另買 170 萬股共 $3.0 億；FY2027 前三季現金買回仍是 $3.0 億，之後沒有再買；原授權 $45 億，2026-05 剩約 $8 億。FY2027 Q3 發行 $43 億可轉債（$23 億 2029 年到期、$20 億 2031 年到期），資金用於買回 2027 年到期舊債、價差選擇權與買回股票<span class="note">　公司公布・2026-12-02</span></li><li value="24"><b>F24</b>　併購與商譽：商譽 FY2024 年底 $9.76 億、FY2025 $10.57 億、FY2026 $11.94 億；FY2027 的 Observe（$5.96 億）尚未計入。FY2026 另因關閉 San Mateo 辦公室認列減損 $1.087 億<span class="note">　公司公布・2026-03-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="25"><b>F25</b>　現金流：FY2026 營運現金流 $12.2 億、營運現金流減資本支出 $11.2 億（營收 23.9%）；公司的非 GAAP 調整後自由現金流率 FY2026 為 25.5%（2026-02 法說會）；FY2027 全年非 GAAP 調整後自由現金流率財測 23%。現金流與 GAAP 淨損 $13.3 億的差距主要來自 SBC 與遞延收入<span class="note">　公司公布・2026-03-20</span> <a href="https://www.sec.gov/Archives/edgar/data/1640147/000164014726000008/snow-20260131.htm">出處</a></li><li value="26"><b>F26</b>　自家 AI 產品：Snowflake Intelligence（企業資料代理）、Cortex Code（CoCo，編碼代理）、CoWork（2026-09 起）、Cortex AI Gateway（整合 Natoma 的 MCP 平台，提供模型與花費管控）；Snowflake 在產品內提供前沿模型的選擇與自動路由。公司沒有單獨揭露 AI 營收金額，只說 AI 工作負載是 FY2027 財測連續上調的主因，貢獻毛利較低<span class="note">　公司公布・2026-12-02</span></li><li value="27"><b>F27</b>　與模型廠商的合作：與 OpenAI 的 $2 億擴大合作（2026-02 宣布、2026-05 再提）、與 Anthropic 深化（客戶 Intercom 用）、Google Gemini 上線。2026-09 管理層說前沿模型廠商持續降價，讓成本可控，也讓 OpenAI、Anthropic 模型可同時在 AWS 與 Azure 取用<span class="note">　公司公布・2026-09-02</span></li><li value="28"><b>F28</b>　FY2027 產品營收財測：FY2026 實際 $44.72 億；財測 2026-02 為 $56.6 億（年增 27%，含 Observe 約 1 個百分點）、2026-05 上調、2026-09 為 $60.7 億（36%）、2026-12 為 $62.32 億（39%）；全年累計上調超過 $5.7 億。Q3 產品營收 $16.8 億，年增 45%（去年同期 29%），連續四季加速<span class="note">　公司公布・2026-12-02</span></li><li value="29"><b>F29</b>　Postgres 與交易型資料庫：Snowflake Postgres（Crunchy 技術）於 FY2027 第一季（2026-02 至 04）正式上市；Postgres 資料鏡像已正式上市；Snowflake 在年報中把「交易」列為新的產品類別。Databricks 對應產品為 Lakebase（買 Neon）<span class="note">　公司公布・2026-12-02</span></li><li value="30"><b>F30</b>　Snowflake 2026-12-02 披露：新客戶 2 年內淨增近 5,000 家，AI 讓新客戶更快放量；同季淨新增 612 家客戶（含 8 家 Forbes Global 2000）；Forbes Global 2000 中有 41% 是客戶（2026-09）<span class="note">　公司公布・2026-12-02</span></li><li value="31"><b>F31</b>　Amazon FY2025 10-K 分部表：AWS 分部 2025 年營收 $128,725M、營業利益 $45,606M（營業利益率約 35%）。AWS 是 Snowflake 絕大部分業務所跑的雲，也是競爭對手<span class="note">　公司公布（Amazon）・2026-02</span> <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0001018724&amp;type=10-K（accn">出處</a></li></ol>
+<p class="note">出處：10-K、8-K、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2019, "m": -191.9}, {"y": 2020, "m": -135.3}, {"y": 2021, "m": -91.9}, {"y": 2022, "m": -58.6}, {"y": 2023, "m": -40.8}, {"y": 2024, "m": -39.0}, {"y": 2025, "m": -40.2}, {"y": 2026, "m": -30.6}];const ERAS=[[2019, 2020, "上市前"], [2021, 2024, "上市後高速成長"], [2025, 2026, "換執行長、轉向 AI"]];const EV={"2021": "上市", "2022": "留存率見頂 177%", "2024": "買 Neeva", "2025": "換執行長", "2026": "換財務長"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_SNOW";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
