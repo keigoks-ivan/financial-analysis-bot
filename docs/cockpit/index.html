@@ -732,10 +732,11 @@ footer.foot{border-top:1px solid var(--imq-brass2,#d9bd84);margin-top:64px}
     function tkLink(s){
       var tkTitle = (s.grp && s.grp.pass===false && Array.isArray(s.grp.why) && s.grp.why.length) ? (' title="'+esc(s.grp.why[0])+'"') : '';
       var tkTxt = esc(s.ticker);
-      var tkHtml = s.dd_path
+      var tkHtml = dashOk[s.ticker]
+        ? ('<a href="/stock-dash/?t='+esc(s.ticker)+'"'+tkTitle+'>'+tkTxt+'</a>')
+        : s.dd_path
         ? ('<a href="'+esc(s.dd_path)+'#decision"'+tkTitle+'>'+tkTxt+'</a>')
         : ('<span'+tkTitle+'>'+tkTxt+'</span>');
-      if(dashOk[s.ticker]) tkHtml += ' <a class="dash-lnk" href="/stock-dash/?t='+esc(s.ticker)+'">儀表板</a>';
       return '<span class="roster-tk">'+tkHtml+'</span>';
     }
     function seatRow(label, s, isSat, noHyst){
@@ -790,10 +791,11 @@ footer.foot{border-top:1px solid var(--imq-brass2,#d9bd84);margin-top:64px}
       var scoreVal = own.score!=null ? own.score : (s.score!=null?s.score:grp.score);
       var tkTitle = (grp.pass===false && Array.isArray(grp.why) && grp.why.length) ? (' title="'+esc(grp.why[0])+'"') : '';
       var tkTxt = esc(s.ticker);
-      var tkHtml = s.dd_path
+      var tkHtml = dashOk[s.ticker]
+        ? ('<a href="/stock-dash/?t='+esc(s.ticker)+'"'+tkTitle+'>'+tkTxt+'</a>')
+        : s.dd_path
         ? ('<a href="'+esc(s.dd_path)+'#decision"'+tkTitle+'>'+tkTxt+'</a>')
         : ('<span'+tkTitle+'>'+tkTxt+'</span>');
-      if(dashOk[s.ticker]) tkHtml += ' <a class="dash-lnk" href="/stock-dash/?t='+esc(s.ticker)+'">儀表板</a>';
       var scoreCell = '<td class="num" title="'+esc(ownTooltip(grp,scoreVal))+'">'+((scoreVal==null||isNaN(scoreVal))?'—':fmt(scoreVal,1))+'</td>';
       return '<tr><td class="roster-seat">'+esc(seatLabel)+'</td>'+
         '<td class="roster-tk">'+tkHtml+'</td>'+
