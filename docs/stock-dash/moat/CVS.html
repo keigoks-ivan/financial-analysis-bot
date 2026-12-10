@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVS Health 護城河資料包</title>
+<meta name="claude:search" content="CVS Health 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>CVS Health 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字由程式從 SEC 年報算（到 2025 年度，會計年度跟日曆年相同；2026 年的數字來自季報與法說會）；事實附編號，原文與出處在頁底；模型不下寬窄結論。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：周轉回來了，利潤率沒有</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。CVS 的租約約占投入資本 12%，表格加回租賃；2016 年租約還不在資產負債表，用帳面口徑。投入資本＝股東權益＋有息負債－現金，854.78 億美元商譽算在裡面；保險業務的長期投資 326.69 億不扣，影響見第三點。利潤率用 GAAP 營業利益，稅率一律 21%；2018、2022、2025 年含大額減損或訴訟費用。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2016*</td><td class='num'>4.6%</td><td class='num sub'>× 2.90</td><td class='num sub'><b>13.4%</b></td></tr><tr><td>2017</td><td class='num'>4.1%</td><td class='num'>× 2.86</td><td class='num'><b>11.7%</b></td></tr><tr><td>2018</td><td class='num'>1.6%</td><td class='num'>× 1.49</td><td class='num'><b>2.4%</b></td></tr><tr><td>2019</td><td class='num'>3.7%</td><td class='num'>× 1.74</td><td class='num'><b>6.4%</b></td></tr><tr><td>2020</td><td class='num'>4.1%</td><td class='num'>× 1.83</td><td class='num'><b>7.5%</b></td></tr><tr><td>2021</td><td class='num'>3.6%</td><td class='num'>× 2.06</td><td class='num'><b>7.4%</b></td></tr><tr><td>2022</td><td class='num'>1.9%</td><td class='num'>× 2.49</td><td class='num'><b>4.9%</b></td></tr><tr><td>2023</td><td class='num'>3.0%</td><td class='num'>× 2.42</td><td class='num'><b>7.4%</b></td></tr><tr><td>2024</td><td class='num'>1.8%</td><td class='num'>× 2.49</td><td class='num'><b>4.5%</b></td></tr><tr><td>2025</td><td class='num'>0.9%</td><td class='num'>× 2.74</td><td class='num'><b>2.5%</b></td></tr></tbody></table><p class="note">* 2016 年租約還不在資產負債表，周轉與報酬率用帳面口徑，跟其他年份不能直接比。</p></div>
+<ol class="rl">
+<li><b>報酬率往下，先是周轉掉，後是利潤率掉。</b>2016 年 4.6% × 2.90 倍＝13.4%（帳面口徑）；2025 年 0.9% × 2.74 倍＝2.5%，帳面口徑 2.8%。2018 年底併入 Aetna，帳面投入資本從 643 億美元變成 1,283 億，帳面周轉從 2.88 倍掉到 1.52 倍（H11）。之後周轉回來了：2019～2025 年營收從 2,568 億增加到 4,021 億，加回租賃的投入資本兩端是 1,472 億、1,467 億，中間 2022 年低到 1,293 億，周轉從 1.74 倍升到 2.74 倍。報酬率沒有跟著回來，因為利潤率從 2019 年 3.7% 降到 0.9%。有三年要另外看。2018 年分母含整個 Aetna，分子只含約一個月（Aetna 占當年營收 3%），又扣了長照藥局商譽減損 61.49 億，不扣的話營業利益率約 5.2%。年報另說 Aetna 占年底總資產 21%，這是內部控制章節的口徑，跟投入資本不是同一個量：投入資本算的是出資，這一年長期債務從 222 億增加到 714 億、股東權益從 377 億增加到 582 億（H11）。2022 年扣了鴉片訴訟費用 58.03 億與待售資產損失 25.33 億（其中 24.92 億是 Omnicare 長照事業）。原 2022 年 10-K 營業利益 77.46 億、營業利益率 2.4%，加回後約 5.0%；2023 年 10-K 重編為 79.54 億，表與圖用這個版本，加回後約 5.1%（F37）。2025 年含 Oak Street 等診所的商譽減損 57.25 億，不扣的話營業利益率約 2.6%。這筆減損不能抵稅；分子分母都加回減損，稅率照 21% 算，帳面報酬率約 6.0%，減損不另外算稅約 6.9%（F16、F25）。</li><li><b>在同業裡是「利潤率低、周轉差不多」那一格。</b>近三年（2023～2025 年）利潤率 1.9%，五家對手中位數 3.3%；周轉 2.55 倍，對手中位數 2.87 倍，差距在三成以內。報酬率 4.8%，四家保險公司同期平均在 9.7%（Cigna、Humana）到 14.9%（UnitedHealth）之間。五家是 UnitedHealth、Elevance、Cigna、Humana 加 Walmart，都是全公司口徑：UnitedHealth 含 Optum，Cigna 含 Express Scripts，Walmart 的藥局只占一小塊，比較只能粗看；Walgreens 已私有化，沒有數字。拆到分部（稅前營業利益率、近三年平均）也一樣：保險 1.4%，四家保險公司中位數 4.1%；Health Services 2.6%（含 2025 年減損），Cigna 與 UnitedHealth 中位數 5.4%；藥局 4.0%，Walmart 4.2%。</li><li><b>營運資金有一部分是保戶和供應商先付的錢。</b>保費先收、理賠後付：2025 年底健康醫療成本準備 153.99 億美元，約 45 天的醫療費用。藥局網路與供應商先交貨、後收錢：應付帳款加藥局理賠與折扣應付合計 439.85 億，後者也含應付客戶的折扣，用銷貨成本換算約 73 天（自算，公司沒有揭露付款天數）。這兩筆合計約 594 億，不算在投入資本裡；如果改由股東出，投入資本從 1,467 億變成約 2,061 億，594 億約占 29%，2025 年報酬率從 2.5% 降到 1.8%。投入資本裡有 855 億是商譽。程式把商譽從分母拿掉，2023、2024、2025 年報酬率是 19.3%、11.5%、6.0%，但 2025 年的分子還扣著 57.25 億商譽減損；分子也不算減損，2025 年約 13.4%，減損不另外算稅約 15.4%，都高於 2024 年的 11.5%：2024 到 2025 年的下滑來自減損，2023 到 2024 年的下滑跟減損無關。扣掉商譽後營運用的資本 612 億，加上前面那 594 億，594 億約占一半。保戶的錢有一部分買了債券，長期投資 326.69 億不從投入資本扣，因為淨投資收入 22.33 億列在營收裡（10-K 損益表）。以 1,467 億為基礎，扣掉長、短期投資，同時拿掉淨投資收入，2025 年報酬率從 2.5% 變成約 1.7%；用上一句的 2,061 億為基礎，約 1.1%。22.33 億還含其他投資收益與已實現損益，跟這兩筆投資不完全對應，兩個數字都是近似值。</li><li><b>近五年淨投入資本沒有增加，利潤卻少了。</b>2020～2025 年淨投入資本沒有增加（加回租賃 1,466 億到 1,467 億美元）。同期資本支出合計 139 億，另外花 170 億 買 Signify 與 Oak Street（H14、H15）。稅後營業利益反而少了 73 億，2025 年不算減損、稅率照 21% 算也少約 28 億，減損不另外算稅則少約 16 億；營收每年成長 8.4%。2015～2020 年是併購期（帳面口徑）：投入資本增加 638 億，商譽增加 414 億，主要是 Aetna；稅後營業利益增加 35 億，增量報酬率 5.5%。</li><li><b>現金比帳面利潤多，2025 年約四成四發給股東。</b>自由現金流 2016～2025 年每年都在 60 億美元以上，2025 年 78.1 億，是稅後營業利益的 2.1 倍；現金流比會計利潤多，一部分來自不用付現金的減損與每年約 20 億的無形資產攤銷（F24）。員工股票報酬 2025 年 5.35 億，占營收 0.13%、自由現金流 6.9%。2025 年股利 33.97 億、沒有買回，占自由現金流 44%；長期債務發行 39.69 億、償還 36.29 億，仍是淨借入（F18）。股數從 2016 年 10.79 億股增加到 2025 年 12.71 億股，多了 18%，增加集中在併入 Aetna 後的 2019 年（10.44 億股到 13.05 億股）。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率從 13% 掉到 3%，是 Aetna 這筆錢一直沒賺回來，還是保險成本與減損造成的低點？扣掉 855 億商譽、也不算減損，2025 年約 13% 到 15%；營運用的資本約一半是保戶和供應商先付的錢，這算不算護城河？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：保險、藥品福利管理、藥局三段，各有不同的對手</h2>
+<p class="note">分段照 2025 年報附註 19 的三個分部。營收是各分部總營收，含部門間交易（Caremark 管的處方有一部分在 CVS 自家藥局調劑），三段加總 4,731 億美元，高於合併營收 4,021 億，所以占比加起來超過 100%。利潤率是 GAAP 營業利益率；Health Services 2025 年含 Health Care Delivery（主要是 Oak Street）的商譽減損 57.25 億，GAAP 營業利益只有 2.2 億，調整後 71.51 億。對手利潤率是稅後營業利益率近三年平均，都是全公司口徑，各自含不相干的業務，只能粗比。2026 年 11 月宣布分拆，表仍照現行三分部。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th class="num">分部營業利益率（稅前）<br>2023→2025</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Health Care Benefits</b><div class="sub">Aetna 醫療保險</div></td><td class="num"><span>1,434 億<br><span class="sub">占 36%</span></span></td><td class="num"><span>3.7% → 1.3%</span></td><td>賣醫療保險給雇主（自保與完全投保）、個人與政府：Medicare Advantage、Medicare Supplement、Medicaid、Part D。2025 年底醫療會員約 2,659 萬人，保費 1,347 億，其中政府業務 1,034 億（F21）</td><td>UnitedHealth 5.5%、Elevance 3.4%、Cigna 3.0%、Humana 2.1%（稅後、近三年平均、全公司，UnitedHealth 含 Optum、Cigna 含 Express Scripts）</td><td>Medicare Advantage 會員 426.7 萬，2024 年 444.7 萬；第三方市占查不到。2025-10 公布的星等，4 星以上會員 81% 以上（用於 2027 付款年）；2026-10 公布的降到 69% 以上（用於 2028 付款年），Aetna 已對 CMS 提告（媒體，F12）</td></tr><tr><td><b>Health Services</b><div class="sub">Caremark、專科藥局、Oak Street、Signify</div></td><td class="num"><span>1,904 億<br><span class="sub">占 47%</span></span></td><td class="num"><span>3.7% → 0.1%</span></td><td>藥品福利管理（PBM）：替雇主、保險公司、工會與政府計畫談藥價、處理處方理賠，約 8,700 萬名計畫會員；另有專科與郵購藥局、Oak Street 長者診所、Signify 居家評估（F30）</td><td>Express Scripts（Cigna 全公司稅後 3.0%）、Optum Rx（UnitedHealth 全公司稅後 5.5%）；Humana Pharmacy Solutions、MedImpact、Prime Therapeutics（未單獨上市）；透明定價 PBM（Navitus、SmithRx 等，未上市）</td><td>處方理賠份額 26%，排第二，Express Scripts 31%、Optum Rx 23%（2025 年，DCI 經 Becker&#x27;s 轉述，F1）；2023 年 34%，排第一（F2）</td></tr><tr><td><b>Pharmacy &amp; Consumer Wellness</b><div class="sub">CVS 藥局</div></td><td class="num"><span>1,394 億<br><span class="sub">占 35%</span></span></td><td class="num"><span>4.6% → 3.5%</span></td><td>約 9,000 家 CVS 藥局，處方占部門營收 82.9%，其餘是前店商品；處方藥款大多由 PBM、保險公司、政府與雇主付（F6、F20）</td><td>Walgreens（已私有化，沒有數字）、Walmart 3.3%（稅後、全公司，藥局只占一小塊）、Amazon Pharmacy（營收未揭露）</td><td>CVS 調劑約占美國零售藥局處方 28.5%（公司口徑，F3）；第三方份額查不到</td></tr></tbody></table></div>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>PBM 規模排前二。</b>2025 年處方理賠份額 26%，前三大合計約 80%（DCI 經 Becker&#x27;s 轉述，F1）；約 8,700 萬名計畫會員，網路約 63,000 家零售藥局（F3、F30）。</li><li><b>客戶續約率高，新單也多。</b>媒體（Chain Drug Review）引述續約率逾 98%；2026 年度招標季簽下約 60 億美元毛新單，管理層說明顯高於歷史均值；CalPERS 2026 年從 Optum Rx 換到 Caremark（DCI，F9、F14）。</li><li><b>營運資金有一部分是別人先付的錢。</b>健康醫療成本準備 153.99 億美元，約 45 天醫療費用；應付帳款加藥局理賠與折扣應付 439.85 億，約 73 天（自算）。兩筆合計約 594 億：前者是已發生、還沒付給醫療院所的理賠，後者主要欠藥局與供應商，也含應付客戶的折扣；約占投入資本加這兩筆的 29%。</li><li><b>零售處方近三成。</b>CVS 調劑約占美國零售藥局處方 28.5%（公司口徑，F3）；2025 年處方調劑 18.088 億件，增加的部分含 Rite Aid 處方檔；藥局同店銷售 +18.0%，同店處方量 +8.0%（30 天等值，F6、F31）。第二大的 Walgreens 已經私有化。</li><li><b>保險、PBM、專科藥、藥局在同一家。</b>管理層說 2% 的人口占藥品支出一半以上，所以專科藥局跟 PBM 一起管成本；自有品牌 Cordavis 推 Humira 生物相似藥，管理層說替客戶省下 18 億美元以上（S36、S37）。</li><li><b>收費方式比法規先改。</b>按淨成本收費的 TrueCost 2023 年 12 月推出，藥局 2025 年完成改用成本基礎給付；對 2028 年的聯邦 PBM 改革，管理層說跟 TrueCost 的原則一致（F11、F15）。</li><li><b>每年都有現金。</b>自由現金流 2016～2025 年每年都在 60 億美元以上；2026 年營運現金流指引至少 155 億，槓桿提前達標，第四季恢復買回（F8、S50）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>報酬率比同業低一截。</b>近三年報酬率 4.8%，四家保險對手同期平均在 9.7% 到 14.9%；利潤率 1.9%，五家對手中位數 3.3%（全公司口徑）。</li><li><b>份額掉過一次，就是 8 個百分點。</b>Caremark 理賠份額 2023 年 34%、2025 年 26%，DCI 說主因是 Centene 轉走約 400 億美元藥品支出（DCI、媒體，F2、F14）；理賠件數從 23.443 億件降到 19.007 億件（F6）。</li><li><b>PBM 利潤被客戶價格條件拉低。</b>Health Services 2025 年調整後營業利益年減 1.3%，年報寫的原因之一是「持續的藥局客戶價格改善」，2026 年第三季這一項仍是部分抵銷（F7、F15）；使用透明定價 PBM 的雇主從 12% 升到 31%（報導，F4）。</li><li><b>法規直接改寫 PBM 的收費方式。</b>2028 年起商業市場回扣全數轉給計畫方，Part D 的 PBM 收入限於定額服務費（法律摘要，F11）；FTC 擬議和解要求胰島素的藥廠費用跟標價脫鉤（FTC 新聞稿摘要，F10）；年報把各州禁止 PBM 持有藥局列為風險。</li><li><b>保險的價格由政府定。</b>聯邦政府占營收 25%（附註 19 口徑）；2024 年醫療成本率從 86.2% 升到 92.5%，保險調整後營業利益從 55.77 億美元掉到 3.07 億（F21、F22）。2026-10 公布的星等降級，Aetna 已對 CMS 提告（媒體，F12）。</li><li><b>買來的業務兩度大額減損。</b>長照藥局單位 2018 年減損 61.49 億美元；Oak Street 對價 96.68 億，兩年後所在單位減損 57.25 億，剩約 42 億，年報警告可能再減（H11、H15、F16）。帳面投入資本 1,313 億裡有 855 億是商譽。</li><li><b>公司自己預告 PBM 利潤 2027 年見底。</b>財務長 Newman 說 Health Services 2027 年調整後營業利益至少 70 億美元，低於 2025 年的 71.51 億，原因是 340B、健康險客戶會員流失和較弱的招標季；2027 年度留存率略低於歷史（S29、S31）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：規模和浮存金在它這邊，價格和法規在別人手上</h2>
+<h3>一、錢從哪裡來</h3><p>CVS 2025 年營收 4,021 億美元，分三段。Aetna 醫療保險 1,434 億，94% 是保費，保費裡政府業務 1,034 億；Health Services 1,904 億，主體是藥品福利管理公司 Caremark，替雇主、保險公司和政府計畫談藥價、處理處方理賠；藥局 1,394 億，約 9,000 家門市，處方占 82.9%（F5、F6、F21）。三段加總高於合併營收，因為 Caremark 管的處方有一部分在 CVS 自家藥局調劑，內部交易兩邊都記。</p><p>利潤主要來自後兩段。2025 年調整後營業利益 144.43 億：Health Services 71.51 億、藥局 60.40 億、保險 29.39 億，總部費用 16.87 億（F5、F35）。GAAP 營業利益只有 46.60 億，差在 57.25 億商譽減損、每年約 20 億的無形資產攤銷，以及 12.2 億的舊事業訴訟費用（F16、F24）。每 100 美元營收，GAAP 營業利益 1.2 美元，調整後 3.6 美元。</p>
+<h3>二、什麼在保護它</h3><p>第一是 PBM 的規模。前三大 PBM 處理約 80% 的處方理賠，Caremark 2025 年占 26%，排第二（DCI 經 Becker&#x27;s 轉述，F1）。年報列的競爭要素第一項，是向藥廠和零售藥局談到較好折扣的能力；Caremark 有約 8,700 萬名計畫會員，網路約 63,000 家零售藥局（F3、F30）。管理層說 Caremark 每年替客戶向藥廠多談出 450 億美元節省，這是公司口徑，沒有獨立驗證（F29）。</p><p>第二是客戶留得住。媒體（Chain Drug Review）引述 Caremark 續約率逾 98%（F9）。2026 年度招標季簽下約 60 億美元毛新單，管理層說明顯高於歷史均值；CalPERS 2026 年從 Optum Rx 換到 Caremark（F9、F14，DCI）。</p><p>第三是別人先付的錢。保費先收、理賠後付；藥局與供應商的貨款後付，這筆應付裡也含給客戶的折扣。兩筆 2025 年底合計約 594 億美元，不用股東出錢，約占投入資本加這兩筆的 29%（報酬率第三點）。</p><p>第四是同一家公司裡有保險、PBM、專科藥局、零售藥局和診所。管理層說 2% 的人口占藥品支出一半以上，專科藥局和 PBM 一起管這群人的成本（S36）。自有品牌 Cordavis 推 Humira 生物相似藥，管理層說替客戶省下 18 億美元以上；品牌 Stelara 2026 年 7 月起移出商業範本處方集（S37）。</p>
+<h3>三、價格：三段都有別人在定條件</h3><p>PBM 的價格往下。Health Services 2025 年調整後營業利益年減 1.3%，年報寫的原因之一是「持續的藥局客戶價格改善」，另一個是診所的醫療成本率較高，採購條件與藥品組合改善抵銷了一部分（F15）。2026 年第三季 Health Services 調整後營業利益年增近 3%，藥局客戶價格改善仍是部分抵銷項（F7）。2023 年 12 月推出的 TrueCost 改按藥品淨成本收費，管理層說設計上利潤率穩定，財務長說長期要賺到「與歷史相當」的利潤（S23、S27）；回扣保證也從整體保證改成逐藥品保證（S25）。</p><p>藥局的給付改成成本加成。2025 年完成改用成本基礎給付（CostVantage），涵蓋商業、第三方折扣、Medicare、Medicaid（F15）。執行長說 GLP-1 這類高價藥過去是逆風，現在「不虧錢，也不多賺」（S44）。藥局調整後營業利益 2025 年增 4.6%，年報寫增加來自處方量（含 Rite Aid 處方檔）與有利的藥品組合，被持續的給付壓力與增加的人力與能力投資抵銷一部分（F31）。</p><p>保險的價格由政府和招標定。聯邦政府占合併營收 25%（附註 19 口徑，F21）。執行長說 2027 年 Medicare Advantage 定案費率「仍不足以抵銷醫療成本趨勢」（S20）。Aetna 能做的是重新定價與縮小版圖：團體 Medicare Advantage 約 75% 的帳面在 2027 年定價後重訂，個人交易所 2026 年退出（S17、S9）。</p>
+<h3>四、對手：份額掉了一次，透明定價在長</h3><p>Caremark 2023 年處理 34% 的處方理賠，排第一；2025 年 26%，排在 Express Scripts 的 31% 之後（DCI，F1、F2）。DCI 說主因是 Centene 的 PBM 業務 2024 年 1 月轉到 Express Scripts，約 400 億美元藥品支出（媒體，F14）；CVS 年報沒有點名。理賠件數（都是 30 天等值）從 2023 年 23.443 億件降到 2025 年 19.007 億件；2026 年第三季年增 1.3%、前九個月年增 0.8%（F6、F7、F36）。Blue Shield of California 2023 年宣布不再以 Caremark 為主要 PBM，改用 Amazon Pharmacy、Mark Cuban Cost Plus 等組合，預估每年最多省 5 億美元（報導，F14）。</p><p>對手也在改收費方式。Express Scripts 2025 年 10 月宣布商業客戶改採沒有事後回扣的櫃檯淨價，2028 年成為預設；Optum Rx 宣布回扣 100% 轉給客戶（報導，F26）。雇主調查顯示，使用透明定價 PBM 的雇主從 2024 年 12% 升到 2025 年 31%，這是家數比例，不是理賠份額（報導，F4）。管理層說 2027 年度留存率會略低於歷史、接近產業常態，部分會員減少來自健康險客戶自己的決定，例如 Aetna 的單獨藥品計畫（S29、S30）。</p>
+<div class="bars" aria-label="PBM 處方理賠份額"><div class="bar"><span>Caremark（2023）</span><i style="width:100%"></i><span>34%</span></div><div class="bar"><span>Express Scripts（2025）</span><i style="width:91%"></i><span>31%</span></div><div class="bar"><span>Caremark（2025）</span><i style="width:76%"></i><span>26%</span></div><div class="bar"><span>Optum Rx（2025）</span><i style="width:68%"></i><span>23%</span></div></div>
+<h3>五、法規：PBM 的收費方式被改寫</h3><p>2026 年 2 月簽署的撥款法案含聯邦 PBM 改革：商業市場的回扣要全數轉給計畫方，Part D 與 Medicare Advantage 藥品計畫的 PBM 收入限於定額服務費，2028 年 1 月 1 日起生效（法律事務所摘要，F11）。管理層說商業市場的規則「可管理」，跟 TrueCost 的原則一致（F11）。年報沒有揭露 Caremark 從回扣和價差保留多少，這條法規會拿走多少利潤，外部算不出來。</p><p>FTC 跟 Caremark 2026 年 7 月達成擬議和解，結束胰島素定價案：標準方案的藥廠費用要跟標價脫鉤，胰島素自付額每月最多 25 美元，另設監督人；FTC 估十年最多替消費者省 85 億美元（FTC 新聞稿摘要，F10）。州法也在動：年報把禁止 PBM 持有零售藥局執照列為風險，阿肯色州 2025 年有 20 多家 CVS 藥局因州法關閉（報導，F11）。</p><p>340B 藥價計畫是另一個壓力：藥廠限制醫院等涵蓋機構，管理層說會是 2027 年的逆風，2027 年底前大致穩定（F32、S33）。</p>
+<h3>六、保險：醫療成本一年就能吃掉利潤</h3><p>Aetna 的醫療成本率（醫療費用占保費）2023 年 86.2%，2024 年 92.5%，2025 年 91.2%；調整後營業利益 55.77 億、3.07 億、29.39 億美元（F22）。2024 年醫療費用增 32.9%，保費只增 23.7%。管理層說 2025 年 Medicare 業務仍是調整後虧損，2026 年轉為小額獲利，2028 年回到目標利潤率（F22、S12）。</p><p>2026 年在改善：第三季醫療成本率 91.3%，去年同期 92.8%，全年保險調整後營業利益指引至少 54 億（F7、F8）。星等分兩個年度看。2025 年 10 月公布、用在 2027 付款年的星等，4 星以上會員 81% 以上，管理層在法說會說這一年星等領先（S19）。2026 年 10 月公布、用在 2028 付款年的星等降到 69% 以上，Aetna 已對 CMS 提告，主張重算後 2028 年付款會多 20 億美元以上（媒體，F12）；這一組逐字稿沒有提。</p>
+<h3>七、AI：只看到省成本</h3><p>Aetna 第二代 AI 理賠助理讓複雜人工審理的處理時間減少 20% 以上，事前授權 83% 即時核准（公司說法，F28、S22）。執行長說十年要在科技投入 200 億美元以上，過去幾年已省下 10 億美元以上營運費用（S54）；跟 Google 合作做消費者平台 Health100，分拆後兩家都會繼續做（F28、S8）。</p><p>另一個方向的證據沒有找到：AI 帶來多少新營收、客戶會不會用 AI 自己比價或自建理賠處理，事實清單都查不到。</p>
+<h3>八、利潤被誰拿走</h3><p>藥廠：管理層說 2026 年品牌藥廠已漲價 750 次以上，增加 250 億美元成本（F15）。客戶：年報寫客戶要求分到更大比例的回扣與費用，2028 年起法規要求商業回扣全數轉給計畫方（F11）。</p><p>債權人：2025 年底長期債務 605.02 億美元，利息費用 31.19 億，約是同年 GAAP 營業利益 46.60 億的三分之二；不算減損的 GAAP 營業利益 103.85 億，利息約占三成；對調整後營業利益 144.43 億，約占 22%。2026 年 2 月年報時，Fitch 與 S&amp;P 的評等展望是負面；11 月財務長說槓桿已提前達標（F18、F25、S50）。法院：舊事業訴訟 2025 年 12.2 億，鴉片訴訟 3.2 億（F24）。</p><p>賣方：Oak Street 2023 年對價 96.68 億，其中商譽 72.13 億（H15）；2025 年 Health Care Delivery 單位減損 57.25 億，剩約 42 億，年報沒拆 Oak Street 與 Signify 各占多少（F16）。</p>
+<h3>九、另一種讀法：2025 年是低點</h3><p>2025 年的 GAAP 數字含減損和訴訟，調整後營業利益 144.43 億美元，利潤率 3.6%；分子分母都加回 Oak Street 減損，帳面報酬率約 6.0%（稅率照 21% 算）到 6.9%（減損不另外算稅），不是 2.8%。2026 年公司連續上調指引：調整後每股盈餘從年初 7.00～7.20 美元調到至少 8.20 美元，調整後營業利益至少 170.5 億，營運現金流至少 155 億；執行長說已連續 8 季上修（F8、S6）。財務長給 2027 年調整後每股盈餘至少 8.65 美元（S57）。</p><p>這種讀法要成立，得照計畫走的有：保險醫療成本率繼續降、Health Services 2027 年守住調整後 70 億、2028 年的 PBM 法規沒有拿走太多利潤。前兩件公司有給數字，第三件沒有。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：靠收購從藥局走到保險，再宣布拆開</h2>
+<p>Thomas Ryan 1998 年起任執行長，之後是 Merlo（2011 年）、Lynch（2021 年）、Joyner（2024 年 10 月起）。下面先看營業利益率，再看每一段改了什麼。年度數字由程式從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2007 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收（GAAP）。2018 年含長照藥局商譽減損 61.49 億美元，2025 年含 Health Care Delivery 商譽減損 57.25 億；2022 年含鴉片訴訟費用 58.03 億與待售資產損失 25.33 億（其中 24.92 億是 Omnicare 長照事業）；圖用 2023 年 10-K 重編的營業利益 79.54 億，營業利益率 2.5%，加回後約 5.1%；原 2022 年 10-K 是 77.46 億、2.4%，加回後約 5.0%（F37）。　圖的資料：SEC 10-K（companyfacts）</p>
+<div class="era"><h3>2004～2008　Ryan：買藥局，再跟 Caremark 合併</h3><p>2004 年買下 Eckerd，含 1,200 多家藥局；2006 年以 40 億美元向 Albertson&#x27;s 買約 700 家藥局。2007 年 3 月與 PBM 公司 Caremark Rx 合併，總對價約 269 億美元，年報說兩家互補，可以替計畫主辦方降低藥費、降低管理費用與配藥成本。2008 年買 Longs Drug Stores，多了 529 家門市。營業利益率 2007 年 6.3%、2008 年 6.9%。<span class="f">SEC 10-K 2007、2008</span></p></div>
+<div class="era"><h3>2011～2017　Merlo：停售菸品，補專科藥與長照</h3><p>Merlo 2011 年 3 月接任。2014 年 2 月宣布所有藥局停售菸品，預估每年少約 20 億美元營收，同年改名 CVS Health，2014 年前店同店銷售降 4.0%。2014 年以 21 億美元買居家輸液的 Coram；2015 年以 96 億美元買長照藥局 Omnicare，另承接約 31 億美元債務，同年以 19 億美元接手 Target 門市內約 1,672 家藥局。商譽從 2014 年 281 億增加到 2015 年 381 億。營業利益率從 2014 年 6.3% 降到 2017 年 5.2%。<span class="f">SEC 10-K 2011～2015、8-K 2014-02</span></p></div>
+<div class="era"><h3>2017～2020　買下 Aetna：投入資本翻倍</h3><p>2017 年 12 月宣布收購 Aetna，2018 年 11 月 28 日完成，總對價 697.66 億美元，其中商譽 466.84 億；長期債務從 222 億增加到 714 億。年報的理由是結合 Aetna 的保險與 CVS 逾 9,900 個據點、約 1,100 間診所，降低整體醫療成本。同年長照藥局單位提列商譽減損 61.49 億。帳面投入資本從 643 億變成 1,283 億，報酬率從 11.7% 掉到 2.5%；這一年只併進 Aetna 約一個月，不扣減損的營業利益率約 5.2%。營業利益率 2019 年 4.7%、2020 年 5.2%。<span class="f">SEC 10-K 2017、2018</span></p></div>
+<div class="era"><h3>2021～2024　Lynch：買診所，醫療成本跳升</h3><p>原 Aetna 總裁 Lynch 2021 年 2 月接任，同年宣布 2022～2024 年關約 900 家門市，第四季提列門市減損約 14 億美元。2023 年以 73.53 億美元買居家評估的 Signify Health、以 96.68 億美元買 Medicare 長者診所 Oak Street Health，兩筆商譽合計 131.22 億。2024 年 1 月 Centene 的 PBM 業務轉到 Express Scripts（媒體），Caremark 理賠份額從 2023 年 34% 降到 2025 年 26%（DCI）。保險醫療成本率從 2023 年 86.2% 升到 2024 年 92.5%，調整後營業利益從 55.77 億掉到 3.07 億。2024 年 10 月 Lynch 離任。<span class="f">SEC 10-K 2021、2023、2025；8-K 2024-10；DCI；媒體</span></p></div>
+<div class="era"><h3>2024～2026　Joyner：減損、收縮、宣布分拆</h3><p>原 Pharmacy Services 總裁 Joyner 2024 年 10 月接任。2025 年以 4.65 億美元買 Rite Aid 部分處方檔；第三季對 Oak Street 等診所業務提列商譽減損 57.25 億，原因是減少 2026 年新開診所、關閉部分既有診所，加上同業估值下降。Aetna 2026 年退出個人交易所。2026 年 11 月宣布拆成兩家上市公司，預計 2028 年上半年完成。2025 年營業利益率 1.2%，是 2007 年以來最低。<span class="f">SEC 10-K 2025；8-K 2026-11；2026 年法說會</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>每一次擴張都靠收購。</b>Caremark 約 269 億、Omnicare 96 億、Aetna 697.66 億、Signify 與 Oak Street 170 億美元；商譽從 2008 年 255 億增加到 2025 年 855 億。2018 年之後報酬率一直沒回到併 Aetna 之前的 11% 以上。</li><li><b>買進來的會再拿出去。</b>長照藥局 Omnicare 2015 年花 96 億買進，2018 年長照單位減損 61.49 億，2022 年出售前再減記 24.92 億（F37），2025 年 Omnicare 聲請破產後去合併（F24）。Oak Street 買進兩年後，所在單位減損 57.25 億。</li><li><b>整合的理由，2026 年改成合約。</b>2007 年合併 Caremark 的理由是零售藥局與 PBM 互補；2026 年宣布分拆時，執行長說零售二十年來大多跟 Caremark 隔著防火牆、以公平交易往來，合作改用商業合約保留（S63、S7）。</li><li><b>保險利潤一年就能掉光。</b>2024 年醫療成本率升 6.3 個百分點，保險調整後營業利益從 55.77 億掉到 3.07 億；費率與星等由政府定，聯邦政府占營收的比例從 2023 年 19% 升到 2025 年 25%（附註 19 口徑，F21）。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：先修利潤、還債，再拆成兩家</h2>
+<p>出處是 2026 年 2 月到 11 月四次法說會與 2025 年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。執行長是 Joyner，財務長是 Newman。指引都是公司調整後口徑。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>拆成兩家。</b>CVS Health 留 Aetna、Caremark、專科藥局、Oak Street 與 Signify，CVS Pharmacy 留藥局、郵購、MinuteClinic 和 Health100；預計 2028 年上半年完成，預期免稅（11 月，S1～S4）。</li><li><b>保險縮版圖，先顧利潤。</b>2026 年退出個人交易所；2027 年 Medicare Advantage 調整縣市、產品組合與醫療網，沒列名單（5 月、11 月，S9、S14）。執行長說兩年來都是利潤優先於成長（5 月，S13）。</li><li><b>診所放慢。</b>Oak Street 2025 年起改走「紀律成長」，年報寫減少新開、關閉部分診所；管理層說 2027 年是 Health Care Delivery 改善的第二年，朝 Oak Street 獲利前進，沒給時間（11 月，S39、S41、F16）。</li><li><b>藥局接收對手的病人。</b>承接 Rite Aid 處方檔，帶進 900 萬名新病患與 3,500 多名員工（2 月，S42）；同店處方量第三季約 +4%（11 月，F7）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>PBM：改按淨成本收費。</b>TrueCost 推行兩年多；回扣保證從整體改成逐藥品；執行長說 FTC 和解與新法會讓轉向淨成本模式加速（5 月、8 月，S23～S25）。</li><li><b>藥局：成本加成給付。</b>CostVantage 已全面上線；自費 GLP-1 最低每月 149 美元，管理層承認進自費市場「稍慢」（2 月、8 月，S43、S46、S47）。</li><li><b>專科藥：自有生物相似藥。</b>Cordavis 推 Humira 生物相似藥，品牌 Stelara 2026 年 7 月起移出商業範本處方集（5 月，S37）。</li><li><b>PBM 續約挑客戶。</b>2027 年度續約「審慎承保」，留存率略低於歷史；2028 年度招標管線管理層說穩健（8 月、11 月，S29、S35）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>先還債，再買回。</b>2025 年沒有買回；2026 年前九個月償還長期債務 40.57 億美元、沒發新債。財務長說槓桿提前達標，第四季恢復買回，目標倍數沒給（11 月，F18、S50）。</li><li><b>股利不動。</b>季股利 0.665 美元，2026 年前九個月發出 25.78 億（11 月，F18、S52）。</li><li><b>科技十年 200 億以上。</b>執行長說要審慎、看投資報酬（8 月，S54）。</li><li><b>2027 年只算買回抵銷稀釋。</b>2027 年每股盈餘指引沒有把買回的增益算進去；分拆後兩家都要維持投資級評等（11 月，S51、S53）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>2026 年調整後每股盈餘至少 8.20 美元。</b>年初指引 7.00～7.20 美元，之後上調三次（11 月，S56）。</li><li><b>2027 年至少 8.65 美元。</b>財務長說約成長 13%，基準是排除前期準備金變動等項目後的 2026 年調整基準，11 月沒再給數字（8 月給的基準是 7.46 美元，2027 年合理下限 8.44 美元）；對 2026 年指引下限 8.20 美元約 5.5%。到 2028 年的年複合成長在「中十位數」的上緣（11 月，S57～S59）。</li><li><b>Health Services 2027 年至少 70 億，是谷底。</b>財務長說之後回到成長；2025 年是 71.51 億（11 月，S31、S32）。</li><li><b>保險：醫療成本率與目標利潤率。</b>2026 年醫療成本率落在 89.75% ±25 基點的下半；Medicare Advantage 2026 年轉為獲利，2028 年回到目標利潤率。分析師提問時用 3%～4%，管理層沒有重述這個數字（5 月、11 月，S10～S12）。</li><li class="note">以上都是調整後數字，排除無形資產攤銷、減損、重整與訴訟等項目；2025 年 GAAP 營業利益 46.60 億美元，調整後 144.43 億。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押保險利潤回得來。</b>公司選擇先顧利潤、縮版圖、重訂團體帳面，賭的是政府費率和星等不再往下。執行長說 2027 年 Medicare Advantage 的定案費率不足以抵銷醫療成本趨勢；2026 年 10 月公布、用於 2028 付款年的星等已經降級，正在打官司（S20、F12）。</p><p><b>押 PBM 在透明定價下還能賺到歷史水準。</b>財務長說長期要賺到「與歷史相當」的合理利潤（S27）。回扣保留多少從未揭露，2028 年法規生效後，外部沒辦法核對這個說法；Express Scripts、Optum Rx 也在推同樣的透明方案（F26）。</p><p><b>押拆開比合在一起值錢。</b>從 2007 年起的整合理由，變成兩家公司之間的商業合約。PBM 和保險留在一起，藥局單獨上市；執行長說兩家之間的合作改用商業合約保留（S7）；藥局營收本來就大多來自 PBM 等第三方付款，包括對手的 PBM（F20）。</p>
+<p class="note">管理層沒給的數字：Caremark 保留的回扣金額與比例、2027 年度 Caremark 留存率、Oak Street 診所數與獲利時點、Medicare Advantage 退出的縣市與產品、目標槓桿倍數、分拆一次性成本、AI 帶來的營收。</p>
+</section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、Caremark 的規模讓客戶走不掉嗎？2026 年度簽下約 60 億美元新單，但 Centene 轉走之後份額從 34% 掉到 26%。（第二、四節）<br>二、2028 年回扣全數轉給客戶後，PBM 還剩多少利潤？公司說可管理、會回到歷史水準，但回扣金額從未揭露。（第三、五節，公司的策略選擇）<br>三、2025 年是低點還是常態？帳面報酬率 2.8%，分子分母都加回 Oak Street 減損約 6.0% 到 6.9%，調整後指引一路上調。（報酬率第一點，第六、九節）<br>四、保險、PBM、藥局、診所放在一起，有沒有讓它賺得比對手多？近三年利潤率低於對手，公司自己也選擇分拆。（報酬率第二點，過往的策略轉變）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>Health Services 2027 年調整後營業利益有沒有守住 70 億，2028 年有沒有回升（S31）。</li><li>2028 年 PBM 法規生效後 Health Services 的利潤率；公司會不會揭露回扣保留金額（F11）。</li><li>DCI 2027 年 3 月公布的 2026 年 PBM 份額，Caremark 有沒有回升（F1）。</li><li>保險醫療成本率能不能降到 89.75% 附近；Aetna 對 CMS 星等提告的結果與 2028 年付款（F8、F12）。</li><li>Health Care Delivery 剩下約 42 億商譽會不會再減損（F16）。</li><li>分拆的 Form 10 公布後，兩家公司各自的資產、負債與利潤（F13）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　美國 PBM 處方理賠份額（Drug Channels Institute 口徑，2025 年）：Express Scripts 31%（2024 年 30%）、CVS Caremark 26%、Optum Rx 23%、Humana Pharmacy Solutions 7%、MedImpact 5%、Prime Therapeutics 3%；前三大合計約 80%。Caremark 2025 年理賠量約 19 億件、年減 0.9%，連兩年下滑，高點是 2023 年約 23 億件。各家百分比引自 Becker&#x27;s 對 DCI 的轉述（DCI 原文百分比在圖表裡讀不到），理賠件數與前三大 80% 是 DCI 原文。DCI 註明份額是處方理賠處理量，不是談回扣涵蓋的會員數；Prime 約一半理賠算進 Express Scripts<span class="note">　第三方・未讀原文・2026-03-30</span> <a href="https://www.drugchannels.net/2026/03/the-top-pharmacy-benefit-managers-of.html">出處</a></li><li value="2"><b>F2</b>　2023 年同口徑：Caremark 34% 排第一、Express Scripts 23%、Optum Rx 22%、Humana 7%、MedImpact 5%、Prime 3%；前三大合計 79%。2023 到 2025 年 Caremark 由 34% 降到 26%，DCI 說主因是 Centene 的 PBM 業務在 2024 年 1 月由 Caremark 轉給 Express Scripts<span class="note">　第三方・未讀原文・2024-04-09</span> <a href="https://www.drugchannels.net/2024/04/the-top-pharmacy-benefit-managers-of.html">出處</a></li><li value="3"><b>F3</b>　有規模的 PBM 約 6 家。10-K 點名的 PBM 對手：Prime Therapeutics、MedImpact、Express Scripts（Cigna）、Optum Rx（UnitedHealth）。零售藥局對手：Walgreens、Walmart、Amazon 等。10-K 另寫 CVS 調劑約占美國零售藥局處方的 28.5%（公司口徑）；Caremark 網路約 63,000 家零售藥局（連鎖約 34,500、獨立約 28,500）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="4"><b>F4</b>　透明定價或成本加成型 PBM（Navitus、SmithRx、Rightway、Capital Rx〔已改名 JUDI Health〕）的整體理賠份額查不到。雇主調查（全國健康採購者聯盟，eMarketer 轉述）：2025 年使用透明定價 PBM 的雇主占 31%（2024 年 12%），仍用三大 PBM 的雇主占 61%（2024 年 72%）；這是雇主家數比例，不是理賠份額。2024 年 Prime 投資 Capital Rx 1.15 億美元。三大 PBM 也都推出透明或成本加成方案<span class="note">　第三方・未讀原文・2025</span> <a href="https://www.emarketer.com/content/disruptor-pbms-gain-ground-employer-satisfaction-with-big-3-plunges-">出處</a></li><li value="5"><b>F5</b>　FY2025 10-K 附註 19 分部（百萬美元；總營收含部門間交易、未扣沖銷）。Health Care Benefits：2025／2024／2023 總營收 143,354／130,665／105,646；調整後營業利益 2,939／307／5,577；GAAP 營業利益 1,793／(984)／3,949。Health Services：總營收 190,425／173,605／186,843；調整後營業利益 7,151／7,243／7,312；GAAP 營業利益 220／6,937／6,842（2025 年含商譽減損 5,725）。Pharmacy &amp; Consumer Wellness：總營收 139,367／124,500／116,763；調整後營業利益 6,040／5,774／5,963；GAAP 營業利益 4,860／4,770／5,349。Corporate/Other 調整後營業利益 (1,687)／(1,348)／(1,318)。合併：營收 402,067／372,809／357,776；調整後營業利益 14,443／11,976／17,534；GAAP 營業利益 4,660／8,516／13,743。部門間沖銷 (71,563)／(56,412)／(51,927)。對外營收（扣部門間後）2025：HCB 141,454、HS 164,603、PCW 93,724<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="6"><b>F6</b>　10-K 分部其他細節：Health Services 營收含零售共付額約 109 億（2025）、114 億（2024）、137 億（2023）美元；Health Services 通路營收 2025：藥局網路 101,775、郵購與特殊藥局 79,334、其他 9,296（藥局網路 2023 年為 112,718）；Pharmacy &amp; Consumer Wellness 2025 營收：處方 115,510、前店 21,459、其他 2,398，處方占部門營收 82.9%（2024 年 80.9%、2023 年 78.9%）；處方調劑件數 18.088 億（2024 年 17.155 億、2023 年 16.491 億），同店銷售合計 +15.0%，其中藥局同店銷售 +18.0%、前店 +1.2%；藥局同店處方量（30 天等值）+8.0%。10-K 說總處方量增加含 Rite Aid 處方檔，同店數字沒有這樣說；Caremark 處理的處方理賠件數 19.007 億（2024 年 19.176 億、2023 年 23.443 億）。2025 年 HCB 的 MBR 91.2%（2024 年 92.5%、2023 年 86.2%）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="7"><b>F7</b>　2026 年第三季（10-Q）：營收 108,399、調整後營業利益 4,194（HCB 912、HS 2,106、PCW 1,635、Corporate (459)）、GAAP 營業利益 3,566；去年同期 GAAP 營業利益為虧損 3,207（含減損）。HCB MBR 91.3%（去年同期 92.8%）；Medicare Advantage 會員 4,229 千人（2025 年底 4,267 千）、總醫療會員 26,120 千。藥局理賠件數 30 天等值 +1.3%（九個月 +0.8%）。管理層：HCB 調整後營業利益年增近 6 億、Health Services 年增近 3%（採購經濟與藥品組合改善，被藥局客戶價格改善部分抵銷）、PCW 年增逾 10%（同店處方量近 +4%）<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000108/cvs-20260930.htm">出處</a></li><li value="8"><b>F8</b>　2026 全年指引（2026-11-04 上調）：調整後 EPS 至少 8.20 美元（原 7.90～8.10；2-10 初始 7.00～7.20、5-06 上調到 7.30～7.50）、營收至少 4,200 億、合併調整後營業利益至少 170.5 億、營運現金流至少 155 億；Health Care Benefits 調整後營業利益至少 54 億、MBR 在 89.75% ±25 基點區間的下半；PCW 至少 65 億（年增近 8%）；Health Services 2027 年至少 70 億（管理層稱谷底）。2026 前九個月（10-Q，百萬美元）：營收 314,921、調整後營業利益 14,501、GAAP 營業利益 12,949；HCB 110,364／6,379、HS 153,996／5,328、PCW 101,303／4,307、Corporate (1,513)<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000108/cvs-20260930.htm">出處</a></li><li value="9"><b>F9</b>　Caremark 2026 年度招標季簽下約 60 億美元毛新單（管理層：明顯高於歷史均值）。2026-08 法說會：2027 年度保留率「趨向略低於歷史」、更接近產業常態，健康險客戶也在重新評估各自市場；2026-11 法說會：2027 年會員流失部分來自健康險客戶的策略決定，管理層點名 Aetna 的 PDP 業務，並稱 2028 招標季管線強健。Health Services 2027 年調整後營業利益預期至少 70 億（含 340B 年減、Caremark 會員流失與較弱的招標季）。Chain Drug Review 引述 Caremark 續約率逾 98%（媒體，二手）。舊事實檔寫「公司稱 2025 年度保留 99.7%」，在 10-K 與四次逐字稿都找不到出處，不採用<span class="note">　管理層說法・2026-11-04</span></li><li value="10"><b>F10</b>　2026-07-14 FTC 與 Caremark 達成擬議和解，結束胰島素定價案（2026-02 已與 Express Scripts 和解；Optum Rx 仍在訴訟）。條款：標準方案下製造商費用與標價脫鉤；胰島素自付額上限每月 25 美元（計畫方可書面退出）；不得在標準處方集不利低 WAC 版本；零售藥局可選成本加成；設監督人。FTC 稱 10 年鎖定最多 85 億美元消費者節省。仍在公眾意見期。CVS 在 2026-05 與 2026-08 法說會中提到「正在談／擬議的 FTC 和解」並預期轉向淨成本模式加速（原文）；和解條款本身只看到 FTC 新聞稿搜尋摘要<span class="note">　第三方・未讀原文・2026-07-14</span> <a href="https://www.ftc.gov/news-events/news/press-releases/2026/07/ftc-secures-major-settlement-caremark-resolving-antitrust-case-against-second-drug-middleman">出處</a></li><li value="11"><b>F11</b>　法規：2026-02-03 簽署的 Consolidated Appropriations Act 2026（H.R. 7148）含聯邦 PBM 改革：商業市場要求揭露與回扣全數轉給計畫方，Part D 與 MA-PD 的 PBM 收入限於定額服務費、不得保留回扣與價差，2028-01-01 起生效（Sidley、Crowell 等法律摘要）。CVS 管理層（2026-02、05 法說）稱對商業市場的規則「可管理」、與 TrueCost 核心原則一致，也稱法規讓獨立藥局得到較長期的給付救濟。10-K 風險章節列有各州禁止 PBM 持有零售藥局執照的立法風險。2025 年有報導阿肯色州 20 多家 CVS 藥局因該州法關閉（二手）<span class="note">　管理層說法・未讀原文・2026-05-06</span></li><li value="12"><b>F12</b>　Aetna：2026 年退出 ACA 個人交易所；2025 年 MA 與 PDP 版圖縮減。2025 年底 Medicare Advantage 會員 4,267 千（2024 年 4,447 千），總醫療會員 26.59 百萬（2024 年 27.10）。星等：2026 年星等（2025-10 公布）下 81% 以上 MA 會員在 4 星以上、63% 以上在 4.5 星計畫（2025 年為 88%）；2027 年星等（2026-10-08 公布，用於 2028 付款年）降至 69% 以上在 4 星以上，Aetna 已就 2027 星等對 CMS 提告，主張重算會使 2028 年付款增加逾 20 億美元（媒體）。管理層確認 2026 年 MA 進入獲利；3% 至 4% 的 MA 目標利潤率是分析師 Scott Fidel（Goldman Sachs）2026-11 法說會提問時用的數字，管理層沒有重述；2027 預算仍留 SilverScript 單獨 PDP；2027 團體 MA 約 75% 帳面已續約<span class="note">　管理層說法・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="13"><b>F13</b>　分拆（8-K Item 7.01 與附件 99.1 新聞稿，2026-11-04）：CVS 宣布計畫分成兩家獨立上市公司。一、醫療健康解決方案公司（過渡期仍稱 CVS Health）：Aetna、CVS Caremark、CVS Specialty、Oak Street Health、Signify Health，董事長兼 CEO 為 David Joyner。二、全國零售藥局與社區醫療公司，名稱 CVS Pharmacy：約 9,000 家 CVS 藥局、郵購藥局、MinuteClinic（含虛擬看診）、Health100 技術服務事業，CEO 為集團總裁 Prem Shah。預計 2028 年上半年完成，免稅分拆，需董事會最終核准、Form 10 生效與稅務確認；兩家預期都有投資級評等。法說會上管理層說會保留 CVS 與 Aetna 的整合、Oak Street 與 Aetna、Signify 的整合；Goldman Sachs 為首席財務顧問<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000119312526446150/d148827dex991.htm">出處</a></li><li value="14"><b>F14</b>　客戶流失實例：Centene 的 PBM 業務 2024-01 由 Caremark 轉 Express Scripts（約 400 億美元藥品支出，DCI 與媒體）；Blue Shield of California 2023-08 宣布不再以 Caremark 為主要 PBM，改用 Amazon Pharmacy、Mark Cuban Cost Plus、Abarca、Prime 的組合（預估年省最多 5 億美元），Caremark 仍管特殊藥品；CalPERS 2026 年由 Optum Rx 改用 Caremark（DCI）。10-K：Pharmacy &amp; Consumer Wellness 部門沒有單一付款方占合併營收 10% 以上，Health Care Benefits 來自聯邦政府營收約占合併營收 20%（主要 CMS）。客戶同時用第二家 PBM：查不到<span class="note">　第三方・未讀原文・2026-02-10</span> <a href="https://www.healthcaredive.com/news/cvs-caremark-blue-shield-california-pbm-amazon-mark-cuban/691165/">出處</a></li><li value="15"><b>F15</b>　定價動作：TrueCost 淨成本模式 2023-12 宣布、已推行約兩年；2025 年 CVS Pharmacy 在 Commercial、第三方折扣、Medicare、Medicaid 各業務完成改用成本基礎補償（Q4 2025 新聞稿）。2025 年 Health Services 調整後營業利益年減 1.3%，原因之一是「持續的藥局客戶價格改善」（10-K）；2026 年第三季亦同。2026-02 法說：2026 年迄今品牌藥廠已漲價逾 750 次、增加 250 億美元成本，CVS 稱自己是對藥廠的制衡。2026-08 法說：FTC 擬議和解與新法讓 CVS 預期轉向淨成本模式加速。實際對客戶漲價或對手溢價查不到<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="16"><b>F16</b>　商譽減損（10-K 附註與 MD&amp;A）：2025 年第三季認列 57.25 億美元減損，報告單位是 Health Services 部門內的 Health Care Delivery（Oak Street 等）；原因是新管理層決定減少 2026 年起新開診所數、關閉部分既有 Oak Street 診所，加上同業市場倍數下降。同年另有 Health Care Delivery 診所關閉費用 8,300 萬。減損後該報告單位商譽仍約 42 億美元，10-K 警告近期可能再度減損。2024 年年度測試時 Health Care Delivery 公允值只高於帳面約 8%、Government 報告單位約 4%。Health Services 商譽 2025 年底 282.72 億（減損前 340.66 億），Health Care Benefits 466.44 億，PCW 105.62 億；合併商譽 854.78 億。10-K 沒拆 Oak Street 與 Signify 各占多少。Oak Street 2023 年收購價近 100 億美元；Signify 2023-03 每股 30.50 美元現金（收購時商譽 59.09 億，來自 FY2024 10-K 與媒體）<span class="note">　公司公布・2025-Q3</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="17"><b>F17</b>　藥品批發供應商：McKesson 2026-10-01 宣布與 CVS 就續約達成原則協議，把配送合約延到 2032 年 6 月（現約 2027 年 6 月到期），涵蓋郵購與特殊藥局、零售藥局與配送中心；尚需簽定正式合約，雙方未揭露條件。Cardinal Health 同樣以意向書把 CVS 合約延到 2032-06-30。仿製藥採購條款查不到<span class="note">　第三方・未讀原文・2026-10-01</span> <a href="https://distributionstrategy.com/2026/10/mckesson-extends-cvs-pharmaceutical-distribution-agreement-through-2032/">出處</a></li><li value="18"><b>F18</b>　資本回報與槓桿：10-K 現金流量表：發放股利 2025／2024／2023 為 33.97／33.73／31.32 億美元；買回庫藏股 0／30.23／20.12 億；長期債務發行 39.69／79.13／108.98 億、償還 36.29／47.73／31.66 億。2025 年底長期債務（扣當期）605.02 億、一年內到期 40.68 億；評等 Fitch BBB、Moody&#x27;s Baa3、S&amp;P BBB，Fitch 與 S&amp;P 展望「負面」。季股利 0.665 美元（2024、2025；2023 年 0.605），預期 2026 年維持。2026 年 9-30（10-Q）長期債務 572.23 億、一年內到期 34.57 億；前九個月發股利 25.78 億、償還長期債務 40.57 億、未發新債。2026-11 管理層：前三季營運現金流 153 億、現金近 60 億（母公司與非受限子公司），目標槓桿提前達成，第四季恢復庫藏股<span class="note">　管理層說法・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="19"><b>F19</b>　Health Services 2027 年谷底：管理層預期 340B 業務年減、Caremark 健康險客戶會員流失與較弱的招標季，使 2027 調整後營業利益「至少 70 億」，低於 2025 年 71.5 億；預期 340B 到 2027 年底大致穩定、2028 恢復成長；2027 年起 HCB 持續擴大利潤率（MA 於 2026 回到小額獲利；3% 至 4% 目標利潤率是分析師 Scott Fidel 提問用的數字，管理層沒有重述）、PCW 調整後營業利益低個位數成長。門市：10-K 寫 PCW 約 9,000 家零售據點；Bloomberg（2026-03-30）報導 2026 年計畫開約 60 家、關「幾十家」（發言人）；2025 年 WSJ 報導計畫關約 270 家（二手）<span class="note">　管理層說法・2026-11-04</span></li><li value="20"><b>F20</b>　PCW 分部規模與據點：10-K 寫 PCW 約 9,000 家零售據點；Caremark 網路約 63,000 家零售藥局（連鎖 34,500、獨立 28,500）；Pharmacy 前店比重逐年降：前店與其他占部門營收 2025 年 17.1%、2024 年 19.1%、2023 年 21.1%；PCW 沒有單一付款方占合併營收 10% 以上，藥局營收「絕大部分」來自 PBM、保險公司、政府與雇主。PCW 同時依賴與 PBM 的合約（含對手 PBM）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="21"><b>F21</b>　Health Care Benefits 規模：10-K 稱服務逾 3,700 萬人；2025 年底醫療會員 26,591 千（Commercial 18,797、MA 4,267、Medicare Supplement 1,202、Medicaid 2,325）；保費營收中 Government 103,362 百萬（2024 年 88,433、2023 年 70,094）、Commercial 31,387（2024 年 34,416）。美國聯邦政府營收占合併營收 25%（2025）、24%（2024）、19%（2023），主要是 CMS 的 Medicare 合約。（舊稿曾寫約 20%，附註 19 原文為 25%）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="22"><b>F22</b>　2023～2025 年 Health Care Benefits 調整後營業利益 5,577→307→2,939、MBR 86.2%→92.5%→91.2%，2024 年是醫療成本暴衝年（醫療費用年增 32.9%，保費增 23.7%）；管理層稱 2025 年 Medicare 業務仍為調整後營業虧損，2026 年轉為小額獲利。重整：2024 年重整費用 11.79 億、2023 年 5.07 億。Individual Exchange 風險調整惡化（2026-02 法說）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="23"><b>F23</b>　2026-02 法說：Commercial 醫療會員約 1,800 萬人、為十年來最高，成長來自費用制（ASC）客戶與較佳保留率；2025 年醫療會員年減約 50 萬，主要是個人交易所與政府業務減少。Signify 每年進入逾 350 萬人的家中做評估（管理層說法）；10-K 風險章節提到 Signify 依賴 MA 計畫付款與風險調整規則<span class="note">　管理層說法・2026-02-10</span></li><li value="24"><b>F24</b>　訴訟與法律費用：2025 年認列舊事業訴訟費用 12.2 億（Omnicare 長照藥局 False Claims Act 判決：Q1 3.87 億、Q2 5.42 億罰款）、鴉片訴訟 3.2 億（2024 年 1 億）；Omnicare 2025-09 聲請破產保護而去合併，帶來 4.83 億利得；Accountable Care 資產（MSSP 出售、ACO REACH 結束）損失 2.88 億。無形資產攤銷每年約 20 億（2025 年 19.76 億），調整後營業利益不含<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="25"><b>F25</b>　Aetna 收購（2018）：CVS 於 2017-12 宣布以約 690 億美元收購 Aetna，2018-11-28 完成，權益價值約 700 億、含承接債務約 780 億（2018 10-K 轉述）；2018 年 LTC 報告單位商譽減損全年 61.49 億（前九個月 39.21 億）；10-K 附註收購總對價 697.66 億、Aetna 商譽 466.84 億、承接債務 80.98 億。2025 年底 Health Care Benefits 商譽 466.44 億，自 2023 年未變。利息費用 2025／2024／2023：31.19／29.58／26.58 億（10-K）<span class="note">　第三方・未讀原文・2018-11-28</span> <a href="https://fortune.com/2017/12/04/cvs-aetna-acquisition-2017-biggest-deal/">出處</a></li><li value="26"><b>F26</b>　競爭者與對手動作：Cigna 的 Express Scripts 2025-10 宣布商業客戶改採櫃檯淨價（無事後回扣）模式，2027 年先從 Cigna 自家完全投保會員約 200 萬人開始，2028 年成為預設，目標三年內一半雇主客戶轉入；Optum Rx 2025 年已宣布回扣 100% 轉給客戶並推出藥局成本加成模式。2026-11 CVS 管理層稱 Caremark 的價值主張是業界最低藥品成本、定價模式彈性與透明（原文）<span class="note">　第三方・未讀原文・2025-10-27</span> <a href="https://www.axios.com/2025/10/27/cigna-bypass-rebates-drug-plans">出處</a></li><li value="27"><b>F27</b>　2026-05 法說：Medicare Advantage 2027 預告費率「不符合產業醫療成本趨勢」，4 月定案費率「方向對、但仍不足以抵銷成本趨勢」；CVS 同時抗議風險模型改變。Aetna 2027 年 MA 團體帳面約 75% 已續約。Part D：2025 年起 IRA 讓第四季利潤出現季節性變化，管理層稱已簡化並降低 Part D 產品風險<span class="note">　管理層說法・2026-05-06</span></li><li value="28"><b>F28</b>　Health100：AI 原生消費者平台，分拆後兩家公司都繼續做，歸 CVS Pharmacy 持有技術服務事業；CVS 稱「過去兩年重建技術能力、把 AI 嵌入各事業」。Aetna 第二代 AI 理賠助理使複雜人工審理案件的處理時間減少逾 20%（公司說法）；與 Google 合作 Health100（Axios 2026-07）。AI 帶來的新營收、客戶說要自己做：查不到<span class="note">　管理層說法・2026-11-04</span></li><li value="29"><b>F29</b>　GLP-1：2026-08 法說，CVS 稱透過現金自費管道病人最低每月 149 美元取得 GLP-1，並稱要做所有 FDA 核准 GLP-1 的通路；並指出因價格，並非所有雇主都願納入體重管理用 GLP-1。Cordavis、Caremark、CVS Specialty 合組以壓低品牌藥淨成本；管理層稱 Caremark 向藥廠談判帶來每年增量 450 億美元節省、Aetna 網路談判 2,350 億美元節省（公司口徑，未獨立驗證）<span class="note">　管理層說法・2026-08-05</span></li><li value="30"><b>F30</b>　PBM 規模（10-K）：CVS 稱旗下 PBM 約 8,700 萬名計畫會員、另有逾 1,000 家簡易與基層診所；10-K 競爭段列的 PBM 對手為 Prime Therapeutics、MedImpact 等大型全國 PBM、Cigna 的 Express Scripts 與 UnitedHealth 的 Optum Rx 兩家保險公司自有 PBM，以及較小的獨立 PBM；列出的競爭要素首項為向藥廠與零售藥局談到較好折扣的能力<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="31"><b>F31</b>　PCW 2025 年：營收增 11.9%，來自藥品組合（含品牌 GLP-1）與處方量（含收購 Rite Aid 處方檔）；處方同店量 +8.0%（30 天等值），前店同店銷售 +1.2%；調整後營業利益增 4.6%，來自處方量（含 Rite Aid 處方檔）與有利的藥品組合，被「持續的藥局給付壓力」與增加的人力與能力投資抵銷一部分（學名藥上市是營收段寫的抵銷項）；10-K 另寫 PCW 處方調劑 +5.4%（30 天等值）。2026 年第三季同店處方量約 +4%（管理層）<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="32"><b>F32</b>　340B：10-K 風險章節稱 Covered Entities 減少參與合約藥局、藥廠減少參與或規則變動，可能對公司造成重大不利影響；2025-12 緬因州聯邦地方法院對 340B 回扣試辦計畫（2026-01-01 起）核發初步禁制令，已上訴。2026-08 法說：CVS 看到 340B 壓力、預期成為 2027 年逆風；2026-11：2027 計畫中 340B 貢獻占 Health Services 利潤比以往更小，預期 2027 年底前大致穩定<span class="note">　公司公布・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="33"><b>F33</b>　Medicare Advantage 費率與保留：2026-02 法說中 CVS 稱 2027 年 MA 預告費率「不符合產業醫療成本趨勢」，並稱 MA 服務超過半數美國老人；2026-11 管理層確認 Aetna MA 在 2026 年進入獲利區，2027 年繼續擴大利潤率；Aetna 2025 年底 MA 會員比一年前少 18 萬人（4,267 對 4,447 千），2026 年九月底 4,229 千<span class="note">　管理層說法・2026-11-04</span></li><li value="34"><b>F34</b>　Health Care Delivery 的經營：10-K 稱 2025 年 Health Services 調整後營業利益下滑，部分因 Health Care Delivery 的 MBR 較高；2026-08 法說稱 Health Care Delivery 營收年增近 23%、主要來自 Oak Street；2026-11 稱 Oak Street 表現良好、朝獲利路徑前進。管理層同時說明 2027 年 Health Care Delivery 持續改善是 Health Services 的順風<span class="note">　管理層說法・2026-08-05</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="35"><b>F35</b>　Corporate/Other 與利息：調整後營業利益未攤到部門的公司費用 2025／2024／2023 為 16.87／13.48／13.18 億美元；利息費用 31.19／29.58／26.58 億；2025 年另有去合併 Omnicare 利得 4.83 億、2024 年提前清償債務利得 4.91 億。2025 年稅率 19.1%（含破產子公司的壞帳股票扣除），2024 年 25.4%<span class="note">　公司公布・2026-02-10</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="36"><b>F36</b>　Caremark 理賠量走勢：DCI 顯示 Caremark 理賠量 2023→2025 由 23.4 億降到 19.0 億件（10-K：2023／2024／2025 為 23.443／19.176／19.007 億）；10-K 本身未點名 Centene，DCI 歸因 Centene 轉出；2026 年第三季理賠量 30 天等值 +1.3% 轉正<span class="note">　公司公布・未讀原文・2026-11-04</span> <a href="https://www.sec.gov/Archives/edgar/data/64803/000006480326000010/cvs-20251231.htm">出處</a></li><li value="37"><b>F37</b>　10-K 2022：營業利益年減 54 億、41.3%，主因是鴉片訴訟費用 5,803 百萬美元（58.03 億），以及待售資產損失 2,533 百萬美元（25.33 億），分部表拆成 Retail/LTC 2,492 百萬美元（24.92 億，Omnicare 長照事業出售前減記）與 Health Care Benefits 41 百萬美元；原報營業利益 7,746 百萬美元（77.46 億）。2023 年 10-K 把 2022 年營業利益重編為 7,954 百萬美元（79.54 億）；2022 年合併營收 322,467 百萬美元<span class="note">　公司公布・2023-02-08</span></li></ol>
+<p class="note">出處：10-K、8-K、最近四次法說會逐字稿、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2007, "m": 6.3}, {"y": 2008, "m": 6.9}, {"y": 2009, "m": 6.5}, {"y": 2010, "m": 6.4}, {"y": 2011, "m": 5.9}, {"y": 2012, "m": 5.9}, {"y": 2013, "m": 6.3}, {"y": 2014, "m": 6.3}, {"y": 2015, "m": 6.2}, {"y": 2016, "m": 5.8}, {"y": 2017, "m": 5.2}, {"y": 2018, "m": 2.1}, {"y": 2019, "m": 4.7}, {"y": 2020, "m": 5.2}, {"y": 2021, "m": 4.6}, {"y": 2022, "m": 2.5}, {"y": 2023, "m": 3.8}, {"y": 2024, "m": 2.3}, {"y": 2025, "m": 1.2}];const ERAS=[[2007, 2017, "藥局＋PBM"], [2018, 2022, "加入保險"], [2023, 2025, "買診所"]];const EV={"2007": "併 Caremark", "2014": "停售菸品", "2018": "併 Aetna、減損", "2023": "買診所", "2024": "醫療成本跳升", "2025": "診所減損"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_CVS";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
