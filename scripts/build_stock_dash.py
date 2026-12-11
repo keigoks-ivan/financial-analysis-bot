@@ -1672,6 +1672,24 @@ def build_card_price_vs_eps(ticker, row, df_full, current_price, card1, info=Non
         },
     ]
 
+    # 2026-12-11：Koyfin 的 NTM 本益比是快照那天的股價算的（fund.last_price_local），
+    # 股價大動時會跟現價差很多（TSM 12-01 快照 16.6x、12-10 股價跌 14% 後仍顯示 16.6x）。
+    # 改成「快照本益比 × 現價 ÷ 快照價」：預估獲利沿用快照，股價用本頁最新收盤。
+    # 兩個價格比值超出 0.5～2 倍（疑似拆股或幣別對不上）或缺快照價時，照舊用快照值。
+    pe_snap = fund.get("pe_ntm_x")
+    p_snap = fund.get("last_price_local")
+    pe_ntm_live, pe_ntm_method = pe_snap, "snapshot"
+    if pe_snap is not None and p_snap and current_price and p_snap > 0:
+        ratio = current_price / p_snap
+        if 0.5 <= ratio <= 2:
+            pe_ntm_live, pe_ntm_method = r2(pe_snap * ratio, 1), "live_price"
+    avg5 = fund.get("pe_ntm_5y_avg_x")
+    if pe_ntm_method == "live_price" and avg5 and avg5 > 0:
+        pe_vs_5y_live = r2(pe_ntm_live / avg5, 2)
+        pe_vs_5y_flag_live = pe_vs_5y_live > 1.5   # 門檻同 build_dd_screener.py
+    else:
+        pe_vs_5y_live, pe_vs_5y_flag_live = row.get("pe_vs_5y_x"), row.get("pe_vs_5y_flag")
+
     eps_ts = build_eps_snapshot_timeseries(ticker, info)
     price_series = None
     if eps_ts.get("status") == "ok" and eps_ts["points"]:
@@ -1689,7 +1707,10 @@ def build_card_price_vs_eps(ticker, row, df_full, current_price, card1, info=Non
             "反之則收斂，這只是算術換算，不是重新估值。"
         ),
         "pe_bullet": {
-            "pe_ntm_x": fund.get("pe_ntm_x"),
+            "pe_ntm_x": pe_ntm_live,
+            "pe_ntm_snapshot_x": fund.get("pe_ntm_x"),
+            "pe_ntm_snapshot_price": fund.get("last_price_local"),
+            "pe_ntm_price_method": pe_ntm_method,
             "pe_ntm_5y_avg_x": fund.get("pe_ntm_5y_avg_x"),
             "pct_5y": row.get("pct_5y"),
             "live_peg": row.get("live_peg"),
@@ -1699,7 +1720,7 @@ def build_card_price_vs_eps(ticker, row, df_full, current_price, card1, info=Non
         # dd-screener 算好的布林值，不重算門檻；true＝比歷史均值貴、或目標價分歧大，
         # 純粹描述現況，不是買賣建議。
         "vs_own_history": {
-            "pe_vs_5y_x": row.get("pe_vs_5y_x"), "pe_vs_5y_flag": row.get("pe_vs_5y_flag"),
+            "pe_vs_5y_x": pe_vs_5y_live, "pe_vs_5y_flag": pe_vs_5y_flag_live,
             "pb_vs_5y_x": row.get("pb_vs_5y_x"), "pb_vs_5y_flag": row.get("pb_vs_5y_flag"),
             "target_range_x": row.get("target_range_x"), "target_range_flag": row.get("target_range_flag"),
         },
