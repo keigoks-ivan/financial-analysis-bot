@@ -2597,6 +2597,57 @@ def _gm_with_fallback(fund):
     return None, None
 
 
+def build_quality_card(row, roic_card):
+    """2026-12-11 持有人拍板：結論卡「生意品質」看四項，前三項＋借錢一項算過不過關，
+    另兩個數字只當參考句（不扣分）：
+      1 賺錢效率：近四季 ROIC ≥ 15%
+      2 能不能持久：5 年平均 ROIC ≥ 15% 且趨勢不是「下滑」（參考：增量 ROIC）
+      3 有沒有真的收到錢：營業現金流 ÷ 淨利 ≥ 0.8，營業現金流＝FCF＋|資本支出|（參考：FCF ÷ 淨利）
+      4 借了多少錢：淨負債 ÷ 近四季營業利益 ≤ 2 年；淨現金直接過關
+    四個毛利率欄全空（銀行、保險）整張不適用。只放原始數字，文字在頁面組。"""
+    if not row:
+        return {"status": "no_row"}
+    fund = row.get("fund") or {}
+    jc4 = roic_card if (roic_card or {}).get("status") == "ok" else {}
+    du = jc4.get("durability") or {}
+    inc = jc4.get("incremental") or {}
+
+    def _f(v):
+        return float(v) if isinstance(v, (int, float)) else None
+
+    roic = _f(du.get("roic_ltm_pct"))
+    if roic is None:
+        roic = _f(row.get("roic"))
+    roic5 = _f(du.get("roic_5y_avg_pct"))
+    if roic5 is None:
+        roic5 = _f(row.get("roic_5y_avg_pct"))
+    if roic5 is not None and roic5 <= 0:
+        roic5 = None  # 0.0 是缺資料的占位值（銀行），不是真的 0%
+    trend = du.get("roic_trend_5y") or row.get("roic_trend_5y")
+    incr = _f(inc.get("incremental_roic_pct"))
+    if incr is None:
+        incr = _f(row.get("incremental_roic_pct"))
+
+    sales, nim = _f(fund.get("sales_ltm")), _f(fund.get("ni_margin_ltm_pct"))
+    ni = sales * nim / 100 if sales is not None and nim is not None else None
+    fcf, capex = _f(fund.get("fcf_ltm")), _f(fund.get("capex_ltm"))
+    ocf_ni = (fcf + abs(capex)) / ni if (fcf is not None and capex is not None and ni and ni > 0) else None
+    fcf_ni = _f(row.get("fcf_ni_ratio")) if ni and ni > 0 else None
+
+    nd, ebit = _f(fund.get("net_debt_ltm")), _f(fund.get("ebit_ltm"))
+    debt_years = nd / ebit if (nd is not None and ebit and ebit > 0 and nd > 0) else None
+
+    return {
+        "status": "ok",
+        "not_applicable": all(fund.get(k) is None for k in ("gm_ltm_pct", "gm_fy1_pct", "gm_fy2_pct", "gm_fy3_pct")),
+        "roic_ltm_pct": r2(roic, 2), "roic_5y_avg_pct": r2(roic5, 2), "roic_trend_5y": trend,
+        "incremental_roic_pct": r2(incr, 2),
+        "ocf_to_ni": r2(ocf_ni, 3), "fcf_to_ni": r2(fcf_ni, 3), "net_income_ltm": r2(ni, 1),
+        "net_debt_ltm": r2(nd, 1), "ebit_ltm": r2(ebit, 1), "net_debt_years_of_ebit": r2(debt_years, 2),
+        "thresholds": {"roic_pct": 15, "roic_5y_pct": 15, "ocf_to_ni": 0.8, "net_debt_years": 2},
+    }
+
+
 def build_moat_footprint(ticker, row, dd_stocks):
     """2026-09-22 持有人拍板：護城河章不放模型生成的判斷，只放機械數字＋連到研究報告。
     本函式不讀 moat/{T}.json（判斷檔），只用 dd-screener 欄位與研究報告的對手表：
@@ -3008,6 +3059,7 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
     week52_high = float(display["High"].max())
     analyst_targets = build_analyst_targets(dd_row, dd_as_of, price, week52_low, week52_high)
     moat_footprint = build_moat_footprint(ticker, dd_row, dd_stocks)
+    quality_card = build_quality_card(dd_row, jc_card4)
     catalyst_track = build_card_catalyst_track(ticker, as_of)
     pattern_quality = build_card_pattern_quality(dd_row)
     judgment_core = {
@@ -3026,6 +3078,7 @@ def build(ticker, refresh_universe=False, state_dir=None, force_version=False, d
         "event": {"next_earnings_date": event_date, "days_to_earnings": event_days, "reason": event_reason},
         "judgment_core": judgment_core,
         "moat_footprint": moat_footprint,  # 護城河章實際顯示的內容（機械數字）
+        "quality_card": quality_card,  # 結論卡「生意品質」四項檢查的原始數字，每次 build 都更新
         "cockpit": cockpit,  # 主控台陣容狀態，每次 build 都更新
         "analyst_targets": analyst_targets,  # 分析師目標價／52週區間，每次 build 都更新
         "catalyst_track": catalyst_track,  # 催化劑日曆＋DD 假設 EPS 對照共識的漂移，每次 build 都更新

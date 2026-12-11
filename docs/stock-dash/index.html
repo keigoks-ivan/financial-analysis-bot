@@ -260,6 +260,10 @@ body.nv-show-src .ex-src{display:block}
 @media(max-width:900px){.nv-cards{grid-template-columns:1fr 1fr}.nv-row.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.nv-cards{grid-template-columns:1fr}.nv-q{font-size:19px}.nv-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}.nv-src{margin-left:8px}}
 #summaryBullets[hidden],#kdTable[hidden],#moatHead{display:none!important}
+.nv-chk{display:flex;gap:7px;margin:0 0 7px;line-height:1.55}
+.nv-chk b{font-weight:700}
+.nv-mk{flex:none;width:14px;font-weight:800}
+.nv-mk.ok{color:var(--pos)}.nv-mk.no{color:var(--neg)}
 
 </style>
 </head>
@@ -1879,25 +1883,44 @@ function renderCards(vm){
     t2 = '現在的股價，大約是分析師預估未來 12 個月每股獲利的 '+f1(b.pe_ntm_x)+' 倍。過去 5 年平均是 '+f1(b.pe_ntm_5y_avg_x)+' 倍。';
   } else if(b && b.pe_ntm_x!=null && b.pe_ntm_x<=0){ v2 = '虧損中，無法用本益比比較'; }
   cards.push(['sec2','估值','現在貴不貴？',v2,t2]);
-  // 3 生意品質：毛利率對對手、ROIC
-  var fp = D.full.moat_footprint || {}, du = ((D.full.judgment_core||{}).roic_decomposition||{}).durability || {};
-  var gm = fp.gm_ltm_pct, gmp = fp.peer_median_gm_pct, roic = du.roic_ltm_pct, v3='資料不足', t3='';
-  var gmWhen = fp.gm_basis==='fy1' ? '上一個完整年度，' : '';
-  var roicTxt = roic!=null ? '公司每投入 100 元做生意，一年賺回約 '+Math.round(roic)+' 元。' : '';
-  if(fp.gm_not_applicable){
-    v3 = roic!=null ? (roic>=15?'賺錢能力強':(roic<10?'賺錢能力弱':'賺錢能力普通')) : '不適用';
-    t3 = '財報沒有「毛利率」這一項，銀行、保險通常是這樣。'+roicTxt;
-  } else if(gm==null){
-    t3 = '這檔還沒有毛利率資料。'+roicTxt;
-  } else {
-    if(gmp!=null){
-      v3 = (gm>gmp && (roic==null || roic>=15)) ? '比對手強' : ((gm<gmp && (roic==null || roic<10)) ? '比對手弱' : '跟對手差不多');
-    } else if(roic!=null){
-      v3 = roic>=15 ? '賺錢能力強' : (roic<10 ? '賺錢能力弱' : '賺錢能力普通');
-    } else { v3 = '沒有對手可比'; }
-    t3 = gmWhen+'每賣 100 元，扣掉直接成本還剩 '+Math.round(gm)+' 元'+(gmp!=null?'，一般對手剩 '+Math.round(gmp)+' 元':'')+'。'+roicTxt;
+  // 3 生意品質：四項檢查（賺錢效率、能不能持久、有沒有真的收到錢、借了多少錢），門檻在 build_quality_card()
+  var qc = D.full.quality_card || {}, v3='資料不足', t3='', h3='';
+  if(qc.status==='ok' && qc.not_applicable){
+    v3 = '不適用';
+    t3 = '銀行、保險的生意要看放款和保費，這套檢查不適用。';
+  } else if(qc.status==='ok'){
+    var items = [];
+    if(qc.roic_ltm_pct!=null){
+      var ok1 = qc.roic_ltm_pct>=15;
+      items.push([ok1,'賺錢效率','每投入 100 元做生意，一年賺回 '+Math.round(qc.roic_ltm_pct)+' 元。'+(ok1?'超過 15 元，算高。':'不到 15 元，不算高。')]);
+    }
+    if(qc.roic_5y_avg_pct!=null){
+      var ok2 = qc.roic_5y_avg_pct>=15 && qc.roic_trend_5y!=='下滑';
+      var trw = {'上升':'最近在變好','下滑':'最近在變差','持平':'最近持平'}[qc.roic_trend_5y] || '';
+      items.push([ok2,'能不能持久','過去 5 年平均每 100 元賺回 '+Math.round(qc.roic_5y_avg_pct)+' 元'+(trw?'，'+trw:'')+'。'+
+        (qc.incremental_roic_pct!=null?'新投入的每 100 元，帶來約 '+Math.round(qc.incremental_roic_pct)+' 元新獲利。':'')]);
+    }
+    if(qc.ocf_to_ni!=null){
+      var ok3 = qc.ocf_to_ni>=0.8;
+      items.push([ok3,'有沒有真的收到錢','帳上每賺 100 元，實際收到現金 '+Math.round(qc.ocf_to_ni*100)+' 元。'+
+        (qc.fcf_to_ni!=null?'再扣掉蓋廠、買設備，剩 '+Math.round(qc.fcf_to_ni*100)+' 元。':'')]);
+    }
+    if(qc.net_debt_ltm!=null){
+      var ok4, t4q;
+      if(qc.net_debt_ltm<=0){ ok4 = true; t4q = '手上現金比借的錢多。'; }
+      else if(qc.net_debt_years_of_ebit!=null){ ok4 = qc.net_debt_years_of_ebit<=2; t4q = '扣掉現金後的欠款，要用 '+f1(qc.net_debt_years_of_ebit)+' 年的營業利益才還得完。'+(ok4?'':'超過 2 年，借得偏多。'); }
+      else { ok4 = false; t4q = '有欠款，但營業利益是虧損，還不出來。'; }
+      items.push([ok4,'借了多少錢',t4q]);
+    }
+    var nOk = items.filter(function(i){ return i[0]; }).length, n = items.length;
+    if(n===4) v3 = ['弱','弱','普通','不錯，有一項要注意','好生意'][nOk];
+    else if(n>=2) v3 = nOk+'／'+n+' 項過關';
+    t3 = items.map(function(i){ return i[1]+(i[0]?'過關':'沒過'); }).join('、')+'。';
+    h3 = items.map(function(i){
+      return '<div class="nv-chk"><span class="nv-mk '+(i[0]?'ok':'no')+'">'+(i[0]?'✓':'✗')+'</span><span><b>'+i[1]+'：</b>'+i[2]+'</span></div>';
+    }).join('');
   }
-  cards.push(['sec4moat','生意品質','賺錢能力強不強？',v3,t3]);
+  cards.push(['sec4moat','生意品質','賺錢能力強不強？',v3,t3,h3]);
   // 4 股價：趨勢條件通過數、均線位置、離高點、相對強度
   var tt = D.scores.trend_template, ss = D.status_summary, rel = D.scores.relative_strength_detail || {}, v4='資料不足', t4='';
   if(tt && tt.pass_count!=null){
@@ -1914,7 +1937,7 @@ function renderCards(vm){
   }
   cards.push(['sec5','股價','趨勢往哪邊走？',v4,t4]);
   box.innerHTML = cards.map(function(c){
-    return '<a class="nv-card" href="#'+c[0]+'"><div class="nv-card-k">'+c[1]+'</div><div class="nv-card-q">'+c[2]+'</div><div class="nv-card-v">'+c[3]+'</div><div class="nv-card-b">'+c[4]+'</div><div class="nv-card-go">看細節 →</div></a>';
+    return '<a class="nv-card" href="#'+c[0]+'"><div class="nv-card-k">'+c[1]+'</div><div class="nv-card-q">'+c[2]+'</div><div class="nv-card-v">'+c[3]+'</div><div class="nv-card-b">'+(c[5]||c[4])+'</div><div class="nv-card-go">看細節 →</div></a>';
   }).join('');
   cards.forEach(function(c){ var a = document.getElementById(c[0]+'Ans'); if(a && c[3]!=='資料不足') a.textContent = c[3]+'。'+c[4]; });
 }
