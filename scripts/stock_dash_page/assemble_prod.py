@@ -28,6 +28,7 @@ shared_js = read("_shared_js2.txt")
 chart_builders = read("_chart_builders2.txt")
 appendix_js = read("_appendix_js2.txt")
 moat_js = read("_idx_moat_js.txt")
+cycle_js = read("_idx_cycle_js.txt")
 
 HEAD_LINKS = """<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,6 +63,7 @@ def build_index_html():
 {chart_builders}
 {appendix_js}
 {moat_js}
+{cycle_js}
 {idx_js}
 }})();
 </script>
@@ -131,7 +133,9 @@ def build_preview(index_html):
 
     # Inject DATA/MARKET consts right before the big inline <script> IIFE.
     inject_point = html.index(SCRIPT_TAGS) + len(SCRIPT_TAGS)
-    consts = f"\n<script>const DATA = {data_json};</script>\n<script>const MARKET = {market_json};</script>\n"
+    cyc_p = REPO / "docs" / "stock-dash" / "cycle" / f"{TICKER}.json"
+    cyc = f"\n<script>window.CYCLE_PRELOAD = {cyc_p.read_text(encoding='utf-8')};</script>" if cyc_p.exists() else ""
+    consts = cyc + f"\n<script>const DATA = {data_json};</script>\n<script>const MARKET = {market_json};</script>\n"
     html = html[:inject_point] + consts + html[inject_point:]
 
     html = html.replace(
