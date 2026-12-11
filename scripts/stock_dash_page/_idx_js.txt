@@ -1,7 +1,7 @@
 function assignExhibitNumbers(){
   var els = document.querySelectorAll('.ex-label');
   var n = 1;
-  els.forEach(function(el){ el.textContent = 'EXHIBIT ' + n; n++; });
+  els.forEach(function(el){ el.textContent = '圖表 ' + n; n++; });
 }
 
 function renderCover(vm){
@@ -418,6 +418,69 @@ function renderOutOfListNotice(vm){
   }
 }
 
+// 2026-12-11 改版：頁首四張結論卡，每張先給一句答案，再用白話講原因；門檻寫死在這裡，全部機械判斷
+function renderCards(vm){
+  var D = vm.D, box = document.getElementById('nvCards'); if(!box) return;
+  function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
+  // 幣別：台股用新台幣，沒有交易所後綴的美股（含 ADR）用美元，其他市場不寫單位
+  var tk = String(D.ticker||'');
+  var unit = /\.TWO?$/.test(tk) ? ' 元' : (tk.indexOf('.')<0 ? ' 美元' : '');
+  var cards = [];
+  // 1 獲利：日曆年 EPS 近 3 個月修正
+  var c1 = vm.c1, v1='資料不足', t1='';
+  var cy = (c1 && c1.status==='ok') ? (c1.cy_revision||{}) : {};
+  // 舊版逐檔資料沒有 cy_revision：跟投資摘要一樣沿用明年度那一列
+  if(c1 && c1.status==='ok' && !c1.cy_revision && c1.table && c1.table[1]) cy = {col:2, year:null, vs_3m_ago_pct:c1.table[1].vs_3m_ago_pct};
+  if(cy.col && cy.vs_3m_ago_pct!=null){
+    var r3 = cy.vs_3m_ago_pct, row = c1.table[cy.col-1], now = row ? row.current_estimate : null;
+    v1 = r3>2 ? '在改高' : (r3<-2 ? '在改低' : '幾乎沒動');
+    if(now!=null){
+      var ago = now/(1+r3/100);
+      t1 = '分析師估'+(cy.year?' '+cy.year+' 年':'明年度')+'每股賺 '+now.toFixed(2)+unit+'。3 個月前估 '+ago.toFixed(2)+unit+'，'+(r3>=0?'提高':'降低')+'了 '+f1(Math.abs(r3))+'%。';
+    }
+    var p3 = ((vm.c2 && vm.c2.periods)||[]).filter(function(p){ return p.label==='近3個月' && p.price_chg_pct!=null; })[0];
+    if(p3) t1 += '同一段時間，股價'+(p3.price_chg_pct<0?'跌了 ':'漲了 ')+f1(Math.abs(p3.price_chg_pct))+'%。';
+  }
+  cards.push(['sec1','獲利','分析師在改高還是改低？',v1,t1]);
+  // 2 估值：未來 12 個月本益比對自己 5 年平均
+  var v2='資料不足', t2='';
+  var b = (vm.c2 && vm.c2.status==='ok') ? vm.c2.pe_bullet : null;
+  if(b && b.pe_ntm_x!=null && b.pe_ntm_5y_avg_x>0){
+    var ratio = b.pe_ntm_x/b.pe_ntm_5y_avg_x;
+    v2 = ratio<0.5?'比自己過去便宜很多': ratio<0.8?'比自己過去便宜': ratio>1.5?'比自己過去貴很多': ratio>1.2?'比自己過去貴':'跟自己過去差不多';
+    t2 = '現在的股價，大約是分析師預估未來 12 個月每股獲利的 '+f1(b.pe_ntm_x)+' 倍。過去 5 年平均是 '+f1(b.pe_ntm_5y_avg_x)+' 倍。';
+  } else if(b && b.pe_ntm_x!=null && b.pe_ntm_x<=0){ v2 = '虧損中，無法用本益比比較'; }
+  cards.push(['sec2','估值','現在貴不貴？',v2,t2]);
+  // 3 生意品質：毛利率對對手、ROIC
+  var fp = D.full.moat_footprint || {}, du = ((D.full.judgment_core||{}).roic_decomposition||{}).durability || {};
+  var gm = fp.gm_ltm_pct, gmp = fp.peer_median_gm_pct, roic = du.roic_ltm_pct, v3='資料不足', t3='';
+  if(gm==null || roic==null){ t3 = '這檔還沒有毛利率和投入資本報酬率的資料。'; }
+  else {
+    v3 = (gmp!=null && gm>gmp && roic>=15) ? '比對手強' : ((gmp!=null && gm<gmp && roic<10) ? '比對手弱' : (gmp==null ? (roic>=15?'賺錢能力強':(roic<10?'賺錢能力弱':'賺錢能力普通')) : '跟對手差不多'));
+    t3 = '每賣 100 元，扣掉直接成本還剩 '+Math.round(gm)+' 元'+(gmp!=null?'，一般對手剩 '+Math.round(gmp)+' 元':'')+'。公司每投入 100 元做生意，一年賺回約 '+Math.round(roic)+' 元。';
+  }
+  cards.push(['sec4moat','生意品質','賺錢能力強不強？',v3,t3]);
+  // 4 股價：趨勢條件通過數、均線位置、離高點、相對強度
+  var tt = D.scores.trend_template, ss = D.status_summary, rel = D.scores.relative_strength_detail || {}, v4='資料不足', t4='';
+  if(tt && tt.pass_count!=null){
+    var m50 = ss.price_vs_ma50_pct, m200 = ss.price_vs_ma200_pct;
+    // 答案跟下面那句一致：兩條平均價都在上面＝向上、都在下面＝向下；缺均線才退回看 7 個趨勢條件
+    v4 = (m50!=null && m200!=null) ? ((m50<0 && m200<0) ? '向下' : ((m50>=0 && m200>=0) ? '向上' : '方向不明'))
+         : (tt.pass_count<=2 ? '向下' : (tt.pass_count>=6 ? '向上' : '方向不明'));
+    if(m50!=null && m200!=null){
+      t4 = (m50<0 && m200<0) ? '股價低於過去 50 天、200 天的平均價。' : (m50>=0 && m200>=0) ? '股價高於過去 50 天、200 天的平均價。' :
+           (m200<0 ? '股價低於過去 200 天的平均價，但高於 50 天的平均價。' : '股價高於過去 200 天的平均價，但低於 50 天的平均價。');
+    }
+    if(ss.dist_52w_high_pct!=null) t4 += ss.dist_52w_high_pct<-0.5 ? '比一年內最高點低 '+f1(-ss.dist_52w_high_pct)+'%。' : '貼近一年內最高點。';
+    if(rel.percentile!=null) t4 += '近一年漲跌在約 500 檔大型股裡排'+(rel.percentile<50 ? '倒數 '+Math.max(1,Math.round(rel.percentile))+'%' : '前 '+Math.max(1,Math.round(100-rel.percentile))+'%')+'。';
+  }
+  cards.push(['sec5','股價','趨勢往哪邊走？',v4,t4]);
+  box.innerHTML = cards.map(function(c){
+    return '<a class="nv-card" href="#'+c[0]+'"><div class="nv-card-k">'+c[1]+'</div><div class="nv-card-q">'+c[2]+'</div><div class="nv-card-v">'+c[3]+'</div><div class="nv-card-b">'+c[4]+'</div><div class="nv-card-go">看細節 →</div></a>';
+  }).join('');
+  cards.forEach(function(c){ var a = document.getElementById(c[0]+'Ans'); if(a && c[3]!=='資料不足') a.textContent = c[3]+'。'+c[4]; });
+}
+
 function render(D, M){
   var vm = buildVM(D, M);
   assignExhibitNumbers();
@@ -427,11 +490,15 @@ function render(D, M){
   renderLiteSummary();
   renderFirstScreen(vm);
   renderSec1(vm); renderSec2(vm); renderCycle(D); renderSec3(vm); renderMoatChapter(vm); renderSec5(vm); renderSec6(vm); renderSec7(vm);
+  renderCards(vm);
   buildFunnelBreakdownChart(document.getElementById('chartApxFunnel'), vm);
   renderAppendix(document.getElementById('appendixBody'), vm);
   var footerEl = document.getElementById('pageFooter');
   if(footerEl) footerEl.textContent = D.ticker + ' 個股儀表板（券商報告式）· 全部機械計算，數字每日更新，觸發條件成立時另開新版本並標出變動 · 描述器紀律：不含買賣建議';
 }
+
+var srcTg = document.getElementById('nvSrcToggle');
+if(srcTg) srcTg.addEventListener('change', function(){ document.body.classList.toggle('nv-show-src', srcTg.checked); });
 
 var params = new URLSearchParams(location.search);
 var TICKER = (params.get('t') || 'NVDA').toUpperCase();
