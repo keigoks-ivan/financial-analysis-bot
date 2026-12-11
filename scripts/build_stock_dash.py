@@ -1031,6 +1031,9 @@ def load_dd_screener():
     _dd_screener_cache = {
         "status": "ok", "as_of": d.get("as_of"), "universe_size": d.get("universe_size"),
         "stocks": d.get("stocks", []), "roic_decomp_summary": d.get("roic_decomp_summary"),
+        # 2026-12-11：_fy_shift_ctx 要用 EPS 估值抓取日判斷財年有沒有換；少了這欄會退回 as_of，
+        # 年報剛公布、估值還沒重抓的公司（AVGO、ADBE、TD、BMO）就被錯開一年比，出現假下修 −40%
+        "eps_estimates_source": d.get("eps_estimates_source"),
     }
     return _dd_screener_cache
 
@@ -1454,6 +1457,16 @@ def build_card_eps_revision(ticker, row, info, analyst_rev=None):  # analyst_rev
     fy_labels = derive_fy_labels(info, row.get("yf_fy_label") if row else None)
     if row is None:
         return {"status": "no_data", "reason": "不在 dd-screener 名單（339 檔）", "fy_labels": fy_labels}
+
+    # 2026-12-11：財年代號改跟 EPS 數字同一個來源判斷。yfinance 在年度結束日就換年，
+    # Koyfin 要等年報後重抓才換；兩者錯開的那幾天，用 yfinance 的代號會把 FY26 的數字標成 FY27。
+    _fy1_end = _cal_year_ctx(row, info).get("cur_fy1_end")
+    if _fy1_end:
+        _yy = _fy1_end.year % 100
+        fy_labels = {"curr": f"FY{_yy:02d}", "next": f"FY{(_yy + 1) % 100:02d}", "fy3": f"FY{(_yy + 2) % 100:02d}",
+                     "derived": True,
+                     "method": f"用 EPS 估值抓取日當時進行中的財年（{_fy1_end.isoformat()} 結束）往後推三個財年代號，"
+                               "財年以結束那年命名。"}
 
     fund = row.get("fund") or {}
     fy_keys = ["eps_fy_curr", "eps_fy_next", "eps_fy3"]
