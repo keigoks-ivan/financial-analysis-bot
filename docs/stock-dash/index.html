@@ -1267,7 +1267,8 @@ function renderMoatChapter(vm){
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};
   var rows = [
-    ['毛利率（近四季）', moatPct(fp.gm_ltm_pct) + (fp.peer_median_gm_pct!=null ? '，對手中位數 '+moatPct(fp.peer_median_gm_pct) : '')],
+    [fp.gm_basis==='fy1' ? '毛利率（上一個完整年度）' : '毛利率（近四季）',
+     fp.gm_not_applicable ? '不適用（財報沒有毛利率這一項）' : moatPct(fp.gm_ltm_pct) + (fp.peer_median_gm_pct!=null ? '，對手中位數 '+moatPct(fp.peer_median_gm_pct) : '')],
     ['ROIC（近四季）', moatPct(du.roic_ltm_pct)],
     ['ROIC 三年平均／五年平均', moatPct(du.roic_3y_avg_pct)+'／'+moatPct(du.roic_5y_avg_pct)],
     ['ROIC 五年走勢', du.roic_trend_5y || '無資料'],
@@ -1296,7 +1297,7 @@ function renderMoatChapter(vm){
   document.getElementById('moatRivalTable').innerHTML = rv.length ?
     '<thead><tr><th>對手</th><th class="num">毛利率</th><th class="num">ROIC</th><th class="num">營收年增</th><th class="num">NTM本益比</th><th class="num">明年度EPS修正</th></tr></thead><tbody>'+
     rv.map(function(r){
-      return '<tr><td>'+moatEsc(r.ticker)+(r.in_universe===false?'（不在名單）':'')+'</td><td class="num">'+(r.gm_ltm_pct!=null?r.gm_ltm_pct+'%':'無資料')+'</td>'+
+      return '<tr><td>'+moatEsc(r.ticker)+(r.in_universe===false?'（不在名單）':'')+'</td><td class="num">'+(r.gm_ltm_pct!=null?r.gm_ltm_pct+'%'+(r.gm_basis==='fy1'?'（年度）':''):'無資料')+'</td>'+
         '<td class="num">'+(r.roic!=null?r.roic+'%':'無資料')+'</td><td class="num">'+(r.rev_yoy_fq0_pct!=null?r.rev_yoy_fq0_pct+'%':'無資料')+'</td>'+
         '<td class="num">'+(r.pe_ntm_x!=null?r.pe_ntm_x+'x':'無資料')+'</td>'+
         '<td class="num">'+(r.eps_fy_next_revision_pct!=null?fmtPctColored(r.eps_fy_next_revision_pct)+'（'+r.revision_dir+'）':'無資料')+'</td></tr>';
@@ -1850,7 +1851,8 @@ function renderCards(vm){
   function f1(v){ return (Math.round(v*10)/10).toFixed(1); }
   // 幣別：台股用新台幣，沒有交易所後綴的美股（含 ADR）用美元，其他市場不寫單位
   var tk = String(D.ticker||'');
-  var unit = /\.TWO?$/.test(tk) ? ' 元' : (tk.indexOf('.')<0 ? ' 美元' : '');
+  var ccy = vm.c1 && vm.c1.eps_display_currency;
+  var unit = ccy ? (ccy==='USD' ? ' 美元' : (ccy==='TWD' ? ' 元' : ' '+ccy)) : (/\.TWO?$/.test(tk) ? ' 元' : (tk.indexOf('.')<0 ? ' 美元' : ''));
   var cards = [];
   // 1 獲利：日曆年 EPS 近 3 個月修正
   var c1 = vm.c1, v1='資料不足', t1='';
@@ -1880,10 +1882,20 @@ function renderCards(vm){
   // 3 生意品質：毛利率對對手、ROIC
   var fp = D.full.moat_footprint || {}, du = ((D.full.judgment_core||{}).roic_decomposition||{}).durability || {};
   var gm = fp.gm_ltm_pct, gmp = fp.peer_median_gm_pct, roic = du.roic_ltm_pct, v3='資料不足', t3='';
-  if(gm==null || roic==null){ t3 = '這檔還沒有毛利率和投入資本報酬率的資料。'; }
-  else {
-    v3 = (gmp!=null && gm>gmp && roic>=15) ? '比對手強' : ((gmp!=null && gm<gmp && roic<10) ? '比對手弱' : (gmp==null ? (roic>=15?'賺錢能力強':(roic<10?'賺錢能力弱':'賺錢能力普通')) : '跟對手差不多'));
-    t3 = '每賣 100 元，扣掉直接成本還剩 '+Math.round(gm)+' 元'+(gmp!=null?'，一般對手剩 '+Math.round(gmp)+' 元':'')+'。公司每投入 100 元做生意，一年賺回約 '+Math.round(roic)+' 元。';
+  var gmWhen = fp.gm_basis==='fy1' ? '上一個完整年度，' : '';
+  var roicTxt = roic!=null ? '公司每投入 100 元做生意，一年賺回約 '+Math.round(roic)+' 元。' : '';
+  if(fp.gm_not_applicable){
+    v3 = roic!=null ? (roic>=15?'賺錢能力強':(roic<10?'賺錢能力弱':'賺錢能力普通')) : '不適用';
+    t3 = '財報沒有「毛利率」這一項，銀行、保險通常是這樣。'+roicTxt;
+  } else if(gm==null){
+    t3 = '這檔還沒有毛利率資料。'+roicTxt;
+  } else {
+    if(gmp!=null){
+      v3 = (gm>gmp && (roic==null || roic>=15)) ? '比對手強' : ((gm<gmp && (roic==null || roic<10)) ? '比對手弱' : '跟對手差不多');
+    } else if(roic!=null){
+      v3 = roic>=15 ? '賺錢能力強' : (roic<10 ? '賺錢能力弱' : '賺錢能力普通');
+    } else { v3 = '沒有對手可比'; }
+    t3 = gmWhen+'每賣 100 元，扣掉直接成本還剩 '+Math.round(gm)+' 元'+(gmp!=null?'，一般對手剩 '+Math.round(gmp)+' 元':'')+'。'+roicTxt;
   }
   cards.push(['sec4moat','生意品質','賺錢能力強不強？',v3,t3]);
   // 4 股價：趨勢條件通過數、均線位置、離高點、相對強度

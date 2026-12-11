@@ -35,7 +35,8 @@ function renderMoatChapter(vm){
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};
   var rows = [
-    ['毛利率（近四季）', moatPct(fp.gm_ltm_pct) + (fp.peer_median_gm_pct!=null ? '，對手中位數 '+moatPct(fp.peer_median_gm_pct) : '')],
+    [fp.gm_basis==='fy1' ? '毛利率（上一個完整年度）' : '毛利率（近四季）',
+     fp.gm_not_applicable ? '不適用（財報沒有毛利率這一項）' : moatPct(fp.gm_ltm_pct) + (fp.peer_median_gm_pct!=null ? '，對手中位數 '+moatPct(fp.peer_median_gm_pct) : '')],
     ['ROIC（近四季）', moatPct(du.roic_ltm_pct)],
     ['ROIC 三年平均／五年平均', moatPct(du.roic_3y_avg_pct)+'／'+moatPct(du.roic_5y_avg_pct)],
     ['ROIC 五年走勢', du.roic_trend_5y || '無資料'],
@@ -64,7 +65,7 @@ function renderMoatChapter(vm){
   document.getElementById('moatRivalTable').innerHTML = rv.length ?
     '<thead><tr><th>對手</th><th class="num">毛利率</th><th class="num">ROIC</th><th class="num">營收年增</th><th class="num">NTM本益比</th><th class="num">明年度EPS修正</th></tr></thead><tbody>'+
     rv.map(function(r){
-      return '<tr><td>'+moatEsc(r.ticker)+(r.in_universe===false?'（不在名單）':'')+'</td><td class="num">'+(r.gm_ltm_pct!=null?r.gm_ltm_pct+'%':'無資料')+'</td>'+
+      return '<tr><td>'+moatEsc(r.ticker)+(r.in_universe===false?'（不在名單）':'')+'</td><td class="num">'+(r.gm_ltm_pct!=null?r.gm_ltm_pct+'%'+(r.gm_basis==='fy1'?'（年度）':''):'無資料')+'</td>'+
         '<td class="num">'+(r.roic!=null?r.roic+'%':'無資料')+'</td><td class="num">'+(r.rev_yoy_fq0_pct!=null?r.rev_yoy_fq0_pct+'%':'無資料')+'</td>'+
         '<td class="num">'+(r.pe_ntm_x!=null?r.pe_ntm_x+'x':'無資料')+'</td>'+
         '<td class="num">'+(r.eps_fy_next_revision_pct!=null?fmtPctColored(r.eps_fy_next_revision_pct)+'（'+r.revision_dir+'）':'無資料')+'</td></tr>';

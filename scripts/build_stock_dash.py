@@ -1585,6 +1585,7 @@ def build_card_eps_revision(ticker, row, info, analyst_rev=None):  # analyst_rev
         "status": "ok",
         "fy_labels": fy_labels,
         "cy_revision": cy_revision,
+        "eps_display_currency": row.get("eps_display_currency"),  # 2026-12-11：結論卡寫單位用
         "table": table_rows,
         "table_baseline_dates": {
             "vs_last_month": row.get("eps_revision_baseline_date"),
@@ -2587,6 +2588,15 @@ def _rival_tickers_from_table(rival_table, ticker):
     return out
 
 
+def _gm_with_fallback(fund):
+    """(毛利率, 口徑)：近四季優先（"ltm"），沒有就用上一個完整年度（"fy1"＝Koyfin Gross Margin FY-1），都沒有回 (None, None)。"""
+    if fund.get("gm_ltm_pct") is not None:
+        return fund.get("gm_ltm_pct"), "ltm"
+    if fund.get("gm_fy1_pct") is not None:
+        return fund.get("gm_fy1_pct"), "fy1"
+    return None, None
+
+
 def build_moat_footprint(ticker, row, dd_stocks):
     """2026-09-22 持有人拍板：護城河章不放模型生成的判斷，只放機械數字＋連到研究報告。
     本函式不讀 moat/{T}.json（判斷檔），只用 dd-screener 欄位與研究報告的對手表：
@@ -2596,7 +2606,12 @@ def build_moat_footprint(ticker, row, dd_stocks):
       - 研究報告護城河章節的連結（有研究才有）
     ROIC 耐久度與增量 ROIC 已在 roic_decomposition 卡裡，這裡不重複。"""
     fund = (row.get("fund") if row else None) or {}
-    out = {"status": "ok" if row else "no_row", "gm_ltm_pct": r2(fund.get("gm_ltm_pct"), 2),
+    # 2026-12-11：近四季毛利率缺（台股 Koyfin 不給）就退回上一個完整年度（FY-1），用 gm_basis 標明；
+    # 四個毛利率欄全空（銀行、保險）記 gm_not_applicable，頁面寫「財報沒有毛利率這一項」。
+    _gm_self, _gm_basis = _gm_with_fallback(fund)
+    out = {"status": "ok" if row else "no_row", "gm_ltm_pct": r2(_gm_self, 2), "gm_basis": _gm_basis,
+           "gm_not_applicable": bool(row) and all(fund.get(k) is None for k in
+                                                  ("gm_ltm_pct", "gm_fy1_pct", "gm_fy2_pct", "gm_fy3_pct")),
            "rev_yoy_fq0_pct": r2(fund.get("rev_yoy_fq0_pct"), 2),
            "rivals": [], "rival_source": None, "peer_median_gm_pct": None, "research": None,
            "peer_revision_breadth": None,
@@ -2651,11 +2666,12 @@ def build_moat_footprint(ticker, row, dd_stocks):
     for rt in rival_tickers[:5]:
         rr = by_t.get(rt)
         rf = (rr.get("fund") if rr else None) or {}
-        gm = r2(rf.get("gm_ltm_pct"), 1)
+        _gm_r, _gm_r_basis = _gm_with_fallback(rf)
+        gm = r2(_gm_r, 1)
         if gm is not None:
             gms.append(gm)
         rev_pct = rr.get("eps_fy_next_revision_pct") if rr else None  # 頂層欄位，不在 fund 底下
-        out["rivals"].append({"ticker": rt, "gm_ltm_pct": gm, "roic": r2(rr.get("roic"), 1) if rr else None,
+        out["rivals"].append({"ticker": rt, "gm_ltm_pct": gm, "gm_basis": _gm_r_basis, "roic": r2(rr.get("roic"), 1) if rr else None,
                               "rev_yoy_fq0_pct": r2(rf.get("rev_yoy_fq0_pct"), 1), "pe_ntm_x": r2(rf.get("pe_ntm_x"), 1),
                               "eps_fy_next_revision_pct": r2(rev_pct, 2) if rev_pct is not None else None,
                               "revision_dir": _rev_dir(rev_pct), "in_universe": rr is not None})

@@ -3610,6 +3610,9 @@ _FUND_RAW_FIELDS = (
 # 融券占流通股比門檻——超過此值只在 GRP 席位引擎（scripts/engine/grp.py）排除核心
 # 候選資格（衛星照樣能坐），不是這裡的資格閘，這裡只算旗標供顯示。
 SHORT_SQUEEZE_PCT = 10.0
+# 2026-12-11：毛利率（Gross Margin LTM %）漏抓時沿用前值的窗口與實例（main 裡建立）。
+GM_CARRY_WINDOW_DAYS = 14
+_GM_CARRY = None
 # 內部人訊號門檻：insider_net_buy_3m（近 3 個月淨買賣股數，Koyfin "Insider
 # Transactions, Shares (Net) - 3M"）> 0 視為淨買超（"買"）、< 0 視為淨賣超
 # （"賣"）、= 0 或缺值不判定方向（None）——單純看淨股數正負號，不設額外門檻
@@ -4538,10 +4541,24 @@ def enrich_ticker(
         past_earnings_dates=past_earnings_dates,
         current_source=_lfy.get("eps_source"),
     )
+    # 2026-12-11：Koyfin 匯出常把「Gross Margin LTM %」整欄漏抓（每天 22～156 檔空白，
+    # 同一檔今天有、明天沒有），毛利觸發與毛利連年下降兩道閘就跟著時有時無。
+    # 跟 ROIC／FCF 同一套：今天這列在、只缺這欄 → 沿用最近一份有值的前值。漏抓常集中在
+    # 表格最上面幾列、連續好幾天，所以窗口放寬到 14 天（ROIC／FCF 仍是 10 天）。
+    _gm_record = _excel_record_for_eps2y
+    _gm_carried_stamp = None
+    if (_gm_record is not None and _gm_record.get("gm_ltm_pct") is None
+            and _GM_CARRY is not None):
+        _gm_hit = _GM_CARRY.lookup(t, "gm_ltm_pct")
+        if _gm_hit is not None:
+            _gm_record = {**_gm_record, "gm_ltm_pct": _gm_hit[0]}
+            _gm_carried_stamp = _gm_hit[1]
     fund_gates = compute_fundamental_gates(
-        _excel_record_for_eps2y, roic_decomp.get("roic_quadrant_code"),
+        _gm_record, roic_decomp.get("roic_quadrant_code"),
         eps_curr_val, eps_fy1_consec_down,
     )
+    if _gm_carried_stamp:
+        fund_gates["fund"]["gm_ltm_carried_from"] = _gm_carried_stamp
     # 2026-09-23: target_upside_pct yfinance 備援— only when Koyfin's own §I
     # calc above came back None (see _target_upside_yfinance_fallback()
     # docstring for why the two sources can't just be averaged/mixed).
@@ -5015,6 +5032,9 @@ def build(top_n: int | None, skip_ma: bool, dry_run: bool, workers: int,
         if UNIVERSE_MODE == "dd":
             _carry_families.append(LARGECAP_XLSX_FAMILY)
         koyfin_carry = KoyfinCarry(_carry_families, excel_snapshot.snapshot_date)
+        global _GM_CARRY
+        _GM_CARRY = KoyfinCarry(_carry_families, excel_snapshot.snapshot_date,
+                                window_days=GM_CARRY_WINDOW_DAYS)
 
     # Step 0e: 2026-09-17 — persistent caches for FX-normalized EPS revision
     # (reporting currency + daily FX rate; see eps_fx_normalize.py). Loaded
