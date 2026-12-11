@@ -37,6 +37,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          # 2026-12-11：Market State Daily 短時間連跑時，本 workflow 會被觸發多班、由
+          # concurrency 排隊。不指定 ref 時 checkout 拿的是觸發當下的 sha，排在後面的那班
+          # 會從「前一班推上去之前」的舊版起跑，rebase 時在 docs/horizon/data/ 撞衝突
+          # （run 48142207883、48675785717）。固定拿最新 main，排隊的那班就接著前一班的資料。
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v6

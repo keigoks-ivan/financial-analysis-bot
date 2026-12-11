@@ -111,10 +111,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # 2026-12-11：15→30，容納下方最多約 10 分鐘的部署重試等待
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry2.outputs.page_url || steps.deployment_retry3.outputs.page_url || steps.deployment_retry4.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -224,11 +224,47 @@ jobs:
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
-      - name: Wait before retry (artifact listing lag)
+      # 2026-12-11：另一種失敗是 GitHub 回 400「due to in progress deployment」——
+      # 上一次部署在 Pages 端還沒處理完（actions 已回 success，Pages 仍佔著；
+      # 實測可拖 4–6 分鐘，run 48082219584、48583081476）。單次 30 秒不夠，
+      # 改成最多重試 4 次、間隔 30／90／180／300 秒（合計約 10 分鐘）。
+      # 前三次重試 continue-on-error，只有最後一次失敗才讓 job 失敗；
+      # 仍失敗時 Pages 保留上一版，下一次觸發或 6 小時排程會補上。
+      - name: Wait before retry 1 (30s)
         if: steps.deployment.outcome == 'failure'
         run: sleep 30
 
       - name: Deploy to GitHub Pages (retry)
         id: deployment_retry
         if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry 2 (90s)
+        if: steps.deployment_retry.outcome == 'failure'
+        run: sleep 90
+
+      - name: Deploy to GitHub Pages (retry 2)
+        id: deployment_retry2
+        if: steps.deployment_retry.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry 3 (180s)
+        if: steps.deployment_retry2.outcome == 'failure'
+        run: sleep 180
+
+      - name: Deploy to GitHub Pages (retry 3)
+        id: deployment_retry3
+        if: steps.deployment_retry2.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry 4 (300s)
+        if: steps.deployment_retry3.outcome == 'failure'
+        run: sleep 300
+
+      - name: Deploy to GitHub Pages (retry 4, last)
+        id: deployment_retry4
+        if: steps.deployment_retry3.outcome == 'failure'
         uses: actions/deploy-pages@v4
