@@ -303,6 +303,8 @@ def roic_section(pk, yt):
                 y["roic"] = y["nopat"] / ic
         years.append(y)
     proxy = [str(fy) for fy, r in sorted(src_rows.items()) if r.get("oi_proxy")]
+    inet = [str(fy) for fy, r in sorted(src_rows.items()) if r.get("int_src") == "net"]
+    paid = [str(fy) for fy, r in sorted(src_rows.items()) if r.get("int_src") == "paid"]
     ok = [y for y in years if y["roic"] is not None]
     if not ok:
         pk.gap("投入資本報酬率算不出來（年報缺營業利益、權益，或投入資本為負）")
@@ -322,6 +324,8 @@ def roic_section(pk, yt):
             "這是全篇唯一一套投入資本報酬率：逐年數字與護城河十年數字 [p:moat_long]、同業表 [p:peers] 同一年的格子相同，不要另找別的口徑。"
             "營業利益若含一次性費用（例如收購研發、減損、訴訟和解），當年的報酬率會被壓低，引用時要講。"
             + ("{0} 年報沒標營業利益，用稅前淨利加回利息費用近似。".format("、".join(proxy)) if proxy else "")
+            + ("{0} 年報沒標利息費用總額，加回的是淨利息費用（已扣利息收入）。".format("、".join(inet)) if inet else "")
+            + ("{0} 年報也沒標利息費用，加回的是現金流量表的支付利息。".format("、".join(paid)) if paid else "")
             + ("投入資本的有息負債：" + ml_.debt_note(src_rows, pk.t) + "。" if ml_.debt_note(src_rows, pk.t) else "")
             + (ml_.fy_note(src_rows) + "，跟 [p:moat_long] 同一套標法。" if ml_.fy_note(src_rows) else "")]
     inc_ = None

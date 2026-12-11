@@ -84,6 +84,17 @@ def _facts(c):
         return None
 
 
+# 年報停標營業利益、近似口徑不適用的年份：(代號, 年) → 年報分部營業利益合計（2026-12-10）
+# 資產負債表把商業本票與一年內到期部分都列在長期負債裡（10-K 債務附註寫明），LongTermDebt 已是全部有息負債，不再另加（MCD 2025 年多算 15.23 億，2026-12-10）
+DEBT_LTD_ALL = {"MCD"}
+REV_EXCL_TAX = {"PM"}
+CP_CLIENT_FUNDS = {"ADP"}
+# 利息費用只來自融資租賃、年報確認沒有借款的年度（VRTX 2017～2020），負債當 0，不標「有息負債缺」（2026-12-10）
+NO_BORROW = {"VRTX"}
+# 合併子公司有大額少數股權、稅後營業利益照 100% 算的公司，股東權益含少數股權（MPC 的 MPLX、VLO 的 DGD，2026-12-10）
+EQ_INCL_NCI = {"MPC", "VLO"}
+OI_FIX = {("DE", 2025): 6020e6}  # 2025 10-K 分部：大型農機 2,671＋小型農機 1,207＋營建林業 1,028＋金融服務 1,114（百萬）
+
 def us_annual(t):
     c = _cik_of(t)
     if not c:
@@ -153,6 +164,11 @@ def us_annual(t):
     for r in (revs[:1] if t.split(".")[0].upper() in REV_TOTAL_ONLY and revs[0] else revs):
         for y, v in r.items():
             rev[y] = max(rev.get(y, float("-inf")), v)
+    # 營收報表口徑不含消費稅、但同時標了含稅科目的公司（PM 2016～2022 年含稅約是淨營收的 2.5 倍），取最大值會抓到含稅數：
+    # 一律用不含稅的科目，只有含稅科目的年份扣掉消費稅（2026-12-10）
+    if t.split(".")[0].upper() in REV_EXCL_TAX:
+        ex, tax = revs[1], dur(["ExciseAndSalesTaxes"])[0]
+        rev = {y: (ex[y] if y in ex else (v - tax[y] if y in tax else v)) for y, v in rev.items()}
     _, ends = dur(["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
                    "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense"])
     gp = dur(["GrossProfit"])[0]
@@ -161,11 +177,20 @@ def us_annual(t):
     # 有些公司年報不標營業利益（禮來從沒標、KLA 2015 起、TJX 2020 起），改用稅前淨利加回利息費用近似，標 oi_proxy
     pre = dur(["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
                "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"])[0]
-    intx = dur(["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"])[0]
+    intx, int_src = interest_fill(t, dur(INT_GROSS)[0], dur(INT_NET)[0], dur(INT_PAID)[0])
+    # 只分別標國內、國外稅前淨利、沒標合計的年度（PSX 2021 年起）：兩者相加補上，只補缺的年份（2026-12-10）
+    _dom, _frn = (dur([n])[0] for n in ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesDomestic",
+                                         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesForeign"))
+    for _y in _dom:
+        if _y not in pre and _y in _frn:
+            pre[_y] = _dom[_y] + _frn[_y]
     ni = dur(["NetIncomeLoss", "ProfitLoss"])[0]  # 金融業股東權益報酬率用（2026-12-07）
-    eqs = [inst(n) for n in ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")]
+    # 合夥企業（EPD）只標合夥人資本，排在後面當備援（2026-12-10）
+    eqs = [inst(n) for n in ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+                             "PartnersCapital", "PartnersCapitalIncludingPortionAttributableToNoncontrollingInterest")]
     dnames = ("LongTermDebt", "LongTermDebtNoncurrent", "DebtCurrent", "LongTermDebtCurrent", "ShortTermBorrowings", "CommercialPaper")
     debts = {n: inst(n) for n in dnames}
+    ltd_m12 = inst("LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths")
     alts = {n: inst(n) for n in ALT_TOT + ALT_NC + ALT_CUR + ALT_CONV_NC + ALT_CONV_CUR}
     cash = inst("CashAndCashEquivalentsAtCarryingValue")
     cash2 = inst("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")  # 沒標上一個科目的公司（例如 GEV）用含受限現金的合計
@@ -176,18 +201,48 @@ def us_annual(t):
         end = ends.get(y)
         g = gp.get(y) if y in gp else (rev[y] - cogs[y] if y in cogs else None)
         o, proxy = oi.get(y), False
+        # 自家融資公司的近似會把放款利息也加回（DE 2025 年 94.3 億對分部合計 60.2 億），停標的年份用年報分部營業利益合計（2026-12-10）
+        if o is None and (t, y) in OI_FIX:
+            o = OI_FIX[(t, y)]
         if o is None and y in pre:
             o, proxy = pre[y] + (intx.get(y) or 0), True
         d = {n: at(debts[n], end) for n in dnames}
         d = {k: v for k, v in d.items() if v is not None}
-        dsum = (d.get("LongTermDebt") or (d.get("LongTermDebtNoncurrent", 0) + d.get("LongTermDebtCurrent", 0))) \
-            + max(d.get("DebtCurrent", 0) - d.get("LongTermDebtCurrent", 0), 0) + d.get("ShortTermBorrowings", 0) + d.get("CommercialPaper", 0)
-        e = next((v for v in (at(x, end) for x in eqs) if v is not None), None)
+        if t.upper() in CP_CLIENT_FUNDS:
+            d.pop("CommercialPaper", None)  # 薪資代發商的商業本票是替客戶資金週轉（ADP 10-K：發本票以免賣掉客戶資金投資），不是本業的資本（2026-12-10）
+        # 一年內到期的長期負債用自訂科目、沒標 LongTermDebtCurrent／DebtCurrent／LongTermDebt 時（CAT 2025 年 71.2 億），
+        # 用到期表的「未來十二個月到期本金」補（2026-12-10）
+        m12 = at(ltd_m12, end)
+        if m12 and not any(k in d for k in ("LongTermDebtCurrent", "DebtCurrent", "LongTermDebt")) and "LongTermDebtNoncurrent" in d:
+            d["LongTermDebtCurrent"] = m12
+        # LongTermDebt 已含一年內到期部分（＝非流動＋流動），但沒另標 LongTermDebtCurrent 時，DebtCurrent 會整筆再加一次
+        # （DELL 2026 年 315 億算成 395 億）：用兩者差額補本期部分（2026-12-10）
+        if "LongTermDebtCurrent" not in d and "LongTermDebt" in d and "LongTermDebtNoncurrent" in d and d["LongTermDebt"] > d["LongTermDebtNoncurrent"]:
+            d["LongTermDebtCurrent"] = d["LongTermDebt"] - d["LongTermDebtNoncurrent"]
+        # LongTermDebt 只標非流動部分（等於 LongTermDebtNoncurrent）時，一年內到期的部分會漏掉（QCOM 2026 年少 19.9 億）：取兩者較大（2026-12-10）
+        dsum = max(d.get("LongTermDebt") or 0, d.get("LongTermDebtNoncurrent", 0) + d.get("LongTermDebtCurrent", 0)) + _short_debt(d)
+        # 權益標成 0 的年度（VTRS 2019：Mylan 是會計取得方，母公司權益標 0、含少數股權的權益才有數）跳到下一個科目（2026-12-10）
+        e = next((v for v in (at(x, end) for x in (eqs[::-1] if t.split(".")[0].upper() in EQ_INCL_NCI else eqs)) if v), None)
         cs = at(cash, end)
         dsum, dsrc = _sec_debt(d, {n: at(alts[n], end) for n in alts}, dsum)
+        if t.upper() in DEBT_LTD_ALL and d.get("LongTermDebt"):
+            dsum, dsrc = d["LongTermDebt"], "std"
         rows[y] = {"rev": rev[y], "gm": g / rev[y] * 100 if g is not None else None, "om": o / rev[y] * 100 if o is not None else None,
                    "oi_proxy": proxy, "oi": o, "end": end, "_cash": cs if cs is not None else (at(cash2, end) or 0),
                    "debt": dsum, "debt_src": dsrc, **_roe(ni.get(y), e)}
+    # 中途停標營業利益（最近一年是近似）時，前面標了的年份也改用近似，一張表只有一種口徑（TJX 2017～2019 標分部利潤合計，
+    # 比近似高 1.3～1.4 個百分點；跟 long_history 同規則，2026-12-10）。OI_FIX 補的年份不算停標
+    if rows:
+        last = max(rows)
+        if rows[last]["oi_proxy"]:
+            for y, r in rows.items():
+                if not r["oi_proxy"] and y in pre and (t, y) not in OI_FIX:
+                    r["oi"] = pre[y] + (intx.get(y) or 0)
+                    r["om"] = r["oi"] / r["rev"] * 100
+                    r["oi_proxy"] = True
+    for y, r in rows.items():
+        if r["oi_proxy"] and y in int_src:
+            r["int_src"] = int_src[y]  # net：加回淨利息費用；paid：加回現金流量表的支付利息
     # 一個負債科目都沒標的年度（GM 只標公司自訂科目、SEC companyfacts 不收）：不再當 0（2026-12-07 修）
     # yfinance 同年「Total Debt－Capital Lease Obligations」有值就用它（0 也算，真的沒借錢）；yfinance 沒有那一年時，
     # 年報利息費用超過營收 0.1%（有借錢的跡象）標「有息負債缺」、投入資本與報酬率不算，沒有利息費用的照舊當 0（META、MNST 早年沒借錢）
@@ -195,6 +250,8 @@ def us_annual(t):
     # 而且差額超過營收 0.5%，改用 yfinance（2026-12-07）
     for y, r in rows.items():
         if r["debt_src"] is not None:
+            if t.upper() in CP_CLIENT_FUNDS:
+                continue  # yfinance 的總負債含替客戶資金週轉的商業本票，不覆蓋（2026-12-10）
             v = yf_debt_at(t, r["end"])
             if v is not None and v > r["debt"] * 1.25 and v - r["debt"] > 0.005 * r["rev"]:
                 r["debt"], r["debt_src"] = v, "yf_more"
@@ -202,7 +259,7 @@ def us_annual(t):
         v = yf_debt_at(t, r["end"])
         if v is not None:
             r["debt"], r["debt_src"] = v, ("yf" if v > 0 else "std")
-        elif (intx.get(y) or 0) > 0.001 * r["rev"]:
+        elif (intx.get(y) or 0) > 0.001 * r["rev"] and t.upper() not in NO_BORROW:
             r["debt"], r["debt_src"] = None, "missing"
         else:
             r["debt_src"] = "std"
@@ -223,10 +280,32 @@ def us_annual(t):
 # 名稱有 CapitalLease 的科目含融資租賃（金額通常小），用到時在輸出註明
 ALT_TOT = ("DebtLongtermAndShorttermCombinedAmount", "DebtAndCapitalLeaseObligations",
            "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities")
-ALT_NC = ("LongTermDebtAndCapitalLeaseObligations", "LongTermNotesPayable")
+ALT_NC = ("LongTermDebtAndCapitalLeaseObligations", "LongTermNotesPayable", "UnsecuredLongTermDebt")  # ADI 2018 年長期債只標 UnsecuredLongTermDebt（2026-12-10）
 ALT_CUR = ("LongTermDebtAndCapitalLeaseObligationsCurrent", "NotesPayableCurrent")
 ALT_CONV_NC = ("ConvertibleDebtNoncurrent", "ConvertibleLongTermNotesPayable", "OtherLongTermDebtNoncurrent")
 ALT_CONV_CUR = ("ConvertibleDebtCurrent", "ConvertibleNotesPayableCurrent")
+
+
+def _short_debt(d):
+    """一年內到期的有息負債裡、長期負債本期部分以外的那塊（短期借款、商業本票）。
+    有標 DebtCurrent（流動有息負債合計）時用它減長期負債本期部分；很多公司把整行「短期借款」同時標 DebtCurrent
+    與 ShortTermBorrowings（JNJ 2025 年 85 億、HPE 每年約 46 億），三項相加會算兩次（2026-12-10 修）。
+    DebtCurrent 只等於長期負債本期部分、另標的短期借款不是同一行時，才加短期借款。商業本票只在沒標 DebtCurrent 時算：
+    NXPI 把本票額度上限 20 億標成 CommercialPaper，年底其實沒有流通在外（2026-12-10 修）。"""
+    ltc, stb, cp = d.get("LongTermDebtCurrent", 0), d.get("ShortTermBorrowings", 0), d.get("CommercialPaper", 0)
+    if "DebtCurrent" in d:
+        dc = d["DebtCurrent"]
+        x = max(dc - ltc, 0)
+        if x <= 0.01 * max(dc, 1) and stb > 0 and abs(stb - dc) > 0.01 * max(dc, 1):
+            x = stb
+        return x
+    # ShortTermBorrowings 標的是流動有息負債合計（＝長期負債本期部分＋商業本票），再加兩者會重複（ADI 2026 年多算 16.8 億）：只加商業本票（2026-12-10）
+    if stb > 0 and abs(stb - (ltc + cp)) <= 0.01 * stb:
+        return cp
+    # 商業本票不超過短期借款時，是短期借款的細項（KO「Loans and notes payable」、LIN、MSFT 都含本票），不再另加（2026-12-10）
+    if stb > 0 and 0 < cp <= stb * 1.01:
+        return stb
+    return stb + cp
 
 
 def _sec_debt(d, a, std):
@@ -235,7 +314,7 @@ def _sec_debt(d, a, std):
     a = {k: v for k, v in a.items() if v is not None}
     lease = lambda n: "CapitalLease" in n  # noqa: E731
     cands = [(a[n], lease(n)) for n in ALT_TOT if n in a]
-    cur = max([(d.get("DebtCurrent", 0), False), (d.get("LongTermDebtCurrent", 0) + d.get("ShortTermBorrowings", 0) + d.get("CommercialPaper", 0), False),
+    cur = max([(d.get("LongTermDebtCurrent", 0) + _short_debt(d), False),
                (sum(a.get(n, 0) for n in ALT_CONV_CUR), False)] + [(a[n], lease(n)) for n in ALT_CUR if n in a], key=lambda x: x[0])
     ncs = [(a[n], lease(n)) for n in ALT_NC if n in a]
     if any(n in a for n in ALT_CONV_NC):
@@ -305,6 +384,27 @@ def yf_debt_at(t, end):
 # 投入資本報酬率門檻一律不套（small_base、cyclical_hint 的報酬率條件、[p:moat_gap] 改用營業利益率、判準卡報酬率檢查記「不適用」）。
 # 名單在這裡增減（代號去掉交易所後綴比對）
 CAPTIVE = ("GM", "F", "DE", "CAT", "HOG", "PCAR")
+
+# 稅前淨利加回利息的利息科目（2026-12-10）：先用利息費用（InterestAndDebtExpense：PSX 2016～2017）；沒有就用淨利息費用
+# （ETN、NEM 只標淨額，負值才算）；再沒有用現金流量表的支付利息（JCI 2023、2024 年只標自訂的淨財務費用）。
+# 金融子公司的利息是本業成本，不用支付利息補：CAPTIVE 與 INT_NO_PAID（GE 2016～2020 的支付利息含 GE Capital，每年 30～50 億）
+INT_GROSS = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense"]
+INT_NET = ["InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"]
+INT_PAID = ["InterestPaidNet", "InterestPaid"]
+INT_NO_PAID = {"GE"}
+
+
+def interest_fill(t, gross, net, paid):
+    """{年: 利息} 與 {年: 'net'／'paid'}（補的年份）。"""
+    out, src = dict(gross), {}
+    for y, v in net.items():
+        if y not in out and v < 0:
+            out[y], src[y] = -v, "net"
+    if not is_captive(t) and t.split(".")[0].upper() not in INT_NO_PAID:
+        for y, v in paid.items():
+            if y not in out and v:
+                out[y], src[y] = v, "paid"
+    return out, src
 CAPTIVE_NOTE = "合併負債含金融子公司融資，報酬率偏低"
 CAPTIVE_NA = "不適用（含金融子公司融資）"
 
