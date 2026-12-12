@@ -655,6 +655,96 @@ def prior_section(pk):
 
 
 
+def prior_kpis_section(pk):
+    """上一份 dd5 稿的營運數字（machine.json 的 kpis）放進資料包，讓八季小表逐季累積，舊的不回補。
+    來源順序：~/dd5-pilot/runs/{T}_{日期}/machine.json（日期 ≤ 備料日、有 kpis 的最新一份）→ 站上索引 docs/stock-dash/research/index.json 的 kpis。"""
+    t = ym.dash(pk.t)
+    kp, src, asof = None, "", ""
+    for rd in sorted(glob.glob(str(PILOT / "runs" / "{0}_*".format(t))), reverse=True):
+        m = re.search(r"_(\d{8})$", rd)
+        if not m or m.group(1) > pk.date:
+            continue
+        try:
+            mj = json.loads((Path(rd) / "machine.json").read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if mj.get("kpis"):
+            kp, src, asof = mj["kpis"], "dd5 run " + Path(rd).name, m.group(1)
+            break
+    if not kp:
+        try:
+            ent = json.loads((REPO / "docs/stock-dash/research/index.json").read_text(encoding="utf-8")).get(t) or {}
+            if ent.get("kpis"):
+                kp, src, asof = ent["kpis"], "stock-dash research index", str(ent.get("date", "")).replace("-", "")
+        except Exception:
+            pass
+    if not kp:
+        return
+    pk.extra["prior_kpis"] = kp
+    pk.add("prior_kpis", "上一份報告的營運數字（machine.json kpis，{0}）：本次在這個基礎上加新一季，舊季度原樣保留、不回補".format(src),
+           json.dumps(kp, ensure_ascii=False, indent=1), src, asof=asof)
+
+
+def consensus_refresh(pk, yt):
+    """Koyfin 快照日早於最新財報日（pr_date）時，用 yfinance 財報後的新值覆蓋同一個財年的共識 EPS。
+    年度對齊：yfinance 的 0y／+1y 對到快照的哪一年先判斷——
+      - 年報剛發（最新年度財報的年度結束日在 pr_date 前 75 天內）：財年往後滾一年，0y＝快照 FY2、+1y＝快照 FY3；
+      - 其他（季報）：0y＝快照 FY1、+1y＝快照 FY2。
+    再用數字接近程度驗證（新值要離對到的那一年比較近），對不上就不覆蓋、只記缺口。台股或 yfinance 沒有值時維持原樣。"""
+    ends = []
+    cons = pk.extra.get("consensus")
+    pr = pk.extra.get("pr_date")
+    if not cons or not pr or not cons.get("date") or str(cons["date"])[:10] >= str(pr)[:10]:
+        return
+    try:
+        ee = yt.earnings_estimate
+        y0, y1 = float(ee.loc["0y", "avg"]), float(ee.loc["+1y", "avg"])
+        if pd.isna(y0) or pd.isna(y1):
+            return
+    except Exception:
+        return
+    shift = 0
+    try:  # 最近一個已結束的會計年度結束日：取 info 的 lastFiscalYearEnd 與年度損益表最新欄的較晚者（年報還沒申報時損益表落後一年）
+        ends = []
+        lfy = (yt.info or {}).get("lastFiscalYearEnd")
+        if lfy:
+            ends.append(dt.datetime.utcfromtimestamp(lfy).date())
+        ends.append(pd.Timestamp(yt.income_stmt.columns[0]).date())
+    except Exception:
+        pass
+    try:
+        prd = dt.date.fromisoformat(str(pr)[:10])
+        ye = max(e for e in ends if e <= prd)
+        if (prd - ye).days <= 75:
+            shift = 1
+    except Exception:
+        pass
+    f = [cons.get("fy1"), cons.get("fy2"), cons.get("fy3")]
+    if f[shift] in (None, 0) or f[shift + 1] in (None, 0):
+        pk.gap("共識沒有覆蓋：快照的 FY{0}／FY{1} 缺值，無法對齊 yfinance 年度".format(shift + 1, shift + 2))
+        return
+    d_ok = abs(y0 / f[shift] - 1) <= abs(y0 / f[1 - shift] - 1) if f[1 - shift] not in (None, 0) and abs(f[0] / f[1] - 1) > 0.05 else True
+    if not d_ok:
+        pk.gap("共識沒有覆蓋：yfinance 0y={0} 離快照 FY{1} 較近，與依財報日判斷的對齊（FY{2}）不一致".format(y0, 2 - shift, shift + 1))
+        return
+    old = {"fy1": f[0], "fy2": f[1], "fy3": f[2]}
+    keys = ["fy1", "fy2", "fy3"]
+    new_vals = {keys[shift]: round(y0, 2), keys[shift + 1]: round(y1, 2)}
+    cons.update(new_vals)
+    cons["refreshed"] = {"source": "yfinance earnings_estimate", "date": pk.date, "snapshot_date": cons["date"], "pr_date": pr,
+                         "old": {k: old[k] for k in new_vals}, "new": new_vals}
+    note = "；".join("{0} {1}→{2}".format(k.upper(), old[k], v) for k, v in new_vals.items())
+    cons["override_note"] = "FY 數字已用 yfinance 財報後共識覆蓋（{0}）".format(note)
+    txt = ("\n\n**財報後覆蓋**：Koyfin 快照日 {0} 早於最新財報日 {1}，下列財年的共識 EPS 改用 yfinance 財報後的新值（{2} 取得）：{3}。"
+           "年度對齊：yfinance 0y＝快照 FY{4}、+1y＝快照 FY{5}。{6}正文與估值一律用覆蓋後的數字（見上面 yfinance 表）；Koyfin 原值只供對照。").format(
+        cons["date"], pr, pk.date, note, shift + 1, shift + 2,
+        "FY1 沒有新值，維持快照（該年度已結束、實際值待年報）。" if shift else "")
+    for i, (tg, ttl, body) in enumerate(pk.sections):
+        if tg == "consensus":
+            pk.sections[i] = (tg, ttl, body + txt)
+    pk.extra["consensus"] = cons
+
+
 # ---------------------------------------------------------------- 管理層指引紀錄
 GUIDE_RE = re.compile(r"(outlook|guidance|guide\b|expects?\b|expected to|forecast|anticipat|we project|target range)", re.I)
 HEAD_RE = re.compile(r"^\W*(?:(?:business|financial|fiscal[^\n]{0,20}|q[1-4][^\n]{0,20}|full[- ]year|first|second|third|fourth)\s+)*(?:outlook|guidance)\b[^\n]{0,80}$", re.I)
@@ -1005,8 +1095,10 @@ def edgar(pk):
         return
     form = row["form"]
     url = us.filing_url(cik, row)
+    ann_text, notes_done = None, False
     try:
         text = html_to_text(ctx.http_sec.get(url, timeout=90).text)
+        ann_text = text
         lines, spans = us.split_sections(text, form)
         pk.extra["annual_url"] = url
         for role, tag, ttl in [("business", "biz", "業務"), ("risk", "risk", "風險因素"), ("mda", "mda", "MD&A")]:
@@ -1034,8 +1126,106 @@ def edgar(pk):
                        clip(qt[start:start + 18000], 14000, "10-Q MD&A"), "SEC EDGAR 10-Q", qurl, q["filingDate"])
             else:
                 pk.gap("10-Q MD&A 切不出來")
+            if q["filingDate"] >= row["filingDate"]:  # 最新一份季報比年報新：附註取季報
+                notes_section(pk, qt, "10-Q", qurl, q["filingDate"])
+                notes_done = True
         except Exception as e:
             pk.gap("10-Q 抓取失敗：{0}".format(str(e)[:80]))
+    if not notes_done and ann_text:  # 沒有季報（或年報較新）：附註取年報
+        try:
+            notes_section(pk, ann_text, form, url, row["filingDate"])
+        except Exception as e:
+            pk.gap("年報附註抓取失敗：{0}".format(str(e)[:80]))
+
+
+# ---------------------------------------------------------------- 財報附註（承諾、債務、剩餘履約義務）
+NOTES_CAP = 22000
+_NOTE_HEAD = r"^(?:note\s+)?\d{1,2}\s*[\.\:\)–—-]\s*"
+_NEXT_NOTE = re.compile(_NOTE_HEAD + r"[A-Z][^\n]{3,85}$", re.I | re.M)
+NOTE_TOPICS = [  # (標籤, 附註標題 regex, 字元上限)
+    ("承諾與或有事項（含採購承諾、擔保、給客戶的可轉換票據）", r"(?:commitments?|contingenc)[^\n]{0,60}", 9000),
+    ("債務與借款（金額、利率、到期表）", r"(?:borrowings?|(?:long[- ]term )?debt|notes payable|credit (?:facilit|agreement)|financing arrangements)[^\n]{0,60}", 7000),
+]
+_RPO = re.compile(r"remaining performance obligations?|unsatisfied performance obligations?|contracted backlog", re.I)
+_FIN = re.compile(r"convertible (?:promissory )?notes|warrants? to purchase|customer financing|vendor financing", re.I)
+
+
+def _cut_lines(text, start, cap):
+    seg = text[start:start + cap + 400]
+    if len(seg) > cap:
+        seg = seg[:cap]
+        i = seg.rfind("\n")
+        if i > cap // 2:
+            seg = seg[:i]
+        seg += "\n[截斷：附註較長，只放前 {0:,} 字元]".format(len(seg))
+    return seg
+
+
+def notes_extract(text):
+    """從 10-Q／10-K 全文抓財報附註的幾個段落原文（零 LLM）：剩餘履約義務、承諾與或有事項、債務、給客戶的融資或可轉換票據。
+    回傳 [(標題, 原文)]，總長不超過 NOTES_CAP。附註標題格式不同家會變，抓不到的主題直接略過。"""
+    text = re.sub(r"(?m)^(?:\d{1,3}|Table of Contents)\s*$\n?", "", text)  # 拿掉換頁帶進來的頁碼與「Table of Contents」
+    out, used = [], 0
+    # 1) 剩餘履約義務：含金額的那一段（本行起算）
+    for m in _RPO.finditer(text):
+        ls = text.rfind("\n", 0, m.start()) + 1
+        seg = text[ls:ls + 1800]
+        if re.search(r"\$\s?[\d,.]+\s*(?:billion|million)?", seg[:700]) and not seg.lstrip().lower().startswith("remaining performance obligations do not"):
+            head = text[max(0, ls - 60):ls].rstrip().rsplit("\n", 1)[-1]
+            if _RPO.search(head) and len(head) < 60:
+                seg = head + "\n" + seg
+            nx_ = _NEXT_NOTE.search(seg, 80)  # 不要帶到下一個附註
+            if nx_:
+                seg = seg[:nx_.start()]
+            out.append(("剩餘履約義務（已簽約未認列營收）", _cut_lines(seg, 0, 1800)))
+            break
+    # 2) 附註標題抓整個附註（到下一個編號標題）
+    taken = []
+    for label, pat, cap in NOTE_TOPICS:
+        best = None
+        for m in re.finditer(_NOTE_HEAD + pat + "$", text, re.I | re.M):
+            if len(m.group(0)) > 100:
+                continue
+            nxt = _NEXT_NOTE.search(text, m.end())
+            end = nxt.start() if nxt else min(len(text), m.end() + cap)
+            if end - m.start() < 300 or any(a < m.end() and m.start() < b for a, b in taken):
+                continue
+            if best is None or end - m.start() > best[1] - best[0]:
+                best = (m.start(), end)
+        if best:
+            taken.append(best)
+            body = text[best[0]:best[1]]
+            if len(body) > cap:  # 附註太長：留前面（項目與金額）與後面（到期表、結語），中間省略
+                h, t_ = body[:int(cap * 0.65)], body[-int(cap * 0.35):]
+                h = h[:h.rfind("\n")] if "\n" in h else h
+                t_ = t_[t_.find("\n") + 1:] if "\n" in t_ else t_
+                body = h + "\n[中間省略 {0:,} 字元]\n".format(len(body) - len(h) - len(t_)) + t_
+            out.append((label, body))
+    # 3) 承諾那一節沒帶到客戶融資或可轉換票據時，另抓有關鍵字的段落
+    if not any(_FIN.search(b) for l, b in out):
+        for m in _FIN.finditer(text):
+            ls = text.rfind("\n", 0, m.start()) + 1
+            out.append(("給客戶的融資或可轉換票據", _cut_lines(text, ls, 1500)))
+            break
+    res = []
+    for label, body in out:
+        if used + len(body) > NOTES_CAP:
+            body = _cut_lines(body, 0, max(NOTES_CAP - used, 0))
+            if len(body) < 200:
+                break
+        res.append((label, body))
+        used += len(body)
+    return res
+
+
+def notes_section(pk, text, form, url, filed):
+    parts = notes_extract(text)
+    if not parts:
+        pk.gap("{0} 附註抓不到剩餘履約義務、承諾或債務段落".format(form))
+        return
+    body = "\n\n".join("### {0}\n\n{1}".format(l, b) for l, b in parts)
+    pk.add("notes", "最新 {0}（申報 {1}）財報附註原文：{2}".format(form, filed, "、".join(l.split("（")[0] for l, _ in parts)), body,
+           "SEC EDGAR " + form, url, filed)
 
 
 # ---------------------------------------------------------------- 逐字稿
@@ -1137,7 +1327,7 @@ def main():
     yt = yf.Ticker(pk.t)
     steps = [("price", lambda: price_section(pk)), ("fin", lambda: fin_tables(pk, yt)), ("fx", lambda: currency_section(pk, yt)),
              ("holders", lambda: holders_insiders(pk, yt)), ("consensus", lambda: consensus_section(pk, yt)), ("roic", lambda: roic_section(pk, yt)),
-             ("prior", lambda: prior_section(pk)), ("edgar", lambda: edgar(pk)), ("call", lambda: transcript(pk))]
+             ("prior", lambda: prior_section(pk)), ("prior_kpis", lambda: prior_kpis_section(pk)), ("edgar", lambda: edgar(pk)), ("consensus_refresh", lambda: consensus_refresh(pk, yt)), ("call", lambda: transcript(pk))]
     for name, fn in steps:
         try:
             fn()
@@ -1145,8 +1335,8 @@ def main():
             import traceback
             traceback.print_exc()
             pk.gap("步驟 {0} 失敗：{1}".format(name, str(e)[:120]))
-    order = ["prior", "news", "price", "fx", "consensus", "capital", "val_hist", "fin_annual", "roic", "fin_quarter", "routine_fin", "routine_holders",
-             "pr", "guidance_history", "call", "call_prev", "q_mda", "biz", "risk", "mda"]
+    order = ["prior", "prior_kpis", "news", "price", "fx", "consensus", "capital", "val_hist", "fin_annual", "roic", "fin_quarter", "routine_fin", "routine_holders",
+             "pr", "guidance_history", "call", "call_prev", "q_mda", "notes", "biz", "risk", "mda"]
     pk.sections.sort(key=lambda s: order.index(s[0]) if s[0] in order else 99)
     for g in yfcols.notes(pk.t):  # 損益表缺列補齊的近似與取不到（2026-12-08）
         pk.gap(g)

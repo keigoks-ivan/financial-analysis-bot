@@ -77,11 +77,14 @@ def publish(t, d, site, scripts_dir=None):
         "one_liner": mach.get("one_liner"),
         "business_direction": mach.get("business_direction"),
         "price_implies": mach.get("price_implies"),
-        "moat": {"source": mo.get("source"), "width": mo.get("width"), "trend": mo.get("trend"), "main_threat": mo.get("main_threat")},
-        "tracking": [{k: x.get(k) for k in ("metric", "bull_if", "warn_if", "next_check")} for x in mach.get("tracking", [])],
+        "tracking": [{k: x.get(k) for k in ("metric", "bull_if", "warn_if", "next_check", "rules_out") if k != "rules_out" or "rules_out" in x} for x in mach.get("tracking", [])],
         "price": pack.get("last_price"),
         "price_date": (pack.get("price_chart") or {}).get("last_date"),
     }
+    if mach.get("kpis"):  # 營運數字：下次寫同一檔時 pack.py 的 prior_kpis 讀回去，八季逐季累積
+        entry["kpis"] = mach["kpis"]
+    if mo:  # 沒有 moat（有護城河資料包的股票，DD 不下寬窄）就不寫這個 key
+        entry["moat"] = {"source": mo.get("source"), "width": mo.get("width"), "trend": mo.get("trend"), "main_threat": mo.get("main_threat")}
     ip = rdir / "index.json"
     idx = json.loads(ip.read_text(encoding="utf-8")) if ip.exists() else {}
     old = idx.get(t)

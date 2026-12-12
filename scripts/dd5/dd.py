@@ -260,7 +260,9 @@ def main():
         say("== 備資料 ==")
         run_py("pack.py", [t, "--date", d])
         say("== 點名同業、寫稿、渲染、文字檢查 ==")
-        args = [t, "--date", d, "--out", str(run / "article.html"), "--steps", "peers,lite,moat,render,lint"]
+        import run as run_mod  # noqa: E402
+        has_pack = run_mod.has_moat_pack(t)  # 有護城河資料包的股票，DD 不寫護城河，也不跑 moat 步
+        args = [t, "--date", d, "--out", str(run / "article.html"), "--steps", "peers,lite,render,lint" if has_pack else "peers,lite,moat,render,lint"]
         if given:
             args += ["--peers", ",".join(given)]
         run_py("run.py", args)

@@ -211,34 +211,94 @@ DIR_ARROW = {"變好": "▲", "變強": "▲", "變壞": "▼", "變差": "▼",
 
 
 def hero(machine, pack, calc, ex=None):
+    """頁首結論卡（2026-12-12 持有人選的版本）：公司好不好／價錢好不好／接下來盯什麼。
+    有護城河資料包的股票不放護城河格，只在底列放資料包連結；舊稿還有 moat 欄位的照舊放在「公司好不好」。"""
     price = pack["last_price"]
+    pdate = (pack.get("price_chart") or {}).get("last_date", "")
     cons = pack.get("consensus") or {}
     pe27 = price / float(cons["fy2"]) if cons.get("fy2") else None
-    ttm = ((calc.get("multiples") or {}).get("now") or {}).get("pe")
+    mult = calc.get("multiples") or {}
+    ttm = (mult.get("now") or {}).get("pe")
     mo = machine.get("moat") or {}
 
-    def cell(label, val, sub=""):
+    def cell(label, val, sub="", cls="cell"):
         arrow = DIR_ARROW.get(val, "")
-        return ('<div class="cell"><div class="cl">{0}</div><div class="cv">{1}{2}</div>{3}</div>').format(
-            esc(label), '<span class="ar">{0}</span>'.format(arrow) if arrow else "", esc(val), '<div class="cs">{0}</div>'.format(esc(sub)) if sub else "")
-    stats = [("現價", "{0:,.2f}".format(price)), ("收盤日", pack["price_chart"]["last_date"])]
-    if pe27:
-        # 共識 FY2＝下一個會計年度；會計年度不在 12 月結束的公司（AMAT 10 月、KLAC 6 月）不能寫死成 2027
-        lab27 = "下個會計年度預估本益比"
+        return ('<div class="{4}"><div class="cl">{0}</div><div class="cv">{1}{2}</div>{3}</div>').format(
+            esc(label), '<span class="ar">{0}</span>'.format(arrow) if arrow else "", esc(val), '<div class="cs">{0}</div>'.format(esc(sub)) if sub else "", cls)
+
+    def text_cell(label, body_html, cls="cell"):
+        return '<div class="{2}"><div class="cl">{0}</div>{1}</div>'.format(esc(label), body_html, cls)
+
+    # ── 下一個會計年度的標籤（共識 FY2）
+    lab27 = "下個會計年度"
+    try:
+        import datetime as _dt
+        import yfinance as _yf
+        info = _yf.Ticker(pack["ticker"]).info or {}
+        nfy, lfy = info.get("nextFiscalYearEnd"), info.get("lastFiscalYearEnd")
+        if nfy:
+            e = _dt.datetime.utcfromtimestamp(nfy).date()
+            if e.day <= 7:  # 52／53 週制視為上個月底
+                e = e.replace(day=1) - _dt.timedelta(days=1)
+            # 共識抓在「上個年度已結束、年報還沒發」之間時，FY1 仍是剛結束那年，FY2 就是進行中這年，不再加一
+            # （AVGO 2026-12：年度 11-01 結束、共識 12-02、財報 12-09，FY2＝2027-10 結束的年度）
+            add = 1
+            try:
+                ld = _dt.datetime.utcfromtimestamp(lfy).date() if lfy else None
+                cd = _dt.date.fromisoformat(str(cons.get("date", ""))[:10])
+                pr = _dt.date.fromisoformat(str(pack.get("pr_date", ""))[:10])
+                if ld and ld < cd < pr:
+                    add = 0
+            except (TypeError, ValueError):
+                pass
+            lab27 = "{0} 年".format(e.year + add) if e.month == 12 else "{0}-{1:02d} 結束的年度".format(e.year + add, e.month)
+    except Exception:
+        pass
+
+    # ── 公司好不好
+    left = [cell("生意方向", machine.get("business_direction", "—"))]
+    cr = machine.get("capital_return") or {}
+    if cr:
+        ys = [y for y in ((pack.get("roic") or {}).get("years") or []) if y.get("roic") is not None][-4:]
+        seq = " → ".join("{0:.1f}%".format(y["roic"] * 100) for y in ys)
+        seq_lab = "（{0}～{1} 財年，程式算）".format(ys[0]["fy"][:4], ys[-1]["fy"][:4]) if ys else ""
+        left.append(cell("資本報酬趨勢", cr.get("trend", "—"), (seq + seq_lab) if seq else cr.get("evidence", "")))
+    if mo.get("width"):
+        left.append(cell("護城河寬度", mo.get("width"), mo.get("width_basis", "")))
+    if mo:
+        left.append(cell("護城河趨勢", mo.get("trend", "—"), mo.get("source", "")))
+
+    # ── 價錢好不好
+    right = []
+    if machine.get("price_implies"):
+        right.append('<div class="ph">現價預設了什麼</div><p class="pi">{0}</p>'.format(esc(machine["price_implies"])))
+    cs_rows = []
+    for r in machine.get("earnings_cases") or []:
         try:
-            import datetime as _dt
-            import yfinance as _yf
-            nfy = (_yf.Ticker(pack["ticker"]).info or {}).get("nextFiscalYearEnd")
-            if nfy:
-                e = _dt.datetime.utcfromtimestamp(nfy).date()
-                if e.day <= 7:  # 52／53 週制（ONTO 結在 1 月初、CRDO 結在 5 月初的星期六）視為上個月底
-                    e = e.replace(day=1) - _dt.timedelta(days=1)
-                lab27 = "{0} 預估本益比".format(e.year + 1) if e.month == 12 else "預估本益比（{0}-{1:02d} 結束的年度）".format(e.year + 1, e.month)
-        except Exception:
-            pass
-        stats.append((lab27, "{0:.1f} 倍".format(pe27) if pe27 > 0 else "預估仍虧損"))
-    if ttm:
-        stats.append(("過去十二個月本益比", "{0:.1f} 倍".format(ttm) if ttm > 0 else "過去仍虧損"))
+            e = float(r.get("eps"))
+        except (TypeError, ValueError):
+            continue
+        m = "{0:.1f} 倍".format(price / e) if e > 0 else "仍虧損"
+        cs_rows.append('<div class="case"><div class="cl">{0}</div><div class="cv">{1}</div><div class="cs">每股盈餘 {2:,.2f}</div></div>'.format(esc(r.get("label", "")), m, e))
+    if cs_rows:
+        fy = str(((machine.get("earnings_cases") or [{}])[0]).get("fiscal_year_end") or "")[:7]
+        right.append('<div class="ph">現價是三種情境獲利的幾倍{0}</div><div class="cases3">{1}</div>'.format(
+            "（{0} 結束的年度）".format(esc(fy)) if fy else "", "".join(cs_rows)))
+    st = (mult.get("stats") or {}).get("pe") or {}
+    if ttm and ttm > 0 and st.get("n", 0) >= 4 and st.get("max", 0) > st.get("min", 0):
+        lo, md, hi_ = st["min"], st["med"], st["max"]
+        span = hi_ - lo
+        pos = lambda v: max(0.0, min(100.0, (v - lo) / span * 100))
+        right.append(
+            '<div class="ph">本益比在歷史上的位置（過去十二個月口徑，{0} 個年度年底）</div>'
+            '<div class="peband"><div class="track"></div><span class="tick" style="left:{1:.1f}%"></span>'
+            '<span class="now" style="left:{2:.1f}%"></span></div>'
+            '<div class="pelab"><span>最低 {3:.1f}</span><span>中位數 {4:.1f}</span><span>最高 {5:.1f}</span></div>'
+            '<div class="cs">現在 {6:.1f} 倍（深色點）</div>'.format(st["n"], pos(md), pos(ttm), lo, md, hi_, ttm))
+
+    # ── 接下來盯什麼
+    watch = ""
+    tr = [t for t in (machine.get("tracking") or []) if t.get("metric")]
     hi = None
     if ex:
         try:
@@ -246,18 +306,43 @@ def hero(machine, pack, calc, ex=None):
             hi = _xt.header_item(ex)
         except Exception:
             hi = None
-    if hi:
-        stats.append((hi.get("label", ""), hi.get("value", "") + ("（{0}）".format(hi["note"]) if hi.get("note") else "")))
-    st = "".join('<div class="st"><div class="sl">{0}</div><div class="sv">{1}</div></div>'.format(esc(a), esc(b)) for a, b in stats)
-    return ('<section class="hero"><p class="one">{0}</p><div class="cells">{1}{2}{3}</div><div class="stats">{4}</div></section>').format(
-        esc(machine.get("one_liner", "")),
-        cell("生意方向", machine.get("business_direction", "—")),
-        (cell("護城河寬度", mo.get("width"), mo.get("width_basis", "")) if mo.get("width") else "") +
-        cell("護城河趨勢", mo.get("trend", "—"), mo.get("source", "")) +
-        (cell("資本報酬趨勢", (machine.get("capital_return") or {}).get("trend", "—"), (machine.get("capital_return") or {}).get("evidence", ""))
-         if machine.get("capital_return") else ""),
-        cell("現價預設了什麼", "", machine.get("price_implies", "")).replace('<div class="cv"></div>', "").replace('class="cs"', 'class="cs long"').replace('class="cell"', 'class="cell wide"', 1),
-        st)
+    if tr:
+        t0 = tr[0]
+        rows = "".join('<div><b>{0}</b>{1}</div>'.format(k, esc(v)) for k, v in (("好：", t0.get("bull_if")), ("壞：", t0.get("warn_if"))) if v)
+        when = "下次檢查 {0}".format(esc(t0.get("next_check", ""))) if t0.get("next_check") else ""
+        if hi:
+            when += "{0}下次財報 {1}{2}".format("｜" if when else "", esc(hi.get("value", "")), "（{0}）".format(esc(hi["note"])) if hi.get("note") else "")
+        watch = text_cell("最該盯的一件事", '<div class="cv sm">{0}</div><div class="wr">{1}</div><div class="cs">{2}</div>'.format(esc(t0["metric"]), rows, when), "cell wide")
+    cmm = [x for x in (machine.get("change_my_mind") or []) if x][:3]
+    cmm_html = text_cell("出現這些就要改看法", '<ul class="cmm">{0}</ul>'.format("".join("<li>{0}</li>".format(esc(x)) for x in cmm)), "cell wide") if cmm else ""
+
+    # ── 跟上一份比（只取股價與本益比兩列）
+    prior = ""
+    vp = [v for v in (machine.get("vs_prior") or []) if v.get("what")][:2]
+    if vp:
+        prior = '<div class="prior"><span class="cl">跟上一份比</span>{0}</div>'.format(
+            "".join('<span><b>{0}</b> {1} → {2}</span>'.format(esc(v["what"]), esc(v.get("before", "")), esc(v.get("now", ""))) for v in vp))
+
+    # ── 底列
+    foot = ['現價 <b>{0:,.2f}</b>（{1} 收盤）'.format(price, esc(pdate))]
+    if pe27:
+        foot.append('預估本益比 <b>{0}</b>（{1}）'.format("{0:.1f} 倍".format(pe27) if pe27 > 0 else "仍虧損", esc(lab27)))
+    mp = None
+    try:
+        mp = json.loads((Path(__file__).resolve().parents[2] / "docs" / "stock-dash" / "moat" / "index.json").read_text(encoding="utf-8")).get(str(pack.get("ticker", "")).upper())
+    except Exception:
+        mp = None
+    if mp and mp.get("path"):
+        foot.append('護城河另有資料包：<a href="../{0}">打開 →</a>'.format(esc(mp["path"])))
+
+    banner = ""
+    if machine.get("avoid"):
+        banner = '<div class="avoid">結論是避開：{0}</div>'.format(esc(machine.get("avoid_reason", "")))
+    return ('<section class="hero">{0}<p class="one">{1}</p>'
+            '<div class="halves"><div class="half"><div class="hh">公司好不好</div>{2}</div>'
+            '<div class="half"><div class="hh">價錢好不好</div><div class="cell">{3}</div></div></div>'
+            '<div class="cells1">{4}{5}</div>{6}<div class="foot">{7}</div></section>').format(
+        banner, esc(machine.get("one_liner", "")), "".join(left), "".join(right), watch, cmm_html, prior, "　·　".join(foot))
 
 
 # ------------------------------------------------------------ 組頁
@@ -319,11 +404,23 @@ tbody tr:hover td{background:color-mix(in srgb,var(--dd-brass2) 16%,var(--bg))}
 .note{color:var(--mut);font-size:.86rem;line-height:1.7}.warn,.bad{color:var(--bad)}.ok{color:var(--ok)}
 .hero{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--dd-navy);border-radius:6px;box-shadow:var(--dd-sh);padding:24px 24px 20px;margin:0 0 8px}
 .hero .one{font-family:var(--dd-f-display);font-size:1.22rem;line-height:1.7;font-weight:700;color:var(--dd-hi);margin:0 0 18px}
-.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.cell.wide{grid-column:1/-1}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cell.wide{grid-column:1/-1}
+.halves{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}.half{display:flex;flex-direction:column;gap:10px}.half>.cell{flex:1}
+.hh{font-size:.8rem;font-weight:700;color:var(--dd-hi);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.ph{font-size:.75rem;color:var(--dd-ink3);letter-spacing:.06em;margin-top:12px}.ph:first-child{margin-top:0}.pi{margin:4px 0 0;font-size:.9rem;line-height:1.7}
+.cells1{display:grid;gap:10px;margin-top:10px}.cv.sm{font-size:1.05rem}.wr{font-size:.88rem;line-height:1.7;margin-top:4px}.wr b{color:var(--dd-ink3);font-weight:600;margin-right:4px}
+.peband{position:relative;height:18px;margin:8px 4px 2px}.peband .track{position:absolute;left:0;right:0;top:8px;height:3px;background:var(--line);border-radius:2px}
+.peband .tick{position:absolute;top:3px;width:2px;height:13px;background:var(--dd-ink3)}.peband .now{position:absolute;top:3px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:var(--dd-navy)}
+.pelab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)}
+.prior{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:12px;font-size:.85rem;color:var(--mut)}.prior b{color:var(--fg);font-weight:600}
+.foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mut)}.foot b{font-family:var(--dd-f-num);color:var(--fg)}.foot a{color:var(--dd-brass-ink);font-weight:600}
+.avoid{background:#fdecea;color:#8a1c12;border:1px solid #f1b5ad;border-radius:4px;padding:8px 12px;margin-bottom:12px;font-weight:600}
 .cell{background:var(--dd-paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
 .cl{font-size:.75rem;color:var(--dd-ink3);letter-spacing:.08em}
 .cv{font-family:var(--dd-f-display);font-size:1.45rem;font-weight:700;line-height:1.4;margin-top:2px;color:var(--dd-hi)}.cv .ar{font-size:.8rem;color:var(--ok);margin-right:6px;vertical-align:.15em}
 .cs{font-size:.84rem;line-height:1.65;color:var(--mut);margin-top:4px}.cs.long{margin-top:6px;color:var(--fg)}
+.cases3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}.case .cv{font-size:1.25rem}.cs a{color:var(--dd-brass-ink);font-weight:600}
+.cmm{margin:6px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}.cmm li{margin:2px 0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .sl{font-size:.74rem;color:var(--dd-ink3);letter-spacing:.04em}.sv{font-family:var(--dd-f-num);font-size:1.12rem;font-weight:500;color:var(--dd-hi);font-variant-numeric:tabular-nums;line-height:1.5}
 .fig{margin:1.6em 0;padding:20px 22px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:var(--dd-sh)}
@@ -353,7 +450,7 @@ details.raw .tw{box-shadow:none}
 @media (max-width:640px){
 body{font-size:16px;line-height:1.85}h1{font-size:1.5rem}h2{font-size:1.25rem}
 .phead .phead-in{padding-top:24px;padding-bottom:22px}.phead h1{font-size:28px}
-.cells{grid-template-columns:1fr 1fr}.cell.wide{grid-column:1/-1}
+.cells{grid-template-columns:1fr 1fr}.cell.wide{grid-column:1/-1}.halves{grid-template-columns:1fr}.cases3{grid-template-columns:1fr 1fr 1fr}
 .stats{grid-template-columns:1fr 1fr}.sv{font-size:1rem}.fig,svg.chart.roic{padding-left:10px;padding-right:10px}.hero{padding:16px}.hero .one{font-size:1.08rem}
 .pgrid{grid-template-columns:1fr}.fig{padding:14px 12px 6px}
 .chart.pc .ax{font-size:19px}.chart.pc .lab{font-size:20px}.cp .bin{font-size:14px}

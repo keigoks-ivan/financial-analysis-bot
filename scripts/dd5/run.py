@@ -63,6 +63,7 @@ def total_spent():
 class Run:
     def __init__(self, ticker, date):
         import yahoo_map as ym
+        self.ticker = ticker.upper()  # 儀表板代號（護城河資料包的 key）
         self.t, self.date = ym.yahoo(ticker), date  # 抓資料用 Yahoo 代號；run 目錄仍用儀表板代號
         self.dir = PILOT / "runs" / "{0}_{1}".format(ticker, date)
         self.mf_path = self.dir / "manifest.json"
@@ -301,6 +302,49 @@ def pick_peers(run, pe, n=5):
     return good, notes
 
 
+MOAT_INDEX = HERE.parent.parent / "docs" / "stock-dash" / "moat" / "index.json"
+
+
+def has_moat_pack(t):
+    """這檔有護城河資料包（docs/stock-dash/moat/index.json 的 key）：DD 不寫護城河與競爭、不下寬窄（持有人 2026-12-12）。"""
+    try:
+        return str(t).upper() in json.loads(MOAT_INDEX.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+
+
+ROIC_SHORT = (
+    "**資本報酬**：用資料包的投入資本報酬率段 `[p:roic]`，開頭放 `{{圖:資本報酬}}`（逐年圖表由程式產生，正文不要自己再畫一張）。這一節寫短，只回答兩件事：\n\n"
+    "- 水準與走勢：最近一年多少，這幾年往上還是往下。營業利益含一次性費用、或現金很多讓投入資本變小時，講一句往哪邊偏。\n"
+    "- 新投入的錢賺多少：增量投入資本報酬率、再投資率，以及兩者相乘。拿相乘的結果跟共識的獲利成長對照；共識成長高過它，代表還要靠利潤率再擴張或別的來源，寫出是哪一個。\n\n"
+    "報酬率從利潤率還是周轉來、跟對手比、誰替公司出錢，這些拆解在護城河專頁裡，這一節不寫，用一句「拆解見護城河專頁」帶過。"
+    "最後一句下判斷：資本報酬在變強、持平還是變弱，憑哪個數字。虧損公司改講虧損在縮小還是擴大、投入資本還要增加多少才可能轉正，不要硬算增量報酬率。"
+    "金融業（銀行、券商、保險、健康保險）的 `[p:roic]` 段是股東權益報酬率（淨利÷期初與期末股東權益平均），照樣放 `{{圖:資本報酬}}`，只講水準與走勢；全篇不要寫投入資本報酬率。\n\n")
+
+
+def strip_moat_card(card):
+    """有資料包的股票（持有人 2026-12-12）：切掉護城河與競爭整章、資本報酬改短版（拆解交給資料包）、拿掉 JSON 的 moat 物件。每個切點 assert，對不上就停。"""
+    def cut(text, start, end):
+        i = text.index(start) if start in text else -1
+        j = text.index(end, i + 1) if i >= 0 and end in text[i + 1:] else -1
+        assert i >= 0 and j > i, "lite_card 切點對不上：{0!r} → {1!r}".format(start, end)
+        return i, j
+    i, j = cut(card, "**護城河與競爭**", "**資本報酬**")
+    card = card[:i] + card[j:]
+    i, j = cut(card, "**資本報酬**", "**獲利的品質**")
+    card = card[:i] + ROIC_SHORT + card[j:]
+    old = "**最強的反方意見**：正面回答，答不了的地方直接承認。"
+    assert card.count(old) == 1, "lite_card 反方意見節對不上"
+    card = card.replace(old, old + "不要判斷或寫護城河的寬窄，護城河另有專頁。", 1)
+    a = card.index('  "moat": {')
+    b = card.index('  "capital_return"')
+    assert 0 < a < b and card[a:b].rstrip().endswith("},"), "lite_card JSON 範例的 moat 物件對不上"
+    card = card[:a] + card[b:]
+    for bad in ("width_cap", "unproven_edges", "moat_gap", "威脅段", "護城河與競爭"):
+        assert bad not in card, "切完 lite_card 還留著 " + bad
+    return card
+
+
 def step_peers(run, override=None):
     import peers as pe
     ap_ = run.dir / "ask.json"
@@ -332,6 +376,10 @@ def step_peers(run, override=None):
     for g in gaps:
         if g not in pj["gaps"]:
             pj["gaps"].append(g)
+    if has_moat_pack(run.ticker):  # 有護城河資料包：不算寬窄初判、不建護城河十年數字與事實檔
+        (run.dir / "pack.json").write_text(json.dumps(pj, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        print("[peers]", len(data), "家；缺口", gaps, "；有護城河資料包，略過護城河初判與十年數字")
+        return
     import moat_gap
     mg = moat_gap.build(run.dir, run.t)
     if mg:
@@ -430,10 +478,12 @@ def lite_prompt(run, pack):
     """組精簡版提示詞（不呼叫 LLM）：資料包＋同業對照＋規則卡＋日期；規則卡後附低品質來源網域（source_domains.json）。"""
     import domains
     card = (CARDS / "lite_card.md").read_text(encoding="utf-8")
+    if has_moat_pack(run.ticker):
+        card = strip_moat_card(card)
     extra_txt = ""
     if (run.dir / "peers.md").exists():
         extra_txt += "\n\n# 同業對照（程式算好；引用標記 `[p:peers]`）\n\n" + (run.dir / "peers.md").read_text(encoding="utf-8")
-    if (run.dir / "moat_gap.md").exists():
+    if (run.dir / "moat_gap.md").exists() and not has_moat_pack(run.ticker):
         extra_txt += "\n\n" + (run.dir / "moat_gap.md").read_text(encoding="utf-8")
     dom = domains.prompt_line()
     focus = os.environ.get("DD5_FOCUS", "").strip()  # 持有人對這一檔的特別交代（選填），附在規則卡後
@@ -473,8 +523,9 @@ def step_lite(run):
         art = art[m.start():]
     (run.dir / "article.md").write_text(art, encoding="utf-8")
     (run.dir / "machine.json").write_text(json.dumps(machine, ensure_ascii=False, indent=1), encoding="utf-8")
-    import moat_gap
-    moat_gap.merge_into_machine(run.dir)
+    if not has_moat_pack(run.ticker):
+        import moat_gap
+        moat_gap.merge_into_machine(run.dir)
 
 
 def numbered(article):
@@ -804,8 +855,11 @@ def main():
         elif s == "lite":
             step_lite(run)
         elif s == "moat":
-            import moat_judge
-            moat_judge.rewrite(run)
+            if has_moat_pack(run.ticker):
+                print("[moat] 有護城河資料包，略過")
+            else:
+                import moat_judge
+                moat_judge.rewrite(run)
         elif s == "lintfix":
             step_lintfix(run)
         elif s == "recheck":

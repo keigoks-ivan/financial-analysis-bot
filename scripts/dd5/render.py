@@ -122,7 +122,7 @@ def hist_table(mu, cons, price):
             if e:
                 fw.append("{0} 共識 EPS {1} → {2:.1f} 倍".format(lab, e, price / float(e)))
         if fw:
-            notes.append("預估口徑只有現在這一點，歷史上沒有同口徑可比，不放進上表：現價 {0:,.2f} 對 {1}（Koyfin {2}）。".format(price, "；".join(fw), esc(cons.get("date"))))
+            notes.append("預估口徑只有現在這一點，歷史上沒有同口徑可比，不放進上表：現價 {0:,.2f} 對 {1}（Koyfin {2}）。".format(price, "；".join(fw), esc(cons.get("date"))) + (esc(cons["override_note"]) + "。" if cons.get("override_note") else ""))
     notes.append("每股營收與每股自由現金流用年度稀釋平均股數，EV 的股數同，是近似值。")
     fxi = mu.get("fx") or {}
     if fxi.get("cross"):
@@ -290,8 +290,11 @@ def cases3_table(cs, price, price_date=None):
 
 
 def tracking_table(machine):
-    rows = [[esc(t.get("metric", "")), esc(t.get("bull_if", "")), esc(t.get("warn_if", "")), esc(t.get("next_check", ""))] for t in machine.get("tracking", [])]
-    out = table_html(["追蹤指標", "偏樂觀的條件", "警訊條件", "下次檢查"], rows) if rows else ""
+    tr = machine.get("tracking", [])
+    has_ro = any(t.get("rules_out") for t in tr)  # 舊稿沒有 rules_out 就不顯示這一欄
+    rows = [[esc(t.get("metric", "")), esc(t.get("bull_if", "")), esc(t.get("warn_if", "")), esc(t.get("next_check", ""))]
+            + ([esc(t.get("rules_out") or "")] if has_ro else []) for t in tr]
+    out = table_html(["追蹤指標", "偏樂觀的條件", "警訊條件", "下次檢查"] + (["成立就排除"] if has_ro else []), rows) if rows else ""
     cm = machine.get("change_my_mind") or []
     if cm:
         out += "<p><b>會讓結論翻面的事：</b></p><ul>" + "".join("<li>{0}</li>".format(esc(x)) for x in cm) + "</ul>"
@@ -431,7 +434,7 @@ def roic_block(rc):
         rows = [[_fy(yy["fy"]), m(yy.get("ni")), m(yy.get("eq")), pr(yy.get("roe"))] for yy in rc["years"]]
         tbl = table_html(["年度", "淨利（百萬{0}）".format(cur), "年底股東權益（百萬{0}）".format(cur), "股東權益報酬率"], rows)
         e1 = "、".join(_fy(yy["fy"]) for yy in rc["years"] if yy.get("roe_basis") == "end")
-        note = "<p class='note'>程式自算，跟護城河十年數字同一套：淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；表上是年底餘額）{0}；金融業不算投入資本報酬率。最近一年標藍。{1}</p>".format(
+        note = "<p class='note'>程式自算，跟十年財報數字同一套：淨利÷期初與期末股東權益平均（歸屬母公司、含特別股；表上是年底餘額）{0}；金融業不算投入資本報酬率。最近一年標藍。{1}</p>".format(
             esc("，{0} 年沒有期初，用年底".format(e1)) if e1 else "", esc(fyn))
         return "".join(s) + tbl + note
     rows = [[_fy(yy["fy"]), m(yy.get("nopat")), m(yy.get("ic")), p(yy.get("nopat_margin")),
@@ -449,7 +452,7 @@ def roic_block(rc):
             bits.append("相乘 {0}".format(pr(inc["incremental_roic"] * inc["reinvest_rate"])))
         extra = "<p class='note'>{0} 到 {1}：{2}。</p>".format(esc(_fy(inc.get("from", ""))), esc(_fy(inc.get("to", ""))), "、".join(bits))
     capn = esc(ml_.ROIC_CAP_NOTE + "。") if any(esc(m) in c for m in ml_.CAP_MARKS for r in rows for c in r) or any(esc(m) in extra for m in ml_.CAP_MARKS) else ""
-    note = "<p class='note'>程式自算，跟護城河十年數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{1}{0}</p>".format(capn, esc(fyn))
+    note = "<p class='note'>程式自算，跟十年財報數字同一套：營業利益×79%÷年底（股東權益＋有息負債－現金），不含租賃；最近一年標藍。{1}{0}</p>".format(capn, esc(fyn))
     return "".join(s) + tbl + extra + note
 
 
@@ -528,8 +531,20 @@ OLD_CASE_PLACEHOLDERS = ["表:歷史倍數", "表:獲利乘倍數對照"]  # 舊
 LEGACY_PLACEHOLDERS = ["表:情境估值"]  # 舊版佔位記號：出現時換成空字串，不崩
 
 
+def _drop_moat_long(s):
+    for a, b in (("（與 [p:moat_long] 同口徑）", ""), ("護城河十年數字 [p:moat_long]、", ""), ("、[p:moat_long]", ""), ("[p:moat_long]、", ""),
+                 ("，跟 [p:moat_long] 同一套標法", ""), ("跟 [p:moat_long] 同一套", ""), ("[p:moat_long]", "")):
+        s = s.replace(a, b)
+    return s
+
+
 def collect_refs(article, pack, lookups, computes=()):
     """回傳 (換好上標的文字, 來源清單 html, 未解析的標籤)。引用先換成 \x00N\x01 記號，等 inline 之後再換成連結。"""
+    if "moat_long" not in (pack.get("tags") or {}):  # 有護城河資料包的股票不建十年數字（2026-12-12）：資料包文字裡指向它的標記拿掉，不留「[p:moat_long?]」
+        article = _drop_moat_long(article)
+        pack = dict(pack)
+        pack["tags"] = {k: ({kk: (_drop_moat_long(vv) if isinstance(vv, str) else vv) for kk, vv in v.items()} if isinstance(v, dict) else v)
+                        for k, v in (pack.get("tags") or {}).items()}
     order, unresolved = [], []
     lk = {str(l.get("id")): l for l in lookups}
     cm = {str(c.get("id")): c for c in computes}
