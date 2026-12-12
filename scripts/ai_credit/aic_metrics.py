@@ -1,7 +1,9 @@
-"""AI 信用風險監測：12 條指標的門檻、越線判斷與頁面所需的文字（純函式，不連網）。
+"""AI 信用風險監測：12 條指標的參考線、越線判斷與頁面所需的文字（純函式，不連網）。
 
-門檻全部是事前登記值（2026-10-16 登記，之後不改）。AI 信用沒有可回測的歷史，
-這些門檻是結構線或經驗值，不是由歷史資料擬合出來的。
+參考線全部是事前登記值（2026-10-16 登記，之後不改）。AI 信用沒有可回測的歷史，
+這些線是結構線或經驗值，不是由歷史資料擬合出來的。
+2026-12-12 起（v2）這些線不再單條觸發通知，改由 aic_judge.py 做三段＋時間確認＋分組判斷；
+這裡的越線與否（breached）照算照存，作為參考。
 """
 from __future__ import annotations
 
@@ -213,8 +215,8 @@ def ind_1_2_3(units: dict) -> list[dict]:
     }
     b2 = breach(2, n_neg)
     names = "、".join(CLOUD_NAME[t] for t in neg) or "無"
-    p2 = (f"五家裡有 {n_neg} 家近四季自由現金流為負（{names}），達到 3 家門檻，整個族群的建設要靠債市與股市提供資金。"
-          if b2 else f"五家裡有 {n_neg} 家近四季自由現金流為負（{names}），未達 3 家的門檻。")
+    p2 = (f"五家裡有 {n_neg} 家近四季自由現金流為負（{names}），達到 3 家的參考線，整個族群的建設要靠債市與股市提供資金。"
+          if b2 else f"五家裡有 {n_neg} 家近四季自由現金流為負（{names}），未達 3 家的參考線。")
     i2 = {"id": 2, "group": "A", "name": NAMES[2], "value": float(n_neg), "value_text": f"{n_neg} 家", "threshold": THRESHOLD_TEXT[2],
           "breached": b2, "date_text": dates, "stale": stale, "plain": p2, "table": tbl2, "notes": []}
 
@@ -326,17 +328,17 @@ def ind_rel(i: int, ticker: str, units: dict) -> dict:
     if b:
         p = (f"{REL_NAME[ticker]} 近 63 個交易日報酬比 QQQ 少 {abs(pp):.1f} 個百分點" if pp < 0
              else f"{REL_NAME[ticker]} 近 63 個交易日報酬比 QQQ 多 {pp:.1f} 個百分點")
-        p += "，仍在越線狀態。要超過 −10 個百分點才解除。"
+        p += "。" + ("已在 −20 個百分點參考線之外。" if pp <= -20 else "已回到 −20 個百分點參考線之內，連續 5 個交易日都在線內才解除「緊」。")
     else:
         p = (f"{REL_NAME[ticker]} 近 63 個交易日報酬比 QQQ " + (f"少 {abs(pp):.1f}" if pp < 0 else f"多 {pp:.1f}")
-             + " 個百分點，未越線。要跌到 −20 個百分點以下才進入。")
+             + " 個百分點，在 −20 個百分點參考線之內。")
     tbl = {
         "head": ["項目", "數值"],
         "rows": [
             [f"{REL_NAME[ticker]} 近 63 日報酬", f"{r['ret_stock']:+.1f}%"],
             ["QQQ 同期報酬", f"{r['ret_bench']:+.1f}%"],
             ["相對 QQQ", f"{pp:+.1f} 個百分點"],
-            ["目前狀態", state + (f"（{flag.get('since')} 起）" if flag.get("since") else "")],
+            ["v1 進退雙線狀態（只供對照）", state + (f"（{flag.get('since')} 起）" if flag.get("since") else "")],
             ["相對 QQQ 的一年回撤（不計入）", f"{r['dd1y_rel']:.1f}%" if r.get("dd1y_rel") is not None else "—"],
         ],
     }
@@ -383,7 +385,7 @@ def ind_11(units: dict) -> dict:
         "rows": [[x["end"], usd(x["rev"]), usd(x["ar"]), f"{x['dso']:.1f}", "—" if x.get("dio") is None else f"{x['dio']:.1f}"] for x in q],
     }
     p = (f"Nvidia 最新應收帳款天數 {latest['dso']:.1f} 天，比前四季平均 {base:.1f} 天多 {delta:.1f} 天，客戶付款明顯變慢。"
-         if b else f"Nvidia 最新應收帳款天數 {latest['dso']:.1f} 天，比前四季平均 {base:.1f} 天{'多' if delta >= 0 else '少'} {abs(delta):.1f} 天，未達 +10 天的門檻。")
+         if b else f"Nvidia 最新應收帳款天數 {latest['dso']:.1f} 天，比前四季平均 {base:.1f} 天{'多' if delta >= 0 else '少'} {abs(delta):.1f} 天，未達 +10 天的參考線。")
     return {"id": 11, "group": "C", "name": NAMES[11], "value": delta, "value_text": f"{delta:+.1f} 天", "threshold": THRESHOLD_TEXT[11],
             "breached": b, "date_text": latest["end"], "stale": _stale([u]), "plain": p, "table": tbl, "notes": [],
             "extra": {"latest_dso": latest["dso"], "base_dso": base}}
@@ -411,7 +413,7 @@ def ind_12(units: dict) -> dict:
     }
     calc = (f"算式：保證 {usd(f['guarantee'])} ＋ AI 雲端夥伴承諾 {usd(ex['ai_cloud'])} ＋ 股權投資承諾 {usd(ex['equity'])}；"
             "不含供應與產能承諾、雲端服務協議、未起租資料中心租約、資本支出，以及替第三方簽的資料中心租約。")
-    p = (f"Nvidia 對客戶的保證與融資承諾合計 {usd(num)}，是近四季營收的 {pct(r, 1)}，高於 25% 的門檻。{calc}其中保證是最大可能損失，不是已借出的錢。"
+    p = (f"Nvidia 對客戶的保證與融資承諾合計 {usd(num)}，是近四季營收的 {pct(r, 1)}，高於 25% 的參考線。{calc}其中保證是最大可能損失，不是已借出的錢。"
          if b else f"Nvidia 對客戶的保證與融資承諾合計 {usd(num)}，是近四季營收的 {pct(r, 1)}，未超過 25%。{calc}")
     return {"id": 12, "group": "C", "name": NAMES[12], "value": r, "value_text": pct(r, 1), "threshold": THRESHOLD_TEXT[12],
             "breached": b, "date_text": _dates([f["guarantee_date"], f["rev_end"], c.get("report_date")]),

@@ -297,54 +297,165 @@ def test_stale_flag_reaches_the_indicator():
 # ---------------------------------------------------------------------------
 # 通知：狀態改變才發、首跑不發
 # ---------------------------------------------------------------------------
-def make_inds(breached_by_id):
-    inds = M.compute_indicators(base_units())
-    for x in inds:
-        x["breached"] = breached_by_id.get(x["id"], False)
-    return inds
+import aic_judge as J  # noqa: E402
+
+# 正常水位的 12 條＋CCC（都在參考線好的一側、且離線超過 10%）
+CALM = {"1": 0.6, "2": 0.0, "3": 0.2, "4": 2.0, "5": 3.0, "6": 2.0, "7": 0.0, "8": 0.0, "9": 0.0,
+        "10": 1.0, "11": 0.0, "12": 0.10, "ccc": 0.3}
+
+
+def hist(days, **overrides):
+    """days 天的合成歷史；overrides 形如 k=[(起始日序, 值), ...]，從該日起改成該值。"""
+    from datetime import date as _d, timedelta as _td
+    rows = []
+    for n in range(days):
+        v = dict(CALM)
+        for k, chg in overrides.items():
+            key = k.lstrip("_")
+            for start, val in chg:
+                if n >= start:
+                    v[key] = val
+        rows.append({"date": (_d(2026, 10, 1) + _td(days=n)).isoformat(), "v": v})
+    return rows
+
+
+def wiggle(base, n, step=0.001):
+    """市場類每天都要有新觀測值：在 base 附近微幅變動。"""
+    return [(i, base + (step if i % 2 else 0)) for i in range(n)]
+
+
+def test_calm_history_is_all_normal():
+    j = J.judge(hist(20))
+    assert j["groups"] == {"A": 0, "B": 0, "C": 0}
+    assert all(x["tier"] == 0 for x in j["items"].values())
+
+
+def test_near_line_is_watch_not_tight():
+    j = J.judge(hist(20, _1=[(0, 0.95)]))          # 1.0 參考線內 5%
+    assert j["items"][1]["tier"] == 1
+
+
+def test_market_needs_five_observations_to_turn_tight():
+    # 第 10 條：BDC 股價 ÷ 淨值從第 10 天跌到 0.84（線外），每天都有新值
+    ov = [(i, 0.84 - 0.0001 * (i % 2)) for i in range(10, 30)]
+    assert J.judge(hist(13, _10=ov))["items"][10]["tier"] == 1    # 3 個觀測值：還只是留意
+    assert J.judge(hist(16, _10=ov))["items"][10]["tier"] == 2    # 第 5 個觀測值：緊
+
+
+def test_market_one_day_dip_does_not_flap():
+    # 只跌出線外一天又回來 → 最多留意，不會緊
+    j = J.judge(hist(20, _10=[(5, 0.84), (6, 0.86)]))
+    assert j["items"][10]["tier"] == 1   # 0.86 仍在接近帶
+    assert all(d["groups"]["B"] == 0 for d in j["daily"])
+
+
+def test_quarterly_needs_two_periods_unless_deep():
+    one = J.judge(hist(20, _4=[(5, 3.8)]))                        # 一期越過
+    assert one["items"][4]["tier"] == 1
+    two = J.judge(hist(20, _4=[(5, 3.8), (12, 3.9)]))             # 連續兩期
+    assert two["items"][4]["tier"] == 2
+    deep = J.judge(hist(20, _4=[(5, 5.0)]))                       # 越過 30% 以上：不等確認
+    assert deep["items"][4]["tier"] == 2
+
+
+def test_tight_release_needs_confirmation():
+    ov = [(i, 0.80 + 0.0001 * (i % 2)) for i in range(0, 10)] + [(i, 1.0 + 0.0001 * (i % 2)) for i in range(10, 30)]
+    j = J.judge(hist(13, _10=ov))     # 回到線內 3 個觀測值
+    assert j["items"][10]["tier"] == 2
+    j = J.judge(hist(16, _10=ov))     # 5 個觀測值：解除
+    assert j["items"][10]["tier"] == 0
+
+
+def test_indicator_12_uses_trend():
+    flat = J.judge(hist(20, _12=[(0, 0.50)]))
+    assert flat["items"][12]["tier"] == 1                         # 在線上但沒上升
+    up = J.judge(hist(20, _12=[(0, 0.40), (5, 0.45), (10, 0.50)]))
+    assert up["items"][12]["tier"] == 2                           # 連續兩期上升
+    down = J.judge(hist(20, _12=[(0, 0.40), (5, 0.45), (10, 0.50), (15, 0.47)]))
+    assert down["items"][12]["tier"] == 1
+
+
+def test_stock_lines_are_one_vote_by_median():
+    ov = wiggle(-30.0, 20)
+    one = J.judge(hist(20, _7=ov))                                # 只有 Oracle 緊
+    assert one["items"][7]["tier"] == 2 and one["groups"]["B"] == 0   # 單檔股價弱勢不算
+    two = J.judge(hist(20, _7=ov, _8=ov))                         # 兩檔緊 → 中位數緊，加 BDC 留意 → 組緊
+    assert two["groups"]["B"] == 1
+    three = J.judge(hist(20, _7=ov, _8=ov, _10=[(0, 0.86)]))
+    assert three["groups"]["B"] == 2
+
+
+def test_group_downgrade_waits_five_days():
+    ov = wiggle(-30.0, 10)
+    bdc = [(0, 0.86), (10, 1.0)]
+    rows = hist(20, _7=ov + [(10, 0.0)], _8=ov + [(10, 0.0)], _10=bdc)
+    j = J.judge(rows)
+    gs = [d["groups"]["B"] for d in j["daily"]]
+    assert 2 in gs
+    first_tight = gs.index(2)
+    # 轉好不會在一兩天內發生
+    assert gs[first_tight:first_tight + 3] == [2, 2, 2]
 
 
 def test_first_run_has_no_alert():
-    assert AL.build_alerts(None, make_inds({12: True})) == []
+    j = J.judge(hist(1))
+    assert j["prev_groups"] is None and AL.build_alerts(j) == []
 
 
 def test_no_change_no_alert():
-    prev = {str(i): False for i in range(1, 13)}
-    assert AL.build_alerts(prev, make_inds({})) == []
-    prev["12"] = True
-    assert AL.build_alerts(prev, make_inds({12: True})) == []
+    assert AL.build_alerts(J.judge(hist(20))) == []
 
 
-def test_unbreached_to_breached_and_back_both_alert():
-    prev = {str(i): False for i in range(1, 13)}
-    a = AL.build_alerts(prev, make_inds({4: True}))
-    assert [(x["id"], x["old"], x["new"]) for x in a] == [(4, False, True)]
-    prev["4"] = True
-    b = AL.build_alerts(prev, make_inds({}))
-    assert [(x["id"], x["old"], x["new"]) for x in b] == [(4, True, False)]
+def test_group_change_alerts_once():
+    ov = [(i, -30.0 + 0.001 * (i % 2)) for i in range(5, 30)]
+    rows = hist(30, _7=ov, _8=ov, _10=[(0, 0.86)])
+    alerts_by_day = [AL.build_alerts(J.judge(rows[: n + 1])) for n in range(len(rows))]
+    fired = [(n, a) for n, a in enumerate(alerts_by_day) if a]
+    assert fired and all(x["group"] == "B" for _, a in fired for x in a)
+    assert len(fired) <= 2   # 留意、緊各最多一次，不會天天翻
 
 
-def test_unknown_to_known_does_not_alert():
-    prev = {str(i): None for i in range(1, 13)}
-    assert AL.build_alerts(prev, make_inds({1: True})) == []
+def test_monthly_digest_on_first_run_of_month():
+    rows = hist(40)   # 10-01 起 40 天，跨到 11 月
+    idx = [r["date"] for r in rows].index("2026-11-01")
+    assert AL.is_monthly_digest(J.judge(rows[: idx + 1]))
+    assert not AL.is_monthly_digest(J.judge(rows[: idx + 2]))
 
 
 def test_alert_files_content(tmp_path):
-    prev = {str(i): False for i in range(1, 13)}
-    inds = make_inds({6: True})
-    al = AL.build_alerts(prev, inds)
-    title = AL.write_alert_files(tmp_path, al, inds)
-    assert "第 6 條進入越線" in title and "12 條裡 1 條越線" in title
+    ov = [(i, -30.0 + 0.001 * (i % 2)) for i in range(0, 30)]
+    j = J.judge(hist(30, _7=ov, _8=ov, _10=[(0, 0.86)]))
+    al = [{"group": "B", "old": 1, "new": 2}]
+    title = AL.write_alert_files(tmp_path, al, j)
+    assert "市場怎麼定價留意→緊" in title
     body = (tmp_path / "aic_alert.txt").read_text(encoding="utf-8")
-    assert "未越線 → 越線" in body and "門檻 < 1.0 倍" in body and "https://research.investmquest.com/ai-credit/" in body
+    assert "留意 → 緊" in body and "合一票" in body and "https://research.investmquest.com/ai-credit/" in body
     assert (tmp_path / "aic_mail.html").exists()
 
 
+def test_digest_and_notice_titles(tmp_path):
+    j = J.judge(hist(5))
+    t, _ = AL.alert_text([], j, digest=True)
+    assert t.startswith("AI 信用監測月摘要")
+    t, _ = AL.alert_text([], j, notices=[{"kind": "fetch", "title": "X", "body": "b"}])
+    assert t.startswith("資料抓取異常")
+
+
 def test_test_alert_is_marked():
-    inds = make_inds({3: True})
-    al = AL.build_alerts(None, inds, test=True)
-    title, _ = AL.alert_text(al, inds, test=True)
+    j = J.judge(hist(5))
+    title, _ = AL.alert_text(AL.build_alerts(j, test=True), j, test=True)
     assert title.startswith("【測試】")
+
+
+def test_ccc_series_backfills_history():
+    fred = {J.CCC_SID: {"min": 5.0, "max": 15.0, "recent": [["2026-09-01", 6.0], ["2026-10-03", 14.0]]}}
+    j = J.judge(hist(10), fred)
+    rows = hist(10)
+    for r in rows:
+        r["v"].pop("ccc")
+    j = J.judge(rows, fred)
+    assert abs(j["items"][J.CCC]["value"] - 0.9) < 1e-9
+    assert j["items"][J.CCC]["dir"] == "惡化"
 
 
 # ---------------------------------------------------------------------------
@@ -449,13 +560,14 @@ def test_page_smoke():
     inds[11]["breached"] = True
     summary = M.summarize(inds)
     state = {"generated_at": "2026-10-16 07:40", "units": u}
-    html = PG.build_page(state, inds, summary, [{"date": "2026-10-15", "title": "A <b> title", "source": "Reuters", "url": "https://r.com/x"}], 1)
-    assert "12 條裡 <em>1</em> 條越線" in html
+    html = PG.build_page(state, inds, summary, [{"date": "2026-10-15", "title": "A <b> title", "source": "Reuters", "url": "https://r.com/x"}], 1,
+                         judge=J.judge(hist(10)))
+    assert "12 條裡 1 條越過" in html and 'class="gtile"' in html
     assert 'id="i12"' in html
     for ch in ("一　借錢的人撐不撐得住", "二　市場怎麼定價", "三　錢怎麼繞回來", "四　AI 傷到借款人", "五　投資回不回得了本"):
         assert ch in html
     assert "A &lt;b&gt; title" in html                      # 標題已跳脫
-    assert "事前登記" in html and "2026-10-16" in html
+    assert "2026-10-16" in html and "2026-12-12" in html
     assert 'name="robots"' not in html                       # 公開、可收錄
 
 
@@ -552,8 +664,7 @@ def test_notice_title_prefixes_and_alert_text():
     assert AL.notice_title([fetch]).startswith("資料抓取異常：")
     assert AL.notice_title([change]).startswith("資料變動：")
     assert AL.notice_title([fetch, change]).startswith("資料抓取異常／資料變動：")
-    inds = M.compute_indicators(base_units())
-    title, body = AL.alert_text([], inds, notices=[fetch])
+    title, body = AL.alert_text([], J.judge(hist(3)), notices=[fetch])
     assert title.startswith("資料抓取異常") and "內文 A" in body
 
 

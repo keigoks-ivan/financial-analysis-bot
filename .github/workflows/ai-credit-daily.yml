@@ -3,15 +3,18 @@ name: AI Credit Monitor Daily
 # AI 信用風險監測（/ai-credit/）每日資料管線。
 #
 # 跑 scripts/ai_credit/build_ai_credit.py：抓 SEC（companyfacts＋內嵌 XBRL）、Yahoo Finance、FRED，
-# 計算 12 條指標（門檻 2026-10-16 事前登記，寫在 scripts/ai_credit/aic_metrics.py），
+# 計算 12 條指標（參考線 2026-10-16 登記，寫在 scripts/ai_credit/aic_metrics.py），
+# 再由 scripts/ai_credit/aic_judge.py（v2，2026-12-12）判斷：單條分正常／留意／緊（越線要時間確認），
+# 加 CCC 利差，分三組看整體，
 # 重寫 docs/ai-credit/ 頁面、append data/ai_credit/history.jsonl、更新融資事件紀錄。
 # 任一來源抓取失敗都沿用上次值並在頁面標資料日期，不補數字。
 # 第二輪區塊（軟體股、BDC 實物付息／軟體占比／不計息貸款、雲端營收對資本支出、GPU 租價、
-# 折舊年限、Broadcom 與 OpenAI 曝險）只顯示，不計入 12 條；GPU 租價每日 append 到
+# 折舊年限、Broadcom 與 OpenAI 曝險）只顯示，不參與分組判斷；GPU 租價每日 append 到
 # data/ai_credit/gpu_prices.jsonl（vast.ai、Shadeform 公開端點，失敗不讓 workflow 失敗）。
 #
-# 通知：任一條「越線／未越線」狀態改變才寫 aic_title.txt／aic_alert.txt／aic_mail.html，
-# 下面步驟讀檔寄信與發 Discord（首跑無舊狀態不發）。做法照 update_fear_greed.yml。
+# 通知（v2）：三組任一組狀態（正常／留意／緊）改變、每月第一次執行的月摘要、或資料通知，才寫
+# aic_title.txt／aic_alert.txt／aic_mail.html，下面步驟讀檔寄信與發 Discord（首跑無舊狀態不發）。
+# 單條越過參考線不再單獨寄信。做法照 update_fear_greed.yml。
 # 另有兩種資料通知，標題開頭分別是「資料抓取異常」（BDC 不計息貸款某份申報檔解析不到）與
 # 「資料變動」（新 10-K 的伺服器折舊年限與常數表不同），同一份申報只通知一次（記在 state.json 的 notified）。
 #
@@ -119,7 +122,7 @@ jobs:
             ${{ steps.aicalert.outputs.body }}
 
             —
-            InvestMQuest · AI 信用風險監測（只在越線狀態改變或有資料通知時寄出）
+            InvestMQuest · AI 信用風險監測（只在分組狀態改變、月初摘要或資料通知時寄出）
 
       - name: Discord notify
         if: steps.aicalert.outputs.changed == 'true'

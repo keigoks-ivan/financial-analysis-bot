@@ -409,7 +409,9 @@ def spread_stats(series: list[tuple[str, float]]) -> dict:
     vals = [v for _, v in series]
     lo, hi = min(vals), max(vals)
     return {"latest": last_v, "asof": last_d, "year_ago": ago[-1][1] if ago else None, "year_ago_date": ago[-1][0] if ago else None,
-            "min": lo, "max": hi, "range_start": series[0][0], "pos": (last_v - lo) / (hi - lo) if hi > lo else None}
+            "min": lo, "max": hi, "range_start": series[0][0], "pos": (last_v - lo) / (hi - lo) if hi > lo else None,
+            # 近 400 天的日序列，供 v2 判斷層算方向與連續確認（aic_judge.ccc_series）
+            "recent": [[d, v] for d, v in series if d >= (date.fromisoformat(last_d) - timedelta(days=400)).isoformat()]}
 
 
 def collect_fred() -> dict:

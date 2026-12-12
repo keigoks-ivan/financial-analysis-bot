@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from aic_metrics import GROUPS, NAMES, REGISTERED_ON, THRESHOLD_TEXT, usd
+import aic_judge as J
 import aic_page2 as P2
 import aic_round2 as R
 
@@ -42,6 +43,11 @@ a{color:var(--accent)}
 .headline .imq-stat .v{font-size:1.9rem}
 .headline em{font-style:normal;font-weight:700;color:var(--ink)}
 .headline ul{margin:0;padding-left:1.1rem;font-size:13px}
+.gtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+.gtile{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--x-navy);border-radius:var(--r);padding:10px 12px}
+.gtile .gt-h{font-weight:700;color:var(--ink);font-size:13px;margin-bottom:4px}
+.gtile ul{margin:6px 0 0;padding-left:1.1rem;font-size:12px;color:var(--body)}
+@media(max-width:800px){.gtiles{grid-template-columns:1fr}}
 .warnbar{font-size:12px;color:var(--warn);background:var(--gold-bg);border:1px solid var(--gold-soft);border-radius:6px;padding:6px 10px;margin-top:10px}
 
 .chapter-head{background:var(--x-navy);border-bottom:2px solid var(--x-rule);padding:7px 12px;margin:26px 0 8px}
@@ -183,10 +189,19 @@ def _sources(units: dict, i: int) -> str:
     return f'<p class="src">資料來源：{"；".join(parts)}</p>' if parts else ""
 
 
-def _card(x: dict, units: dict, extra: str = "") -> str:
+TIER_CLS = {None: "", 0: "pos", 1: "warn", 2: "neg"}
+
+
+def tier_badge(t: int | None) -> str:
+    return f'<span class="imq-badge {TIER_CLS[t]}">{J.tier_text(t)}</span>'
+
+
+def _card(x: dict, units: dict, extra: str = "", it: dict | None = None) -> str:
     b = x["breached"]
-    badge = ('<span class="imq-badge neg">越線</span>' if b is True else ('<span class="imq-badge">資料不全</span>' if b is None else '<span class="imq-badge pos">未越線</span>'))
-    vcls = " x-neg" if b is True else ""
+    it = it or {}
+    badge = tier_badge(it.get("tier"))
+    vcls = " x-neg" if it.get("tier") == 2 else ""
+    ref = "資料不全" if b is None else ("已越過參考線" if b else "未越過參考線")
     stale = '<span class="imq-badge warn">抓取失敗，沿用上次值；日期為原始資料日期</span>' if x.get("stale") else ""
     notes = "".join(f'<p class="fine">{esc(n)}</p>' for n in x.get("notes") or [])
     typ, short, _long = THRESH_WHY[x["id"]]
@@ -195,16 +210,26 @@ def _card(x: dict, units: dict, extra: str = "") -> str:
     return (
         f'<article class="imq-card ind" id="i{x["id"]}"><div class="ind-h"><span class="n">{x["id"]}</span><h3>{esc(x["name"])}</h3>{badge}</div>'
         f'<div class="stat-row"><div class="imq-stat"><span class="v{vcls}">{esc(x["value_text"])}</span><span class="k">現值</span></div>'
-        f'<div class="imq-stat"><span class="v">{esc(x["threshold"])}</span><span class="k">門檻（{REGISTERED_ON} 登記）</span></div>'
+        f'<div class="imq-stat"><span class="v">{esc(it.get("dir") or "—")}</span><span class="k">方向（{esc(it.get("dir_how") or "")}）</span></div>'
+        f'<div class="imq-stat"><span class="v">{esc(x["threshold"])}</span><span class="k">參考線（{REGISTERED_ON} 登記）：{ref}</span></div>'
         f'<div class="imq-stat"><span class="v">{esc(x["date_text"])}</span><span class="k">資料日期</span></div></div>{stale}'
         f'<div class="why"><b>{typ}</b>　{esc(short)}</div>'
         f'<p class="plain">{esc(x["plain"])}</p>{extra}{det}{_sources(units, x["id"])}</article>'
     )
 
 
-def _spreads(fred: dict | None, stale: bool) -> str:
+def _spreads(fred: dict | None, stale: bool, ccc: dict | None = None) -> str:
     if not fred:
-        return '<div class="imq-card blk"><h3>背景利差（日）</h3><p class="fine">FRED 資料尚無可用值。</p></div>'
+        return '<div class="imq-card blk"><h3>高收益債利差（日）</h3><p class="fine">FRED 資料尚無可用值。</p></div>'
+    ccc = ccc or {}
+    head = ""
+    if ccc.get("pos") is not None:
+        head = (f'<div class="ind-h"><span class="n">利差</span><h3>{esc(J.CCC_NAME)}</h3>{tier_badge(ccc.get("tier"))}</div>'
+                f'<div class="stat-row"><div class="imq-stat"><span class="v{" x-neg" if ccc.get("tier") == 2 else ""}">{ccc["pos"] * 100:.0f}%</span><span class="k">近三年區間位置（現值 {ccc["latest"]:.2f}%）</span></div>'
+                f'<div class="imq-stat"><span class="v">{esc(ccc.get("dir") or "—")}</span><span class="k">方向（{esc(ccc.get("dir_how") or "")}）</span></div>'
+                f'<div class="imq-stat"><span class="v">上三分之一</span><span class="k">參考線（{J.REGISTERED_V2} 登記）</span></div>'
+                f'<div class="imq-stat"><span class="v">{esc(ccc.get("asof") or "—")}</span><span class="k">資料日期</span></div></div>'
+                '<div class="why"><b>為什麼放這條</b>　本頁其他市場指標都是股價；CCC 以下利差是最弱的公司借錢要多付的利息，信用一緊通常先在這裡出現，也是 AI 建設之外整體信用環境的溫度計。</div>')
     rows = []
     for sid, s in fred.items():
         pos = "—" if s.get("pos") is None else f"{s['pos'] * 100:.0f}%"
@@ -213,10 +238,11 @@ def _spreads(fred: dict | None, stale: bool) -> str:
                     f"<td class=\"num\">{pos}</td><td class=\"num\">{s['min']:.2f}%～{s['max']:.2f}%</td><td class=\"num\">{ago}</td></tr>")
     st = '<span class="imq-badge warn">抓取失敗，沿用上次值</span>' if stale else ""
     return (
-        '<div class="imq-card blk"><h3>背景利差（日）<span class="imq-badge">只顯示，不計入越線條數</span></h3>' + st +
+        '<div class="imq-card blk">' + (head or '<h3>高收益債利差（日）</h3>') + st +
         '<div class="tbl-wrap"><table class="imq-table"><thead><tr><th>利差指標</th><th class="num">最新</th><th>資料日</th><th class="num">三年區間位置</th>'
         '<th class="num">區間</th><th class="num">一年前</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
-        '<p class="fine">FRED 的 ICE BofA 利差資料只提供約三年，區間位置代表這三年內的相對高低（0% 最低、100% 最高），不代表長期歷史。</p></div>'
+        '<p class="fine">FRED 的 ICE BofA 利差資料只提供約三年，區間位置代表這三年內的相對高低（0% 最低、100% 最高），不代表長期歷史。'
+        'CCC 以下利差計入市場組的判斷；高收益債與 BBB 利差只顯示。</p></div>'
     )
 
 
@@ -305,7 +331,7 @@ def _method() -> str:
         typ, _short, long = THRESH_WHY[i]
         rows.append(f"<tr><td class=\"num\">{i}</td><td>{esc(NAMES[i])}</td><td>{esc(THRESHOLD_TEXT[i])}</td><td><span class=\"imq-badge\">{typ}</span></td>"
                     f"<td>{esc(what)}</td><td>{esc(long)}</td><td>{esc(wrong)}</td></tr>")
-    return ('<div class="tbl-wrap"><table class="imq-table method"><thead><tr><th class="num">條</th><th>指標</th><th>門檻</th><th>類型</th><th>代表什麼</th><th>為什麼是這個數字</th><th>可能看錯</th></tr></thead>'
+    return ('<div class="tbl-wrap"><table class="imq-table method"><thead><tr><th class="num">條</th><th>指標</th><th>參考線</th><th>類型</th><th>代表什麼</th><th>為什麼是這個數字</th><th>可能看錯</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
@@ -319,7 +345,7 @@ def _nvda_chart(units: dict, charts: P2.Charts) -> str:
 
 
 def build_page(state: dict, inds: list[dict], summary: dict, events: list[dict], events_total: int,
-               gpu_rows: list[dict] | None = None, events_all: list[dict] | None = None) -> str:
+               gpu_rows: list[dict] | None = None, events_all: list[dict] | None = None, judge: dict | None = None) -> str:
     from site_nav import full_nav_block  # noqa: E402
 
     nav = full_nav_block("macrochip", "aicredit")
@@ -327,25 +353,34 @@ def build_page(state: dict, inds: list[dict], summary: dict, events: list[dict],
     charts = P2.Charts()
     by_group = {g: [x for x in inds if x["group"] == g] for g in GROUPS}
     n_b, n_total = summary["n_breached"], summary["n_total"]
-    breached = [x for x in inds if x["breached"] is True]
-    lst = "".join(f'<li><a href="#i{x["id"]}">第 {x["id"]} 條　{esc(x["name"])}</a>：{esc(x["value_text"])}（門檻 {esc(x["threshold"])}）</li>' for x in breached)
-    none_line = '<p class="fine" style="margin:0">目前沒有任何一條越線。</p>' if not breached else f"<ul>{lst}</ul>"
-    unknown = (f'<p class="fine" style="margin:0">另有 {summary["n_unknown"]} 條因資料不全暫不計算，不算在越線也不算在未越線。</p>' if summary["n_unknown"] else "")
+    jd = judge or {"groups": {}, "items": {}}
+    items = jd.get("items") or {}
+    groups = jd.get("groups") or {}
+    tiles = "".join(
+        f'<div class="gtile"><div class="gt-h">{esc(GROUPS[g])}</div>{tier_badge(groups.get(g))}'
+        f'<ul>{"".join("<li>" + esc(l) + "</li>" for l in J.vote_lines(jd, g))}</ul></div>' for g in GROUPS) if items else ""
+    tight = [x for x in inds if (items.get(x["id"]) or {}).get("tier") == 2]
+    tight_line = ("目前判為緊的單條：" + "、".join(f'<a href="#i{x["id"]}">第 {x["id"]} 條</a>' for x in tight)
+                  + ("、CCC 利差" if (items.get(J.CCC) or {}).get("tier") == 2 else "") + "。") if (tight or (items.get(J.CCC) or {}).get("tier") == 2) else "目前沒有單條判為緊。"
+    unknown = (f'另有 {summary["n_unknown"]} 條因資料不全暫不計算。' if summary["n_unknown"] else "")
     stale_names = sorted({k for k, u in units.items() if u and u.get("stale")})
     stale_html = (f'<div class="warnbar">下列資料來源本次抓取失敗，頁面沿用上次值並標明資料日期：{esc("、".join(stale_names))}。</div>' if stale_names else "")
     gen = esc(state["generated_at"])
     ev_all = events_all if events_all is not None else events
 
     def sec(n: str, title: str, sub: str) -> str:
-        return f'<section><div class="chapter-head"><span class="ch-title">{n}　{esc(title)}</span></div><p class="ch-sub">{sub}</p>'
+        g = next((k for k, v in GROUPS.items() if v == title), None)
+        st = f'<p class="ch-sub">本組目前：{tier_badge(groups.get(g))}</p>' if (g and items) else ""
+        return f'<section><div class="chapter-head"><span class="ch-title">{n}　{esc(title)}</span></div><p class="ch-sub">{sub}</p>{st}'
 
-    sec_a = "".join(_card(x, units) for x in by_group["A"]) + P2.dfv_block(units, charts)
-    sec_b = "".join(_card(x, units) for x in by_group["B"]) + _spreads((units.get("fred") or {}).get("data"), bool((units.get("fred") or {}).get("stale")))
-    sec_c = ("".join(_card(x, units, _nvda_chart(units, charts) if x["id"] == 11 else "") for x in by_group["C"])
+    fred = (units.get("fred") or {}).get("data")
+    sec_a = "".join(_card(x, units, it=items.get(x["id"])) for x in by_group["A"]) + P2.dfv_block(units, charts)
+    sec_b = "".join(_card(x, units, it=items.get(x["id"])) for x in by_group["B"]) + _spreads(fred, bool((units.get("fred") or {}).get("stale")), J.ccc_ind(fred, jd) if items else None)
+    sec_c = ("".join(_card(x, units, _nvda_chart(units, charts) if x["id"] == 11 else "", it=items.get(x["id"])) for x in by_group["C"])
              + P2.avgo_block(units, inds) + P2.openai_block(units, ev_all) + _rpo(units, charts) + _leases(units) + _customers(units))
     sec_d = P2.igv_block(units, charts) + P2.pik_block(units, charts) + P2.software_block(units) + P2.nonaccrual_block(units)
     sec_e = P2.cloud_block(units, charts) + P2.gpu_block(units, gpu_rows or [], charts) + P2.dep_block(units)
-    desc = "追蹤 AI 資料中心建設的資金是否撐得住：12 條信用與市場指標、事前登記的門檻、每日更新，越線時通知。"
+    desc = "追蹤 AI 資料中心建設的資金是否撐得住：12 條財報與市場指標加高收益債利差，分三組判斷正常、留意或緊，每日更新，組別狀態改變時通知。"
 
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -370,29 +405,27 @@ def build_page(state: dict, inds: list[dict], summary: dict, events: list[dict],
 <header class="cover"><div class="cover-inner">
   <div class="crumb"><a href="/">首頁</a> / <a href="/market/">市場</a> / AI 信用監測</div>
   <h1>AI 信用風險監測</h1>
-  <div class="sub">本頁追蹤 AI 資料中心的建設資金還撐不撐得住：12 條指標各有事前登記的門檻，逐條標示越線或未越線，不合成分數；另有第二輪「只顯示」的觀察區塊，不計入越線條數。資料來源為 SEC EDGAR、Yahoo Finance、FRED 與每日早報新聞，每個交易日更新。</div>
+  <div class="sub">本頁追蹤 AI 資料中心的建設資金還撐不撐得住：12 條指標加 CCC 以下高收益債利差，每條分正常、留意、緊三段並標出方向，再分三組看整體。單條越過參考線要經過時間確認才算緊，一組要多條同時變差才算緊，不合成總分。另有第二輪「只顯示」的觀察區塊，不參與判斷。資料來源為 SEC EDGAR、Yahoo Finance、FRED 與每日早報新聞，每個交易日更新。</div>
   <div class="updated">更新時間：{gen}（台北時間）</div>
 </div></header>
 <div class="wrap">
 {stale_html}
-<div class="headline">
-  <div class="imq-stat"><span class="v{' x-neg' if n_b else ''}">{n_b} / {n_total}</span><span class="k">12 條裡 <em>{n_b}</em> 條越線</span></div>
-  <div>{none_line}{unknown}</div>
-</div>
+<div class="gtiles">{tiles}</div>
+<p class="fine">{tight_line}12 條裡 {n_b} 條越過 {REGISTERED_ON} 登記的參考線（只供對照，不直接觸發通知）。{unknown}</p>
 
-{sec("一", GROUPS["A"], "指標 1 至 6。看建設公司的本業現金、借款與償債能力，資料來自財報，每季更新。最後另有一張只顯示的負債公允價值表，不計入越線條數。")}
+{sec("一", GROUPS["A"], "指標 1 至 6。看建設公司的本業現金、借款與償債能力，資料來自財報，每季更新。最後另有一張只顯示的負債公允價值表，不參與分組判斷。")}
 {sec_a}</section>
 
-{sec("二", GROUPS["B"], "指標 7 至 10。看股價與折價，反映市場當下的擔心程度；資料每日更新，商業開發公司（BDC）淨值每季更新。")}
+{sec("二", GROUPS["B"], "指標 7 至 10，加 CCC 以下高收益債利差。看股價、折價與利差，反映市場當下的擔心程度；資料每日更新，商業開發公司（BDC）淨值每季更新。")}
 {sec_b}</section>
 
 {sec("三", GROUPS["C"], "指標 11 至 12，以及供應商保證、OpenAI 曝險、未履約合約、尚未起租的租約與客戶集中度。看晶片供應商如何用保證與承諾支撐客戶的需求，以及已簽約但尚未入帳的固定支出。")}
 {sec_c}</section>
 
-{sec("四", "AI 傷到借款人：軟體業與私募信貸", "只顯示，不計入越線條數，尚未設門檻。私募信貸的借款人以軟體公司居多，AI 若削弱軟體公司的獲利，壓力會先出現在這裡。")}
+{sec("四", "AI 傷到借款人：軟體業與私募信貸", "只顯示，不參與分組判斷，尚未設門檻。私募信貸的借款人以軟體公司居多，AI 若削弱軟體公司的獲利，壓力會先出現在這裡。")}
 {sec_d}</section>
 
-{sec("五", "投資回不回得了本", "只顯示，不計入越線條數，尚未設門檻。看 AI 建設換來的營收追不追得上投入的資本，以及設備的剩餘價值。")}
+{sec("五", "投資回不回得了本", "只顯示，不參與分組判斷，尚未設門檻。看 AI 建設換來的營收追不追得上投入的資本，以及設備的剩餘價值。")}
 {sec_e}</section>
 
 <section><div class="chapter-head"><span class="ch-title">融資事件紀錄</span></div>
@@ -400,19 +433,25 @@ def build_page(state: dict, inds: list[dict], summary: dict, events: list[dict],
 <div class="imq-card blk">{_events(events, events_total)}</div></section>
 
 <section><div class="chapter-head"><span class="ch-title">方法與門檻</span></div>
-<p class="ch-sub">12 條門檻於 {REGISTERED_ON} 事前登記，之後不改。</p>
+<p class="ch-sub">12 條參考線於 {REGISTERED_ON} 登記；判斷方式於 {J.REGISTERED_V2} 改版（v2）。</p>
 <div class="imq-card blk prose">
-<p>AI 信用沒有歷史可以回測，所以門檻不是擬合出來的。結構線看狀態有沒有改變：越過去，付得起變付不起、自己賺的變主要靠借的。經驗值參考 2000 年的電信設備商與 2015 年的頁岩油。門檻在 {REGISTERED_ON} 登記後不改，就算事後看起來太鬆或太緊也不改，避免看結果調門檻。</p>
+<h3>判斷方式（v2，{J.REGISTERED_V2} 起）</h3>
+<p>第一版（{REGISTERED_ON}）每條一條線，越過就寄信。跑了兩個月，問題是：幾條長期貼在線上，小波動就來回翻（BDC 折價 0.84～0.91 對 0.85）；第 12 條從第一天就在線上，提供不了新資訊；季度數字一份財報就觸發；真正的信用價格反而沒有參與判斷。所以改成看「一個方向持續了多久、幾個角度同時變差」，而不是看單一數字有沒有碰到線。</p>
+<p><b>單條三段。</b>越過參考線，或在線內但離線不到 10%，算「留意」。越過後經過時間確認才算「緊」：市場類（股價、BDC 折價、利差）連續 5 個交易日都在線外，財報類連續 2 期都在線外；只有一次越過 30% 以上的明顯情況不等確認。回到線內同樣要確認（市場類 5 個交易日、財報類 1 期）才解除。方向另外標：財報類與上一期比，市場類與約三個月前比。</p>
+<p><b>第 12 條改看趨勢。</b>Nvidia 的保證與融資承諾從登記起一直在 Lucent 類比的 25% 之上，所以在線上只算留意；在線上而且連續 2 期上升才算緊。</p>
+<p><b>分組判斷。</b>每組數票：借錢的人 6 票（第 1 至 6 條）；市場定價 3 票（第 7 至 9 條股價合一票取中位數、BDC 折價、CCC 利差）；錢繞回來 2 票（第 11、12 條）。組內有一票緊、而且至少一半的票在留意以上，該組才算緊；有一票緊或一半以上留意，算留意。轉壞當天生效，轉好要連續 5 天才生效。</p>
+<p><b>什麼時候寄信。</b>某組狀態改變、每月第一次執行的月摘要、資料抓取異常或口徑變動通知。單條變化只更新頁面。</p>
+<p>參考線本身沿用 {REGISTERED_ON} 的登記值不改，避免看結果調線；改的是怎麼用這些線。AI 信用沒有歷史可以回測，參考線不是擬合出來的：結構線看狀態有沒有改變，經驗值參考 2000 年的電信設備商與 2015 年的頁岩油。</p>
 </div>
 <div class="imq-card blk">{_method()}</div>
 <div class="imq-card blk prose">
 <h3>第二輪區塊（只顯示）</h3>
-<p>第四區與第五區，第三區的 Broadcom 並列、OpenAI 曝險表，以及第一區最後的負債公允價值表，都只顯示，尚未設門檻，不計入 12 條的越線條數。日後若設門檻，另行登記日期，不回頭改動已登記的 12 條。</p>
+<p>第四區與第五區，第三區的 Broadcom 並列、OpenAI 曝險表，以及第一區最後的負債公允價值表，都只顯示，不參與分組判斷。日後若納入，另行登記日期。</p>
 <h3>為什麼沒有個別公司的 CDS 與債券價格</h3>
 <p>信用違約交換（CDS）和公司債的市場價格，能即時反映市場對個別公司信用的看法，但這些資料拿不到可以公開轉載的版本。單一公司 CDS 的成交資料，依證管會規定由存託信託與結算公司（DTCC）公開揭露，網站使用條款不允許轉載或公開發布；歐洲交易平台上的公司債報價，使用條款同樣不允許轉載。美國公司債的成交資料（FINRA TRACE）則需要付費授權。</p>
 <p>本頁因此不放任何個別公司的 CDS 與債券價格，只用公司財報揭露的負債公允價值，每季更新一次，當作債券市價的季度參考。</p>
 <h3>這一頁的限制</h3>
-<p>第 7 至 9 條用的是股價，不是信用本身。它是免費資料裡最弱的一環，股價反映的東西比信用多。</p>
+<p>第 7 至 9 條用的是股價，不是信用本身。它是免費資料裡最弱的一環，股價反映的東西比信用多，所以三條只算一票。</p>
 <p>最可能先出事的是未上市的特殊目的實體（SPV）與 AI 實驗室，這兩類公開資料最少，本頁抓到的多半是第二波訊號。</p>
 <p>資料處理：近四季一律用最新年報減去年同期累計加今年累計，不取最後四筆，因為零值季在美股財報資料裡常整筆缺漏。任一來源抓取失敗時沿用上次值並標示資料日期，不補數字、不以 0 代替。第 7 至 9 條的進出狀態每日存檔延續。大型財報申報檔以申報序號快取，同一份申報只解析一次。</p>
 </div></section>
