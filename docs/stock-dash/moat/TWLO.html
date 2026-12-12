@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twilio 護城河資料包</title>
+<meta name="claude:search" content="Twilio 護城河資料包：報酬率拆解、產業地圖、正反對照、分節敘事、過往與目前的策略選擇，同一批事實與程式從年報算的數字，讓讀者自己判斷護城河寬窄。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#0e1622);--card:light-dark(#fff,#15202f);--ink:light-dark(#0c1521,#e8edf4);--body:light-dark(#2a3a52,#c3cddb);--sec:light-dark(#6b7a92,#8d9bb0);--line:light-dark(#e5dfd0,#263449);--acc:light-dark(#0d2244,#9fc3ff);--pos:light-dark(#15803d,#4ade80);--neg:light-dark(#b91c1c,#f87171);--gold:light-dark(#b8924a,#e0b96a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.7 Inter,"Noto Sans TC",-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.15;color:var(--ink);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;color:var(--ink);margin:0 0 8px;line-height:1.3}
+h3{font-size:18px;color:var(--ink);margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.col h2{font-size:20px}
+.col.p h2{color:var(--pos)}
+.col.n h2{color:var(--neg)}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:12px 0}
+.col li b{color:var(--ink)}
+.f{font-size:13px;color:var(--sec);white-space:nowrap}
+.ask{background:var(--card);border-left:3px solid var(--acc);padding:12px 16px;margin:18px 0;border-radius:0 8px 8px 0}
+.ask b{color:var(--ink)}
+.story{max-width:68ch}
+.story p{margin:0 0 14px}
+.fig{position:relative;min-height:280px;margin:10px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans TC",sans-serif;fill:var(--sec);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{margin:8px 0 18px;max-width:560px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:4px 18px}
+details.qa summary{cursor:pointer;min-height:44px;padding:10px 0;list-style:none}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-size:14px;color:var(--sec);display:block}
+details.qa summary .a{font-size:18px;color:var(--ink);font-weight:600}
+details.qa summary .a::after{content:"　展開 ▸";font-size:13px;color:var(--acc);font-weight:400}
+details.qa[open] summary .a::after{content:"　收起 ▾"}
+details.qa ul{margin:0 0 12px;padding-left:20px}
+.mine{margin-top:26px}
+.mine label{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;min-height:44px}
+.mine textarea{width:100%;min-height:90px;font:16px/1.5 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.facts{font-size:14px}
+.facts li{margin:6px 0}
+.note{font-size:13px;color:var(--sec)}
+a{color:var(--acc)}
+.roic{margin:8px 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.rgrid{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:24px;align-items:start}
+.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rt th,.rt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font-size:13px;color:var(--sec);font-weight:600}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl{margin:0;padding-left:22px}
+.rl li{margin:0 0 12px}
+.rl b{color:var(--ink)}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.map td{font-size:14px}.map td:first-child{white-space:nowrap}
+.story h3{margin-top:26px}
+.watch li{margin:6px 0}
+section{margin-top:34px}
+.sub{font-size:13px;color:var(--sec)}
+.scroll{overflow-x:auto}
+.map{border-collapse:collapse;width:100%}.map th,.map td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}.map th{font-size:13px;color:var(--sec)}.map .num{text-align:right}
+@media(max-width:760px){.map thead{display:none}.map tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}.map td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:4px 0;text-align:left}.map .num{text-align:left}.map td::before{content:attr(data-l);color:var(--sec);font-size:13px}.map td:first-child{font-size:18px}.map td:first-child::before{content:none}.map td:first-child{display:block}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin:14px 0}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.scard h3{margin:0 0 6px}.scard ul{margin:0;padding-left:20px}.scard li{margin:8px 0}.scard b,.era b,.lessons b,.strat p b{color:var(--ink)}
+.hfig{position:relative;min-height:320px;margin:12px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.hfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.era{border-left:3px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+.era h3{margin:0 0 4px}.era p{margin:0;max-width:75ch}
+.lessons li{margin:8px 0;max-width:80ch}
+.era .f{white-space:normal;display:block;margin-top:4px}.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:6px 0 14px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--acc);text-decoration:none;font-size:14px;font-weight:600}
+.toc a.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+section,[id]{scroll-margin-top:72px}
+.pill{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;padding:0 8px;margin:2px 4px 0 0;border-radius:10px;border:1px solid var(--line);color:var(--sec)}
+.pill.me{background:var(--acc);color:var(--card);border-color:var(--acc)}.pill.thick{color:var(--gold);border-color:var(--gold)}
+.vc tr.me td{background:light-dark(#f1ecdd,#1a2a40)}
+.vc td:nth-child(4){white-space:nowrap}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+<h1>Twilio 的報酬率與護城河</h1>
+<p>先看報酬率怎麼來，再看產業地圖、正反兩邊的理由和細節、過往與目前的策略，最後由你判斷。數字從 SEC 年報算（到 2025 會計年度，12 月底結束；2026 年的數字來自季報與法說會）。公司對外多用排除員工股票報酬等項目的調整後數字，本頁引用時都標明「調整後」，沒標的是年報（GAAP）口徑。事實附編號，原文與出處在頁底。</p>
+<nav class="toc" aria-label="目錄"><a href="#roic">報酬率</a><a href="#map">產業地圖</a><a href="#pc">正反對照</a><a href="#story">細看</a><a href="#history">過往的策略轉變</a><a href="#strat">目前的策略選擇</a><a href="#pay">管理層獎金</a><a href="#ask">要你判斷</a><a href="#mine">你的判斷</a><a href="#facts">事實出處</a></nav>
+<section id="roic" class="roic">
+<h2>先看報酬率：2025 年剛轉正，投入資本有六成五是商譽</h2>
+<p class="note">報酬率＝稅後營業利益率 × 投入資本周轉。Twilio 的租約只占投入資本 1% 左右，用帳面口徑。投入資本＝股東權益＋有息負債－現金，買 SendGrid、Segment 留下的商譽與帳上的短期有價證券都算在裡面。稅後營業利益從年報營業利益算，已扣員工股票報酬，不是公司的調整後口徑。數字從 SEC 年報算，會計年度 12 月底結束。</p>
+<div class="rgrid">
+<div><table class="rt"><thead><tr><th>年</th><th class="num">利潤率</th><th class="num">周轉（倍）</th><th class="num">報酬率</th></tr></thead><tbody><tr><td>2016</td><td class='num'>−11.8%</td><td class='num'>× 11.66</td><td class='num'><b>−137.2%</b></td></tr><tr><td>2017</td><td class='num'>−13.1%</td><td class='num'>× 1.63</td><td class='num'><b>−21.3%</b></td></tr><tr><td>2018</td><td class='num'>−14.0%</td><td class='num'>× 0.79</td><td class='num'><b>−11.1%</b></td></tr><tr><td>2019</td><td class='num'>−25.8%</td><td class='num'>× 0.25</td><td class='num'><b>−6.5%</b></td></tr><tr><td>2020</td><td class='num'>−22.1%</td><td class='num'>× 0.23</td><td class='num'><b>−5.0%</b></td></tr><tr><td>2021</td><td class='num'>−25.5%</td><td class='num'>× 0.27</td><td class='num'><b>−6.9%</b></td></tr><tr><td>2022</td><td class='num'>−24.9%</td><td class='num'>× 0.35</td><td class='num'><b>−8.7%</b></td></tr><tr><td>2023</td><td class='num'>−16.7%</td><td class='num'>× 0.41</td><td class='num'><b>−6.9%</b></td></tr><tr><td>2024</td><td class='num'>−1.0%</td><td class='num'>× 0.52</td><td class='num'><b>−0.5%</b></td></tr><tr><td>2025</td><td class='num'>2.5%</td><td class='num'>× 0.62</td><td class='num'><b>1.5%</b></td></tr></tbody></table></div>
+<ol class="rl">
+<li><b>報酬率由負轉正，靠的是利潤率。</b>2023 年 −16.7% × 0.41 倍＝−6.9%；2025 年 2.5% × 0.62 倍＝1.5%。年報營業利益率從 −21.1% 到 3.1%，其中 2023 年含 4.9 億美元重整與資產減損，扣掉是 −9.4%。2023 到 2025 年周轉多了五成，營收成長 22%、投入資本減少 19%，兩邊各占一半左右。同一段時間投入資本少了 19.3 億美元，其中短期有價證券少 15.7 億，營運用的資本只少 3.7 億。扣掉有價證券，周轉從 2023 年的 0.62 倍升到 2025 年的 0.80 倍，2025 年報酬率 2.0%。</li><li><b>跟同業比，利潤率差不多，周轉偏低。</b>近三年平均稅後營業利益率 −5.1%、周轉 0.52 倍；8 家對手按營收加權的中位數是稅後 −3.1%、1.08 倍，對手含 Adobe、Salesforce 這類只跟 Segment 部分重疊的大公司。2025 年 Twilio 2.5%、0.62 倍，對手 2.3%、1.16 倍。雙方利潤率都在零附近，分不出高低；周轉只有對手一半左右。扣掉商譽，2025 年周轉是 1.78 倍，但對手的數字沒有扣商譽，不能直接比。直接賣通訊 API 的兩家對手看稅前營業利益率：Sinch 2023 年 1.7%、2024 年 −20.2%、2025 年 3.2%；Bandwidth 三年都是負的，2023 年 −5.9%、2025 年 −1.9%。</li><li><b>客戶預付很少，沒有別人替它出錢。</b>2025 年底遞延收入與客戶押金 1.59 億美元，只有營收的 3.1%；年報說開票客戶的合約要求預付的不多；自助客戶可以先預付、再按用量扣款（10-K Item 1），但加起來的預收仍然很小。74% 營收按用量收費，多數用量客戶沒有長期承諾（F12）。把遞延收入算進投入資本，2025 年報酬率從 1.53% 變成 1.50%，幾乎沒差。投入資本 81.3 億裡有 52.9 億是商譽，占六成五。商譽 2018 年底 0.38 億，2020 年底 46.0 億，這段期間主要用股票買下 SendGrid 與 Segment（H5、H6）。扣掉商譽，2025 年報酬率是 4.4%。電信業者加收的簡訊費用由客戶原價負擔，Twilio 不加成，只是經手（S11）。2026 年第三季另有約 1,100 萬美元來源未說明的平台抵用額，墊高了調整後營業利益（2026-10 法說會）。</li><li><b>近三年淨投入資本沒有增加，之前靠併購長大。</b>2022～2025 年淨投入資本沒有增加，反而少了 27.6 億美元；稅後營業利益從虧 9.5 億到賺 1.2 億，營收每年成長 9.8%。同期資本支出 2023 年 0.11 億、2024 年 0.07 億、2025 年 0.06 億美元，都不到營收的 0.3%。投入資本是減少的，增量報酬率算不出來。2018～2021 年是另一段：投入資本從 8.2 億增加到 105.4 億，商譽從 0.38 億到 52.6 億，營收從 6.5 億到 28.4 億，稅後營業虧損卻從 0.9 億擴大到 7.2 億。2020～2025 年的增量報酬率算出來是 165%，那是虧損縮小造成的，不能當成新投入資本的報酬。</li><li><b>現金流比帳面獲利多，差額主要是員工股票。</b>2025 年自由現金流 9.97 億美元（年報現金流量表的營業現金流減資本支出；公司口徑是 9.45 億），是稅後營業利益的 8 倍：資本支出幾乎是零，員工股票報酬 6.00 億不用付現金。股票報酬占營收 11.8%、占自由現金流 60%；2026 年第三季降到營收的 9.9%（F22）。自由現金流扣掉股票報酬剩 3.97 億。2023～2025 年現金流量表的買回合計 38.7 億美元，同期自由現金流合計 21.1 億。基本加權平均股數從 2023 年 1.83 億股降到 2025 年 1.53 億股，少了 16.6%，但仍比 2019 年多 17.6%：SendGrid 全部換股、Segment 大部分用股票付（H5、H6），員工股票也每年在發。沒有配息。</li>
+</ol></div>
+<div class="ask"><b>這段要你判斷的</b><br>報酬率 1.5% 剛轉正，扣掉商譽也只有 4.4%。簡訊 2025 年占營收 57%、毛利率三成出頭，其他產品毛利接近軟體；附加軟體長得夠快，能不能把報酬率拉起來？還是買 SendGrid、Segment 留下的 52.9 億美元商譽，會讓全公司的報酬率長期停在低檔？</div>
+</section>
+
+<section id="map">
+<h2>產業地圖：簡訊 2025 年占營收 57%，上游是電信業者，下游是企業</h2>
+<p class="note">2025 年報起只有一個報告分部，第一列是全公司，利潤率欄是全公司年報營業利益率。下面五列是年報附註的產品別營收，年報沒有產品別利潤，所以不寫利潤率。2025 年 RCS 與 WhatsApp 從 Other 移進 Messaging，前兩年已重分類。2024 年以前分成通訊與 Segment 兩個分部，分部利潤查不到。對手是全公司數字；Adobe、Salesforce、NICE 的利潤主要來自跟 Twilio 無關的業務。</p>
+<div class="scroll"><table class="map"><thead><tr><th>段</th><th class="num">2025 營收（美元）</th><th class="num">分部營業利益率（稅前）<br>2023→2025</th><th>賣什麼、賣給誰</th><th>直接對手（利潤率）</th><th>份額或替代證據</th></tr></thead><tbody><tr><td><b>Twilio 全公司</b><div class="sub">單一報告分部</div></td><td class="num"><span>51 億<br><span class="sub">占 100%</span></span></td><td class="num"><span>−21.1% → 3.1%</span></td><td>讓企業用程式發簡訊、打電話、寄信、驗證身分的介面（API），加上客戶資料平台；賣給開發者與企業，74% 按用量收費、26% 是訂閱</td><td>Sinch −5.1%／3.2%、Bandwidth −3.5%／−1.9%、Infobip（未上市）、Telnyx（未上市）、Vonage（未上市）<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>全球通訊 API 營收份額 2024 年 24%，第一；Sinch 15%（F2，報導）。Metrigy 2025 年口徑 25.4% 對 12.4%（F3，報導）</td></tr><tr><td><b>其中 Messaging</b><div class="sub">簡訊、WhatsApp、RCS</div></td><td class="num"><span>29 億<br><span class="sub">占 57%</span></span></td><td class="num"><span>沒有揭露</span></td><td>企業用來發驗證碼、通知與行銷訊息；2026 年第三季年增 24%，約 7 個百分點是電信業者加收的轉嫁費用（F5）</td><td>Sinch −5.1%／3.2%、Infobip（未上市）、Bandwidth −3.5%／−1.9%、Vonage（未上市）<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>單獨訊息的份額查不到</td></tr><tr><td><b>其中 Voice</b><div class="sub">語音</div></td><td class="num"><span>6.2 億<br><span class="sub">占 12%</span></span></td><td class="num"><span>沒有揭露</span></td><td>語音 API，用在客服中心、通話追蹤與 AI 語音代理；2026 年第三季年增 20% 以上（F26）</td><td>Bandwidth −3.5%／−1.9%、Telnyx（未上市）、Sinch −5.1%／3.2%、Vonage（未上市）<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>查不到。價格對照：Twilio 語音 AI 介面每分鐘 0.07 美元，Telnyx 自稱同類 0.05 美元（F18，對手說法）</td></tr><tr><td><b>其中 Email</b><div class="sub">SendGrid</div></td><td class="num"><span>5.2 億<br><span class="sub">占 10%</span></span></td><td class="num"><span>沒有揭露</span></td><td>電子郵件 API 與行銷信，主要按訂閱收費；行銷信方案已不是重點（2026-03 研討會）</td><td>Klaviyo −20.6%／−5.5%、Braze −23.6%／−19.6%、Sinch −5.1%／3.2%<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>查不到</td></tr><tr><td><b>其中 Segment</b><div class="sub">客戶資料平台</div></td><td class="num"><span>3.0 億<br><span class="sub">占 6%</span></span></td><td class="num"><span>沒有揭露</span></td><td>收集各管道的客戶行為資料、建立客戶檔案，賣給企業行銷部門；按訂閱收費</td><td>Adobe 34.1%／36.6%、Salesforce 17.8%／20.1%、mParticle（沒有年報數字）、Braze −23.6%／−19.6%<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>查不到</td></tr><tr><td><b>其中 Other</b></td><td class="num"><span>7.5 億<br><span class="sub">占 15%</span></span></td><td class="num"><span>沒有揭露</span></td><td>年報沒列構成；業務章節另有身分驗證（Verify）與客服中心（Flex）等產品，沒說記在哪一列</td><td>Five9 −4.4%／2.5%、NICE 20.1%／21.9%<br><span class="sub">對手為稅前營業利益率，近三年平均／最近一年</span></td><td>查不到</td></tr></tbody></table></div>
+<h3>價值鏈：錢在哪一層</h3><p class="note">依通訊從網路到最終客戶的順序分五層；每層挑市值或營收最大、年報取得到的公司。全公司數字含不相干業務者在 why 註明。</p><div class="scroll"><table class="map vc"><thead><tr><th>層（上游到下游）</th><th>代表公司</th><th class="num">營業利益率（近三年）</th><th class="num">方向</th><th>說明</th></tr></thead><tbody><tr class=""><td><b>1. 電信業者（網路接入與終端費）</b><br><span class="pill thick">利潤最厚</span></td><td>Verizon<span class="sub">　2023～2025</span><br>T-Mobile US<span class="sub">　2023～2025</span></td><td class="num"><span>17.1% → 21.3% → 21.2%<br>18.2% → 22.1% → 20.7%</span></td><td class="num"><b>↑</b> 上升</td><td>Twilio 付簡訊與語音終端費的對象。Verizon 營業利益率 17.1% → 21.2%，T-Mobile 18.2% → 20.7%；2024 年後持平。這層加收 A2P 簡訊費用（T-Mobile 每段 0.0030 調至 0.0045 美元，F19），Twilio 全年多轉嫁約 2.45 億美元（F20）。兩家為全公司數字，含行動、寬頻等 Twilio 以外的業務。</td></tr><tr class=""><td><b>2. 雲端基礎設施</b></td><td>Amazon（AWS）<span class="sub">　2023～2025</span></td><td class="num"><span>6.4% → 10.8% → 11.2%</span></td><td class="num"><b>↑</b> 上升</td><td>Twilio 把「絕大部分」雲端基礎設施外包給 AWS（10-K 風險段）。Amazon 全公司營業利益率 6.4% → 11.2%；含零售，不代表雲端層。Twilio 對雲端與網路服務有不可取消的採購承諾（10-K 附註 18(a)）。</td></tr><tr class="me"><td><b>3. 通訊 API 平台（CPaaS）</b><br><span class="pill me">本公司在這一層</span></td><td>Twilio<span class="sub">　2023～2025</span><br>Sinch<span class="sub">　2023～2025</span><br>Bandwidth<span class="sub">　2023～2025</span></td><td class="num"><span>−21.1% → −1.2% → 3.1%<br>1.7% → −20.2% → 3.2%<br>−5.9% → −2.7% → −1.9%</span></td><td class="num"><b>↑</b> 上升</td><td>Twilio 營業利益率 -21.1% → -1.2% → 3.1%，2023 年含 4.9 億美元重整與資產減損。Sinch 1.7% → 3.2%，Bandwidth -5.9% → -1.9%，仍虧損。這層是電信業者與雲端的中介，毛利率比一般軟體公司低；A2P 轉嫁費用墊高營收、壓低毛利率（F20）。</td></tr><tr class=""><td><b>4. 客服與行銷軟體（客戶用 API 打造的應用）</b></td><td>Five9<span class="sub">　2023～2025</span><br>Klaviyo<span class="sub">　2023～2025</span><br>Braze<span class="sub">　2024～2026</span></td><td class="num"><span>−10.8% → −4.9% → 2.5%<br>−47.4% → −9.0% → −5.5%<br>−30.7% → −20.6% → −19.6%</span></td><td class="num"><b>↑</b> 上升</td><td>買 Twilio 通訊能力或與其競爭的軟體商。Five9 -10.8% → 2.5%，Klaviyo -47.4% → -5.5%，Braze -30.7% → -20.6%；三家仍多在損益兩平以下，毛利高但行銷與研發費用大。ISV 夥伴轉售 Twilio API（10-K Item 1），Q3 2026 ISV 年增 20% 以上（F5）。</td></tr><tr class=""><td><b>5. 最終客戶（企業、AI 原生公司）</b></td><td>各行業企業客戶<span class="sub">　沒有單一公司的營業利益率可代表；前 10 大客戶合計占營收 9%，單一客戶沒有高占比（F14）。</span></td><td class="num"><span>沒有揭露</span></td><td class="num"><b>→</b> 持平</td><td>客戶是銀行、零售、醫療與 AI 原生公司等；多數用量客戶可隨時減量且不付違約金（F12）。年營收 100 萬美元以上的最大客戶群 Q2 2026 成長超過 20%（F13）。這層沒有利潤率可比。</td></tr></tbody></table></div><p class="note">營業利益率是稅前，程式從年報算；年份是各公司自己的財年。</p><h3>定價</h3><p>Twilio 74% 營收依用量計價，26% 為訂閱（10-K MD&amp;A）；多數用量客戶沒有長期承諾、可隨時減用且不付違約金（F12），訂閱客戶按預期用量簽約（F12）。電信業者收費有時每日或每週變動，Twilio 無法同樣快調整客戶價格；電信業者加費可以轉嫁，2026 年轉嫁營收約 2.45 億美元，但墊高營收與成本、毛利率少約 200 個基點，10-K 也說轉嫁可能讓客戶改找低價替代（F20、F24、F12）。管理層稱 Twilio 價格比對手高，客戶不買較貴產品除非投資報酬更好（F15）；美國簡訊牌價每段 0.0083 美元，2025-06 由 0.0079 調上來約 5%（F17）。</p>
+</section>
+
+<section id="pc">
+<h2>正反對照</h2>
+<div class="cols">
+<div class="col p"><h2>有護城河的理由</h2><ol>
+<li><b>全球份額第一，2024 年差距擴大 1.7 個百分點。</b>IDC 統計 2024 年全球通訊 API 營收 167 億美元，Twilio 占 24%、比前一年多 0.7 個百分點；第二名 Sinch 15%、少 1 個百分點（F2，報導；前一年份額由變動幅度反推，只有這一年的變動）。Metrigy 的 2025 年口徑是 25.4% 對 12.4%（F3，報導）。</li><li><b>成長比最大對手快。</b>2026 年第三季有機營收年增 16%，Sinch 同季有機成長 5%（F5、F7）；兩家有機成長的定義不同，只能看方向。全年有機成長指引從 2 月的 8%～9% 調到 10 月的 15%（S26）。</li><li><b>電信網路是一條一條談出來的。</b>執行長說 Super Network 有 4,800 條互連、遍及 180 國，每條都要談判簽約、通過合規才能接客戶（F6，管理層說法）。年報說它在許多國家已取得或正在申請語音與訊息牌照，能直接取得電話號碼（F8）。</li><li><b>既有客戶越用越多。</b>美元基礎淨擴張率 2023 年 103%、2024 年 104%、2025 年 108%（轉述年報，未讀原文），2026 年第三季 114%，其中約 4 個百分點是電信業者加收的費用（F10）。</li><li><b>開發者自己註冊，之後長成企業客戶。</b>管理層說 60% 以上的企業客戶從自助註冊開始；自助約占營收 15%，2026 年第三季年增 30% 以上（S1、S2）。</li><li><b>比對手貴，客戶照樣買。</b>管理層說 Twilio 價格比對手高，客戶要有更好的回報才會買（F15）。美國簡訊牌價 2025 年 6 月從每段 0.0079 美元調到 0.0083 美元（F17，第三方記錄）。2026 年轉嫁電信業者加費後，管理層說需求到目前沒有改變（F11）。</li><li><b>客戶分散，AI 新公司開始用。</b>前 10 大客戶占營收 9%，活躍客戶帳號超過 402,000 個（F14，轉述年報，未讀原文）。一家 2025 年第一季開始合作的對話式 AI 公司，年化營收約 600 萬美元、年增 65%；2026 年第三季簽下第一筆八位數美元的對話產品合約（F13、F25）。</li>
+</ol></div>
+<div class="col n"><h2>沒有護城河的理由</h2><ol>
+<li><b>報酬率剛轉正，獲利比員工股票少。</b>2025 年報酬率 1.5%，年報營業利益 1.58 億美元；同年員工股票報酬 6.00 億，是營業利益的 3.8 倍。公司對外講的調整後營業利益排除股票報酬：2026 年第三季調整後 3.26 億、年報口徑 1.49 億（F22）。</li><li><b>年報自己說進入障礙低。</b>風險段寫這個市場「在某些情況下進入障礙相對低」，並預期新進者加入後競爭加劇；公司也說沒有對手在全部產品線跟它直接競爭（F1）。</li><li><b>客戶可以隨時減量。</b>74% 營收按用量收費，多數用量客戶沒有長期承諾，可隨時減少或停用且不付違約金（F12）。2016～2017 年 WhatsApp、Uber 先後減量，Uber 占營收從 17% 降到 9%，公司下修全年指引（H3、H4）。</li><li><b>簡訊的錢大半付給電信業者。</b>簡訊 2026 年第三季占營收約 60%（F4），毛利率歷來三成出頭（S32，投資人關係主管）。年報說有些市場電信業者每日或每週調費，Twilio 沒辦法同樣快地調整客戶價格（F24）。2026 年美國電信業者再加費，Twilio 原價轉嫁約 2.45 億美元，沒有加成（F20）。</li><li><b>對手報價更低。</b>Telnyx 自稱同類語音 AI 產品每分鐘 0.05 美元，Twilio 是 0.07 美元；Bandwidth 說轉單可省最多 50%，兩者都是對手的行銷說法（F18）。年報說它用的網路中介商有時也賣跟它直接競爭的產品（F8）。</li><li><b>買來的 Segment 沒在長。</b>2020 年以年報購買價 30 億美元買下 Segment（H6）；營收 2023 年 2.95 億、2025 年 3.03 億，兩年多 2.7%。同期 Messaging 多 28%、Voice 多 20%。2023 年激進投資人曾要求賣掉含 Segment 的資料與應用事業（H9）。</li><li><b>AI 帶來的需求，對手也接得到。</b>Sinch 說它的通訊功能已整合進 ChatGPT、Codex、Claude（F30）。OpenAI 推出可以直接撥打真實電話的語音 API，報導稱它不打算自己當電信業者，Twilio 已有接口（F28，報導）。年報也說企業可能自己開發（F31）。</li>
+</ol></div>
+</div>
+</section>
+
+<section id="story" class="story">
+<h2>細看：簡訊量最大但毛利低，其他產品毛利接近軟體</h2>
+<h3>一、錢從哪裡來</h3><p>Twilio 2025 年營收 50.7 億美元，賣的是讓企業用程式發簡訊、打電話、寄信的介面（API）。簡訊（Messaging）28.8 億，占 56.8%；語音 6.2 億、電子郵件 5.2 億、客戶資料平台 Segment 3.0 億，其他 7.5 億。74% 的營收按用量收，26% 是訂閱。年報從 2025 年起只報一個分部，產品別只有營收，沒有利潤。</p><p>2026 年第三季營收 15.6 億美元，年增 20%；扣掉電信業者加收的轉嫁費用與併購，有機成長 16%（F5）。簡訊年增 24%，其中約 7 個百分點是轉嫁費用；語音年增 20% 以上；品牌來電、對話分析、Verify 這類附加軟體年增 25% 以上。</p>
+<h3>二、什麼在保護它</h3><p>管理層講的是網路。Super Network 有 4,800 條跟電信業者的互連，遍及 180 國，每條都要談判、通過合規，執行長說這「不能靠 AI 取代」（F6）。年報說它在許多國家已取得或正在申請語音與訊息牌照，能直接取得電話號碼（F8）。</p><p>第二是開發者入口。管理層說 60% 以上的企業客戶從自助註冊開始，之後擴到多產品；2025 年第四季多產品客戶數年增 26%（S2、S19）。主控台改版後，轉換率比舊版高 90% 以上（2026-08 法說會）。</p><p>年報自己的說法比較保守：市場「在某些情況下進入障礙相對低」（F1）。用量客戶沒有長期承諾，合約綁不住多數客戶（F12）。</p>
+<h3>三、價格：自稱比對手貴，牌價小幅調升</h3><p>管理層說 Twilio 的價格比對手高，客戶不會買較貴的產品，除非回報更好（F15）。執行長說牌價「相當頻繁」地調升，依地區不同；合約另外議價，所以傳到營收比較慢；他也說「不想刮客戶」（S8）。看得到的紀錄是美國簡訊牌價 2025 年 6 月從每段 0.0079 美元調到 0.0083 美元，約 +5%；近五年找不到降價或取消漲價的公開紀錄（F17，第三方記錄）。</p><p>便宜的替代品一直都在。Telnyx 自稱同類語音 AI 產品每分鐘 0.05 美元，Twilio 是 0.07 美元；Bandwidth 說轉單可省最多 50%（F18，對手說法，沒找到具名客戶因此轉單）。2026 年的計價調整多半是改計價單位，例如影片從按分鐘改成按使用者小時，來回改了幾次，公司沒說原因（F16，第三方追蹤站）。</p>
+<h3>四、電信業者加費：營收變多，毛利金額不變</h3><p>2026 年美國電信業者調高企業簡訊費：T-Mobile 每段從 0.0030 美元調到 0.0045 美元，AT&amp;T、Verizon 也跟進（F19，第三方記錄）。Twilio 原價轉嫁給客戶，全年轉嫁營收約 2.45 億美元，第三季 5,300 萬（F20）。</p><p>這筆錢要從成長裡拆出來。第三季營收年增 20%，扣掉轉嫁與併購是 16%；簡訊年增 24%，約 7 個百分點是轉嫁；淨擴張率 114%，約 4 個百分點是轉嫁（F5、F10）。轉嫁費用同時進營收和成本。財務長說毛利、營業利益與自由現金流的金額都不受影響，但全年調整後毛利率會比 2025 年少約 200 個基點（F20）。第三季調整後毛利率 49.2%，扣掉轉嫁費用是年增 80 個基點。</p><p>公司因此改了計分方式：營收另報有機成長，2027 年的利潤目標改給金額、不給利潤率（S29）；執行長說日常看的是毛利金額（S28）。執行長與財務長的年度獎金，一半看有機營收成長、一半看調整後營業利益（2026 年委託書）。客戶的反應是「不喜歡」，但需求到目前沒有改變；對付不起的小客戶，公司建議改用 WhatsApp 或電子郵件（F11）。</p>
+<h3>五、對手：Sinch 份額在掉，自建網路的業者壓價</h3><p>第二名 Sinch 2024 年份額少 1 個百分點（F2，報導），2026 年第三季有機成長 5%，Twilio 16%（F7），兩家有機成長的定義不同。美國的 Bandwidth 自己擁有電信網路，2025 年營收 7.54 億美元，約 Twilio 的 15%，2023～2025 年稅前營業利益率都是負的；Sinch 2025 年是 3.2%。未上市的 Infobip、Telnyx、Vonage 沒有可核對的營收。</p><p>另一類對手是中介商。Twilio 透過中介商取得部分網路，年報說這些中介商收費會變，有時也賣跟它直接競爭的產品（F8）。財務長說要多和各國電信業者直接連線、減少中介商，這是毛利金額成長快過營收的兩個原因之一（S25）。</p>
+<div class="bars" aria-label="2026 年第三季有機營收成長率（兩家定義不同，只能看方向）"><div class="bar"><span>Twilio</span><i style="width:100%"></i><span>+16%</span></div><div class="bar"><span>Sinch</span><i style="width:31%"></i><span>+5%</span></div></div>
+<h3>六、AI 兩個方向都有證據</h3><p>對 Twilio 有利的一面：AI 語音代理要打真實電話。執行長說語音 AI 目前只占語音互動約 1%（F25）。第三季語音年增 20% 以上，量與附加軟體各半（F26）；自助管道的語音成長約 55%，新客多是 AI 原生公司（S3）。Twilio 讓客戶自帶語音辨識、語音合成與語言模型，定位成不押任何一家模型的中立平台；被問到 OpenAI 是客戶、夥伴還是對手，執行長說「大致上是夥伴」（F27）。</p><p>對 Twilio 不利的一面：同一批 AI 需求，對手也接得到。Sinch 說它的通訊功能已整合進 ChatGPT、Codex、Claude，預期 AI 通訊明年貢獻低個位數成長（F30）。OpenAI 2026 年 11 月推出可以直接撥打真實電話的語音 API，報導稱它不打算自己當電信業者，網路仍靠既有供應商（F28，報導）。年報說企業可能自己開發（F31）。公司沒有揭露 AI 營收金額（F26）。</p>
+<h3>七、錢流向哪裡：年報看得到的部分</h3><p>簡訊毛利率歷來三成出頭（S32），成本怎麼構成公司沒拆開；付給各電信業者、中介商與雲端業者的金額，年報也沒有分開列。上游的 Verizon、T-Mobile 2025 年營業利益率分別是 21.2% 與 20.7%，這是兩家的全公司數字，不是從 Twilio 賺到的部分。</p><p>員工這一塊看得到金額：2025 年股票報酬 6.00 億美元，占營收 11.8%；2022 年是 7.99 億，占 20.9%。財務長說 2026 年第一季首次低於一成，比原訂 2027 年的目標早，2024 年起部分股票改發全公司現金獎金（S22）。</p><p>股東這三年拿到的是買回：2023～2025 年 38.7 億美元，基本加權平均股數從 1.83 億股降到 1.53 億股；第三季結束時剩餘授權約 7 億美元（F22）。</p>
+<h3>八、併購：買來的兩塊，一塊長、一塊停</h3><p>Twilio 的商譽 52.9 億美元，大部分在 2019～2020 年形成，2018 年底只有 0.38 億、2020 年底 46.0 億。2018 年宣布用約 20 億美元換股買 SendGrid，2020 年買 Segment，年報購買價 30 億美元，其中 25 億是股票（H5、H6）。</p><p>兩塊的營收後來走得不一樣。電子郵件 2023～2025 年從 4.40 億增加到 5.2 億，多 19%；Segment 從 2.95 億到 3.03 億，多 2.7%。2024 年起營收長 Wyatt 把 Segment 與通訊的業務、研發合併，2026 年 5 月把 Segment 最好的部分做成跟通訊管道整合的對話層（S6、S13）。財務長說前幾年研發「投資太多不同的東西」（S34）。</p><p>最近一筆併購是 2025 年 11 月的身分平台 Stytch，購買價約 1.04 億美元現金（F23，轉述年報、未讀原文）。管理層說只買能加速既有方向、價格消化得了的標的（S24）。</p>
+<h3>九、另一種讀法</h3><p>管理層的讀法：Twilio 是規模最大的通訊平台，簡訊本身毛利低，利潤靠語音、附加軟體與新的對話層拉高（S16、S32）。財務長說他和執行長上任後把財務紀律帶進公司（S31）；執行長說這兩年人數大致持平，營收成長重新加速（S23）。2027 年的初步目標是有機成長至少 10%、調整後營業利益至少 13.5 億美元（S27）。</p><p>另一種讀法：簡訊是轉手電信網路的生意，電信業者可以隨時加價，對手可以用更低價搶單，Twilio 留下的是薄利。分辨兩種讀法要看兩件事：毛利金額能不能持續跟營收一樣快（2026、2027 年指引都說相近，S28），以及附加軟體占營收多少。後者公司沒有揭露。</p>
+</section>
+<section id="history" class="hist">
+<h2>過往的策略轉變：先靠併購衝營收，股東施壓後轉向獲利</h2>
+<p>Twilio 2008 年創立，共同創辦人 Lawson 當執行長到 2024 年 1 月，之後由 2018 年進公司當財務長的 Shipchandler 接任。下面先看營業利益率，再看每一次改了什麼。年度數字從 SEC 年報算，事件出處在每段後面。</p>
+<div class="hfig"><svg id="hist" role="img" aria-label="2014 到 2025 年營業利益率"></svg></div>
+<p class="note">營業利益率＝年報營業利益 ÷ 營收，已扣員工股票報酬，會計年度 12 月底結束。2023 年含重整 1.66 億與資產減損 3.21 億美元。　圖的資料：SEC 10-K（companyfacts）</p>
+<div class="era"><h3>2008～2016　從簡訊與電話 API 起家，上市</h3><p>2008 年在舊金山創立，賣按用量計費的通訊 API，讓開發者用程式收發簡訊、撥打電話（H1）。2016 年 6 月在紐約證交所上市，發行價 15 美元，首日收 28.79 美元（H2）。2015 年營收 1.67 億美元、營業利益率 −21.2%；2016 年 2.77 億、−14.9%。同年大客戶 WhatsApp 減量，占營收從 2015 年 17% 降到約 9%（H3，報導轉述）。<span class="f">TechCrunch 2020-10；Twilio 新聞稿 2016-06；Fortune 2017-05；10-K 2015、2016（計算值）</span></p></div>
+<div class="era"><h3>2017～2018　Uber 減量，營收照樣成長</h3><p>2017 年 5 月 Uber 宣布一年內減少使用，Uber 占營收從 17% 降到 9%，公司下修全年指引，股價盤後跌約 30%；Lawson 說 Uber 是例外，自建要大量投入（H4）。營收仍從 2016 年 2.77 億增加到 2018 年 6.50 億美元，2017、2018 年營業利益率 −16.6%、−17.7%。<span class="f">TechCrunch 2017-05；SiliconANGLE 2017-08；10-K 2017、2018（計算值）</span></p></div>
+<div class="era"><h3>2018～2022　換股買 SendGrid、Segment，虧損擴大</h3><p>2018 年 10 月宣布用約 20 億美元換股買 SendGrid，加進電子郵件（H5）；2020 年 10 月宣布買客戶資料平台 Segment，11 月完成，年報購買價 30 億美元（H6）。商譽從 2018 年 0.38 億增加到 2021 年 52.6 億。營收 2018～2022 年從 6.50 億增加到 38.3 億，營業利益率卻從 −17.7% 擴大到 −31.5%；員工股票報酬 2022 年 7.99 億，占營收 20.9%。2022 年 9 月裁員約 11%，目標 2023 年轉為獲利（H7）。<span class="f">CNBC 2018-10；SEC 10-K 2020；TechCrunch 2022-09；10-K 2018～2022（計算值）</span></p></div>
+<div class="era"><h3>2023　再裁兩輪，激進投資人進場</h3><p>2 月再裁約 17%，拆成通訊與資料應用兩個事業單位（H8）；同年把物聯網事業賣給 KORE（H10），12 月再裁約 5%（H11），加上 2022 年 9 月那一輪，一年多裡共裁了三輪。Legion Partners 與 Anson 先後進場，要求換董事、分拆或出售公司，賣不掉整家就賣含 Segment 的資料與應用事業（H9）。全年營業利益率 −21.1%，含重整與資產減損 4.9 億美元。<span class="f">TechCrunch 2023-02、2023-12；CNBC 2023-11；Twilio 部落格 2023-03；10-K 2023</span></p></div>
+<div class="era"><h3>2024～2025　換執行長，轉向獲利與買回</h3><p>2024 年 1 月 Lawson 卸任執行長並離開董事會，Shipchandler 接任，董事長由獨立董事 Epstein 擔任；報導稱背景是激進投資人壓力與成長放緩（H12）。4 月 Sachem Head 的 Stafman 進董事會（H13）。2024 年第四季首次單季營業獲利，2025 年 1 月宣布 20 億美元買回授權（H14）。2024 年買回 23.3 億美元、2025 年 8.69 億；營業利益率 −1.2%、3.1%。2025 年 11 月買下身分平台 Stytch，是數年來第一筆併購；同年第三季起只報一個分部（H15）。<span class="f">CNBC 2024-01；Twilio 新聞稿 2024-04、2025-01；10-K 2024、2025</span></p></div>
+<div class="era"><h3>2026　電信業者加費，原價轉嫁</h3><p>美國電信業者調高企業簡訊費，Twilio 原價轉嫁，全年轉嫁營收約 2.45 億美元；營收與淨擴張率因此變高，調整後毛利率少約 200 個基點（H16）。有機成長指引從年初 8%～9% 一路調到 15%（S26）。<span class="f">Twilio 支援頁 2026-01；2026-02、04、08、10 法說會</span></p></div>
+<h3>歷史可以拿來對照的地方</h3>
+<ul class="lessons">
+<li><b>大客戶會自己做。</b>2016～2017 年 WhatsApp、Uber 先後減量，Uber 一度占營收 17%。現在成長最快的是 AI 原生公司，年報也把客戶自建列為風險（F31）；2025 年前 10 大客戶合計占營收 9%（F14，轉述年報，未讀原文）。</li><li><b>併購之後營收長了，報酬率還是低。</b>2018～2022 年營收從 6.50 億增加到 38.3 億，將近六倍，期間買了 SendGrid 與 Segment，到 2025 年商譽 52.9 億美元。2025 年報酬率不扣商譽 1.5%，扣掉 4.4%。</li><li><b>轉向獲利發生在股東施壓前後。</b>2022 年 9 月起三輪裁員，2023 年激進投資人進場，2024 年換執行長。這段時間營業利益率從 −31.5% 到 3.1%，營收成長沒有停：2026 年有機成長指引 15%。</li><li><b>簡訊價格不全由 Twilio 決定。</b>電信業者可以每日或每週調費（F24），2026 年一次加費就帶來約 2.45 億美元轉嫁營收。這次 Twilio 全部轉嫁，管理層說需求到目前沒變（F11）。</li>
+</ul>
+</section>
+
+<section id="strat" class="strat">
+<h2>公司的策略選擇：守住簡訊的量，把利潤押在語音、附加軟體與 AI</h2>
+<p>出處是 2026 年 2 月到 10 月四次法說會、四場研討會與 2025 年報，括號是最近一次提到的月份；「管理層說」是公司自己的說法。公司多用調整後數字（排除員工股票報酬等），以下照原口徑標明。</p>
+<div class="sgrid">
+<div class="scard"><h3>一、在哪裡競爭</h3><ul><li><b>自助註冊當入口。</b>自助約占營收 15%，第三季年增 30% 以上；管理層說 60% 以上的企業客戶從自助開始（10 月）。</li><li><b>AI 原生公司是新客主力。</b>常從語音開始，再加簡訊與對話層軟體；財務長說自助管道的語音成長約 55%（10 月）。</li><li><b>定位成中立平台。</b>不押單一模型或代理人，客戶自帶語音辨識、語音合成與語言模型（9 月、10 月）。</li><li><b>補上身分驗證。</b>2025 年底買 Stytch；代理人身分驗證進入私測，預計 2027 年上市，定價還沒定（8 月、10 月）。</li></ul></div>
+<div class="scard"><h3>二、怎麼競爭</h3><ul><li><b>訂價：比對手貴，牌價定期調。</b>營收長 Wyatt 說價格比對手高，反映技術最好；執行長說牌價相當頻繁地調升，依地區不同（4 月、6 月）。</li><li><b>轉嫁費用不加成。</b>美國電信業者加費原價轉給客戶；付不起的小客戶，建議改用 WhatsApp 等管道（9 月、10 月）。</li><li><b>改賣組合方案。</b>重做計費系統，讓 Segment、電子郵件、語音能合併計價、給組合折扣，預計 2027 年完成，每季推新方案（2 月、6 月）。</li><li><b>放大高毛利產品。</b>2026 年 5 月對話層正式上市；附加軟體第三季年增 25% 以上；淡化電子郵件的行銷信方案（3 月、8 月、10 月）。</li></ul></div>
+<div class="scard"><h3>三、錢怎麼分配</h3><ul><li><b>持續買回。</b>管理層說 2025 年買回 8.55 億美元，占公司口徑自由現金流 9.45 億的 90%，2025 投資人日訂的比例是 50%；照現金流量表算，買回 8.69 億、占本頁用的自由現金流 9.97 億（營業現金流減資本支出）的 87%。2026 年前三季買回 4.46 億，剩餘授權約 7 億（10 月）。</li><li><b>壓低員工股票。</b>股票報酬占營收第三季 9.9%，2026 年第一季首次低於一成；股票獎勵淨發行率 2025 年 1.5%，低於 2025 投資人日訂的 3%（2026-02 法說會）。</li><li><b>人數持平。</b>執行長說這兩年人數大致持平；第三季研發與業務加了人，已算進第四季指引（6 月、10 月）。</li><li><b>併購要消化得了。</b>只買能加速既有方向、價格消化得了的標的，目前不急（8 月）。</li></ul></div>
+<div class="scard"><h3>四、公司給自己訂的分數</h3><ul><li><b>2026 年有機成長 15%。</b>年初指引 8%～9%，4 月 9.5%～10.5%，8 月 13%～13.5%，10 月調到 15%；調整後營業利益 11.9 億～12 億美元，自由現金流也是 11.9 億～12 億（10 月）。</li><li><b>2027 年初步目標。</b>有機成長至少 10%，高於 2025 投資人日的 7%～8%；調整後營業利益與自由現金流都至少 13.5 億美元（10 月）。</li><li><b>日常看毛利金額。</b>利潤目標改給金額、不給利潤率，因為轉嫁費用會壓低比率；毛利金額成長預期跟有機成長相近（2 月、10 月）。</li><li class="note">調整後營業利益排除員工股票報酬等項目；2026 年第三季調整後 3.26 億美元、年報口徑 1.49 億（F22），2025 年年報營業利益率 3.1%。完整 2027 年指引在 2026 年第四季法說會公布。</li></ul></div>
+</div>
+<h3>這些選擇押在哪一邊</h3>
+<p><b>押量，接受低毛利率。</b>簡訊 2026 年第三季占營收約 60%、毛利率三成出頭，公司接受，只要毛利金額進來。這等於賭規模加上直連電信業者能壓低單位成本；電信業者加價時，比率先變差，對手的報價又更低。</p><p><b>押 AI 語音代理要走電話網路。</b>語音 AI 只占語音互動約 1%（F25），公司定位成中立平台（F27）。這個選擇隱含的賭注是：這個比例會大幅提高，而且 AI 公司會選中立平台、不自己接電信業者。反方向的證據是 Sinch 已整合進 ChatGPT 與 Claude，OpenAI 也推出直接撥號的語音 API。</p><p><b>押紀律能延續。</b>人數持平、股票報酬降到一成以下、利潤目標改用金額，這些公司自己控制得了。報酬率能不能再往上，要看附加軟體的成長抵不抵得過簡訊的低毛利。</p>
+<p class="note">管理層沒給的數字：產品別毛利與營業利益、附加軟體與 AI 的營收金額、付給電信業者與雲端業者的金額、平台抵用額的來源、單一最大客戶占比、身分驗證的定價。</p>
+</section>
+<section id="pay"><h2>管理層拿什麼算獎金</h2><p class="note">只寫委託書（DEF 14A，申報 2026-04-28）與財報上的事實與出處，不評價人。</p><h3>一、執行長與財務長的獎勵綁什麼</h3><div class="scroll"><table class="map pay"><thead><tr><th>對象與獎勵</th><th>指標</th><th class="num">權重</th><th>門檻與目標</th></tr></thead><tbody><tr><td>執行長（Khozema Shipchandler）<div class="sub">年度現金獎金（2025 年度）：目標為底薪 100%，上限為底薪 150%</div></td><td>有機營收成長（organic revenue growth）</td><td class="num">50%</td><td>門檻對應 50% 派發、目標 100%、上限 150%（直線內插）；門檻、目標、上限的成長率數字在節錄裡未載明；2025 實績 12.5%（公司 2025-02 指引為 7% 至 8%，委託書稱目標明顯高於指引）</td></tr><tr><td>執行長（Khozema Shipchandler）<div class="sub">年度現金獎金（2025 年度）：目標為底薪 100%，上限為底薪 150%</div></td><td>非 GAAP 營業利益（non-GAAP income from operations）</td><td class="num">50%</td><td>同上，數字未載明（2025-02 指引區間為 8.25 億至 8.5 億美元）；兩項合計實際派發 137.0%，總上限 150%</td></tr><tr><td>財務長（Aidan Viggiano，委託書稱為「另一位列名高階主管」）<div class="sub">年度現金獎金（2025 年度）：目標為底薪 90%（2024 年為 100%），上限為底薪 135%</div></td><td>有機營收成長（organic revenue growth）</td><td class="num">50%</td><td>與執行長同一組門檻與目標，數字未載明</td></tr><tr><td>財務長（Aidan Viggiano，委託書稱為「另一位列名高階主管」）<div class="sub">年度現金獎金（2025 年度）：目標為底薪 90%（2024 年為 100%），上限為底薪 135%</div></td><td>非 GAAP 營業利益（non-GAAP income from operations）</td><td class="num">50%</td><td>與執行長同一組，數字未載明</td></tr><tr><td>執行長與財務長（2025 年度股票獎勵，各列名高階主管都拿到）<div class="sub">績效股票（PSU）三年期 2025–2027，2028 前不會有任何一份歸屬；另有三年時間歸屬的限制型股票（RSU）</div></td><td>三年累計自由現金流</td><td class="num">70%</td><td>門檻 50% 歸屬、目標 100%、最高 200%；金額未載明（委託書只提 2025-02 對外的 2025 自由現金流指引 8.25 億至 8.5 億美元作參照）</td></tr><tr><td>執行長與財務長（2025 年度股票獎勵，各列名高階主管都拿到）<div class="sub">績效股票（PSU）三年期 2025–2027，2028 前不會有任何一份歸屬；另有三年時間歸屬的限制型股票（RSU）</div></td><td>相對股東總報酬（對 S&amp;P 500，三年）</td><td class="num">30%</td><td>門檻 50%、目標 100%、最高 200%；百分位數字未載明；若三年股東總報酬為負，這一項歸屬上限 100%</td></tr></tbody></table></div><p class="note">原文：“Our Chief Executive Officer had a target annual bonus opportunity equal to 100% of base salary and maximum payout opportunity capped at 150% of base salary.”　“Our other named executive officer had a target annual bonus opportunity equal to 90% of base salary, reduced from 100% in 2024, and maximum payout opportunity capped at 135% of base salary.”　“we again granted PSUs with a three-year performance period, with vesting based on the achievement of (i) three-year cumulative free cash flow targets (70% weighting)”</p><h3>二、管理層與董事合計持股</h3><p class="note">委託書節錄裡找不到合計行。</p><h3>三、接班安排</h3><p>董事會的薪酬委員會定期檢討執行長接班計畫，用正式標準評估可能的接班人並向董事會報告。節錄裡沒有點名接班人，也沒有合約延長年限；2024 年任命 Shipchandler 為執行長時，同時把董事長與執行長分開，由獨立董事 Jeff Epstein 任董事長。</p><p class="note">原文：“Our compensation committee also periodically reviews a succession plan for the Chief Executive Officer position, using formal criteria to evaluate potential successors”</p><h3>四、過去十年回購的平均買價</h3><div class="scroll"><table class="map bb"><thead><tr><th>財年</th><th class="num">回購金額</th><th class="num">平均買價（美元）</th><th class="num">當年股價低～高</th><th class="num">買價在當年區間的位置</th><th class="num">對當年平均</th></tr></thead><tbody><tr><td>2016</td><td class="num" colspan="5">沒有資料（現金流量表回購 0.0 億，沒有股數）</td></tr><tr><td>2017</td><td class="num" colspan="5">沒有資料（現金流量表回購 0.0 億，沒有股數）</td></tr><tr><td>2018</td><td class="num" colspan="5">沒有回購</td></tr><tr><td>2019</td><td class="num" colspan="5">沒有回購</td></tr><tr><td>2020</td><td class="num" colspan="5">沒有資料</td></tr><tr><td>2021</td><td class="num" colspan="5">沒有回購</td></tr><tr><td>2022</td><td class="num" colspan="5">沒有回購</td></tr><tr><td>2023</td><td class="num">6.7 億</td><td class="num"><b>59.7</b></td><td class="num">45.0～79.7（平均 61.3）</td><td class="num">42%</td><td class="num">−2.7%</td></tr><tr><td>2024</td><td class="num">23.5 億</td><td class="num"><b>63.8</b></td><td class="num">52.5～116.4（平均 69.1）</td><td class="num">18%</td><td class="num">−7.7%</td></tr><tr><td>2025</td><td class="num">8.5 億</td><td class="num"><b>106.8</b></td><td class="num">77.5～151.9（平均 115.3）</td><td class="num">39%</td><td class="num">−7.4%</td></tr></tbody></table></div><p>有股數資料的 3 年，合計回購 38.8 億 美元，平均買價 69.1 美元。同樣的錢每年都按當年股價平均買進，平均價會是 74.0 美元；實際買價比這個基準低 6.7%。3 年買價低於當年股價平均、0 年高於。最新收盤 165.5 美元（2026-12-11）。</p><p class="note">平均買價＝回購金額 ÷ 回購股數，兩者都取 SEC 年報的公開科目，程式逐年算；位置 0% 是當年最低、100% 是當年最高（盤中高低）；股價是拆股調整後、未調股息的收盤。股數科目抓不到的年份寫「沒有資料」，不估。</p></section>
+
+<section id="ask">
+<h2>要你判斷的四題</h2>
+<div class="ask">一、4,800 條電信互連，是對手很難重建的網路，還是自建網路的 Bandwidth、Telnyx 用更低價就能取代的管道？（第二、五節）<br>二、簡訊毛利率三成出頭，電信業者還能隨時加價。Twilio 自稱比對手貴、客戶照樣買，靠的是換供應商麻煩，還是目前沒有更好的選擇？（第三、四、七節）<br>三、AI 語音代理會走 Twilio 的網路，還是 OpenAI、Sinch 這類管道讓 Twilio 變成可以替換的一家？（第六節，公司的策略選擇）<br>四、報酬率 1.5% 剛轉正，扣掉商譽 4.4%。接下來的提升靠成本紀律，還是附加軟體的高毛利？哪一個撐得久？（報酬率第一、四點，第九節）</div>
+<h3>會讓你改判的事</h3>
+<ul class="watch">
+<li>扣掉轉嫁費用的有機成長，2027 年能不能維持至少 10%（S27）。</li><li>毛利金額成長是否持續跟有機營收相近；電信業者再加費時，轉嫁後需求有沒有變（F11、F20）。</li><li>Sinch 的有機成長與份額，是繼續落後還是回升（F2、F7）。</li><li>員工股票報酬占營收能不能維持在一成以下，股數是否繼續減少（F22）。</li><li>公司會不會揭露附加軟體或 AI 的營收金額（F26）。</li><li>OpenAI 這類 AI 平台有沒有自己接電信業者，或大客戶公開說要自建（F28、F31）。</li>
+</ul>
+</section>
+<div id="mine" class="mine"><h3>你的判斷</h3>
+<label><input type="radio" name="g" value="寬">寬</label><label><input type="radio" name="g" value="窄">窄</label><label><input type="radio" name="g" value="無">無</label><label><input type="radio" name="g" value="看不出來">看不出來</label>
+<textarea id="why" placeholder="靠什麼、哪個事實讓你這樣判、什麼事發生你會改判"></textarea></div>
+
+<h3 id="facts">事實出處</h3>
+<ol class="facts"><li value="1"><b>F1</b>　年報競爭段：對手分五類：(i) CPaaS 公司，(ii) 在自家實體網路上只提供有限開發者功能的區域電信業者，(iii) 客戶關係與客戶體驗軟體商，(iv) 單獨的客戶資料平台商，(v) 其他軟體公司；公司稱「沒有任何對手在全部產品線上直接與我們競爭」，並預期新進者加入後競爭加劇；風險章節另寫該市場「在某些情況下進入障礙相對低」<span class="note">　公司公布・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="2"><b>F2</b>　IDC 全球 CPaaS 營收口徑：2024 年市場 167 億美元，年增 7.7%；Twilio 份額 24%（比 2023 年多 0.7 個百分點），排第一；Sinch 15%（比 2023 年少 1 個百分點），排第二。2023 年份額（由變動幅度反推，IDC 未直接寫）Twilio 約 23.3%、Sinch 約 16%。這次沒找到 IDC 2025 全年版<span class="note">　第三方・未讀原文・2025-04-29</span> <a href="https://www.idc.com/resource-center/press-releases/worldwide-ucc-revenues-grew-7-8-yoy-in-2024-with-the-worldwide-cpaas-market-following-closely-at-7-7-yoy-according-to-idcs-worldwide-quarterly-unified-communications-and-collaboration-tracker/">出處</a></li><li value="3"><b>F3</b>　Metrigy 口徑（與 IDC 不可直接比）：2025 年 CPaaS 市場 149 億美元；Twilio 份額 25.4%、排第一；Sinch 12.4%；Alibaba 6.6%；Infobip 未揭露。只看到搜尋摘要，原頁打不開核對；另有 Gartner《Market Share: CPaaS, Worldwide, 2025》（2026-05-28）只見標題與一句「2025 年市場溫和成長」，看不到份額表<span class="note">　第三方・未讀原文・2026（2025 年資料）</span> <a href="https://metrigy.com/?p=24012">出處</a></li><li value="4"><b>F4</b>　業務結構：自 2025 年第三季起只有單一營運與報導部門，不再分部揭露。Messaging 占營收約 60%（Q3 2026 法說），2025 Q4 法說時為「almost 58%」。最後一次分部資料為 FY2024：Communications 營收 41.60 億美元，占總營收 44.58 億美元約 93.3%；Segment（客戶資料平台）2.977 億美元。分部營業利益查不到<span class="note">　管理層說法・2026-10-29</span></li><li value="5"><b>F5</b>　Q3 2026 產品別：Messaging 年增 24%（含美國電信業者加收費用約 7 個百分點，扣除後有機約 17%）、Voice 年增 20% 以上、軟體附加產品（Branded Calling、Conversation Intelligence、Conversation Relay、Verify 等）年增 25% 以上、self-serve 年增 30% 以上、ISV 年增 20% 以上；總營收 15.6 億美元，報告基準年增 20%、有機年增 16%（有機＝扣除美國電信業者加收的轉嫁費用與併購貢獻）<span class="note">　公司公布・2026-10-29</span></li><li value="6"><b>F6</b>　公司說護城河是實體的：「Super Network」有 4,800 條互連、遍及 180 個國家，每一條都是談判簽約並通過合規關卡後才開始接客戶；管理層稱「不能靠 AI 取代」<span class="note">　管理層說法・2026-06-02</span></li><li value="7"><b>F7</b>　對手 Sinch 2026 Q3（2026-11-05）：淨銷售 70.85 億瑞典克朗（去年同期 66.59 億），有機成長 5%，調整後 EBITDA 9.67 億克朗、利潤率 13.7%；新聞稿稱成長由美洲帶動；已與 Tier 1 電信業者完成北美 RCS 直連。對比 Twilio 同季有機成長 16%<span class="note">　公司公布・2026-11-05</span> <a href="https://www.placera.se/pressmeddelanden/sinch-sinch-reports-third-quarter-2026-results-continued-profitable-growth-with-americas-as-the-engine-20261105">出處</a></li><li value="8"><b>F8</b>　10-K 風險章節：公司依賴電信與網路服務商，也使用中介商取得網路接入；「這些中介商收取變動的費用，有時提供與我們直接競爭的產品」；公司在許多國家已取得或正在取得語音與訊息服務授權及號碼直接取得權<span class="note">　公司公布・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="9"><b>F9</b>　近三個月（2026-09 至 12 月中）併購、被收購、收購提案、分拆：沒有查到。最近一次併購是 Stytch（身分平台），2025-11-14 完成，在三個月窗口外。Q3 法說稱公司有資本可做額外回購或併購<span class="note">　公司公布・2026-12-12</span></li><li value="10"><b>F10</b>　Q3 2026 美元基礎淨擴張率 114%（其中美國電信業者加收費用貢獻約 4 個百分點）；2025 年全年 108%、2024 年 104%、2023 年 103%（後三項來自 FY2025 10-K，未重新核對原文）<span class="note">　公司公布・2026-10-29</span></li><li value="11"><b>F11</b>　管理層說明電信業者加收費用推高客戶價格後：「到目前為止需求沒有因此改變」，客戶「不喜歡」；對財務吃緊的中小企業，公司建議改用 WhatsApp、電子郵件等其他管道。有機口徑 18% 對含新費用 28%<span class="note">　管理層說法・2026-09-08</span></li><li value="12"><b>F12</b>　10-K 風險章節：多數按用量計費的客戶沒有長期承諾，可隨時減少或停用且不付違約金；訂閱客戶按預期用量定合約，用量不足可降合約或不續約；若把費用轉嫁給客戶，可能傷害客戶關係，或使客戶改找低價替代<span class="note">　公司公布・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="13"><b>F13</b>　Q2 2026：年營收 100 萬美元以上的最大客戶群成長超過 20%；AI 原生客戶範例：一家 2025 Q1 開始合作的對話式 AI 公司，年化營收約 600 萬美元、年增 65%；一家垂直領域對話式 AI 公司，2024 Q1 起從 20 萬美元做到 900 萬美元客戶<span class="note">　管理層說法・2026-08-06</span></li><li value="14"><b>F14</b>　客戶集中度：前 10 大 Active Customer Accounts 合計占營收 2025 年 9%、2024 年 10%、2023 年 10%；2025 年底 Active Customer Accounts 超過 402,000 個。單一最大客戶占比與大客戶是否同用第二家：查不到（未重新核對原文）<span class="note">　公司公布・未讀原文・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="15"><b>F15</b>　定價定位：管理層稱 Twilio「價格比競爭對手高」（Q1 2026 法說，COO）；「客戶不會買這個較貴的產品，除非得到更好的投資報酬，而我們幾乎所有情況都是較貴的」（Q4 2025 法說，CEO）<span class="note">　管理層說法・2026-04-30</span></li><li value="16"><b>F16</b>　2026 年價格調整（第三方追蹤站 pricingsaas，非 Twilio 公告）：Video 從每分鐘 0.004 美元改為每活躍使用者小時 1 美元或每具名使用者每月 150 美元；Conversation Intelligence 改按每千字元計價；Flex 每月活躍使用者 35 美元方案取消；2026-05 隨對話式 AI 全面上市新增五項計價項目，如 Conversation Orchestrator 每千字元 0.002 美元、Conversation Memory 每千字元 0.0028 美元加每次回憶 0.007 美元。原因公司未說明。後段紀錄顯示 Video 又調回每分鐘 0.004、再改為 5,000 小時免費後每小時 1 美元，來回多次<span class="note">　第三方・2026-07-04</span> <a href="https://pricingsaas.com/companies/twilio/diffs/2026Q2">出處</a></li><li value="17"><b>F17</b>　美國 SMS 牌價每段 0.0083 美元（Twilio 官網），第三方記錄 2025-06 由 0.0079 調上來，約 +5%；2023-05 調整的是量級分級門檻，不是單純漲價。近五年找不到 Twilio 降價、取消漲價或擴大免費方案的公開紀錄（只在單一地區的也沒找到）<span class="note">　第三方・未讀原文・2025-06-12</span> <a href="https://www.twilio.com/en-us/sms/pricing/us">出處</a></li><li value="18"><b>F18</b>　Conversation Relay 每分鐘 0.07 美元（Twilio 公布，2025-10 起）；Telnyx 自家頁面稱其同類產品每分鐘 0.05 美元，Bandwidth 稱轉單可省最多 50%。皆為對手行銷數字，未經獨立核對，也沒找到具名客戶因此轉單<span class="note">　第三方・未讀原文・2026-11</span> <a href="https://telnyx.com/compare/twilio">出處</a></li><li value="19"><b>F19</b>　美國電信業者 A2P 費用：Twilio 說明 T-Mobile 自 2026-01-19 起 10DLC 每段由 0.0030 調至 0.0045 美元、short code 由 0.0025 調至 0.0045 美元；第三方（Bandwidth、GoHighLevel）記錄 AT&amp;T 2026-04-01 起 SMS 0.0030→0.0035、Verizon 2026-05-01 起 0.0040→0.0045，另有未能證實的 2026-10-01 再調至 0.0050。Twilio 頁面打不開（HTTP 403），僅見搜尋摘要<span class="note">　第三方・未讀原文・2026-01-19</span> <a href="https://support.twilio.com/hc/en-us/articles/44609260499995-T-Mobile-Messaging-Carrier-Fee-Changes-January-2026">出處</a></li><li value="20"><b>F20</b>　電信業者費用的轉嫁口徑：Q3 2026 增加的美國電信業者轉嫁費用 5,300 萬美元；2026 全年預期轉嫁營收約 2.45 億美元（Q1 時 2.35 億、Q2 時 2.5 億）；公司稱毛利、營業利益與自由現金流的金額不受影響，但拉低毛利率，全年 non-GAAP 毛利率較 2025 年約少 200 個基點。Q3 non-GAAP 毛利率 49.2%，扣除轉嫁費用則年增 80 個基點。Q4 指引含約 7,500 萬美元<span class="note">　公司公布・2026-10-29</span></li><li value="21"><b>F21</b>　Verizon 在 2026-05-01 另加一次費用調升（公司在 Q1 法說揭露，使 Q2 指引含 7,100 萬美元轉嫁費用）<span class="note">　公司公布・2026-04-30</span></li><li value="22"><b>F22</b>　員工股票報酬：Q3 2026 股票報酬占營收 9.9%（年減 230 個基點）；Q3 回購 1.27 億美元，剩餘授權約 7 億美元；Q1 回購 2.53 億美元。Q3 GAAP 營業利益 1.49 億美元、non-GAAP 3.26 億美元，兩者差距主要是股票報酬等調整項<span class="note">　公司公布・2026-10-29</span></li><li value="23"><b>F23</b>　併購付出的價格：Stytch 2025-11-14 完成，購買價格 1.041 億美元現金（扣除取得現金後 5,850 萬美元），商譽 4,850 萬美元、無形資產 1,180 萬美元（初步分配）；來源為搜尋摘要轉述 FY2025 10-K，未核對該章節原文。CEO 稱這是「數年來第一筆併購」，用於代理人身分驗證<span class="note">　公司公布・未讀原文・2025-11-14</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="24"><b>F24</b>　10-K 風險章節：A2P 費用調升預期對毛利率造成「modest headwind」；部分市場電信業者收費每日或每週變動，公司無法同樣快速調整對客戶價格；工會與關鍵供應商之外的主管機關風險：取得與攜轉各國號碼受產業規範限制<span class="note">　公司公布・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li><li value="25"><b>F25</b>　AI 對 Twilio 的需求（CEO，Q3 2026）：語音 AI 約占語音互動的 1%、消費者 AI 更少；領先的語音與消費者 AI 公司用 Twilio 平台做第一波代理人體驗；簽下第一筆八位數美元的 Conversations 合約（健康保險公司）；具名客戶含 ElevenLabs、Gong、Rivian、Eltropy、Ushur；身分產品在私測、預計 2027 年上市，計價「尚未定」，預期按用量計<span class="note">　管理層說法・2026-10-29</span></li><li value="26"><b>F26</b>　Voice 成長 20% 以上，量與軟體附加產品各半；Branded Calling、Conversation Intelligence 部分產品三位數成長；AI 原生客戶與 ISV 為成長來源。公司未揭露 AI 專屬營收金額<span class="note">　管理層說法・2026-10-29</span></li><li value="27"><b>F27</b>　OpenAI 關係：被問 OpenAI 是客戶、夥伴還是對手，CEO 答「大致上是夥伴」，客戶偏好中立第三方，Twilio 定位為「Switzerland」；客戶可隨時換模型<span class="note">　管理層說法・2026-08-06</span></li><li value="28"><b>F28</b>　OpenAI 2026-11-04 宣布 GPT-Live 外撥電話 API 正式上市，開發者可讓語音代理直接撥打真實電話號碼；Twilio Agent Connect 已有 GPT-Live-1 原生連接器。報導稱 OpenAI 不打算自己做電信業者，網路端仍靠既有電信供應商。只見搜尋摘要<span class="note">　第三方・未讀原文・2026-11-04</span> <a href="https://www.twilio.com/en-us/blog/developers/twilio-openai-gpt-live-1-api-resources">出處</a></li><li value="29"><b>F29</b>　Twilio 2026-11-17 發表語音 AI 基礎設施新功能（Conversation Relay 的 Smart Turn Detection、HD Audio、ElevenLabs v4 Turbo 語音、STT 故障切換；Conversation Intelligence 評估 AI 代理準確度）；新聞稿未提價格；具名客戶 Karmo<span class="note">　公司公布・2026-11-17</span> <a href="https://www.twilio.com/en-us/press/releases/twilio-unveils-voice-ai-capabilities-for-businesses-to-deploy-na">出處</a></li><li value="30"><b>F30</b>　AI 新增需求也給了對手：Sinch 2026 Q3 新聞稿稱其通訊能力已整合進 OpenAI 的 ChatGPT 與 Codex、Anthropic Claude、Lovable，並加入 SpaceX Super Intelligence Partner Network（整合進 Grok Build）；Sinch 預期 AI 通訊明年貢獻低個位數成長<span class="note">　公司公布・2026-11-05</span> <a href="https://www.placera.se/pressmeddelanden/sinch-sinch-reports-third-quarter-2026-results-continued-profitable-growth-with-americas-as-the-engine-20261105">出處</a></li><li value="31"><b>F31</b>　10-K：企業可能選擇自行開發解決方案（客戶自建）；公司稱競爭將因新進者與新產品加劇。具名客戶說要用 AI 自己取代 Twilio 的公開說法：沒找到<span class="note">　公司公布・2026-02-24</span> <a href="https://www.sec.gov/Archives/edgar/data/1447669/000144766926000021/twlo-20251231.htm">出處</a></li></ol>
+<p class="note">出處：10-K、2026 年四次法說會與四場研討會逐字稿、委託書、公開報導；事實附編號，原文與出處在頁底。</p>
+</div>
+<script>
+{
+const tl=[...document.querySelectorAll('.toc a')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){tl.forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})})}})},{rootMargin:'-80px 0px -70% 0px'});tl.forEach(a=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t)io.observe(t)});
+const HD=[{"y": 2014, "m": -30.0}, {"y": 2015, "m": -21.2}, {"y": 2016, "m": -14.9}, {"y": 2017, "m": -16.6}, {"y": 2018, "m": -17.7}, {"y": 2019, "m": -32.6}, {"y": 2020, "m": -28.0}, {"y": 2021, "m": -32.2}, {"y": 2022, "m": -31.5}, {"y": 2023, "m": -21.1}, {"y": 2024, "m": -1.2}, {"y": 2025, "m": 3.1}];const ERAS=[[2014, 2018, "API 起家"], [2019, 2022, "併購擴張"], [2023, 2025, "轉向獲利"]];const EV={"2016": "上市", "2018": "買 SendGrid", "2020": "買 Segment", "2022": "第一輪裁員", "2024": "換執行長", "2025": "年報轉盈"};
+const hs=document.getElementById('hist');
+const drawH=()=>{const W=hs.clientWidth,H=hs.clientHeight;if(!W||!HD.length)return;const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();const L=40,R=16,T=34,B=28;const x0=HD[0].y,x1=HD[HD.length-1].y;const ms=HD.map(d=>d.m);const yl=Math.min(0,Math.floor(Math.min(...ms)/10)*10),yh=Math.max(10,Math.ceil(Math.max(...ms)/10)*10);const X=y=>L+(y-x0)/Math.max(1,x1-x0)*(W-L-R),Y=v=>T+(1-(v-yl)/(yh-yl))*(H-T-B);const half=(W-L-R)/Math.max(1,x1-x0)/2;
+let s='';ERAS.forEach((e,i)=>{const a=X(e[0])-half,b=X(e[1])+half;s+=`<rect x="${Math.max(L,a)}" y="${T-24}" width="${Math.max(0,Math.min(W-R,b)-Math.max(L,a))}" height="${H-B-T+24}" fill="${i%2?cs('--line'):'transparent'}" opacity=".55"/>`;if(b-a>(W<520?70:56))s+=`<text x="${(Math.max(L,a)+Math.min(W-R,b))/2}" y="${T-10}" text-anchor="middle" style="font-weight:600">${e[2]}<\/text>`});
+for(let v=yl;v<=yh;v+=10){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cs('--line')}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}%<\/text>`}
+HD.forEach((d,i)=>{if(W<520&&i%2)return;s+=`<text x="${X(d.y)}" y="${H-8}" text-anchor="middle">${W<520?String(d.y).slice(2):d.y}<\/text>`});
+s+=`<polyline fill="none" stroke="${cs('--acc')}" stroke-width="3" points="${HD.map(d=>X(d.y)+','+Y(d.m)).join(' ')}"/>`;
+HD.forEach((d,i)=>{const ev=EV[d.y];const nb=[HD[i-1],HD[i+1]].filter(Boolean);const below=nb.length&&nb.reduce((s,x)=>s+x.m,0)/nb.length>d.m;s+=`<circle cx="${X(d.y)}" cy="${Y(d.m)}" r="${ev?5:3}" fill="${ev?cs('--gold'):cs('--acc')}"/>`;if(ev&&W>=520)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?20:-12)}" text-anchor="${X(d.y)>W-160?'end':X(d.y)<L+90?'start':'middle'}" style="fill:${cs('--ink')}">${d.m.toFixed(1)}% ${ev}<\/text>`;else if(ev)s+=`<text x="${X(d.y)}" y="${Y(d.m)+(below?18:-9)}" text-anchor="middle">${d.m.toFixed(0)}<\/text>`});
+hs.innerHTML=s};if(hs)new ResizeObserver(drawH).observe(hs);
+for(const c of document.querySelectorAll(".map td")){c.dataset.l=c.closest("table").rows[0].cells[c.cellIndex].textContent}
+const K="moatPack_TWLO";
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.g){const r=document.querySelector(`input[value="${v.g}"]`);if(r)r.checked=true}if(v.why)document.getElementById('why').value=v.why}catch(err){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({g:(document.querySelector('input[name=g]:checked')||{}).value||'',why:document.getElementById('why').value}))}catch(err){}};
+document.querySelectorAll('input[name=g]').forEach(r=>r.addEventListener('change',save));document.getElementById('why').addEventListener('input',save);
+}
+</script>
+</body>
+</html>
