@@ -1,4 +1,4 @@
-"""第二輪四區的頁面片段（只顯示，不計入越線條數）。純函式：units＋歷史列 → HTML 字串。
+"""第二輪四區的頁面片段（只顯示，不參與分組判斷）。純函式：units＋歷史列 → HTML 字串。
 
 顏色一律用 imq-base.css 的 token（--pos／--neg／--warn 與頁面沿用 etf-dash 的 --x-* 圖表色）；
 圖表用 Chart.js 小圖，資料由 Charts 物件收集後在頁尾一次輸出。
@@ -194,7 +194,7 @@ def dfv_block(units: dict, charts: Charts) -> str:
             "或市場對這家公司的信用要求更高。這張表分不開兩者，所以要跟同期其他公司比：同一季大家都跌，多半是利率；只有某家跌得特別多，才是信用。")
     txt2 = (dfv_sentence(views) + "公司每季才公布一次，資料比市場晚約六週。" + crwv_txt +
             "票面利率低的舊債天然低於面值，所以先看同一家自己的變化，再跟同期其他公司比。")
-    return (f'<div class="imq-card blk"><h3>負債公允價值 ÷ 帳面價值（近 8 季）<span class="imq-badge">只顯示，不計入越線條數</span></h3>{stale}{"".join(warn)}'
+    return (f'<div class="imq-card blk"><h3>負債公允價值 ÷ 帳面價值（近 8 季）<span class="imq-badge">只顯示，不參與分組判斷</span></h3>{stale}{"".join(warn)}'
             f'<p class="plain">{txt1}</p><p class="plain">{txt2}</p>{tbl}{chart}'
             '<div class="ex-src">圖：比值，虛線為基準 1.0；各家財年不同，橫軸為相對季數，每格下方是該季季末日期。CoreWeave 只畫優先票據。</div>'
             f'<details><summary>各家口徑與來源</summary>{basis}'

@@ -1,4 +1,6 @@
-"""越線通知：任一條狀態改變（未越→越線、越線→未越）才通知；首跑（無舊狀態）不發。
+"""通知（v2，2026-12-12 起）：分組狀態改變、每月第一次執行的月摘要、資料通知，三種才寄。
+
+單條指標越過參考線不再單獨寄信，只更新頁面；判斷規則在 aic_judge.py。首跑（無前一天）不發。
 
 照 /fear-greed/ 的做法：寫 alert 檔，workflow 讀檔後寄信＋Discord。
 """
@@ -7,33 +9,36 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
+import aic_judge as J
+import aic_metrics as M
+
 PAGE_URL = "https://research.investmquest.com/ai-credit/"
 
 
-def build_alerts(prev_breached: dict | None, inds: list[dict], test: bool = False) -> list[dict]:
-    """prev_breached：{指標編號字串: bool|None}；None（整個檔不存在）代表首跑，不發通知。
+def build_alerts(j: dict, test: bool = False) -> list[dict]:
+    """v2：比對昨天與今天的分組狀態（由 aic_judge 重播歷史得出），有改變的組各一則。
 
-    舊狀態是 None（先前沒有資料）或新狀態是 None（這次沒有資料）的指標一律不通知。
+    j["prev_groups"] 為 None（歷史只有今天一列）代表首跑，不發；任一天該組資料不全也不發。
+    test=True 時不比對，回傳全部三組的現況，供測試信使用。
     """
-    out = []
+    groups, prev = j.get("groups") or {}, j.get("prev_groups")
     if test:
-        for x in inds:
-            if x["breached"] is True:
-                out.append({"id": x["id"], "old": True, "new": True, "ind": x})
-        return out
-    if prev_breached is None:
+        return [{"group": g, "old": groups.get(g), "new": groups.get(g)} for g in J.VOTES]
+    if prev is None:
         return []
-    for x in inds:
-        old = prev_breached.get(str(x["id"]))
-        new = x["breached"]
+    out = []
+    for g in J.VOTES:
+        old, new = prev.get(g), groups.get(g)
         if old is None or new is None or old == new:
             continue
-        out.append({"id": x["id"], "old": old, "new": new, "ind": x})
+        out.append({"group": g, "old": old, "new": new})
     return out
 
 
-def _state(b: bool) -> str:
-    return "越線" if b else "未越線"
+def is_monthly_digest(j: dict) -> bool:
+    """今天是本月第一次執行（前一列在上個月）→ 寄月摘要。首跑不寄。"""
+    prev, dates = j.get("prev_date"), j.get("dates") or []
+    return bool(prev and dates and prev[:7] != dates[-1][:7])
 
 
 def notice_title(notices: list[dict]) -> str:
@@ -43,41 +48,55 @@ def notice_title(notices: list[dict]) -> str:
     return f"{prefix}：" + "；".join(n["title"] for n in notices)
 
 
-def alert_text(alerts: list[dict], inds: list[dict], test: bool = False, notices: list[dict] | None = None) -> tuple[str, str]:
-    n_b = sum(1 for x in inds if x["breached"] is True)
+def _overview(j: dict) -> str:
+    g = j.get("groups") or {}
+    return "；".join(f"{M.GROUPS[k]} {J.tier_text(g.get(k))}" for k in J.VOTES)
+
+
+def _group_block(j: dict, g: str) -> list[str]:
+    return [f"【{M.GROUPS[g]}】目前{J.tier_text((j.get('groups') or {}).get(g))}"] + ["・" + x for x in J.vote_lines(j, g)] + [""]
+
+
+def alert_text(alerts: list[dict], j: dict, test: bool = False, notices: list[dict] | None = None,
+               digest: bool = False) -> tuple[str, str]:
     notices = notices or []
-    if notices and not alerts and not test:
-        lines = []
-        for n in notices:
-            lines.append(n["body"])
-            lines.append("")
-        lines.append(f"目前 12 條裡 {n_b} 條越線：" + ("、".join(f"第 {x['id']} 條" for x in inds if x["breached"] is True) or "無") + "。")
-        lines.append(f"完整頁面：{PAGE_URL}")
-        return notice_title(notices), "\n".join(lines)
+    groups = j.get("groups") or {}
+    n_tight = sum(1 for k in J.VOTES if groups.get(k) == 2)
+    lines: list[str] = []
     if test:
-        title = f"【測試】AI 信用監測：12 條裡 {n_b} 條越線"
+        title = f"【測試】AI 信用監測：{_overview(j)}"
+    elif alerts:
+        parts = [f"{M.GROUPS[a['group']]}{J.tier_text(a['old'])}→{J.tier_text(a['new'])}" for a in alerts]
+        cross = any(a["new"] == 2 for a in alerts) and n_tight >= 2
+        title = ("AI 信用監測：兩組以上同時緊｜" if cross else "AI 信用監測：") + "；".join(parts)
+    elif digest:
+        title = f"AI 信用監測月摘要：{_overview(j)}"
+    elif notices:
+        title = notice_title(notices)
     else:
-        parts = []
+        title = f"AI 信用監測：{_overview(j)}"
+
+    if alerts and not test:
         for a in alerts:
-            parts.append(f"第 {a['id']} 條{'進入越線' if a['new'] else '解除越線'}")
-        title = "AI 信用監測：" + "；".join(parts) + f"（12 條裡 {n_b} 條越線）"
-    lines = []
-    for a in alerts:
-        x = a["ind"]
-        if test:
-            lines.append(f"第 {x['id']} 條 {x['name']}：目前越線。現值 {x['value_text']}，門檻 {x['threshold']}，資料日期 {x['date_text']}。")
-        else:
-            lines.append(f"第 {x['id']} 條 {x['name']}：{_state(a['old'])} → {_state(a['new'])}。")
-            lines.append(f"現值 {x['value_text']}，門檻 {x['threshold']}，資料日期 {x['date_text']}。")
-        lines.append(x["plain"])
+            lines.append(f"{M.GROUPS[a['group']]}：{J.tier_text(a['old'])} → {J.tier_text(a['new'])}。")
         lines.append("")
-    lines.append(f"目前 12 條裡 {n_b} 條越線：" + ("、".join(f"第 {x['id']} 條" for x in inds if x["breached"] is True) or "無") + "。")
+        changed = [a["group"] for a in alerts]
+    else:
+        changed = []
+    if alerts or test or digest:
+        for g in (changed or list(J.VOTES)):
+            lines += _group_block(j, g)
+        if changed:
+            lines.append("其他組：" + "；".join(f"{M.GROUPS[g]} {J.tier_text(groups.get(g))}" for g in J.VOTES if g not in changed) + "。")
+            lines.append("")
     if notices:
-        title += f"；另有 {len(notices)} 則資料通知"
-        lines.append("資料通知：")
+        if alerts or digest or test:
+            title += f"；另有 {len(notices)} 則資料通知"
+            lines.append("資料通知：")
         for n in notices:
             lines.append(n["body"])
         lines.append("")
+    lines.append("判斷方式：單條分正常、留意、緊三段，越過參考線要經過時間確認才算緊；組內有一條緊且一半以上在留意以上，該組才算緊。只在某組狀態改變、每月第一次執行、或有資料通知時寄信。")
     lines.append(f"完整頁面：{PAGE_URL}")
     return title, "\n".join(lines)
 
@@ -93,13 +112,14 @@ def alert_mail_html(title: str, body: str) -> str:
 <tr><td style="background-color:#0f1f3d;color:#ffffff;padding:18px 24px;font-size:16px;font-weight:700;">{esc(title)}</td></tr>
 <tr><td style="padding:18px 24px;font-size:14px;line-height:1.7;color:#1c1c1c;">{paras}</td></tr>
 <tr><td style="padding:0 24px 22px 24px;text-align:center;"><a href="{PAGE_URL}" style="display:inline-block;background-color:#0f1f3d;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 28px;border-radius:6px;">查看 AI 信用監測頁</a></td></tr>
-<tr><td style="padding:0 24px 20px 24px;font-size:12px;color:#6b6b6b;text-align:center;">InvestMQuest · AI 信用風險監測（只在狀態改變時寄出）</td></tr>
+<tr><td style="padding:0 24px 20px 24px;font-size:12px;color:#6b6b6b;text-align:center;">InvestMQuest · AI 信用風險監測（只在分組狀態改變、月初摘要或資料通知時寄出）</td></tr>
 </table></td></tr></table></body></html>
 """
 
 
-def write_alert_files(root: Path, alerts: list[dict], inds: list[dict], test: bool = False, notices: list[dict] | None = None) -> str:
-    title, body = alert_text(alerts, inds, test, notices)
+def write_alert_files(root: Path, alerts: list[dict], j: dict, test: bool = False, notices: list[dict] | None = None,
+                      digest: bool = False) -> str:
+    title, body = alert_text(alerts, j, test, notices, digest)
     if test:
         body = "這是測試訊息，不是真實狀態改變。\n\n" + body
     (root / "aic_title.txt").write_text(title + "\n", encoding="utf-8")

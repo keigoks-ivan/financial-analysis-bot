@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI 信用風險監測：抓資料 → 算 12 條指標 → 寫狀態／歷史／事件／頁面 → 狀態改變時寫通知檔。
+"""AI 信用風險監測：抓資料 → 算 12 條指標 → v2 分組判斷（aic_judge）→ 寫狀態／歷史／事件／頁面 → 分組改變、月初或資料通知時寫通知檔。
 
 用法：
     python scripts/ai_credit/build_ai_credit.py              # 正常每日跑
@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE.parent))
 
 import aic_alerts as AL  # noqa: E402
 import aic_events as EV  # noqa: E402
+import aic_judge as J  # noqa: E402
 import aic_metrics as M  # noqa: E402
 import aic_page as PG  # noqa: E402
 import aic_round2 as R2  # noqa: E402
@@ -134,10 +135,17 @@ def market_asof(units: dict) -> str | None:
     return max(ds) if ds else None
 
 
-def history_row(today: str, inds: list[dict]) -> dict:
-    return {"date": today,
-            "v": {str(x["id"]): (None if x["value"] is None else round(x["value"], 6)) for x in inds},
-            "b": {str(x["id"]): x["breached"] for x in inds}}
+def history_row(today: str, inds: list[dict], fred: dict | None = None) -> dict:
+    """v：12 條的值，另加 v2 的 CCC 利差三年區間位置（ccc）；b：12 條相對 v1 參考線的越線與否（保留紀錄）。"""
+    v = {str(x["id"]): (None if x["value"] is None else round(x["value"], 6)) for x in inds}
+    pos = ((fred or {}).get(J.CCC_SID) or {}).get("pos")
+    if pos is not None:
+        v[J.CCC] = round(pos, 6)
+    return {"date": today, "v": v, "b": {str(x["id"]): x["breached"] for x in inds}}
+
+
+def load_history(path: Path = HISTORY) -> list[dict]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()] if path.exists() else []
 
 
 def write_history(path: Path, row: dict) -> None:
@@ -207,6 +215,10 @@ def main() -> int:
 
     inds = M.compute_indicators(units)
     summary = M.summarize(inds)
+    fred = (units.get("fred") or {}).get("data")
+    row = history_row(today, inds, fred)
+    hist = [r for r in load_history() if r.get("date") != today] + [row]
+    j = J.judge(hist, fred)
     recent, total = update_events()
     notices, notified = data_notices(units, prior)
     gpu_rows = update_gpu_prices(units, today) if not a.offline else (
@@ -219,33 +231,42 @@ def main() -> int:
         "breached": {str(x["id"]): x["breached"] for x in inds},
         "values": {str(x["id"]): x["value"] for x in inds},
         "summary": summary,
+        "judge": {"registered_on": J.REGISTERED_V2, "groups": j["groups"], "prev_groups": j["prev_groups"],
+                  "items": {str(k): {"tier": x["tier"], "dir": x["dir"]} for k, x in j["items"].items()}},
         # 資料通知已發過的申報序號（同一份申報只通知一次）；--no-notify 與離線時不推進
         "notified": (notified if (not a.no_notify and not a.offline and not a.test_alert) else (prior or {}).get("notified", {})),
     }
     DATA.mkdir(parents=True, exist_ok=True)
     DOCS.joinpath("data").mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    write_history(HISTORY, history_row(today, inds))
-    PAGE.write_text(PG.build_page(state, inds, summary, recent, total, gpu_rows, events_all), encoding="utf-8")
+    write_history(HISTORY, row)
+    PAGE.write_text(PG.build_page(state, inds, summary, recent, total, gpu_rows, events_all, judge=j), encoding="utf-8")
     LATEST.write_text(json.dumps({
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%S+08:00"), "as_of": market_asof(units) or today,
+        "groups": {g: J.tier_text(t) for g, t in j["groups"].items()},
         "n_breached": summary["n_breached"], "n_total": summary["n_total"], "breached_ids": summary["breached_ids"],
         "indicators": [{"id": x["id"], "value": x["value"], "value_text": x["value_text"], "breached": x["breached"], "date": x["date_text"], "stale": x["stale"]} for x in inds],
         "stale_units": sorted(k for k, u in units.items() if u.get("stale")),
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(f"{today}: 12 條裡 {summary['n_breached']} 條越線 {summary['breached_ids']}；資料不全 {summary['n_unknown']} 條；失敗來源 {sorted(errors)}")
+    print(f"{today}: 分組 " + "；".join(f"{M.GROUPS[g]} {J.tier_text(t)}" for g, t in j["groups"].items())
+          + f"（前一天 {j['prev_groups']}）")
+    print(f"{today}: 12 條裡 {summary['n_breached']} 條越過參考線 {summary['breached_ids']}；資料不全 {summary['n_unknown']} 條；失敗來源 {sorted(errors)}")
     for x in inds:
-        print(f"  {x['id']:>2} {x['name']}: {x['value_text']} [{ '越線' if x['breached'] else ('資料不全' if x['breached'] is None else '未越') }] {x['date_text']}{' (沿用)' if x['stale'] else ''}")
+        it = j["items"][x["id"]]
+        print(f"  {x['id']:>2} {x['name']}: {x['value_text']} [{J.tier_text(it['tier'])}／{it['dir']}] {x['date_text']}{' (沿用)' if x['stale'] else ''}")
+    c = j["items"][J.CCC]
+    print(f"  CCC 利差區間位置: {'—' if c['value'] is None else format(c['value'], '.0%')} [{J.tier_text(c['tier'])}／{c['dir']}]")
 
     if a.test_alert:
-        t = AL.write_alert_files(ROOT, AL.build_alerts(None, inds, test=True), inds, test=True)
+        t = AL.write_alert_files(ROOT, AL.build_alerts(j, test=True), j, test=True)
         print("TEST ALERT written:", t)
     elif not a.no_notify and not a.offline:
-        al = AL.build_alerts(None if prior is None else prior.get("breached"), inds)
+        al = AL.build_alerts(j) if prior is not None else []
+        digest = prior is not None and AL.is_monthly_digest(j)
         if prior is None:
             notices = []   # 首跑不發任何通知
-        if al or notices:
-            print("ALERT:", AL.write_alert_files(ROOT, al, inds, notices=notices))
+        if al or notices or digest:
+            print("ALERT:", AL.write_alert_files(ROOT, al, j, notices=notices, digest=digest))
         else:
             print("no state change — no alert" if prior is not None else "首跑：無舊狀態，不發通知")
     return 0
