@@ -617,8 +617,61 @@ def prior_close(t, d):
     return {"date": str(s.index[-1].date()), "close": round(float(s.iloc[-1]), 2)}
 
 
+def prior_dd5(pk):
+    """上一份精簡版：站上有 docs/stock-dash/research/{T}_{日期}.html、日期早於這次，而且 ~/dd5-pilot/runs/{T}_{日期}/machine.json 在。
+    回傳 (日期 YYYYMMDD, machine dict, 檔名)；沒有回傳 None。2026-12-12 加：之前只找 docs/dd 舊流程，精簡版重寫時都寫成「沒有上一份 DD」。"""
+    t = ym.dash(pk.t)
+    for f in sorted(glob.glob(str(REPO / "docs/stock-dash/research/{0}_*.html".format(t))), reverse=True):
+        m = re.search(r"_(\d{8})\.html$", f)
+        if not m or m.group(1) >= pk.date:
+            continue
+        mp = PILOT / "runs" / "{0}_{1}".format(t, m.group(1)) / "machine.json"
+        try:
+            return m.group(1), json.loads(mp.read_text(encoding="utf-8")), Path(f).name
+        except Exception:
+            continue
+    return None
+
+
+def prior_section_dd5(pk, d, mj, fname):
+    date = "{0}-{1}-{2}".format(d[:4], d[4:6], d[6:])
+    lines = ["- 日期：" + date]
+    for k, name in (("one_liner", "一句話結論"), ("business_direction", "生意方向"), ("price_implies", "現價預設了什麼")):
+        if mj.get(k) not in (None, ""):
+            lines.append("- {0}：{1}".format(name, mj[k]))
+    if str(mj.get("avoid")).lower() == "true":
+        lines.append("- 迴避：" + str(mj.get("avoid_reason", "")))
+    cr = mj.get("capital_return") or {}
+    if cr.get("trend"):
+        lines.append("- 資本報酬趨勢：{0}（{1}）".format(cr["trend"], str(cr.get("evidence", ""))[:200]))
+    mo = mj.get("moat") or {}
+    if mo.get("width"):
+        lines.append("- 護城河初判：{0}，強度{1}，趨勢{2}".format(mo.get("width"), mo.get("strength", ""), mo.get("trend", "")))
+    for c in (mj.get("earnings_cases") or [])[:3]:
+        lines.append("- 獲利{0}檔：每股 {1}（年度結束 {2}）{3}".format(c.get("label", ""), c.get("eps", ""), c.get("fiscal_year_end", ""),
+                                                          "：" + str(c.get("scenario") or c.get("what") or "")[:160] if (c.get("scenario") or c.get("what")) else ""))
+    for tr in (mj.get("tracking") or [])[:6]:
+        lines.append("- 追蹤：{0}｜偏樂觀 {1}｜警訊 {2}".format(tr.get("metric", ""), tr.get("bull_if", ""), tr.get("warn_if", "")))
+    for x in (mj.get("change_my_mind") or [])[:5]:
+        lines.append("- 會翻面的事：" + str(x))
+    pc = prior_close(pk.t, date)
+    if pc:
+        lines.append("- 上一份報告日收盤價：{0:,.2f}（{1} 收盤，price_store 未還原股息；跟上一份比的股價起點用這個）".format(pc["close"], pc["date"]))
+        pk.extra["prior_close"] = pc
+    else:
+        pk.gap("上一份報告日收盤價取不到（price_store 沒有 {0} 當天或之前的收盤）".format(date))
+    pk.add("prior", "上一份 DD 的結論（站上精簡版 {0}）".format(fname), "\n".join(lines), "dd5 machine.json", asof=date)
+    pk.extra["prior_file"] = fname
+    pk.extra["prior_meta"] = {"kind": "dd5", "date": date, "business_direction": mj.get("business_direction"),
+                              "one_liner": mj.get("one_liner")}
+
+
 def prior_section(pk):
     import dd_sections
+    p5 = prior_dd5(pk)
+    if p5:
+        prior_section_dd5(pk, *p5)
+        return
     files = sorted(glob.glob(str(REPO / "docs/dd/DD_{0}_*.html".format(ym.dash(pk.t)))))
     files = [f for f in files if re.search(r"_(\d{8})\.html$", f)]
     if not files:

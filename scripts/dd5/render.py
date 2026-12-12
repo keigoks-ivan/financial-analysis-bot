@@ -310,8 +310,11 @@ def prior_table(machine, pack):
         pc = pack.get("prior_close") or {}  # 起點價用上一份報告日收盤（pack.prior_close），跟正文同一個；取不到才退回上一份記載價
         p0 = "當天收盤 {0:,.2f}".format(pc["close"]) + ("（{0}）".format(esc(pc["date"])) if pc.get("date") != pm.get("date") else "") \
             if pc.get("close") is not None else "記載價 {0}".format(esc(pm.get("price_at_dd")))
-        head = "<p class='note'>上一份（{0}，舊流程）：{1}{2}；本份現價 {3:,.2f}。</p>".format(
-            esc(pm.get("date")), "裁決 {0}，".format(vd) if vd else "", p0, pack.get("last_price", 0))
+        if pm.get("kind") == "dd5":
+            vd = "生意方向 {0}".format(esc(pm.get("business_direction"))) if pm.get("business_direction") else ""
+        head = "<p class='note'>上一份（{0}，{4}）：{1}{2}；本份現價 {3:,.2f}。</p>".format(
+            esc(pm.get("date")), "{0}，".format(vd) if vd else "", p0, pack.get("last_price", 0),
+            "精簡版" if pm.get("kind") == "dd5" else "舊流程")
     if not vp:
         return head
     return head + table_html(["變了什麼", "上一份", "這一份", "對結論的影響"],
@@ -582,7 +585,7 @@ def collect_refs(article, pack, lookups, computes=()):
         if kind == "p":
             t = pack["tags"][name]
             label = esc(t["title"])
-            src = esc(t.get("source", ""))
+            src = esc(_drop_moat_long(t.get("source", "")))  # 來源欄不顯示內部標記（舊 run 的資料包仍寫「與 [p:moat_long] 同口徑」）
             if t.get("url"):
                 src = '<a href="{0}" rel="noopener">{1}</a>'.format(esc(t["url"]), src or esc(t["url"]))
             items.append('<li id="src-{0}"><span class="sn">{0}</span> {1}｜{2}｜資料日 {3}</li>'.format(n, label, src, esc(t.get("asof", ""))))
