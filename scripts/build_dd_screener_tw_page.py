@@ -67,8 +67,9 @@ CASH_PATCHES = (
     ("<label>FCF ≥ (%)</label>", "<label>OCF ≥ (%)</label>", 1),
     # The quality veto's cash/NI item and the decline signal "FCF 遜於淨利" are
     # computed on OCF in the TW pool too (build_dd_screener.py CASH_BASIS).
-    ("FCF對淨利率偏低", "營業現金流對淨利率偏低", 1),
-    ("FCF 遜於淨利", "營業現金流遜於淨利", 1),
+    # 2026-12-13: anchors follow the main page wording rewritten on 2026-12-02 (1d7be1a10b).
+    ("自由現金流對淨利偏低", "營業現金流對淨利偏低", 1),
+    ("自由現金流遜於淨利", "營業現金流遜於淨利", 1),
 )
 # 2026-10-09: the TW pool scores EPS growth as Koyfin FY+1→FY+2
 # (build_dd_screener.py TW_EPS_GROWTH_LABEL / EPS_GROWTH_SPAN), stored in eps2y.
@@ -85,8 +86,8 @@ GROWTH_PATCHES = (
      "'Koyfin FY+1→FY+2 EPS 成長 ' + cagr.toFixed(1)", 1),
     ("'修正動能 baseline 累積中（首月 snapshot 尚未對照）'",
      "'台股池此欄不顯示月修正（月快照比的是 FY+1→FY+3 年化成長）'", 1),
-    ("_thSortable(critByKey.eps2y.label, 'eps_fy1_fy3_cagr_pct', {title: 'Excel FY+1→FY+3 forward 2Y CAGR — "
-     "buy-side consensus，覆蓋隨 Koyfin watchlist 動態變動'})",
+    ("_thSortable(critByKey.eps2y.label, 'eps_fy1_fy3_cagr_pct', {title: 'Excel FY+1→FY+3 預估 2 年年化成長率，"
+     "覆蓋隨 Koyfin 名單動態變動'})",
      "_thSortable(critByKey.eps2y.label, 'eps2y', {title: 'Koyfin FY+1→FY+2 EPS 成長率（今年到明年），台股池的成長條件'})", 1),
 )
 

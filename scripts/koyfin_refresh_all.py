@@ -265,7 +265,9 @@ DOWNSTREAM_CMDS = [
     # 且失敗只警告（NON_BLOCKING_DOWNSTREAM），不擋 commit／push。
     ["{PY312}", "scripts/build_tw_wide_eps.py"],
 ]
-NON_BLOCKING_DOWNSTREAM = ("build_tw_wide_eps.py",)
+# 2026-12-13: 台股篩選頁只是從主頁衍生的 HTML；12-05～12-12 主頁改字讓它 exit 1，整包 EPS 因此沒 commit。
+# 失敗改成只警告、舊頁保留，跟 daily-taipei-morning.yml 的處理一致。
+NON_BLOCKING_DOWNSTREAM = ("build_tw_wide_eps.py", "build_dd_screener_tw_page.py")
 
 
 def run_downstream() -> tuple[bool, str]:
