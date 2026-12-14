@@ -585,7 +585,11 @@ def compute_metrics(closes, volumes, qqq):
 # ── breadth (§5) ────────────────────────────────────────────────────────
 def compute_breadth(metrics, closes):
     window = PARAMS['breadth_window']
-    dates = closes.index[-window:]
+    # Not earlier than the first day any ticker has its 252 closes: two years is
+    # ~499 rows, so the first days of a 250-row window are still warming up and
+    # would overwrite good history with 0 on their way out of the window.
+    first_ok = int(metrics['eligible'].any(axis=1).values.argmax())
+    dates = closes.index[max(len(closes.index) - window, first_ok):]
     passed = metrics['passed'].reindex(dates)
     soft = metrics['soft'].reindex(dates)
     eligible = metrics['eligible'].reindex(dates)

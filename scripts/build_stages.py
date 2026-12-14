@@ -612,7 +612,11 @@ def build():
     as_of_idx = C.index[-1]
     as_of = as_of_idx.strftime('%Y-%m-%d')
 
-    window_idx = stage.index[-WINDOW_DAYS:]
+    # no earlier than the first day every stage can be assigned — same rule and
+    # reason as build_stages_tw.py (2 years is ~499 rows, warm-up needs 253)
+    ready = fields['eligible'] & fields['rs_ibd_pct'].notna()
+    first_ok = int(ready.any(axis=1).values.argmax())
+    window_idx = stage.index[max(len(stage.index) - WINDOW_DAYS, first_ok):]
     stage_window = stage.loc[window_idx]
     window_dates = [d.strftime('%Y-%m-%d') for d in window_idx]
     qqq_window = fields['qqq'].reindex(window_idx).values
