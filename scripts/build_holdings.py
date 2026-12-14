@@ -123,8 +123,11 @@ def _index_sleeve(state: dict) -> dict:
         comps.append({"ticker": "00631L", "market": "台股", "gate": l2.get("level_pct", 0) > 0, "executed_pct": l2.get("target_pct"),
                       "final_weight_pct": l2.get("target_pct"), "sleeve_weight": (l2.get("level_pct") or 0) / 100, "levered": True})
     comps.sort(key=lambda c: (c.get("market") or "", c["ticker"]))
+    _hist_last = [h[-1]["date"] for h in (state.get("history_us"), state.get("history_tw")) if h]
     return {
-        "as_of": state.get("data_date"),
+        # data_date 是週線標籤（週間為未來的週五）；as_of 用實際最新交易日，舊 state 沒有 data_asof 就從歷史列推
+        "as_of": state.get("data_asof") or max(_hist_last, default=None) or state.get("data_date"),
+        "week_label": state.get("week_label") or state.get("data_date"),
         "mechanism": state.get("mechanism"),
         "status": state.get("status"),
         "combined_exposure_us_pct": state.get("combined_exposure_us_pct"),
