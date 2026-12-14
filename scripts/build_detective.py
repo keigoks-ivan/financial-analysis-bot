@@ -527,7 +527,8 @@ def variance_signals(var, snap):
             best[t] = r
     red = sorted(t for t, r in best.items()
                  if r["drift_pct"] < VARIANCE_DRIFT_RED
-                 and not r.get("currency_suspect"))
+                 and not r.get("currency_suspect")
+                 and not r.get("scale_suspect"))
     out = []
     for t in red:
         r = best[t]

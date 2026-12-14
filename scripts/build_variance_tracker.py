@@ -36,6 +36,28 @@
 
 誠實失敗：yfinance estimate 缺失／空 → 該檔記 skipped，不外推、不捏造。
 
+2026-12-14 口徑修正（幣別換算＋拆股調整＋口徑偵測）：
+  · 承保幣別：eps_basis 編碼尾碼（gaap-twd）優先；新版 dd-meta 的 eps_basis 是中文
+    自由文字（「IFRS 稀釋 EPS（新台幣）…」），舊碼 _parse_basis 解不出 → currency 空白
+    → 幣別偵測永遠不觸發。改以掛牌地推定（.TW/.TWO/四碼→TWD、.T→JPY、.KL→MYR…），
+    依 2026-12 對全部有 base_eps_path 的 DD 盤點，與承保路徑實際幣別全數一致（AENA／
+    ASML／TSM 等文字提到歐元／台幣的只是 FY2025A 基期，E 年度仍為美元）。
+  · 共識幣別：yfinance earnings_estimate 自帶 `currency` 欄（例 6805.TW 共識為 USD，
+    financialCurrency 卻是 TWD）。不同於承保幣別時以 yfinance `{共識}{承保}=X` 收盤匯率
+    換算；consensus_eps 寫換算後值，原值留 consensus_eps_raw／consensus_currency／fx_rate。
+    取不到匯率 → 不換算、currency_suspect=True（⚪）。
+    例外：eps_basis 寫明 E 年度取自 yfinance 共識（且無編碼幣別）→ 承保幣別＝共識幣別，
+    不換算（例 SU 巴黎掛牌、共識 EUR）。
+  · 拆股：DD 日期之後（含）到今天的 yfinance splits 累乘成 split_factor，base_eps 除以
+    它（例 SNDK 2026-11-20 8 拆 1，DD 2026-11-02 承保 226.74 → 28.34）；原值留
+    base_eps_raw。
+  · 口徑：yfinance earnings_estimate `methodology`（gaap／normalized）對照承保口徑
+    （編碼前綴或文字：GAAP vs 非 GAAP／non-GAAP／調整後），兩邊都明確且不同 →
+    basis_mismatch。文字同時提兩者（mixed）或只寫 IFRS → 不判定，不標。
+  · 殘差偵測：換算、調整後 |drift| 仍 > 60%，且「承保÷共識」比值 ≈ 承保幣別對美元匯率
+    （±10%）→ currency_suspect；≈ 2–50 的整數或其倒數（±3%）→ scale_suspect（疑似未
+    處理的拆併股／單位）。兩者皆標 ⚪、不進 🔴/🟡 語義。
+
 Usage:
   python3 scripts/build_variance_tracker.py
   python3 scripts/build_variance_tracker.py --dry-run
@@ -46,6 +68,7 @@ import argparse
 import calendar
 import json
 import logging
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -134,6 +157,130 @@ def _flag_for(drift: float) -> str:
     return "🔴"           # drift < -15
 
 
+# ── 幣別／拆股／口徑（2026-12-14）────────────────────────────────────────────
+LISTING_CURRENCY_BY_SUFFIX = (
+    (".TWO", "twd"), (".TW", "twd"), (".T", "jpy"), (".KL", "myr"), (".HK", "hkd"),
+    (".KS", "krw"), (".KQ", "krw"), (".SS", "cny"), (".SZ", "cny"), (".L", "gbp"),
+    (".PA", "eur"), (".AS", "eur"), (".MC", "eur"), (".DE", "eur"), (".MI", "eur"),
+    (".SW", "chf"), (".CO", "dkk"), (".ST", "sek"),
+)
+RESIDUAL_DRIFT_PCT = 60.0     # 換算／拆股調整後仍超過此值才做比值殘差偵測
+FX_MATCH_TOL = 0.10
+SPLIT_MATCH_TOL = 0.03
+
+_FX_CACHE: dict[tuple[str, str], Optional[float]] = {}
+
+
+def _listing_currency(dd_ticker: str) -> str:
+    t = dd_ticker.upper()
+    for suf, ccy in LISTING_CURRENCY_BY_SUFFIX:
+        if t.endswith(suf):
+            return ccy
+    if t.isdigit() and len(t) == 4:
+        return "twd"
+    return "usd"
+
+
+def _base_currency(dd_ticker: str, eps_basis: str) -> tuple[str, str]:
+    """(幣別, 來源)：eps_basis 編碼尾碼優先，否則掛牌地。"""
+    _t, coded = _parse_basis(eps_basis)
+    if coded:
+        return coded, "eps_basis"
+    return _listing_currency(dd_ticker), "listing"
+
+
+# eps_basis 寫明 E 年度直接取自 yfinance 共識 → 承保值與共識同源同幣別（例 SU：
+# 巴黎掛牌、yfinance 共識為 EUR；掛牌地推定會誤判成 USD 而多換一次匯率）
+_YF_CONSENSUS_RE = re.compile(
+    r"yfinance\s*(分析師)?\s*共識|共識取(自)?\s*yfinance|yfinance\s*平均")
+
+_NONGAAP_RE = re.compile(r"non[\s-]?gaap|非\s*gaap|調整後|adjusted|normalized", re.I)
+_NONGAAP_NEG_RE = re.compile(r"(沒有|不報|無|未報)\s*(non[\s-]?gaap|非\s*gaap)", re.I)
+_GAAP_RE = re.compile(r"(?<![a-z\-])gaap", re.I)
+
+
+def _base_basis(eps_basis: str) -> str:
+    """'gaap' | 'non-gaap' | 'mixed' | ''（不判定）。"""
+    eb = (eps_basis or "").strip()
+    low = eb.lower()
+    if low.startswith("non-gaap"):
+        return "non-gaap"
+    if low.startswith("gaap"):
+        return "gaap"
+    txt = _NONGAAP_NEG_RE.sub(" ", eb)
+    has_non = bool(_NONGAAP_RE.search(txt))
+    # 去掉非 GAAP 字樣後若仍見 GAAP → 有 GAAP 口徑描述
+    has_gaap = bool(_GAAP_RE.search(_NONGAAP_RE.sub(" ", txt)))
+    if has_non and has_gaap:
+        return "mixed"
+    if has_non:
+        return "non-gaap"
+    if has_gaap:
+        return "gaap"
+    return ""
+
+
+def _basis_mismatch(base_basis: str, cons_method: Optional[str]) -> bool:
+    if base_basis not in ("gaap", "non-gaap") or not cons_method:
+        return False
+    cons = "gaap" if cons_method == "gaap" else "non-gaap"   # normalized ≈ non-GAAP
+    return base_basis != cons
+
+
+def _fx_rate(src: str, dst: str) -> Optional[float]:
+    """1 單位 src = ? dst（yfinance `{SRC}{DST}=X` 最近收盤）。"""
+    src, dst = src.lower(), dst.lower()
+    if src == dst:
+        return 1.0
+    key = (src, dst)
+    if key in _FX_CACHE:
+        return _FX_CACHE[key]
+    rate = None
+    try:
+        h = yf.Ticker(f"{src.upper()}{dst.upper()}=X").history(period="10d")
+        if h is not None and not h.empty:
+            v = float(h["Close"].dropna().iloc[-1])
+            rate = v if v > 0 else None
+    except Exception:
+        rate = None
+    _FX_CACHE[key] = rate
+    return rate
+
+
+def _split_factor(splits, after: Optional[date], today: date) -> float:
+    """after（不含）至 today（含）之間的拆股累乘倍數；無 → 1.0。"""
+    if splits is None or after is None or len(splits) == 0:
+        return 1.0
+    f = 1.0
+    for ts, ratio in splits.items():
+        try:
+            d = ts.date()
+            r = float(ratio)
+        except Exception:
+            continue
+        if after < d <= today and r > 0:
+            f *= r
+    return f
+
+
+def _ratio_suspect(base: float, cons: float, base_ccy: str) -> tuple[bool, bool]:
+    """殘差偵測 → (currency_suspect, scale_suspect)。"""
+    if not base or not cons or base <= 0 or cons <= 0:
+        return False, False
+    r = base / cons
+    cur = False
+    if base_ccy != "usd":
+        fx = _fx_rate("usd", base_ccy)
+        if fx and (abs(r / fx - 1) <= FX_MATCH_TOL or abs(r * fx - 1) <= FX_MATCH_TOL):
+            cur = True
+    scale = False
+    for x in (r, 1 / r):
+        n = round(x)
+        if 2 <= n <= 50 and abs(x / n - 1) <= SPLIT_MATCH_TOL:
+            scale = True
+    return cur, scale and not cur
+
+
 # ── yfinance consensus ────────────────────────────────────────────────────────
 def _fetch_consensus(dd_ticker: str) -> Optional[dict]:
     """回傳 {'0y': avg|None, '+1y': avg|None, 'next_fy_end': date|None,
@@ -149,15 +296,27 @@ def _fetch_consensus(dd_ticker: str) -> Optional[dict]:
         return None
 
     out: dict = {"0y": None, "+1y": None, "next_fy_end": None,
-                 "financial_currency": None}
+                 "financial_currency": None, "est_currency": {}, "methodology": {},
+                 "splits": None}
     for row_label in ("0y", "+1y"):
         try:
             if row_label in ee.index:
-                val = ee.loc[row_label].get("avg")
+                rowv = ee.loc[row_label]
+                val = rowv.get("avg")
                 if val is not None and float(val) > 0:
                     out[row_label] = round(float(val), 4)
+                c = rowv.get("currency") if "currency" in ee.columns else None
+                if isinstance(c, str) and c.strip():
+                    out["est_currency"][row_label] = c.strip().lower()
+                m = rowv.get("methodology") if "methodology" in ee.columns else None
+                if isinstance(m, str) and m.strip():
+                    out["methodology"][row_label] = m.strip().lower()
         except Exception:
             pass
+    try:
+        out["splits"] = tk.splits
+    except Exception:
+        out["splits"] = None
     if out["0y"] is None and out["+1y"] is None:
         return None
 
@@ -237,8 +396,12 @@ def build_rows(meta: dict, path: Path, quarterly: dict, today: date,
     base_path = meta.get("base_eps_path") or {}
     fy_end_month = meta.get("fy_end_month")
     eps_basis = meta.get("eps_basis") or ""
-    _basis_type, currency = _parse_basis(eps_basis)
-    basis_mismatch = eps_basis.strip().lower().startswith("gaap")
+    currency, currency_source = _base_currency(ticker, eps_basis)
+    base_basis = _base_basis(eps_basis)
+    try:
+        dd_date = datetime.strptime(str(meta.get("date", ""))[:10], "%Y-%m-%d").date()
+    except ValueError:
+        dd_date = None
 
     if not isinstance(fy_end_month, int) or not (1 <= fy_end_month <= 12):
         skipped.append({"ticker": ticker,
@@ -280,35 +443,69 @@ def build_rows(meta: dict, path: Path, quarterly: dict, today: date,
                             "reason": "無可對齊之共識期（超出 yfinance 0y/+1y 視野）"})
             continue
 
-        consensus_eps, _plabel = match
-        base_f = float(base_eps)
-        drift = round((consensus_eps - base_f) / base_f * 100, 1)
+        consensus_raw, plabel = match
+        base_raw = float(base_eps)
 
-        # ── 幣別錯配偵測（deterministic，不依賴 FX 資料）──
-        # financialCurrency ≠ eps_basis 幣別本身不足以判定錯配：ADR（如 TSM
-        # financialCurrency=TWD）的 yfinance 共識仍以掛牌幣（USD）計，drift 小
-        # → 正常旗標。但若幣別不合**且** |drift| > 10%（如 ONON financialCurrency
-        # =CHF，共識疑為 CHF vs 承保 USD，drift 剛好 ≈ 匯率差）→ 疑似幣別假訊號，
-        # 改標 ⚪ 交人工確認，排除於 🔴/🟡 語義之外。
+        # ── 拆股：DD 日之後發生的拆股，把承保 EPS 換成現行股數口徑 ──
+        split_factor = _split_factor(cons.get("splits"), dd_date, today)
+        base_f = base_raw / split_factor
+
+        # ── 幣別：共識幣別取 earnings_estimate 自帶 currency 欄 ──
         fin_cur = cons.get("financial_currency")
-        currency_suspect = bool(
-            fin_cur and currency and fin_cur != currency and abs(drift) > 10
-        )
-        flag = "⚪" if currency_suspect else _flag_for(drift)
+        cons_ccy = (cons.get("est_currency") or {}).get(plabel)
+        if currency_source == "listing" and cons_ccy and _YF_CONSENSUS_RE.search(eps_basis):
+            currency, currency_source = cons_ccy, "yfinance_consensus"
+        fx = None
+        currency_suspect = False
+        consensus_f = float(consensus_raw)
+        if cons_ccy and currency and cons_ccy != currency:
+            fx = _fx_rate(cons_ccy, currency)
+            if fx:
+                consensus_f = consensus_f * fx
+            else:
+                currency_suspect = True      # 幣別不同但取不到匯率 → 不比
+        drift = round((consensus_f - base_f) / base_f * 100, 1)
+
+        if not cons_ccy:
+            # 舊規則（estimate 沒給幣別時的保底）：financialCurrency 不同且 |drift| > 10%
+            currency_suspect = currency_suspect or bool(
+                fin_cur and currency and fin_cur != currency and abs(drift) > 10)
+
+        # ── 殘差：調整後仍大幅偏離且比值像匯率／拆股倍數 → 口徑錯，不當真訊號 ──
+        scale_suspect = False
+        if abs(drift) > RESIDUAL_DRIFT_PCT and not currency_suspect:
+            cur_s, scale_suspect = _ratio_suspect(base_f, consensus_f, currency)
+            currency_suspect = currency_suspect or cur_s
+
+        cons_method = (cons.get("methodology") or {}).get(plabel)
+        basis_mismatch = _basis_mismatch(base_basis, cons_method)
+        if not cons_method and eps_basis.strip().lower().startswith("gaap"):
+            basis_mismatch = True            # 舊規則保底
+
+        flag = "⚪" if (currency_suspect or scale_suspect) else _flag_for(drift)
 
         rows.append({
             "ticker": ticker,
             "fy_label": fy_label,
             "fy_end": fy_end.strftime("%Y-%m"),
             "base_eps": round(base_f, 4),
-            "consensus_eps": round(float(consensus_eps), 4),
+            "consensus_eps": round(consensus_f, 4),
             "actual_eps_ttd": _actual_eps_ttd(qrec, fy_end),
             "drift_pct": drift,
             "flag": flag,
             "eps_basis": eps_basis,
             "currency": currency,
+            "currency_source": currency_source,
             "financial_currency": fin_cur,
+            "consensus_currency": cons_ccy,
+            "consensus_eps_raw": round(float(consensus_raw), 4),
+            "fx_rate": round(fx, 6) if fx else None,
+            "base_eps_raw": round(base_raw, 4),
+            "split_factor": round(split_factor, 6),
+            "base_basis": base_basis,
+            "consensus_methodology": cons_method,
             "currency_suspect": currency_suspect,
+            "scale_suspect": scale_suspect,
             "basis_mismatch": basis_mismatch,
             "dd_file": f"/dd/{path.name}",
         })
@@ -371,6 +568,9 @@ def build(dry_run: bool = False) -> int:
     for r in rows:
         mm = " (gaap)" if r["basis_mismatch"] else ""
         cs = f" [幣別? yf={r['financial_currency']}]" if r.get("currency_suspect") else ""
+        cs += " [拆股／單位?]" if r.get("scale_suspect") else ""
+        cs += f" [FX {r['consensus_currency']}→{r['currency']} {r['fx_rate']}]" if r.get("fx_rate") else ""
+        cs += f" [split ÷{r['split_factor']:g}]" if r.get("split_factor", 1) != 1 else ""
         print(f"    {r['ticker']:<7}{r['fy_label']:<9}{r['fy_end']:<9}"
               f"{r['base_eps']:>8}{r['consensus_eps']:>9}{r['drift_pct']:>9}"
               f"  {r['flag']:<4}{r['eps_basis']}{mm}{cs}")
@@ -382,7 +582,8 @@ def build(dry_run: bool = False) -> int:
 
     # ── sanity gate: |drift| > 60% 需人工檢視（⚪ 幣別待確認列已另行標示，不重複）──
     suspicious = [r for r in rows
-                  if abs(r["drift_pct"]) > 60 and not r.get("currency_suspect")]
+                  if abs(r["drift_pct"]) > 60 and not r.get("currency_suspect")
+                  and not r.get("scale_suspect")]
     if suspicious:
         print("\n  ⚠ SANITY: |drift| > 60% 的列（疑似口徑／對齊／拆股問題）：")
         for r in suspicious:

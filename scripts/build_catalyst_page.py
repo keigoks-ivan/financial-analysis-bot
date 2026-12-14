@@ -271,18 +271,26 @@ def _var_row(r: dict) -> str:
     fy_end = escape(str(r.get("fy_end", "")))
     cur = (r.get("currency") or "").upper()
     cur_note = f' <span class="cur">{escape(cur)}</span>' if cur and cur != "USD" else ""
-    mm = ' <sup class="bmark" title="口徑為 GAAP，yfinance 共識通常為 adjusted，比較僅供方向參考">†</sup>' if r.get("basis_mismatch") else ""
+    mm = ' <sup class="bmark" title="承保口徑與共識口徑不同（GAAP 對調整後），比較僅供方向參考">†</sup>' if r.get("basis_mismatch") else ""
     basis_html = escape(str(r.get("eps_basis", "")))
     if r.get("currency_suspect"):
         fc = escape((r.get("financial_currency") or "?").upper())
         basis_html += (f'<div class="cur-suspect">疑似幣別錯配（yfinance 共識疑為 {fc}），人工確認</div>')
+    if r.get("scale_suspect"):
+        basis_html += '<div class="cur-suspect">疑似拆併股或單位未對齊（承保÷共識接近整數倍），人工確認</div>'
+    if r.get("fx_rate"):
+        basis_html += (f'<div class="fye">共識原為 {escape((r.get("consensus_currency") or "").upper())} '
+                       f'{escape(str(r.get("consensus_eps_raw")))}，依匯率 {escape(str(r.get("fx_rate")))} 換算</div>')
+    if r.get("split_factor") not in (None, 1, 1.0):
+        basis_html += (f'<div class="fye">承保原值 {escape(str(r.get("base_eps_raw")))}，'
+                       f'已除以 DD 日後拆股倍數 {escape(str(r.get("split_factor")))}</div>')
     return f"""<tr>
   <td class="left tk">{tk_html}</td>
   <td class="left nowrap">{fy}<span class="fye">（{fy_end}）</span></td>
   <td class="num">{_eps_cell(r.get("base_eps"))}{cur_note}</td>
   <td class="num">{_eps_cell(r.get("consensus_eps"))}{mm}</td>
   <td class="num">{_eps_cell(r.get("actual_eps_ttd"))}</td>
-  <td class="num">{_drift_cell(r.get("drift_pct"), muted=bool(r.get("currency_suspect")))}</td>
+  <td class="num">{_drift_cell(r.get("drift_pct"), muted=bool(r.get("currency_suspect") or r.get("scale_suspect")))}</td>
   <td>{_flag_cell(r.get("flag", ""))}</td>
   <td class="left basis">{basis_html}</td>
 </tr>"""
