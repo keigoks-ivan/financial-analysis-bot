@@ -300,7 +300,9 @@ def compute_stage_frame(highs, lows, closes, volumes, qqq, spy):
 #    (+ deep, since 2026-09-08 §control) shape) ─────────────────────────────
 def merge_history(existing, window_dates, stage_window, qqq_window, deep_window):
     existing = existing or {}
-    old_dates = set(existing.get('dates', []))
+    # 2026-12-14: dates inside the recomputed window that the recompute did not
+    # produce (US-holiday phantom rows from the pre-fix build) are dropped.
+    old_dates = build_rs_turn.purge_window_span(existing.get('dates', []), window_dates)
 
     counts_new = {}
     for code in ('S0', 'S1', 'S2', 'S5', 'S3', 'S4'):
@@ -594,6 +596,12 @@ def build():
     print(f"  price coverage: {n_covered}/{len(tickers)} tickers with >= "
           f"{build_rs_turn.PARAMS['min_bars']} bars")
 
+    # 2026-12-14: drop non-US trading days (see build_rs_turn.align_to_benchmark_calendar)
+    if benchmark in closes.columns:
+        bench_idx = closes[benchmark].dropna().index
+        opens, highs, lows, closes, volumes = (
+            build_rs_turn.align_to_benchmark_calendar(f, bench_idx)
+            for f in (opens, highs, lows, closes, volumes))
     qqq = closes[benchmark].dropna() if benchmark in closes.columns else pd.Series(dtype=float)
     spy = closes['SPY'].dropna() if 'SPY' in closes.columns else pd.Series(dtype=float)
     cols = [t for t in tickers if t in closes.columns]
@@ -609,6 +617,12 @@ def build():
     window_dates = [d.strftime('%Y-%m-%d') for d in window_idx]
     qqq_window = fields['qqq'].reindex(window_idx).values
     deep_window = fields['deep'].reindex(columns=stage_window.columns).loc[window_idx]
+
+    health_err = build_rs_turn.eligible_health_error(
+        len(tickers), n_covered, int(fields['eligible'].loc[as_of_idx].sum()), 'stages')
+    if health_err:
+        print(f"::error::{health_err}")
+        return build_rs_turn.HEALTH_FAIL_EXIT
 
     existing_history = None
     if HISTORY_JSON.exists():
@@ -713,6 +727,8 @@ def main():
         print(f"  ✗ build failed ({type(e).__name__}: {e}) — outputs left unchanged")
         _warn(f"build failed ({type(e).__name__}: {e})")
         sys.exit(0)
+    if result == build_rs_turn.HEALTH_FAIL_EXIT:
+        sys.exit(build_rs_turn.HEALTH_FAIL_EXIT)  # data-health gate: job fails + alerts
     if result is None:
         sys.exit(0)
 
