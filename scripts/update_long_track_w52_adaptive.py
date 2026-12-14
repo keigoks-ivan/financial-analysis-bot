@@ -4312,6 +4312,19 @@ def main():
         "history_us": hist_map["us"],
         "history_tw": hist_map["tw"],
     }
+    # 純加欄（2026-12-14）：data_date 是週線標籤（本週五，週間為未來日期），沿用不改以免動到既有讀者；
+    # 另給「實際最新交易日」與「本週是否暫定」，讓首頁、持倉頁等顯示用的讀者不必自己推。
+    _asof_by_mkt = {k: hist_map[k][-1]["date"] for k in ("us", "tw") if hist_map.get(k)}
+    state_json["data_asof"] = max(_asof_by_mkt.values()) if _asof_by_mkt else data_date
+    state_json["data_asof_by_market"] = _asof_by_mkt
+    state_json["week_label"] = data_date
+    state_json["week_provisional"] = state_json["data_asof"] < data_date
+    # weights 只列四檔主系統（台股兩腿合計 0.8）；台股正二 00631L 的 0.2 在 tw_l2 區塊。
+    # weights_all 把它併進來，給要看完整配置的讀者；weights／tickers 形狀不變。
+    weights_all = dict(state_json["weights"])
+    if PROFILE == "live" and TW_L2 and TW_L2.get("applied") and TW_L2.get("ticker"):
+        weights_all[TW_L2["ticker"]] = round(float(TW_L2.get("weight_pct") or 0.0) / 100, 4)
+    state_json["weights_all"] = weights_all
     if PROFILE == "live":
         state_json["rule_changes"] = merge_rule_changes(prev_state.get("rule_changes"))
         state_json["overlay"] = overlay_blk
