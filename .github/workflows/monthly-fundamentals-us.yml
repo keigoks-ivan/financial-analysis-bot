@@ -27,7 +27,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90  # main pass + in-script retries + 10-min cool-down retry
     steps:
       - uses: actions/checkout@v5
 
@@ -39,11 +39,24 @@ jobs:
       - name: Install dependencies
         run: pip install "yfinance>=0.2.40" pandas numpy requests
 
+      # 2026-12-14：腳本內已對失敗清單分批＋指數退避重試；結束時覆蓋率仍 <90% 以 exit 2
+      # 收尾（檔案照寫，進度不丟）。這裡再隔 10 分鐘只重跑失敗清單一次，仍不足就讓 job 失敗並通知。
       - name: Build US fundamentals cache
+        id: build
+        continue-on-error: true
         run: python scripts/build_fundamentals_cache.py --region us
+
+      - name: Retry failed tickers only (after cool-down)
+        id: retry
+        if: steps.build.outcome == 'failure'
+        continue-on-error: true
+        run: |
+          sleep 600
+          python scripts/build_fundamentals_cache.py --region us --retry-failed-only
 
       - name: Commit if changed
         id: commit_and_push
+        if: always()
         env:
           IS_RETRY: ${{ github.event.inputs.retry || '0' }}
         run: |
@@ -69,8 +82,25 @@ jobs:
             exit 1
           fi
 
+      - name: Coverage gate (>= 90%)
+        if: steps.build.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: |
+          python3 -c "
+          import json; d=json.load(open('docs/cache/fundamentals-us.json')); h=d['health']
+          print(f\"::error::US fundamentals coverage {h['success_count']}/{d['universe_size']} after retry; failed: {', '.join(d['failed_tickers'][:30])}\")"
+          exit 1
+
       - name: Self-retrigger once after rebase conflict
         if: failure() && steps.commit_and_push.outputs.conflict == 'true' && github.event.inputs.retry != '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/ci/retrigger_once.sh
+
+      - name: Discord notify on failure
+        if: failure() && !(steps.commit_and_push.outputs.conflict == 'true' && github.event.inputs.retry != '1')
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_TRADE }}
+          NOTIFY_TITLE: "排程失敗：美股基本面快取 monthly-fundamentals-us"
+          NOTIFY_BODY: "美股基本面快取覆蓋率低於 90%（已分批退避重試）或執行失敗：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: python3 scripts/notify_discord.py --title-env NOTIFY_TITLE --body-env NOTIFY_BODY --url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

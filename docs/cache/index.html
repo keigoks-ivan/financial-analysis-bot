@@ -515,11 +515,13 @@ function renderTicker(ticker) {
     const eps2y = fund.quality?.eps2y;
     const fy0_per = fy0 ? (price / fy0) : null;
     const fy1_per = fy1 ? (price / fy1) : null;
-    const peg = (fy1 && eps2y) ? (price / fy1 / (eps2y / 100)) : null;
+    // PEG = (P/E) / growth in percent. eps2y is already a percent (17.6 = 17.6%),
+    // so it must NOT be divided by 100 again (that made PEG 100x too large, fixed 2026-12-14).
+    const peg = (fy1 && eps2y && eps2y > 0) ? (price / fy1 / eps2y) : null;
     html += '<div class="derived-block"><div class="subsection-h">Derived (consumer-side calc from cache)</div>';
     html += '<div class="kv">';
     html += '<div class="k">PEG (live)</div><div class="v">'
-      + (peg ? peg.toFixed(2) + '  <small style="color:var(--muted)">= price / fy1 / (eps2y/100)</small>' : '—')
+      + (peg ? peg.toFixed(2) + '  <small style="color:var(--muted)">= (price / fy1) / eps2y(%)</small>' : '—')
       + '</div>';
     html += '<div class="k">fy0_per</div><div class="v">'
       + (fy0_per ? fy0_per.toFixed(2) + 'x' : '—')
