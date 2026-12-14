@@ -174,7 +174,7 @@ def tick_size(p):
 def calendar_days(start, end):
     days = []
     for y, m in sorted({(d.year, d.month) for d in pd.date_range(start, end, freq="D")}):
-        # the cached month list is final only if it was fetched after that month ended (a missed month-end run used to lose those days)
+        # the cached month list is final only if it was fetched after that month ended (2026-11-27 and 11-30 were lost this way)
         p, nxt = RAW / "twse_calendar" / f"{y}{m:02d}.gz", date(y + m // 12, m % 12 + 1, 1)
         refresh = not p.exists() or date.fromtimestamp(p.stat().st_mtime) <= nxt
         c = cached("twse_calendar", f"{y}{m:02d}",

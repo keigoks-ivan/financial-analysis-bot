@@ -547,6 +547,10 @@ def render(D):
             items.append(f'{esc(v["decision"])} 那一期{"，".join(parts) or "內容不同"}。')
         rev_note = ('<div class="note"><b>資料修正。</b>下面這幾期的名單用最新資料重算之後，跟當時存檔的不一樣。'
                     '淨值照重算結果計算，存檔保留原樣。' + "".join(items) + '</div>')
+    # 2026-12-14 資料更正（持有人同意）：雲端股價漏了 11-30，決策日曾誤用 11-27；舊存檔 history/2026-11-27.json 保留
+    rev_note += ('<div class="note"><b>2026-12-14 更正。</b>股價資料漏了 2026-11-30 這個交易日，11 月底的名單原本誤用 11-27 收盤判定。'
+                 '補上之後改用 11-30 收盤判定，賣出的 18 檔與續抱的 5 檔都不變。淨值原本少算 11-30 當天的上漲（+4.4%），10-30 到 12-11 的報酬由 −17.4% 更正為 −13.7%'
+                 '（同期加權報酬指數 −18.4%）。規則沒有改。</div>')
     started = fw["ret"] is not None
     trk_rows = (f'<tr><td>翻身突破名單</td><td>{esc(fw["start"])}</td><td>{esc(fw["last"])}</td><td>{idx(fw["nav"])}</td>'
                 f'<td{col(fw["ret"])}>{pct(fw["ret"])}</td><td>{pct(fw["mdd"])}</td></tr>'
