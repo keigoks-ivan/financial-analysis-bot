@@ -392,6 +392,57 @@ def _count_sufficient(close_wide, tickers, min_bars):
     return n
 
 
+def align_to_benchmark_calendar(frame, bench_index):
+    """Keep only the dates on which the benchmark (QQQ) has a close.
+
+    2026-12-14 fix: the union index of a wide frame inherits every date ANY
+    ticker traded. Five DD-pool names stored as bare symbols in
+    data/engine/universe.json (AENA, BESI, LVMH, RMS, SU) carry bars on US
+    market holidays (2024-12 .. 2026-12: 15 such dates). Each of those rows
+    is ~99.6% NaN, so `data_sufficient` (>= 252 valid closes in the trailing
+    252 rows) became False for every US name and `eligible` collapsed to 0
+    from 2025-11-18 on, while `covered` still looked normal. Rows the
+    benchmark did not trade on are not trading days for this US-listed
+    screen, so they are dropped here rather than forward-filled."""
+    if frame is None or bench_index is None or len(bench_index) == 0:
+        return frame
+    return frame.loc[frame.index.isin(bench_index)]
+
+
+# ── data-health gate (2026-12-14) ─────────────────────────────────────────
+HEALTH_FAIL_EXIT = 3           # distinct exit code -> workflow fails the job + alerts
+HEALTH_MIN_ELIGIBLE_FRAC = 0.5  # eligible / covered below this while coverage is
+                                # healthy = a computation fault, not a market state
+                                # (normal 2025: ~1,270 eligible of ~1,360 covered)
+
+
+def eligible_health_error(n_total, n_covered, n_eligible, label):
+    """Return an error string when price coverage is healthy but the eligible
+    count has collapsed (the 2025-11-18 .. 2026-12 failure mode), else None.
+    Low coverage is already handled by the coverage floor, so it is not
+    re-flagged here."""
+    if not n_total:
+        return None
+    cov = n_covered / n_total
+    if cov < PARAMS['coverage_floor_pct']:
+        return None
+    if n_covered and n_eligible < HEALTH_MIN_ELIGIBLE_FRAC * n_covered:
+        return (f"{label}: coverage {n_covered}/{n_total} ({cov:.1%}) is healthy but "
+                f"eligible={n_eligible} (< {HEALTH_MIN_ELIGIBLE_FRAC:.0%} of covered) — "
+                f"likely a date-index / missing-field fault; outputs NOT written")
+    return None
+
+
+def purge_window_span(existing_dates, window_dates):
+    """Dates inside [first, last] of the freshly recomputed window that the
+    recompute did not produce (e.g. US-holiday phantom rows written by the
+    pre-fix build) are dropped; dates older than the window are kept."""
+    if not window_dates:
+        return set(existing_dates)
+    lo, hi, keep = window_dates[0], window_dates[-1], set(window_dates)
+    return {d for d in existing_dates if d < lo or d > hi or d in keep}
+
+
 def download_prices_with_retry(tickers):
     """Returns (closes, volumes, benchmark_close) — all wide DataFrames/Series
     keyed by date, `closes`/`volumes` columns = tickers (benchmark excluded).
@@ -411,6 +462,8 @@ def download_prices_with_retry(tickers):
             vol_all = px.xs('Volume', axis=1, level=1)
             if benchmark in close_all.columns:
                 bench = close_all[benchmark].dropna()
+                close_all = align_to_benchmark_calendar(close_all, bench.index)
+                vol_all = align_to_benchmark_calendar(vol_all, bench.index)
         except Exception as e:
             last_reason = f"attempt {attempt} raised {type(e).__name__}: {e}"
             print(f"    ! {last_reason}")
@@ -578,17 +631,24 @@ def merge_history(existing, series, version_by_date, members, as_of):
     window overwrite; dates outside it (older than the window) are kept
     as-is from the existing file. Deterministic key ordering (sorted by
     date) so a same-day rerun with unchanged inputs is byte-identical."""
+    window_dates = sorted(version_by_date.keys())
     merged_series = {}
     for key, pairs in series.items():
         old = dict(existing.get('series', {}).get(key, [])) if existing else {}
+        keep = purge_window_span(old.keys(), window_dates)
+        old = {d: v for d, v in old.items() if d in keep}
         old.update({d: v for d, v in pairs})
         merged_series[key] = [[d, old[d]] for d in sorted(old.keys())]
 
     merged_vbd = dict(existing.get('version_by_date', {})) if existing else {}
+    keep = purge_window_span(merged_vbd.keys(), window_dates)
+    merged_vbd = {d: v for d, v in merged_vbd.items() if d in keep}
     merged_vbd.update(version_by_date)
     merged_vbd = {d: merged_vbd[d] for d in sorted(merged_vbd.keys())}
 
     merged_members = dict(existing.get('members', {})) if existing else {}
+    keep = purge_window_span(merged_members.keys(), window_dates)
+    merged_members = {d: v for d, v in merged_members.items() if d in keep}
     merged_members.update(members)
     merged_members = {d: merged_members[d] for d in sorted(merged_members.keys())}
 
@@ -659,6 +719,11 @@ def build():
     breadth = compute_breadth(metrics, closes)
 
     as_of_idx = closes.index[-1]
+    health_err = eligible_health_error(len(tickers), n_covered,
+                                       int(breadth['n_eligible'].loc[as_of_idx]), 'rs-turn')
+    if health_err:
+        print(f"::error::{health_err}")
+        return HEALTH_FAIL_EXIT
     as_of = as_of_idx.strftime('%Y-%m-%d')
 
     existing_history = load_existing_history()
@@ -781,6 +846,8 @@ def main():
         print(f"  ✗ build failed ({type(e).__name__}: {e}) — outputs left unchanged")
         _warn(f"build failed ({type(e).__name__}: {e})")
         sys.exit(0)
+    if result == HEALTH_FAIL_EXIT:
+        sys.exit(HEALTH_FAIL_EXIT)  # data-health gate: workflow marks the job failed
     if result is None:
         sys.exit(0)  # fail-safe already logged inside build()
 

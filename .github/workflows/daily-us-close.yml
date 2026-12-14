@@ -154,13 +154,31 @@ jobs:
       #    screener.py 的下載爆量隔開最遠，見 scripts/build_rs_turn.py 檔頭）──
       - name: "[rs-turn] Build turning-strong screener + breadth"
         continue-on-error: true
-        run: python scripts/build_rs_turn.py || echo "::warning::rs-turn build failed; band unaffected"
+        # exit 3＝資料健康閘（覆蓋率正常但 eligible 崩到 <50%，2026-12-14 新增）：不寫檔、
+        # 記到 DATA_HEALTH_FAIL，由最後的「Data health gate」把整個 job 標失敗並觸發失敗通知。
+        run: |
+          set +e
+          python scripts/build_rs_turn.py; rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "DATA_HEALTH_FAIL=${DATA_HEALTH_FAIL} rs-turn(eligible崩潰)" >> "$GITHUB_ENV"
+          elif [ "$rc" != "0" ]; then
+            echo "::warning::rs-turn build failed; band unaffected"
+          fi
+          exit 0
 
       # ── 11. stages（個股階段雷達；緊接 rs-turn 之後，同一份母體、讀同一份
       #    tech_core 同 run 快取，零額外下載——見 scripts/build_stages.py 檔頭）──
       - name: "[stages] Build stage classifier + transitions"
         continue-on-error: true
-        run: python scripts/build_stages.py || echo "::warning::stages build failed; band unaffected"
+        run: |
+          set +e
+          python scripts/build_stages.py; rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "DATA_HEALTH_FAIL=${DATA_HEALTH_FAIL} stages(eligible崩潰)" >> "$GITHUB_ENV"
+          elif [ "$rc" != "0" ]; then
+            echo "::warning::stages build failed; band unaffected"
+          fi
+          exit 0
 
       # ── 12. （2026-10-22 移除）選股主控台名單變化通知已改為「選股席位變化」，
       #    移到 daily-taipei-morning.yml Step 2b 之後與 weekly-engine.yml 執行：
@@ -265,6 +283,14 @@ jobs:
           echo "Push failed after 6 attempts"
           exit 1
 
+      # 資料健康閘（2026-12-14）：其他 step 的產物照常 commit 完才在這裡讓 job 失敗，
+      # 讓下方「Discord notify on failure」發出告警；失敗的那支沒寫檔，頁面停在上次好的資料。
+      - name: Data health gate
+        if: env.DATA_HEALTH_FAIL != ''
+        run: |
+          echo "::error::資料健康閘未過：${DATA_HEALTH_FAIL}（覆蓋率正常但 eligible 崩潰，輸出未更新）"
+          exit 1
+
       - name: Self-retrigger once after rebase conflict
         if: failure() && steps.commit_and_push.outputs.conflict == 'true' && github.event.inputs.retry != '1'
         env:
@@ -277,5 +303,5 @@ jobs:
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_TRADE }}
           NOTIFY_TITLE: "排程失敗：每日美股收盤 daily-us-close"
-          NOTIFY_BODY: "每日美股收盤 daily-us-close 執行失敗：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          NOTIFY_BODY: "每日美股收盤 daily-us-close 執行失敗${{ env.DATA_HEALTH_FAIL != '' && format('（資料健康閘：{0}）', env.DATA_HEALTH_FAIL) || '' }}：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         run: python3 scripts/notify_discord.py --title-env NOTIFY_TITLE --body-env NOTIFY_BODY --url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
