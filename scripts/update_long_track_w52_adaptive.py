@@ -4227,15 +4227,16 @@ def main():
     if ST_MODE:
         mechanism = ("Supertrend (TradingView ta.supertrend, hl2, ATR via RMA; OHLC unadjusted for dividends in the US, adjusted for splits and dividends in TW from 2026-11-08; US ATR 14 / mult 3, TW ATR 14 / mult 2): "
                      "per leg level = 0.7 x weekly + 0.3 x monthly (long only; weekly W-FRI, monthly calendar month end; a bar counts only after "
-                     "the last weekday of its period has closed) -> 100/70/30/0%%, or 50%% during a lower-band takeback (from data date 2026-11-06). From data date 2026-11-10 the TW index part also holds 00631L at 20%% (0050 weekly Supertrend only: 100 up, 0 down, 30 during its own takeback). No leverage, no execution band: level is already discrete, "
+                     "the last weekday of its period has closed) -> 100/70/30/0%%. From data date %s the TW index part also holds 00631L at 20%% (0050 weekly Supertrend only: 100 up, 0 down). The lower-band takeback (index legs 50%%, 00631L 30%%) applied only from data date %s and was retired in both markets from data date %s (TW) / %s (US). No leverage, no execution band: level is already discrete, "
                      "signal at the close, trade the next trading day in one step. In force from data date %s; before that the W52 x adaptive sigma_t "
                      "rule (cap 1.0 from %s, A2 exec layer) applied and history is not rewritten. US keeps the IEF/GLD overlay (defensive rule: %s)."
-                     % (ST_CUTOVER_DATE, RULE_SWITCH_DATE, DEFENSIVE_RULE))
+                     % (stc.TW_L2_CUTOVER_DATE, stc.BB_TAKEBACK_CUTOVER_DATE, stc.TW_TAKEBACK_END_DATE, stc.US_TAKEBACK_END_DATE,
+                        ST_CUTOVER_DATE, RULE_SWITCH_DATE, DEFENSIVE_RULE))
         status = ("LIVE main system. Since %s: index legs follow Supertrend 70%% weekly + 30%% monthly (decided %s). "
                   "The previous W52 rule runs on as a control line (w52_state.json), no email. "
                   "Email on actionable change (a leg's target level differs from the held level, or IEF/GLD overlay change)"
                   % (ST_CUTOVER_DATE, ST_CUTOVER_DECISION_DATE))
-        leverage = "No borrowing: each leg holds level x weight of the index part (US QQQ 70 / SMH 30; TW 0050 50 / 2330 50 before data date 2026-11-10, then 0050 40 / 2330 40 / 00631L 20; level 100/70/30/0, or 50 during a lower-band takeback). 00631L is a 2x fund, so TW stock exposure can reach 120%."
+        leverage = "No borrowing: each leg holds level x weight of the index part (US QQQ 70 / SMH 30; TW 0050 50 / 2330 50 before data date 2026-11-10, then 0050 40 / 2330 40 / 00631L 20; level 100/70/30/0, 00631L 100/0). 00631L is a 2x fund, so TW stock exposure can reach 120%."
         revision_date = ST_CUTOVER_DATE
     elif SHADOW:
         mechanism = ("CONTROL LINE (live rule before Supertrend): W52 gate x adaptive sigma_t (RV20 rolling(756,252) median) x exec layer A2 "
