@@ -62,6 +62,8 @@ CALMAR_KEEP_PCT = 95                 # 判準 2：影子線 Calmar ≥ 實單的
 ADJ_RATIO_MAX_X10 = 25               # 判準 3：每年調整次數 ≤ 實單的 2.5 倍
 CALMAR_MIN_DAYS = 365                # 顯示用：未滿一年不年化（登記文件沒規定，純顯示選擇）
 
+MAX_PENDING_DAYS = 3                 # 最近幾個交易日缺收盤價算「Yahoo 還沒補齊」；更早的缺價照舊中止
+
 MARKET_INDEX_LEG = {"us": "QQQ", "tw": "0050"}   # 股災看的指數腿（還原收盤）
 MARKET_LABEL = {"us": "美股", "tw": "台股"}
 
@@ -532,6 +534,17 @@ def build_state(start_date: str, releases: list, cap: dict, market_sims: dict, c
     return state
 
 
+def trim_pending_tail(hist: list, legs: list, px: dict, max_days: int = MAX_PENDING_DAYS) -> tuple[list, list]:
+    """Yahoo 最近一兩天的收盤有時是空的（美股過了 UTC 午夜最新一根還沒定稿；台股盤中或剛收盤時前一天那根不見），
+    紀錄裡卻已有那天的目標。最近 max_days 個交易日內有任一腿缺價 → 紀錄截到缺價的前一天，狀態檔每次整段重算，
+    下次執行價格補齊就接上。更早的日子缺價不截，留給後面的檢查中止。回傳 (截過的紀錄, 缺價的日子)。"""
+    hist = sorted(hist, key=lambda r: r["date"])
+    missing = [r["date"] for r in hist[-max_days:] if any(r["date"] not in px[t] for t in legs)]
+    if not missing:
+        return hist, []
+    return [r for r in hist if r["date"] < missing[0]], missing
+
+
 def selfcheck_scoreboard(sim_live_dates: list, nav_live: list, key: str):
     """影子線檔裡的「實單」淨值，對記分板已發布的 nav_sys 比相對變化（同一個簿記函式，應逐日吻合）。"""
     try:
@@ -572,6 +585,11 @@ def run(args) -> int:
                 px_cache[t] = {ts.strftime("%Y-%m-%d"): float(c) for ts, c in _w52.fetch_close(t).items()}
         px = {t: px_cache[t] for t in legs}
         px_dates = {t: sorted(px[t]) for t in legs}
+        hist, pending = trim_pending_tail(hist, legs, px)
+        if pending:
+            warn(f"{key}：{'、'.join(pending)} 的收盤價 Yahoo 還沒補齊，這次先算到 {hist[-1]['date'] if hist else '（無）'}，下次執行再接上")
+            if not any(r["date"] >= args.start_date for r in hist):
+                raise Abort(f"{key} 起始日附近缺收盤價：{pending}")
         cash, cash_dates = None, None
         if mkt["cash_ticker"] == "^IRX":
             irx = irx or _lsb.fetch_us_cash_series()

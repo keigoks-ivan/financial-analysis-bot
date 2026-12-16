@@ -449,6 +449,37 @@ def test_adjustment_count_ignores_start_day_and_counts_each_leg_change():
     assert nf.count_adjustments(ex) == 3 and nf.count_adjustments({"a": [50.0]}) == 0
 
 
+# ── Yahoo 最近一兩天缺價 ────────────────────────────────────────────────────
+def _hist_px(missing_by_leg):
+    days = ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"]
+    hist = [{"date": d} for d in days]
+    px = {t: {d: 100.0 for d in days if d not in miss} for t, miss in missing_by_leg.items()}
+    return hist, px
+
+
+def test_pending_tail_untouched_when_prices_complete():
+    hist, px = _hist_px({"QQQ": [], "SMH": []})
+    assert nf.trim_pending_tail(hist, ["QQQ", "SMH"], px) == (hist, [])
+
+
+def test_pending_tail_cuts_unsettled_last_day():
+    hist, px = _hist_px({"QQQ": ["2026-12-15"], "SMH": []})
+    out, miss = nf.trim_pending_tail(hist, ["QQQ", "SMH"], px)
+    assert out[-1]["date"] == "2026-12-14" and miss == ["2026-12-15"]
+
+
+def test_pending_tail_cuts_before_hole_even_if_last_day_exists():
+    # 台股常見：今天有價、前一天那根是空的；非指數腿缺價也要算
+    hist, px = _hist_px({"0050": [], "2330": ["2026-12-14"]})
+    out, miss = nf.trim_pending_tail(hist, ["0050", "2330"], px)
+    assert out[-1]["date"] == "2026-12-11" and miss == ["2026-12-14"]
+
+
+def test_pending_tail_leaves_older_hole_for_the_abort():
+    hist, px = _hist_px({"QQQ": ["2026-12-09"], "SMH": []})
+    assert nf.trim_pending_tail(hist, ["QQQ", "SMH"], px) == (hist, [])
+
+
 # ── 主控台那一列 ──────────────────────────────────────────────────────────
 def test_console_row_shows_pending_until_data_exists():
     assert bli.nfci_forward_now_html(None) == "2026-10-19 起累積中"
