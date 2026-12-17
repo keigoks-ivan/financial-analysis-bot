@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>每日功課 | InvestMQuest Research</title>
+<meta name="description" content="美股與台股每天創新高、走勢比大盤強的股票，附走勢圖、EPS 預估和 AI 整理的重點，可以記筆記、設警示價。">
+<link rel="stylesheet" href="/assets/imq-base.css">
+<style>
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding:2rem 20px 3rem}
+h1{font-family:var(--serif);color:var(--ink);font-size:1.6rem;margin:0}
+.top{display:flex;align-items:center;gap:1rem;margin-bottom:.5rem;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;font:inherit;font-weight:700;font-size:.88rem;color:var(--sec);padding:.4rem 1rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.ai{background:#fbf8f1;border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;margin:.2rem 0 .9rem;font-size:.87rem;line-height:1.75}
+.ai dl{margin:0;display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:.3rem .6rem}
+.ai dt{color:var(--sec);font-weight:600}.ai dd{margin:0;color:var(--body)}
+.ai ul{margin:0;padding-left:1.1rem}
+.ai .src{font-size:.76rem;color:var(--sec);margin-top:.5rem;line-height:1.6}
+.ai .src a{color:var(--sec)}
+.eps{margin:.2rem 0 .3rem}.eps td,.eps th{padding:.35rem .5rem}
+.eps th{position:static}
+.epsn{font-size:.78rem;color:var(--sec);margin:0 0 .8rem;line-height:1.7}
+.lead{color:var(--sec);font-size:.92rem;line-height:1.8;margin:0;max-width:980px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.7rem 1rem;margin-top:1rem;font-size:.88rem;line-height:1.75}
+.how summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.how h2{font-size:.9rem;color:var(--ink);margin:.7rem 0 .2rem}
+.how ol{margin:0;padding-left:1.3rem}.how p{margin:.7rem 0 .1rem;color:var(--sec)}
+.how kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-radius:4px;padding:0 .35rem;background:var(--line-soft)}
+.hw2{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+.tabs{display:flex;gap:.5rem;margin:1.4rem 0 .9rem;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-weight:700;color:var(--sec);padding:.55rem .9rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;align-items:center}
+.chips button,.btn{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--card);color:var(--body);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips b{font-family:var(--mono);margin-left:.25rem}
+.btn{border-radius:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1.1rem;align-items:start}
+.listbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-height:78vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{position:sticky;top:0;background:var(--card);z-index:1;font-size:.72rem;color:var(--sec);font-weight:600;text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+td{padding:.5rem .5rem;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#fbf8f1}
+tbody tr.on td{background:var(--gold-bg)}
+.tk{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.nm{display:block;font-size:.72rem;color:var(--sec);max-width:8.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{border:0;background:none;font-size:1.1rem;line-height:1;cursor:pointer;color:#b9b2a0;padding:.3rem}
+.star[aria-pressed=true]{color:var(--gold)}
+.tag{display:inline-block;font-size:.7rem;border-radius:5px;padding:.1rem .4rem;background:var(--line-soft);color:var(--body);margin:0 .2rem .15rem 0;white-space:nowrap}
+.tag.hit{background:var(--gold-soft);color:#5f4614;font-weight:700}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem 1.2rem;position:sticky;top:12px}
+.ph{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.ph h2{font-family:var(--mono);font-size:1.25rem;margin:0;color:var(--ink)}
+.ph .sp{flex:1}
+.sub{font-size:.82rem;color:var(--sec);margin:.2rem 0 .7rem;line-height:1.6}
+.ct{font-size:.76rem;color:var(--sec);margin:.5rem 0 .1rem;display:flex;gap:.9rem;flex-wrap:wrap}
+.ct strong{color:var(--ink)}
+.ct i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:.3rem}
+.ch{position:relative}.ch svg{display:block;width:100%;height:auto}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:var(--sh-2);font:11.5px var(--mono);padding:5px 8px;white-space:nowrap;display:none;z-index:2}
+.work{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.9rem;font-size:.86rem}
+.checks{display:flex;gap:1.1rem;flex-wrap:wrap;margin-bottom:.7rem}
+.checks label{display:inline-flex;gap:.35rem;align-items:center;cursor:pointer}
+textarea,input[type=number]{font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:.5rem .6rem;box-sizing:border-box}
+textarea{width:100%;min-height:84px;resize:vertical;line-height:1.6}
+input[type=number]{width:8.5rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+.links a{color:var(--accent);margin-right:.9rem;font-size:.84rem}
+.empty{padding:2.2rem 1rem;text-align:center;color:var(--sec);font-size:.88rem;line-height:1.8}
+.foot{font-size:.8rem;color:var(--sec);line-height:1.85;margin-top:1.6rem;max-width:900px}
+.foot li{margin:.2rem 0}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static;order:-1}
+  .hw2{grid-template-columns:minmax(0,1fr)}
+  .listbox{max-height:none}
+  th[data-k=chg],td.chg{display:none}
+  .listbox td,.listbox th{padding-left:.3rem;padding-right:.3rem}
+  .listbox td.num{font-size:.78rem}.listbox th{font-size:.68rem}.nm{max-width:6rem}.star{padding:.2rem .1rem}
+  .eps{font-size:.76rem}.eps td,.eps th{padding:.3rem .2rem}
+  .ph .btn{padding:.35rem .6rem}.ph .tg{order:3;flex-basis:100%}
+  .ai dl{grid-template-columns:4.6rem minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
+          <a href="/t/">研究清單</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/" class="active">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<div class="wrap">
+  <div class="top"><h1>每日功課</h1><div class="seg" role="group" aria-label="市場"><button data-mk="us" aria-pressed="true">美股</button><button data-mk="tw" aria-pressed="false">台股</button></div></div>
+  <p class="lead" id="lead">資料載入中…</p>
+
+  <details class="how" id="how" open>
+    <summary>照表操課</summary>
+    <div class="hw2">
+      <div>
+        <h2>每天早上，10 分鐘</h2>
+        <ol>
+          <li>選「美股」或「台股」。</li>
+          <li>先點「歷史新高」，再點「RS 線新高」（走勢比大盤強）。</li>
+          <li>按鍵盤 <kbd>↓</kbd> 一檔一檔看，手機按「下一檔」。</li>
+          <li>每檔看三樣：AI 筆記（為什麼強）、EPS（明年會不會賺更多）、圖（線有沒有往上）。</li>
+          <li>有興趣就按 <kbd>S</kbd> 或點 ☆ 收起來，一天最多 3 檔。沒興趣就跳過。</li>
+        </ol>
+      </div>
+      <div>
+        <h2>週末，1 小時</h2>
+        <ol>
+          <li>點「我的清單」，一檔一檔看。</li>
+          <li>走勢、基本面、籌碼，看完一項打一個勾。連結在圖下面。</li>
+          <li>寫一句筆記：為什麼想追蹤？什麼情況代表想錯了？</li>
+          <li>填警示價。到價時，清單上會出現「到價」。</li>
+          <li>不想追的，點 ★ 拿掉，筆記會一起刪掉。</li>
+          <li>按「備份成檔案」存一份。</li>
+        </ol>
+      </div>
+    </div>
+    <p>這頁只幫你找「先研究誰」。真的想買，先做完整研究。</p>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="today" aria-selected="true">今天的名單</button>
+    <button role="tab" data-tab="mine" aria-selected="false">我的清單 <span id="mineN"></span></button>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="grid">
+    <div class="listbox" id="list"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <div class="foot">
+    <ul>
+      <li>這份名單用來決定「先研究誰」，不是買進訊號。<span id="bt"></span></li>
+      <li id="uni"></li>
+      <li>所有漲跌、新高、走勢圖、RS 線都用還原權息的收盤價（配息、配股、分割都算進去），盤中高點不算。「加入後」也含息。「一年新高」包含歷史新高，「50 日新高」包含 200 日以上的新高。「快創歷史新高」是離歷史最高收盤 5% 以內。</li>
+      <li id="rsn"></li>
+      <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度。先用本站 DD Screener 的數字，沒有才用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo。</li>
+      <li>AI 筆記在早報發布後幾分鐘補上，每天先寫創新高和比大盤強的股票。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
+      <li>我的清單、筆記、警示價只存在這台裝置的這個瀏覽器，不會上傳。警示價要打開這頁才看得到，不會另外通知。警示價比的是最新收盤價，股票分割後要自己重設。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, mk='us', tab='today', filt='all', sort={k:'vs',d:-1}, cur=null, shown=[];
+var MK={
+  us:{bench:'標普 500 ETF（SPY）',home:'USD',
+    bt:'美股過去 8 次大跌，跌勢中買「成長、不貴、RS 線剛創新高」的股票，一年後比可選股票平均少賺 5.4 個百分點（<a href="/backtest/drawdown_leaders/">回測</a>）。',
+    uni:'股票範圍跟<a href="/briefing/">每日簡報</a>一樣：標普 500、標普 400、那斯達克 100。'},
+  tw:{bench:'元大台灣 50（0050）',home:'TWD',bt:'',
+    uni:'股票範圍跟<a href="/briefing/">每日簡報</a>一樣：上市加上櫃，市值前 500 大。歷史新高從 2000 年起算。'}
+};
+var isTW=function(t){return /\.TWO?$/.test(t);}, code=function(t){return t.replace(/\.TWO?$/,'');};
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});};
+var sgn=function(v){return v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';};
+var cls=function(v){return v>0?'pos':v<0?'neg':'';};
+var mine={};
+try{mine=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){mine={};}
+function mineKeys(){ return Object.keys(mine).filter(function(t){return isTW(t)===(mk==='tw');}); }
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(mine));}
+  catch(e){alert('這個瀏覽器不讓網頁存資料，筆記沒有存到。');}
+  $('mineN').textContent=mineKeys().length||'';
+}
+
+var LV={ath:4,'52w':3,'200':2,'50':1};
+var FILTERS=[
+  ['all','全部',function(){return true;}],
+  ['ath','歷史新高',function(r){return r.hi==='ath';}],
+  ['near','快創歷史新高',function(r){return r.near;}],
+  ['52w','一年新高',function(r){return LV[r.hi]>=3;}],
+  ['200','200 日新高',function(r){return LV[r.hi]>=2;}],
+  ['50','50 日新高',function(r){return LV[r.hi]>=1;}],
+  ['rs','RS 線新高',function(r){return r.rs;}],
+  ['up','EPS 預估上修',function(r){return r.rev>0;}]
+];
+function tags(r){
+  if(!r) return '<span class="tag">今天沒上榜</span>';
+  var h={ath:'歷史新高','52w':'一年新高','200':'200 日新高','50':'50 日新高'}[r.hi]||'';
+  return (h?'<span class="tag">'+h+'</span>':'')+(r.near?'<span class="tag">快創歷史新高</span>':'')+(r.rs?'<span class="tag">RS 線新高</span>':'');
+}
+var byT={};
+/* 加入後漲跌用還原價：記下加入時某一週的還原收盤，之後那一週的還原價變多少，加入價就跟著調多少 */
+function wk(t,w){ var i=CH?CH.weeks.indexOf(w):-1; return i>=0&&CH.c[t]?CH.c[t][i]:null; }
+function anchor(m,t){
+  if(!CH||m.p0==null) return;
+  var w=CH.weeks[CH.weeks.length-1], v=wk(t,w);
+  if(!m.c0){ if(m.added===D.as_of&&v){ m.w0=w; m.c0=v; } return; }
+  if(CH.weeks.indexOf(m.w0)<CH.weeks.length-52){ var o=wk(t,m.w0); if(o&&v){ m.p0*=o/m.c0; m.w0=w; m.c0=v; } }
+}
+function gain(m,t,p){ var v=m.c0?wk(t,m.w0):null; return p!=null&&m.p0&&v?(p/(m.p0*v/m.c0)-1)*100:null; }
+function hit(m,p){ return !!(m&&m.alert&&p!=null&&(m.dir==='up'?p>=m.alert:p<=m.alert)); }
+function doneN(m){ var d=m.done||{}; return (d.chart?1:0)+(d.fund?1:0)+(d.chips?1:0); }
+
+function rowsToday(){
+  var f=FILTERS.filter(function(x){return x[0]===filt;})[0][2];
+  return D.rows.filter(f);
+}
+function rowsMine(){
+  return mineKeys().map(function(t){
+    var m=mine[t], r=byT[t], p=D.px[t];
+    return {t:t,n:(r&&r.n)||m.n,s:(r&&r.s)||m.s,p:p,r:r,m:m,
+      gain:gain(m,t,p), done:doneN(m), added:m.added, hit:hit(m,p)?1:0};
+  });
+}
+function sorted(a){
+  var k=sort.k,d=sort.d;
+  return a.sort(function(x,y){
+    var u=x[k],v=y[k];
+    if(u==null) return v==null?0:1; if(v==null) return -1;
+    return (u<v?-1:u>v?1:(x.t<y.t?-d:d))*d;
+  });
+}
+function th(k,label,num){
+  var on=sort.k===k;
+  return '<th class="s'+(num?' num':'')+'" data-k="'+k+'"'+(on?' aria-sort="'+(sort.d>0?'ascending':'descending')+'"':'')+'>'+label+(on?(sort.d>0?' ↑':' ↓'):'')+'</th>';
+}
+function star(t){ return '<button class="star" data-star="'+esc(t)+'" aria-pressed="'+!!mine[t]+'" aria-label="加入或移出我的清單 '+esc(t)+'">'+(mine[t]?'★':'☆')+'</button>'; }
+function nameCell(r){ return '<td><span class="tk">'+esc(code(r.t))+'</span><span class="nm">'+esc(r.n)+'</span></td>'; }
+
+function drawList(){
+  var html='';
+  if(tab==='today'){
+    $('chips').innerHTML=FILTERS.map(function(f){
+      return '<button data-f="'+f[0]+'" aria-pressed="'+(filt===f[0])+'">'+f[1]+'<b>'+D.rows.filter(f[2]).length+'</b></button>';
+    }).join('');
+    shown=sorted(rowsToday());
+    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+'</tr></thead><tbody>'+
+      shown.map(function(r){
+        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num '+cls(r.rev)+'">'+sgn(r.rev)+'</td></tr>';
+      }).join('')+'</tbody></table>';
+    if(!shown.length) html='<div class="empty">今天這一類沒有股票。</div>';
+  }else{
+    $('chips').innerHTML='<button class="btn" id="exp">備份成檔案</button><button class="btn" id="imp">從檔案還原</button><input type="file" id="impf" accept="application/json" hidden>';
+    shown=sorted(rowsMine());
+    html='<table><thead><tr><th></th>'+th('t','代號')+th('added','加入日')+th('done','功課',1)+th('gain','加入後',1)+th('hit','警示價',1)+'<th>今天</th></tr></thead><tbody>'+
+      shown.map(function(r){
+        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td class="num">'+esc(String(r.added||'').slice(5))+'</td><td class="num">'+r.done+'／3</td><td class="num '+cls(r.gain)+'">'+sgn(r.gain)+'</td><td class="num">'+(r.m.alert?(r.hit?'<span class="tag hit">到價</span>':'')+esc(r.m.alert):'–')+'</td><td>'+tags(r.r)+'</td></tr>';
+      }).join('')+'</tbody></table>';
+    if(!shown.length) html='<div class="empty">還沒有股票。<br>到「今天的名單」點 ☆，就會收進來。</div>';
+  }
+  $('list').innerHTML=html;
+  mark();
+}
+function mark(){
+  [].forEach.call($('list').querySelectorAll('tbody tr'),function(tr){ tr.classList.toggle('on',tr.dataset.t===cur); });
+}
+
+/* ── AI 筆記與 EPS ── */
+var md=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10));};
+function aiBox(t){
+  var n=NOTES[t]; if(!n) return '<div class="ai">這檔還沒有 AI 筆記。每天先寫創新高和比大盤強的股票。</div>';
+  var ok=(n.src||[]).filter(function(x){return /^https?:\/\//.test(x.url);});
+  return '<div class="ai"><dl><dt>做什麼的</dt><dd>'+esc(n.biz)+'</dd><dt>為什麼強</dt><dd>'+(n.why?esc(n.why):'沒查到明確原因。')+'</dd>'+
+    ((n.check||[]).length?'<dt>先查這個</dt><dd><ul>'+n.check.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></dd>':'')+
+    (n.risk?'<dt>要小心</dt><dd>'+esc(n.risk)+'</dd>':'')+'</dl><div class="src">AI 整理，'+md(n.d)+'。'+
+    (ok.length?'來源：'+ok.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a>（'+md(x.date)+'）';}).join('、'):'')+'</div></div>';
+}
+function yoy(a,b){ return a>0&&b!=null?(b/a-1)*100:null; }
+function epsBox(t){
+  var e=D.eps&&D.eps[t]; if(!e) return '<p class="epsn">EPS 預估：沒有分析師資料。</p>';
+  var y=e.y, has3=y[3]!=null, p=D.px[t], home=!e.ccy||e.ccy===MK[mk].home, x=[];
+  var c=['去年','今年（估）','明年（估）'].concat(has3?['後年（估）']:[]);
+  var f=function(v){return v==null?'–':v.toFixed(2);};
+  if(e.rev!=null) x.push('明年預估近 90 天'+(e.rev>0?'上修 ':e.rev<0?'下修 ':'持平 ')+Math.abs(e.rev).toFixed(1)+'%');
+  if(home&&y[2]>0&&p!=null) x.push('明年本益比 '+(p/y[2]).toFixed(1)+' 倍');
+  if(e.cagr!=null) x.push('今年到後年每年成長 '+sgn(e.cagr).replace('+',''));
+  if(e.roic!=null) x.push('ROIC（投入資本賺錢的效率）'+e.roic+'%');
+  if(e.n) x.push(e.n===1?'只有 1 位分析師，參考就好':e.n+' 位分析師');
+  x.push('來源 '+(e.src==='dd-screener'?'DD Screener':esc(e.src))+(e.d!==D.as_of?'，'+md(e.d)+' 的資料':''));
+  return '<table class="eps"><thead><tr><th>EPS'+(e.ccy?'（'+esc({USD:'美元',TWD:'元'}[e.ccy]||e.ccy)+'）':'')+'</th>'+c.map(function(h){return '<th class="num">'+h+'</th>';}).join('')+'</tr></thead><tbody><tr><td>每股盈餘</td>'+
+    c.map(function(_,i){return '<td class="num">'+f(y[i])+'</td>';}).join('')+'</tr><tr><td>比前一年</td>'+
+    c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null;return '<td class="num '+cls(g)+'">'+sgn(g)+'</td>';}).join('')+'</tr></tbody></table><p class="epsn">'+x.join('｜')+'</p>';
+}
+function links(t){
+  var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d=(D.dash||[]).indexOf(t)>=0?'<a href="/stock-dash/?t='+e(isTW(t)?t:t.replace('-','.'))+'">個股儀表板</a>':'';
+  if(isTW(t)) return d+A('https://tw.stock.yahoo.com/quote/'+e(t),'基本面（Yahoo 股市）')+A('https://tw.stock.yahoo.com/quote/'+e(t)+'/institutional-trading','籌碼（三大法人）')+A('https://www.tradingview.com/chart/?symbol='+(/TWO$/.test(t)?'TPEX':'TWSE')+':'+e(c),'日線圖（TradingView）');
+  var u=t.replace('-','.');
+  return d+A('https://stockanalysis.com/stocks/'+e(u.toLowerCase())+'/','基本面（StockAnalysis）')+A('https://finviz.com/quote.ashx?t='+e(t),'籌碼（Finviz）')+A('https://www.tradingview.com/chart/?symbol='+e(u),'日線圖（TradingView）');
+}
+
+/* ── 圖：週線收盤＋10／40 週均線；下面一張 RS 線。兩張分開，不共用刻度 ── */
+var C={p:'#2f5fb3',a:'#b07a1f',b:'#9a5bb8'}, SHOW=64;
+function ma(a,n){ return a.map(function(_,i){ if(i<n-1) return null; var s=0; for(var j=i-n+1;j<=i;j++){ if(a[j]==null) return null; s+=a[j]; } return s/n; }); }
+function series(t){
+  var c=CH&&CH.c[t]; if(!c) return null;
+  var w=CH.weeks.slice(), p=c.slice(), s=CH.bench.slice();
+  if(D.as_of>w[w.length-1]&&D.px[t]!=null){ w.push(D.as_of); p.push(D.px[t]); s.push(D.bench.close); }
+  var rs=p.map(function(v,i){ return v==null||!s[i]?null:v/s[i]; }), k=Math.max(0,w.length-SHOW), m1=ma(p,10), m2=ma(p,40);
+  var r0=null; rs.slice(k).some(function(v){ if(v!=null){ r0=v; return true; } });
+  return {w:w.slice(k),p:p.slice(k),a:m1.slice(k),b:m2.slice(k),rs:rs.slice(k).map(function(v){return v==null?null:v/r0*100;})};
+}
+function plot(host,w,lines,H,fmt,tipf){
+  var W=Math.max(300,host.clientWidth||620),L=8,R=52,T=8,B=20,all=[];
+  lines.forEach(function(l){ l.v.forEach(function(v){ if(v!=null) all.push(v); }); });
+  if(all.length<2){ host.innerHTML='<div class="empty">上市太短，還畫不出圖。</div>'; return; }
+  var lo=Math.min.apply(0,all),hi=Math.max.apply(0,all),pad=(hi-lo)*.06||1; lo-=pad; hi+=pad;
+  var X=function(i){return L+(W-L-R)*i/(w.length-1);},Y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));},g='';
+  [0.1,0.5,0.9].forEach(function(q){ var v=lo+(hi-lo)*q; g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#efe9da"/><text x="'+(W-R+6)+'" y="'+(Y(v)+4)+'" font-size="11" fill="#6b7a92">'+fmt(v)+'</text>'; });
+  var lastM='';
+  w.forEach(function(d,i){ var m=d.slice(0,7); if(m!==lastM&&(+m.slice(5)-1)%3===0&&i>2&&X(i)<W-R-20) g+='<text x="'+X(i)+'" y="'+(H-5)+'" font-size="11" fill="#6b7a92">'+m.replace('-','/')+'</text>'; lastM=m; });
+  lines.forEach(function(l){
+    var p='',pen=false; l.v.forEach(function(v,i){ if(v==null){pen=false;return;} p+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); pen=true; });
+    g+='<path d="'+p+'" fill="none" stroke="'+l.c+'" stroke-width="2" stroke-linejoin="round"/>';
+  });
+  host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+host.dataset.label+'">'+g+'<line class="x" y1="'+T+'" y2="'+(H-B)+'" stroke="#9aa7b8" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip"></div>';
+  var svg=host.querySelector('svg'),x=host.querySelector('.x'),tip=host.querySelector('.tip');
+  svg.addEventListener('pointermove',function(e){
+    var b=svg.getBoundingClientRect(),i=Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(w.length-1));
+    i=Math.max(0,Math.min(w.length-1,i));
+    x.setAttribute('x1',X(i)); x.setAttribute('x2',X(i)); x.setAttribute('visibility','visible');
+    tip.innerHTML=w[i]+'<br>'+tipf(i); tip.style.display='block';
+    var px=X(i)/W*b.width; tip.style.left=(px>b.width*.55?px-tip.offsetWidth-10:px+10)+'px';
+  });
+  svg.addEventListener('pointerleave',function(){ x.setAttribute('visibility','hidden'); tip.style.display='none'; });
+}
+var f2=function(v){return v==null?'–':v>=1000?Math.round(v).toLocaleString('en-US'):v.toFixed(v<10?2:1);};
+
+function show(t){
+  cur=t; mark();
+  var P=$('panel');
+  if(!t){ P.innerHTML='<div class="empty">點左邊一檔股票，圖會出現在這裡。<br>鍵盤 ↑ ↓ 換下一檔，S 收進清單。</div>'; return; }
+  var r=byT[t], m=mine[t], nm=(r&&r.n)||(m&&m.n)||'', sec=(r&&r.s)||(m&&m.s)||'', i=shown.map(function(x){return x.t;}).indexOf(t);
+  P.innerHTML='<div class="ph"><h2>'+esc(code(t))+'</h2>'+star(t)+'<span class="tg">'+tags(r)+'</span><span class="sp"></span><button class="btn" data-go="-1">上一檔</button><button class="btn" data-go="1">下一檔</button></div>'+
+    '<div class="sub">'+esc(nm)+(sec?'｜'+esc(SEC[sec]||sec):'')+'｜收盤 '+(D.px[t]!=null?f2(D.px[t]):'–')+(r?'｜離一年高點 '+sgn(r.d52):'')+(i>=0?'｜第 '+(i+1)+'／'+shown.length+' 檔':'')+'</div>'+aiBox(t)+epsBox(t)+
+    '<div class="ct"><strong>股價（週收盤）</strong><span><i style="background:'+C.p+'"></i>股價</span><span><i style="background:'+C.a+'"></i>10 週平均（約 50 日）</span><span><i style="background:'+C.b+'"></i>40 週平均（約 200 日）</span></div><div class="ch" id="c1" data-label="股價與均線"></div>'+
+    '<div class="ct"><strong>RS 線（股價 ÷ 大盤，起點＝100）</strong><span>往上＝比大盤強</span></div><div class="ch" id="c2" data-label="RS 線"></div>'+
+    '<div class="links" style="margin-top:.6rem">'+links(t)+'</div>'+
+    '<div class="work" id="work"></div>';
+  var s=series(t);
+  if(s){
+    plot($('c1'),s.w,[{v:s.b,c:C.b},{v:s.a,c:C.a},{v:s.p,c:C.p}],230,f2,function(i){return '股價 '+f2(s.p[i])+'<br>10 週 '+f2(s.a[i])+'<br>40 週 '+f2(s.b[i]);});
+    plot($('c2'),s.w,[{v:s.rs,c:C.p}],120,function(v){return v.toFixed(0);},function(i){return 'RS '+(s.rs[i]==null?'–':s.rs[i].toFixed(1));});
+  }else{ $('c1').innerHTML='<div class="empty">這檔沒有圖的資料。</div>'; }
+  drawWork();
+}
+function drawWork(){
+  var w=$('work'); if(!w) return; var m=mine[cur];
+  if(!m){ w.innerHTML='<button class="btn" data-star="'+esc(cur)+'">☆ 收進我的清單，開始寫筆記</button>'; return; }
+  var d=m.done||{}, ck=function(k,l){return '<label><input type="checkbox" data-done="'+k+'"'+(d[k]?' checked':'')+'>'+l+'</label>';};
+  w.innerHTML='<div class="checks">'+ck('chart','看過走勢')+ck('fund','看過基本面')+ck('chips','看過籌碼')+'</div>'+
+    '<textarea id="note" placeholder="為什麼想追蹤？什麼情況代表想錯了？" aria-label="筆記"></textarea>'+
+    '<div class="row"><label for="al">警示價</label><input type="number" id="al" min="0" step="any" inputmode="decimal"><span id="alm" class="sub" style="margin:0"></span></div>';
+  $('note').value=m.note||''; $('al').value=m.alert||''; alertMsg();
+}
+function alertMsg(){
+  var m=mine[cur],p=D.px[cur]; if(!$('alm')) return;
+  $('alm').textContent=!m.alert?'':hit(m,p)?'已經到價。':(m.dir==='up'?'漲到':'跌到')+' '+m.alert+' 會標「到價」。';
+}
+function toggle(t){
+  if(mine[t]){
+    var m=mine[t];
+    if((m.note||m.alert||doneN(m))&&!confirm(t+' 的筆記和警示價會一起刪掉，確定移出？')) return;
+    delete mine[t];
+  }else{
+    var r=byT[t]||{}; mine[t]={added:D.as_of,p0:D.px[t]==null?null:D.px[t],n:r.n||'',s:r.s||'',note:'',done:{}}; anchor(mine[t],t);
+  }
+  save(); drawList(); if(cur===t) show(t);
+}
+function go(n){
+  if(!shown.length) return;
+  var i=shown.map(function(x){return x.t;}).indexOf(cur);
+  i=i<0?0:Math.max(0,Math.min(shown.length-1,i+n)); show(shown[i].t);
+  var tr=$('list').querySelector('tr.on'); if(tr&&window.innerWidth>900) tr.scrollIntoView({block:'nearest'});
+}
+var SEC={'Information Technology':'科技','Health Care':'醫療','Financials':'金融','Industrials':'工業','Consumer Discretionary':'非必需消費','Consumer Staples':'必需消費','Communication Services':'通訊','Real Estate':'房地產','Utilities':'公用事業','Energy':'能源','Materials':'原物料','Miscellaneous':'其他'};
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-star]'); if(b){ toggle(b.dataset.star); return; }
+  if((b=e.target.closest('[data-go]'))){ go(+b.dataset.go); return; }
+  if((b=e.target.closest('[data-f]'))){ filt=b.dataset.f; drawList(); show(shown.length?shown[0].t:null); return; }
+  if((b=e.target.closest('[data-mk]'))){ if(b.dataset.mk!==mk) load(b.dataset.mk); return; }
+  if((b=e.target.closest('[data-tab]'))){
+    tab=b.dataset.tab; sort=tab==='today'?{k:'vs',d:-1}:{k:'hit',d:-1};
+    [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b);});
+    drawList(); show(shown.length?shown[0].t:null); return;
+  }
+  if((b=e.target.closest('th.s'))){ var k=b.dataset.k; sort={k:k,d:sort.k===k?-sort.d:(k==='t'||k==='s'?1:-1)}; drawList(); return; }
+  if(e.target.id==='exp'){
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(mine,null,1)],{type:'application/json'}));
+    a.download='homework_'+D.as_of+'.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000); return;
+  }
+  if(e.target.id==='imp'){ $('impf').click(); return; }
+  if((b=e.target.closest('#list tr[data-t]'))) show(b.dataset.t);
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.dataset.done&&mine[cur]){ mine[cur].done=mine[cur].done||{}; mine[cur].done[el.dataset.done]=el.checked; save(); if(tab==='mine') drawList(); }
+  if(el.id==='al'&&mine[cur]){
+    var v=parseFloat(el.value),p=D.px[cur];
+    mine[cur].alert=v>0?v:null; mine[cur].dir=p!=null&&v<p?'down':'up'; save(); alertMsg(); if(tab==='mine') drawList();
+  }
+  if(el.id==='impf'&&el.files[0]) el.files[0].text().then(function(s){
+    var o=JSON.parse(s), n=0; if(!o||typeof o!=='object'||Array.isArray(o)) throw 0;
+    Object.keys(o).forEach(function(t){ if(/^[A-Z0-9.\-]{1,12}$/.test(t)&&o[t]&&typeof o[t]==='object'){ mine[t]=o[t]; n++; } });
+    save(); drawList(); alert('還原了 '+n+' 檔。');
+  }).catch(function(){ alert('這個檔案讀不懂，沒有改任何東西。'); });
+});
+document.addEventListener('input',function(e){ if(e.target.id==='note'&&mine[cur]){ mine[cur].note=e.target.value; save(); } });
+document.addEventListener('keydown',function(e){
+  if(/TEXTAREA|INPUT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey) return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); go(1); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); go(-1); }
+  else if((e.key==='s'||e.key==='S')&&cur) toggle(cur);
+  else if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.t) show(e.target.dataset.t);
+});
+
+var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });};
+function load(m){
+  mk=m; D=CH=null; filt='all';
+  try{localStorage.setItem(KEY+'_mk',m);}catch(e){}
+  [].forEach.call(document.querySelectorAll('[data-mk]'),function(x){x.setAttribute('aria-pressed',x.dataset.mk===m);});
+  $('lead').textContent='資料載入中…'; $('list').innerHTML=$('panel').innerHTML=$('chips').innerHTML='';
+  $('bt').innerHTML=MK[m].bt; $('uni').innerHTML=MK[m].uni;
+  $('rsn').textContent='RS 線＝股價除以'+MK[m].bench+'。線往上，代表這檔比大盤強。離一年最高點 0.5% 以內就列入。';
+  Promise.all([get('/briefing/data/homework_'+m+'.json'),get('/briefing/data/homework_notes.json').catch(function(){return {};})]).then(function(a){
+    if(mk!==m) return;
+    D=a[0]; NOTES=a[1].notes||{}; byT={};
+    D.rows.forEach(function(r){
+      r.t=r.y; var e=D.eps&&D.eps[r.t]; r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.d===D.as_of?e.rev:null; byT[r.t]=r;
+    });
+    var b=D.bench;
+    $('lead').textContent=md(D.as_of)+' 收盤，共 '+D.rows.length+' 檔上榜。'+MK[m].bench+'離一年高點 '+sgn(b.dd)+'。「贏大盤」是漲幅比大盤多多少，從 '+md(b.base_date)+(b.base_is_peak?' 大盤高點':'（約三個月前）')+'算起，單位是百分點。';
+    save(); drawList(); show(shown.length?shown[0].t:null);
+    return get('/briefing/data/homework_charts_'+m+'.json').then(function(c){ if(mk!==m) return; CH=c;
+      if(D.adj&&D.charts_as_of===c.as_of) Object.keys(D.adj).forEach(function(k){
+        var f=D.adj[k], a=k==='_bench'?c.bench:c.c[k]; if(a) a.forEach(function(v,i){ if(v!=null) a[i]=v*f; });
+      });
+      mineKeys().forEach(function(t){ anchor(mine[t],t); }); save(); if(tab==='mine') drawList(); if(cur) show(cur); });
+  }).catch(function(e){ if(mk===m&&!D) $('lead').textContent='資料讀不到，請重新整理。（'+e.message+'）'; });
+}
+try{ if(localStorage.getItem(KEY+'_how')==='0') $('how').open=false; }catch(e){}
+$('how').addEventListener('toggle',function(){ try{localStorage.setItem(KEY+'_how',this.open?'1':'0');}catch(e){} });
+var m0='us'; try{ if(localStorage.getItem(KEY+'_mk')==='tw') m0='tw'; }catch(e){}
+load(m0);
+})();
+</script>
+</body>
+</html>
