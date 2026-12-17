@@ -255,7 +255,7 @@ const hot=(x,t)=>{x.setAttribute('tabindex','0');x.setAttribute('aria-label',t);
 addEventListener('scroll',hide,{passive:true});
 const path=(p)=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
 function plot(box,s,spark){const W=box.clientWidth||90,H=spark?34:s.h||170;if(W<40)return;const n=s.x.length,all=s.series.flatMap(a=>a.v).concat(s.ref?[s.ref.v]:[]),one=s.series.length===1,col=s.type==='col';
- let lo=s.min??(col?Math.min(0,...all):Math.min(...all)),hi=s.max??Math.max(...all);if(s.stack)hi=Math.max(...s.x.map((_,i)=>s.series.reduce((a,b)=>a+b.v[i],0)));
+ const tk=!spark&&!one&&!s.stack&&s.ticks||[];let lo=s.min??Math.min(...(col?[0]:[]),...all,...tk),hi=s.max??Math.max(...(col?[0]:[]),...all,...tk);if(s.stack)hi=Math.max(...s.x.map((_,i)=>s.series.reduce((a,b)=>a+b.v[i],0)));
  const T=spark?5:24,cat=!spark&&col&&n>5&&!s.x.some(x=>/\d/.test(x)),B=spark?5:(lo<0?42:26)+(cat?16:0),L=spark?4:one?14:Math.max(34,...(s.ticks||[]).map(t=>fmt(t,{d:0,u:(s.u||'').length>1?'':s.u}).length*8+8)),R=spark?5:one?14:10,X=i=>col?L+(W-L-R)*(i+.5)/n:L+14*!spark+(W-L-R-28*!spark)*(n>1?i/(n-1):.5),Y=v=>T+(H-T-B)*(1-(v-lo)/((hi-lo)||1));
  const g=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,'aria-hidden':spark?'true':'false'});
  if(!spark&&!one&&!s.stack){for(const t of s.ticks||[]){g.append(S('line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),class:'gr'}),S('text',{x:L-6,y:Y(t)+4,'text-anchor':'end'},fmt(t,{d:0,u:(s.u||'').length>1?'':s.u})))}}
