@@ -71,7 +71,10 @@ def build_index_html():
 </html>
 """
     out_path = REPO / "docs" / "stock-dash" / "index.html"
-    out_path.write_text(html, encoding="utf-8")
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    from imq_sec_banner import apply as sec_ban  # 標題區右邊的小島天文台圖
+    out_path.write_text(sec_ban(html, "obs"), encoding="utf-8")
     # site nav: inject into this one file only (scripts/site_nav.py with no args sweeps all of docs/)
     import sys
     sys.path.insert(0, str(REPO / "scripts"))

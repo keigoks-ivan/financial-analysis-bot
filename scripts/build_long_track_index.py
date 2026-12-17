@@ -1085,7 +1085,8 @@ def render() -> str:
 
 def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(render(), encoding="utf-8")
+    from imq_sec_banner import apply as sec_ban  # 標題區右邊的小島風車圖
+    OUT.write_text(sec_ban(render(), "sys"), encoding="utf-8")
     print(f"Written {OUT} ({OUT.stat().st_size:,} bytes)")
 
 
