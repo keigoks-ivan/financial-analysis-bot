@@ -7,7 +7,7 @@ function renderMoatJudge(vm){
   var el = document.getElementById('moatJudge');
   if(!el) return;
   var j = MOAT;
-  if(!j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
+  if(MOATDB || !j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
   var stale = false;
   if(j.date){
     var t0 = new Date(j.date+'T00:00:00').getTime();
@@ -26,18 +26,19 @@ function renderMoatJudge(vm){
   el.style.display='';
 }
 
-// 2026-12-17 護城河資料庫（/moat/）：有新版報告的公司才出現，GPT 與 Gemini 照同一份題目作答的結果。
+// 2026-12-17 護城河資料庫（/moat/）：有新版報告的公司才出現；Opus 主判、Sonnet 第二意見。
+function moatAiText(j){
+  var D = {'變寬':'可能變寬','更強':'正在變強','變窄':'正在變弱','看不出來':'走向看不出來'};
+  return Object.keys(j.ai||{}).map(function(n){ var x = j.ai[n], d = D[x.dir]; return n+'：'+x.moat+(d?'，'+d:''); }).join('　');
+}
 function renderMoatDb(){
-  fetch('/moat/index.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(ix){
-    var j = ix[TICKER], el = document.getElementById('moatDb');
-    if(!j || !el) return;
-    var D = {'變寬':'可能變寬','更強':'正在變強','變窄':'正在變弱','看不出來':'走向看不出來'};
-    var ai = Object.keys(j.ai||{}).map(function(n){ var x = j.ai[n], d = D[x.dir]; return moatEsc(n)+'：'+moatEsc(x.moat)+(d?'，'+d:''); }).join('　');
-    el.innerHTML = '<div><span class="mj-title">護城河資料庫</span><span class="mj-date">'+moatEsc(j.asof)+'</span></div>'+
-      (ai?'<div class="mj-line">'+ai+'</div>':'')+
-      '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">看正反證據，自己作答 →</a>　兩個 AI 只讀了同一份報告，選得一樣不代表對。</div>';
-    el.style.display = '';
-  }).catch(function(){});
+  var j = MOATDB, el = document.getElementById('moatDb');
+  if(!j || !el) return;
+  var ai = moatAiText(j);
+  el.innerHTML = '<div><span class="mj-title">護城河：擋得多牢</span><span class="mj-date">'+moatEsc(j.asof)+'</span></div>'+
+    (ai?'<div class="mj-line">'+moatEsc(ai)+'</div>':'')+
+    '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">看證據，自己作答 →</a>　兩個 AI 只讀了同一份報告，選得一樣不代表對。</div>';
+  el.style.display = '';
 }
 
 function renderMoatChapter(vm){
@@ -45,7 +46,7 @@ function renderMoatChapter(vm){
   renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
   document.getElementById('moatHead').innerHTML =
-    '<div class="moat-meta">'+(MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
+    '<div class="moat-meta">'+(MOATDB||MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
 
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};

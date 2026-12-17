@@ -1245,7 +1245,7 @@ function renderMoatJudge(vm){
   var el = document.getElementById('moatJudge');
   if(!el) return;
   var j = MOAT;
-  if(!j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
+  if(MOATDB || !j || !j.path){ el.style.display='none'; el.innerHTML=''; return; }
   var stale = false;
   if(j.date){
     var t0 = new Date(j.date+'T00:00:00').getTime();
@@ -1264,18 +1264,19 @@ function renderMoatJudge(vm){
   el.style.display='';
 }
 
-// 2026-12-17 護城河資料庫（/moat/）：有新版報告的公司才出現，GPT 與 Gemini 照同一份題目作答的結果。
+// 2026-12-17 護城河資料庫（/moat/）：有新版報告的公司才出現；Opus 主判、Sonnet 第二意見。
+function moatAiText(j){
+  var D = {'變寬':'可能變寬','更強':'正在變強','變窄':'正在變弱','看不出來':'走向看不出來'};
+  return Object.keys(j.ai||{}).map(function(n){ var x = j.ai[n], d = D[x.dir]; return n+'：'+x.moat+(d?'，'+d:''); }).join('　');
+}
 function renderMoatDb(){
-  fetch('/moat/index.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(ix){
-    var j = ix[TICKER], el = document.getElementById('moatDb');
-    if(!j || !el) return;
-    var D = {'變寬':'可能變寬','更強':'正在變強','變窄':'正在變弱','看不出來':'走向看不出來'};
-    var ai = Object.keys(j.ai||{}).map(function(n){ var x = j.ai[n], d = D[x.dir]; return moatEsc(n)+'：'+moatEsc(x.moat)+(d?'，'+d:''); }).join('　');
-    el.innerHTML = '<div><span class="mj-title">護城河資料庫</span><span class="mj-date">'+moatEsc(j.asof)+'</span></div>'+
-      (ai?'<div class="mj-line">'+ai+'</div>':'')+
-      '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">看正反證據，自己作答 →</a>　兩個 AI 只讀了同一份報告，選得一樣不代表對。</div>';
-    el.style.display = '';
-  }).catch(function(){});
+  var j = MOATDB, el = document.getElementById('moatDb');
+  if(!j || !el) return;
+  var ai = moatAiText(j);
+  el.innerHTML = '<div><span class="mj-title">護城河：擋得多牢</span><span class="mj-date">'+moatEsc(j.asof)+'</span></div>'+
+    (ai?'<div class="mj-line">'+moatEsc(ai)+'</div>':'')+
+    '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">看證據，自己作答 →</a>　兩個 AI 只讀了同一份報告，選得一樣不代表對。</div>';
+  el.style.display = '';
 }
 
 function renderMoatChapter(vm){
@@ -1283,7 +1284,7 @@ function renderMoatChapter(vm){
   renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
   document.getElementById('moatHead').innerHTML =
-    '<div class="moat-meta">'+(MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
+    '<div class="moat-meta">'+(MOATDB||MOAT&&MOAT.path?'下面的表只放數字。':'這一章只放數字。')+'</div>';
 
   // ── 本公司的數字 ──
   var du = (c4.status==='ok' && c4.durability) || {}, inc = (c4.status==='ok' && c4.incremental) || {};
@@ -1804,6 +1805,8 @@ function renderSec7(vm){
 var LITE = null;
 // 護城河資料包：docs/stock-dash/moat/index.json（moat-judge 匯出，每檔一份最新），同樣抓不到就是 null。
 var MOAT = null;
+// 2026-12-17 持有人：有新版護城河頁（/moat/index.json）的公司，儀表板只連新版，舊資料包不再出現；沒有新版的照舊。
+var MOATDB = null;
 function renderLiteSummary(){
   var sec = document.getElementById('liteSum'), el = document.getElementById('liteSumBody');
   if(!sec || !el) return;
@@ -1844,10 +1847,11 @@ function renderDdBox(vm){
   if(!el) return;
   var rows = [];
   if(LITE && LITE.path) rows.push(['精簡版 DD', LITE.date, LITE.path, LITE.title]);
-  if(MOAT && MOAT.path) rows.push(['護城河資料包', MOAT.date, MOAT.path, MOAT.headline]);
+  if(MOATDB) rows.push(['護城河', MOATDB.asof, MOATDB.path, moatAiText(MOATDB)]);
+  else if(MOAT && MOAT.path) rows.push(['護城河資料包', MOAT.date, MOAT.path, MOAT.headline]);
   if(!rows.length){ el.innerHTML = '<div class="dd-box"><div class="dd-note">這檔還沒有精簡版 DD 或護城河資料包。</div></div>'; return; }
   el.innerHTML = '<div class="dd-box">'+rows.map(function(r){
-    return '<div class="dd-link"><a href="'+moatEsc(r[2])+'">'+r[0]+'（'+moatEsc(r[1]||'—')+'）→</a></div>'+
+    return '<div class="dd-link"><a href="'+moatEsc(r[2])+'">'+r[0]+(r[1]?'（'+moatEsc(r[1])+'）':'')+'→</a></div>'+
       (r[3]?'<div class="dd-note">'+moatEsc(r[3])+'</div>':'');
   }).join('')+'<div class="dd-note">報告是寫的那天的判斷，不隨每日行情更新。</div></div>';
 }
@@ -2002,13 +2006,18 @@ var MOAT_P = fetch('moat/index.json').then(function(r){ if(!r.ok) throw new Erro
   .catch(function(){ return null; })
   .then(function(e){ MOAT = e; return e; });
 
+var MOATDB_P = fetch('/moat/index.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+  .then(function(ix){ var e = ix && ix[TICKER]; return (e && e.path) ? e : null; })
+  .catch(function(){ return null; })
+  .then(function(e){ MOATDB = e; return e; });
+
 Promise.all([
   LITE_P,
   MOAT_P,
   fetch('data/' + TICKER + '.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }),
   fetch('data/_market.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).catch(function(){ return {status:'no_data'}; })
 ]).then(function(results){
-  render(results[2], results[3]);
+  return MOATDB_P.then(function(){ render(results[2], results[3]); });
 }).catch(function(err){
   document.getElementById('coverLeft').innerHTML =
     '<span class="nm">找不到 ' + TICKER + ' 的資料（' + err.message + '）。' +
