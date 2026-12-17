@@ -248,7 +248,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <li>所有漲跌、新高、走勢圖、RS 線都用還原權息的收盤價（配息、配股、分割都算進去），盤中高點不算。「加入後」也含息。「一年新高」包含歷史新高，「50 日新高」包含 200 日以上的新高。「快創歷史新高」是離歷史最高收盤 5% 以內。</li>
       <li id="rsn"></li>
       <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度。先用本站 DD Screener 的數字，沒有才用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo。</li>
-      <li>AI 筆記在早報發布後幾分鐘補上，每天先寫創新高和比大盤強的股票。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
+      <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
       <li>我的清單、筆記、警示價只存在這台裝置的這個瀏覽器，不會上傳。警示價要打開這頁才看得到，不會另外通知。警示價比的是最新收盤價，股票分割後要自己重設。</li>
     </ul>
   </div>
@@ -365,11 +365,11 @@ function mark(){
 /* ── AI 筆記與 EPS ── */
 var md=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10));};
 function aiBox(t){
-  var n=NOTES[t]; if(!n) return '<div class="ai">這檔還沒有 AI 筆記。每天先寫創新高和比大盤強的股票。</div>';
+  var n=NOTES[t]; if(!n) return '<div class="ai">這檔的 AI 筆記還在寫，早報發布後大約 10 分鐘會補上。</div>';
   var ok=(n.src||[]).filter(function(x){return /^https?:\/\//.test(x.url);});
   return '<div class="ai"><dl><dt>做什麼的</dt><dd>'+esc(n.biz)+'</dd><dt>為什麼強</dt><dd>'+(n.why?esc(n.why):'沒查到明確原因。')+'</dd>'+
     ((n.check||[]).length?'<dt>先查這個</dt><dd><ul>'+n.check.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></dd>':'')+
-    (n.risk?'<dt>要小心</dt><dd>'+esc(n.risk)+'</dd>':'')+'</dl><div class="src">AI 整理，'+md(n.d)+'。'+
+    (n.risk?'<dt>要小心</dt><dd>'+esc(n.risk)+'</dd>':'')+'</dl><div class="src">AI 整理，'+(n.d0&&n.d0!==n.d?md(n.d0)+' 寫，'+md(n.d)+' 更新':md(n.d))+'。'+
     (ok.length?'來源：'+ok.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a>（'+md(x.date)+'）';}).join('、'):'')+'</div></div>';
 }
 function yoy(a,b){ return a>0&&b!=null?(b/a-1)*100:null; }
