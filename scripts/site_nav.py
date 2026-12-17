@@ -310,6 +310,7 @@ MENU = {
         ("market", "/market/", "市況主控台"),
         ("intel", "/intel/", "情報監視器"),  # 2026-08-19 新增；2026-08-20 Phase C 升為市場群首位
         ("brief", "/briefing/", "每日簡報"),  # 2026-08-17 日報恢復（週一至週六 06:15），重新掛回頁首
+        ("hw", "/homework/", "每日功課"),  # 2026-12-17 持有人拍板：創高與 RS 線新高名單的每日功課頁，緊接每日簡報之後（資料由 morning-briefing 隨早報產生）
         ("radar", "/rotation/radar.html", "資產輪動雷達"),
         ("riskg", "/markets.html", "風險偏好儀表"),  # 2026-10-29 全球市場選單項拿掉後補回的入口
         ("earn", "/earnings/", "財報分析"),
@@ -461,7 +462,7 @@ PREFIX_ACTIVE = [
     ("screener-my.html", ("pick", None)),
     ("rs-turn/", ("pick", None)),  # 轉強觀察（2026-09-08 新增；純技術結構雷達，與 screener 家族同待遇）
     ("stages/", ("pick", None)),  # 個股階段雷達（2026-09-08 新增；發現層描述器，與 rs-turn/screener 同待遇）
-    ("homework/", ("pick", None)),  # 每日功課（2026-12-17 新增；看圖與筆記工作頁，與 stages 同待遇）
+    ("homework/", ("market", "hw")),  # 每日功課（2026-12-17 新增，掛市場 ▾ 每日簡報之後）
     # 研究群
     # 2026-08-20 nav 瘦身第二階段：下拉只剩 thub/id/tier 三項，故舊 dd/cmp/syn/sc
     # 四個 item 鍵已從 MENU["research"] 移除。以下映射改點到吸收方的 item——
