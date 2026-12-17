@@ -71,6 +71,30 @@ if [ -n "$GDRIVE_LEAK" ]; then
   exit 1
 fi
 
+# ---- 護城河資料庫（docs/moat/，2026-12-17）-----------------------------------
+# 數字與出處在產生時由 moat-judge 的 check_moat5.js／check_viz.py 驗過；這裡擋的是上站時
+# 才看得出來的錯：內容太薄、沒換掉的標記、帶出本機路徑、index.json 跟頁面對不上。
+STAGED_MOAT=$(echo "$STAGED" | grep -E '^docs/moat/' || true)
+if [ -n "$STAGED_MOAT" ]; then
+  echo "→ pre-commit: 護城河資料庫頁面檢查"
+  if ! python3 - <<'PY'
+import json,re,sys
+from pathlib import Path
+D=Path('docs/moat'); bad=[]; ix=json.loads((D/'index.json').read_text(encoding='utf-8'))
+pages={p.stem:p for p in D.glob('*.html') if p.name!='index.html'}
+if set(ix)!=set(pages): bad.append('index.json 與頁面不一致：%s'%sorted(set(ix)^set(pages)))
+for k,p in pages.items():
+    s=p.read_text(encoding='utf-8')
+    if len(s.encode())<100000: bad.append(p.name+' 太薄（小於 100KB）')
+    for i in ('check','five','num','biz','plan','answer','ref'):
+        if 'id="%s"'%i not in s: bad.append('%s 少了 #%s'%(p.name,i))
+    if re.search(r'\[\[(?:calc|N):|/Users/|/Volumes/|claude\.use',s): bad.append(p.name+' 有沒換掉的標記或本機路徑')
+for b in bad: print('   ❌',b)
+sys.exit(bool(bad))
+PY
+  then echo "   護城河頁面檢查沒過 — commit blocked."; exit 1; fi
+fi
+
 STAGED_DD=$(echo "$STAGED" | grep -E '^docs/dd/DD_.*\.html$' || true)
 STAGED_BRIEF=$(echo "$STAGED" | grep -E '^docs/dd/brief/BRIEF_.*\.html$' || true)
 STAGED_ID=$(echo "$STAGED" | grep -E '^docs/id/ID_.*\.html$' || true)

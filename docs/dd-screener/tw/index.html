@@ -247,6 +247,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--paper);colo
         <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
         <div class="imq-dd-menu">
           <a href="/stock-dash/">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
           <a href="/t/">研究清單</a>
           <a href="/dd-screener/" class="active">DD Screener</a>
           <a href="/screeners.html">RS 排行</a>
@@ -1991,6 +1992,7 @@ function buildTable(stocks) {
       // 身分
       '<td class="left">' +
         '<a class="ticker-nm" href="/stock-dash/?t=' + encodeURIComponent(s.ticker) + '" style="text-decoration:none" title="個股儀表板">' + s.ticker + '</a>' + vetoMark + pendingDdMark +
+        (MOAT_DB[s.ticker] ? ' <a class="src-badge" href="' + MOAT_DB[s.ticker].path + '" style="text-decoration:none;background:#e8eef7;color:#1f3a5f" title="護城河資料庫：正反證據與 GPT、Gemini 的作答">護城河</a>' : '') +
       '</td>' +
       _renderFunnelCell(s) +
       verdictHtml +
@@ -2416,6 +2418,12 @@ function renderPostEarnings(pe) {
 }
 
 // ── Data fetch ────────────────────────────────────────────────────────────
+// 護城河資料庫（/moat/）：有新版報告的公司，代號旁邊多一個連結；抓不到就不顯示。
+var MOAT_DB = {};
+fetch('/moat/index.json').then(function(r) { return r.ok ? r.json() : {}; })
+  .then(function(ix) { MOAT_DB = ix || {}; if (DATA) renderAll(); })
+  .catch(function() {});
+
 fetch('./latest.json')
   .then(function(r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);

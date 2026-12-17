@@ -341,6 +341,7 @@ body.nv-show-src .ex-src{display:block}
         <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
         <div class="imq-dd-menu">
           <a href="/stock-dash/" class="active">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
           <a href="/t/">研究清單</a>
           <a href="/dd-screener/">DD Screener</a>
           <a href="/screeners.html">RS 排行</a>
@@ -512,6 +513,7 @@ body.nv-show-src .ex-src{display:block}
 
 <section class="nv-ch" id="sec4moat">
   <div class="nv-head"><span class="nv-num">3</span><div><div class="nv-q">生意品質：賺錢能力強不強、跟對手比如何？</div><div class="nv-a" id="sec4moatAns"></div></div></div>
+  <div class="moat-judge" id="moatDb" style="display:none"></div>
   <div class="moat-judge" id="moatJudge" style="display:none"></div>
   <div class="moat-head" id="moatHead"></div>
   <div class="nv-row two">
@@ -1262,7 +1264,22 @@ function renderMoatJudge(vm){
   el.style.display='';
 }
 
+// 2026-12-17 護城河資料庫（/moat/）：有新版報告的公司才出現，GPT 與 Gemini 照同一份題目作答的結果。
+function renderMoatDb(){
+  fetch('/moat/index.json').then(function(r){ return r.ok ? r.json() : {}; }).then(function(ix){
+    var j = ix[TICKER], el = document.getElementById('moatDb');
+    if(!j || !el) return;
+    var D = {'變寬':'可能變寬','更強':'正在變強','變窄':'正在變弱','看不出來':'走向看不出來'};
+    var ai = Object.keys(j.ai||{}).map(function(n){ var x = j.ai[n], d = D[x.dir]; return moatEsc(n)+'：'+moatEsc(x.moat)+(d?'，'+d:''); }).join('　');
+    el.innerHTML = '<div><span class="mj-title">護城河資料庫</span><span class="mj-date">'+moatEsc(j.asof)+'</span></div>'+
+      (ai?'<div class="mj-line">'+ai+'</div>':'')+
+      '<div class="mj-foot"><a href="'+moatEsc(j.path)+'">看正反證據，自己作答 →</a>　兩個 AI 只讀了同一份報告，選得一樣不代表對。</div>';
+    el.style.display = '';
+  }).catch(function(){});
+}
+
 function renderMoatChapter(vm){
+  renderMoatDb();
   renderMoatJudge(vm);
   var fp = vm.moatFootprint || {}, c4 = vm.c4 || {};
   document.getElementById('moatHead').innerHTML =

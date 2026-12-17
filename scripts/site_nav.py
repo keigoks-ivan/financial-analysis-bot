@@ -283,6 +283,7 @@ MENU = {
     # /t/ 或 /id/ 分頁，故選單只留三個真實頂層目的地；下拉形態不變。
     "research": [
         ("sdash", "/stock-dash/", "個股儀表板"),
+        ("moat", "/moat/", "護城河資料庫"),  # 2026-12-17 每家同樣題目作答、GPT／Gemini 並排（產生器 moat-judge skill scripts/page5/build_site.py）
         ("thub", "/t/", "研究清單"),  # 2026-09-30 持有人選 A：個股內容已併入個股儀表板，此頁改為報告清單入口
         ("dds", "/dd-screener/", "DD Screener"),  # 2026-10-05 持有人要求加回（08-20 曾移出），緊接研究清單之後
         ("rs", "/screeners.html", "RS 排行"),  # 2026-10-30 持有人拍板：RS 排行表（美股／台股）入口，緊接 DD Screener 之後
@@ -467,6 +468,7 @@ PREFIX_ACTIVE = [
     # "thub"；供應鏈地圖是 /id/ 的一個分頁，改指 "id"。效果＝這些頁面瀏覽時
     # 對應下拉項與群一起高亮，不退化成純群高亮。
     ("t/", ("research", "thub")),  # 個股研究（2026-07-11 新增；2026-08-20 改名）
+    ("moat/", ("research", "moat")),  # 護城河資料庫（2026-12-17 新增）
     ("stock-dash/", ("research", "sdash")),  # 個股儀表板（2026-09-23 新增）
     ("etf-dash/", ("research", "etfd")),  # ETF 儀表板（2026-09-24 新增）
     ("active-etf/", ("research", "aetf")),  # 主動式 ETF（2026-09-25 新增）
