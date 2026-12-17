@@ -284,7 +284,6 @@ MENU = {
     "research": [
         ("sdash", "/stock-dash/", "個股儀表板"),
         ("moat", "/moat/", "護城河資料庫"),  # 2026-12-17 每家同樣題目作答、GPT／Gemini 並排（產生器 moat-judge skill scripts/page5/build_site.py）
-        ("thub", "/t/", "研究清單"),  # 2026-09-30 持有人選 A：個股內容已併入個股儀表板，此頁改為報告清單入口
         ("dds", "/dd-screener/", "DD Screener"),  # 2026-10-05 持有人要求加回（08-20 曾移出），緊接研究清單之後
         ("rs", "/screeners.html", "RS 排行"),  # 2026-10-30 持有人拍板：RS 排行表（美股／台股）入口，緊接 DD Screener 之後
         ("canslim", "/canslim/", "CAN SLIM 選股"),  # 2026-10-17 CAN SLIM × 品質關每週名單，緊接 DD Screener 之後
@@ -469,7 +468,8 @@ PREFIX_ACTIVE = [
     # 個股 DD／多股對比／期望落差三頁是「個股研究地圖的三種切法」，改指
     # "thub"；供應鏈地圖是 /id/ 的一個分頁，改指 "id"。效果＝這些頁面瀏覽時
     # 對應下拉項與群一起高亮，不退化成純群高亮。
-    ("t/", ("research", "thub")),  # 個股研究（2026-07-11 新增；2026-08-20 改名）
+    # 2026-12-17 持有人拍板：「研究清單」(/t/) 自研究 ▾ 移除（沒在用），頁面保留可直達；以下前綴只留研究群高亮。
+    ("t/", ("research", None)),  # 個股研究（2026-07-11 新增；2026-08-20 改名）
     ("moat/", ("research", "moat")),  # 護城河資料庫（2026-12-17 新增）
     ("stock-dash/", ("research", "sdash")),  # 個股儀表板（2026-09-23 新增）
     ("etf-dash/", ("research", "etfd")),  # ETF 儀表板（2026-09-24 新增）
@@ -481,14 +481,14 @@ PREFIX_ACTIVE = [
     ("leaders/", ("research", "leaders")),  # 大跌領導股（2026-11-21 新增）
     ("lamps/", ("research", "lamps")),  # 個股燈號（2026-12-07 新增）
     ("ideas/", ("research", "ideas")),  # 投資想法（2026-09-23 新增）
-    ("research/synthesis/", ("research", "thub")),
-    ("research/", ("research", "thub")),
-    ("dd/", ("research", "thub")),
-    ("dca/", ("research", "thub")),
-    ("report/", ("research", "thub")),
+    ("research/synthesis/", ("research", None)),
+    ("research/", ("research", None)),
+    ("dd/", ("research", None)),
+    ("dca/", ("research", None)),
+    ("report/", ("research", None)),
     ("id/", ("research", "id")),
     ("ds/", ("research", "id")),
-    ("comparisons/", ("research", "thub")),
+    ("comparisons/", ("research", None)),
     ("supply-chain/", ("research", "id")),
     # 市場群
     ("market/", ("market", "market")),  # 市況主控台（2026-09-02 新增，合成層 hub）

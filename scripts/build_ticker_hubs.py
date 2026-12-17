@@ -351,8 +351,8 @@ def load_screener():
 
 # ───────────────────────────────────────────────── render ──────────────────
 def page_head(title, desc, active_group="research"):
-    # item="thub" 對齊 site_nav.PREFIX_ACTIVE 的 t/ 映射（站內 nav 同步腳本會把「個股研究」標 active，產生器不帶則每次重生都翻掉）
-    nav = full_nav_block(group=active_group, item="thub")
+    # item=None 對齊 site_nav.PREFIX_ACTIVE 的 t/ 映射（選單已無此項，只亮研究群）
+    nav = full_nav_block(group=active_group, item=None)
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
