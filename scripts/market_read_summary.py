@@ -266,8 +266,15 @@ def build_home_card_lines(card):
         if mom.get("note"):
             out.append(f"　{mom['note']}")
         out.append("")
+    warn = card.get("new_warnings")
+    if isinstance(warn, dict):
+        out += ["【今天的新警訊】", warn.get("headline", "")]
+        out += [f"　・{i.get('title', '')}：{i.get('text', '')}" for i in warn.get("items") or []]
+        if warn.get("note"):
+            out.append(f"　{warn['note']}")
+        out.append("")
     gauges = card.get("gauges") or {}
-    for key, title in (("now", "現在"), ("next_month", "接下來一個月")):
+    for key, title in (("now", "現在"),):   # 2026-12-18 起信裡不放「接下來一個月」，/market/ 仍看得到
         lst = gauges.get(key) or []
         if not lst:
             continue
@@ -530,10 +537,22 @@ def render_home_card_html(card) -> str:
             f'<tr>{_td(cells[2], cell_style, width="50%")}{_td(cells[3], cell_style, width="50%")}</tr></table>'
             + (f'<div style="font-size:11px;color:{COLOR_GRAY};line-height:1.55;margin-top:5px;">{esc(mom.get("note"))}</div>' if mom.get("note") else "")
         )
+    # 今天的新警訊（2026-12-18 取代警戒度分數）
+    warn = card.get("new_warnings")
+    if isinstance(warn, dict):
+        parts.append(section_header_html("NEW TODAY", "今天的新警訊"))
+        parts.append(f'<div style="font-size:14px;font-weight:700;line-height:1.6;color:{COLOR_DARK};">{esc(warn.get("headline"))}</div>')
+        for i in warn.get("items") or []:
+            parts.append(
+                f'<div style="margin-top:8px;padding:8px 10px;background-color:{COLOR_ZEBRA};border-left:3px solid {COLOR_GOLD};'
+                f'font-size:13px;line-height:1.65;color:{COLOR_DARK};"><b>{esc(i.get("title"))}</b><br>{esc(i.get("text"))}</div>'
+            )
+        if warn.get("note"):
+            parts.append(f'<div style="font-size:11px;color:{COLOR_GRAY};line-height:1.55;margin-top:6px;">{esc(warn["note"])}</div>')
     # ④ 儀表
     gauges = card.get("gauges") or {}
     first = True
-    for key, title in (("now", "現在"), ("next_month", "接下來一個月")):
+    for key, title in (("now", "現在"),):   # 2026-12-18 起信裡不放「接下來一個月」，/market/ 仍看得到
         lst = gauges.get(key) or []
         if not lst:
             continue

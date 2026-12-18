@@ -22,7 +22,8 @@ async function load(){
   const c=st?.home_card;M.headline=c?.headline||st?.read_headline||'';M.asof=c?.data_as_of||st?.as_of||'';M.readAt=c?.read_as_of||'';M.expired=!!c?.read_expired;
   M.groups=(c?.groups||[]).filter(g=>g.lines?.length).map(g=>({t:g.claim,lines:g.lines.slice(0,2).map(l=>({n:l.label,v:l.value_text,p:num(l.pct_1y)?l.pct_1y:null,x:l.position_text||''}))}));
   M.mo=c?.momentum?.cells?{asof:c.momentum.as_of,rows:['strong_up','strong_down','weak_up','weak_down'].map((k,i)=>({t:['強，而且變強','強，但轉弱','弱，但轉強','弱，而且變弱'][i],items:(c.momentum.cells[k]?.items||[]).map(x=>({n:x.label,k:x.ticker,now:x.change?.text||''}))}))}:null;
-  M.gauges=[...(c?.gauges?.now||[]),...(c?.gauges?.next_month||[])].map(g=>({n:g.name,v:String(g.value_text).replace(/^-/,'−'),l:g.label||'',note:g.note||'',u:url(g.key==='risk_gauge'?'#risk':g.href)}));
+  M.gauges=(c?.gauges?.now||[]).map(g=>({n:g.name,v:String(g.value_text).replace(/^-/,'−'),l:g.label||'',note:g.note||'',u:url(g.key==='risk_gauge'?'#risk':g.href)}));
+  M.warn=c?.new_warnings||null;
   M.risk=rh?.weeks?.length>60?rh:null;M.score=M.risk?M.risk.score.at(-1):null;
   const tk=ps?.tickers,w=ps?.weights||{},L2=ps?.tw_l2;
   if(tk?.QQQ&&tk?.['0050']){const f=k=>tk[k]?.final_weight_pct;M.pos={us:{t:'美股指數部',tot:ps.combined_exposure_us_pct,legs:[leg('QQQ',f('QQQ'),w.QQQ),leg('SMH',f('SMH'),w.SMH)].filter(Boolean)},tw:{t:'台股指數部',tot:ps.combined_exposure_tw_pct,legs:[leg('0050',f('0050'),w['0050']),leg('台積電',f('2330'),w['2330']),L2?.applied&&num(L2.target_pct)?{n:'正二',w:Math.round(L2.weight_pct),t:L2.target_pct,l:Math.round(L2.level_pct)}:null].filter(Boolean)},ov:[['公債 IEF',ps.overlay?.ief],['黃金 GLD',ps.overlay?.gld]].filter(x=>num(x[1]?.target_pct)).map(x=>[x[0],x[1].target_pct]),asof:ps.data_asof||ps.data_date}}
@@ -36,6 +37,7 @@ H.pct=v=>num(v)?(Math.round(v*10)/10)+'%':'—';
 H.md=d=>{const m=String(d||'').match(/(\d{4})-(\d\d)-(\d\d)/);return m?+m[2]+' 月 '+ +m[3]+' 日':''};
 H.sgn=v=>(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2);
 H.panic=M=>{if(!M.panic)return'';const on=M.panic.filter(x=>x[1]).map(x=>x[0]);return'<p class="panic'+(on.length?' lit':'')+'">恐慌訊號：'+(on.length?esc(on.join('、'))+'亮了':'台股、標普 500、那斯達克 100 都沒亮')+'</p>'};
+H.warn=M=>{const w=M.warn;if(!w)return'';return'<div class="warn'+(w.items.length?' on':'')+'"><p class="wh"><span>今天的新警訊</span><b>'+esc(w.headline)+'</b></p>'+(w.items.length?'<ul>'+w.items.map(i=>'<li><b>'+esc(i.title)+'</b><span>'+esc(i.text)+'</span></li>').join('')+'</ul>':'')+'<p class="wn">'+esc(w.note)+' <a href="'+esc(H.url(w.href))+'">看全部訊號</a></p></div>'};
 H.posNote=M=>'占各市場指數部的比例。'+M.pos.ov.map(x=>esc(x[0])+' '+H.pct(x[1])).join('，')+(M.pos.ov.length?'（各自最多 20%）。':'')+'資料日 '+esc(M.pos.asof)+'。';
 H.searchBox=ph=>'<form class="sb" action="'+B+'/search.html" method="get" role="search"><input type="search" name="q" id="sq" placeholder="'+ph+'" aria-label="全站搜尋" autocomplete="off"><button>搜尋</button></form>';
 H.feed=M=>M.feed.slice(0,6).map(f=>'<a href="'+esc(f.u)+'"><b>'+esc(f.b?f.b+(f.t&&f.t!=='Earnings'?'　'+f.t:'分析'):f.t)+'</b><span>'+esc(f.d.slice(5))+'</span></a>').join('');

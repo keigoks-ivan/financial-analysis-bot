@@ -5,10 +5,11 @@
  *   renderHeadline(card)               ① 一句結論＋一行日期（renderDates 只出日期那一行）
  *   renderGroups(card)                 ② 依主張分組的證據
  *   renderMomentum(card)               ③ 資產動能 2×2
+ *   renderWarnings(card)               今天的新警訊（2026-12-18 取代警戒度分數）
  *   renderGauges(card, opts)           ④ 儀表：「現在」「接下來一個月」
  *   renderAll(card, opts)              ①～④ 全部
  *   bind(container)                    儀表卡點擊導頁（卡片可能包在 <a> 內，所以用 data-href）
- * opts.spark：儀表卡內放 sparkline 掛載點（首頁用）；opts.detail：顯示儀表的補充說明（/market/ 用）。
+ * opts.spark：儀表卡內放 sparkline 掛載點（首頁用）；opts.nowOnly：只畫「現在」那組（首頁用，2026-12-18）；opts.detail：顯示儀表的補充說明（/market/ 用）。
  */
 (function (global) {
   "use strict";
@@ -61,8 +62,13 @@
     ".hc-tag.near{background:transparent;color:var(--imq-brass-ink,#9a7430);border-color:var(--imq-brass2,#d9bd84)}",
     ".hc-none{font-size:12px;color:var(--hc-muted)}",
     ".hc-mom-note{font-size:12px;color:var(--hc-muted);line-height:1.55;margin-top:10px}",
+    ".hc-warn{margin:0 0 28px}.hc-warn>p{margin:0;font-family:var(--hc-display);font-size:17px;font-weight:700;line-height:1.6;color:var(--hc-accent)}",
+    ".hc-warn ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:14px}",
+    ".hc-warn li{background:var(--hc-card);border:1px solid var(--hc-line);border-top:3px solid var(--imq-down,#b83a2e);border-radius:6px;box-shadow:var(--hc-sh);padding:14px 16px;font-size:14px;line-height:1.7;color:var(--hc-sec)}",
+    ".hc-warn li b{display:block;font-size:15px;color:var(--hc-text)}.hc-warn .hc-g-note{margin-top:8px}.hc-warn a{color:inherit;text-decoration:underline;text-underline-offset:3px}",
     ".hc-gauges{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px}",
     "@media(min-width:900px){.hc-gauges{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}",
+    ".hc-gauges.hc-now{grid-template-columns:minmax(0,1fr)}",
     ".hc-gset-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:14px}",
     ".hc-gauge{background:var(--hc-card);border:1px solid var(--hc-line);border-top:3px solid var(--hc-accent);border-radius:6px;",
     "box-shadow:var(--hc-sh);padding:14px 16px 12px;display:flex;flex-direction:column;gap:3px;transition:border-color .15s,transform .15s}",
@@ -179,7 +185,7 @@
     return '<div class="hc-gauge" data-key="' + esc(g.key) + '"' + (href ? ' data-href="' + esc(href) + '"' : "") + ">" +
       '<div class="hc-g-name">' + esc(g.name) + "</div>" +
       '<div class="hc-g-val"><b>' + esc(g.value_text) + "</b>" + (g.label ? " <span>" + esc(g.label) + "</span>" : "") + "</div>" +
-      (opts.spark && /^(stress|alert|risk_gauge)$/.test(g.key) ? '<span class="hc-spark" data-spark="' + esc(g.key) + '"></span>' : "") +
+      (opts.spark && /^(stress|risk_gauge)$/.test(g.key) ? '<span class="hc-spark" data-spark="' + esc(g.key) + '"></span>' : "") +
       (g.note ? '<div class="hc-g-note">' + esc(g.note) + "</div>" : "") +
       (g.detail && opts.detail ? '<div class="hc-g-detail">' + esc(g.detail) + "</div>" : "") +
       "</div>";
@@ -193,13 +199,23 @@
       return "<div><div class=\"hc-sec-h\">" + esc(title) + '</div><div class="hc-gset-cards">' +
         list.map(function (x) { return renderGauge(x, opts); }).join("") + "</div></div>";
     }
-    var inner = set("現在", g.now) + set("接下來一個月", g.next_month);
-    return inner ? '<div class="hc-gauges">' + inner + "</div>" : "";
+    var inner = set("現在", g.now) + (opts.nowOnly ? "" : set("接下來一個月", g.next_month));
+    return inner ? '<div class="hc-gauges' + (opts.nowOnly ? " hc-now" : "") + '">' + inner + "</div>" : "";
+  }
+
+  function renderWarnings(card) {
+    var w = card.new_warnings;
+    if (!w) return "";
+    return '<div class="hc-warn"><div class="hc-sec-h">今天的新警訊</div><p>' + esc(w.headline) + "</p>" +
+      (w.items && w.items.length ? "<ul>" + w.items.map(function (i) {
+        return "<li><b>" + esc(i.title) + "</b>" + esc(i.text) + "</li>";
+      }).join("") + "</ul>" : "") +
+      '<div class="hc-g-note">' + esc(w.note) + ' <a href="' + esc(w.href) + '">看全部訊號</a></div></div>';
   }
 
   function renderAll(card, opts) {
     injectCss();
-    return '<div class="hc">' + renderHeadline(card) + renderGroups(card) + renderMomentum(card) + renderGauges(card, opts) + "</div>";
+    return '<div class="hc">' + renderHeadline(card) + renderGroups(card) + renderMomentum(card) + renderWarnings(card) + renderGauges(card, opts) + "</div>";
   }
 
   function bind(container) {
@@ -222,6 +238,6 @@
   injectCss();
   global.MarketHomeCard = {
     isValid: isValid, phraseHtml: phraseHtml, renderDates: renderDates, renderHeadline: renderHeadline, renderGroups: renderGroups,
-    renderMomentum: renderMomentum, renderGauges: renderGauges, renderAll: renderAll, bind: bind
+    renderMomentum: renderMomentum, renderWarnings: renderWarnings, renderGauges: renderGauges, renderAll: renderAll, bind: bind
   };
 })(window);

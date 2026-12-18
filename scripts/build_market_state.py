@@ -2392,8 +2392,21 @@ def home_cta_gauge(flows):
     return g
 
 
+def _new_warnings(detective_data):
+    """今天的新警訊；偵探資料缺或格式怪都回 None，不擋主控台。"""
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import new_warnings
+        return new_warnings.build(detective_data)
+    except Exception as e:
+        print(f"new_warnings 略過：{e}")
+        return None
+
+
 def build_home_card(read_data, read_headline, read_as_of, read_zh, evidence, monitor_data, pulse,
-                    environment, council_summary, flows, status_snapshot, risk_gauge, data_as_of):
+                    environment, council_summary, flows, status_snapshot, risk_gauge, data_as_of,
+                    new_warnings=None):
     quotes = (evidence or {}).get("quotes") or {}
     headline, source = home_headline(read_data, read_headline, read_as_of, read_zh)
 
@@ -2410,11 +2423,6 @@ def build_home_card(read_data, read_headline, read_as_of, read_zh, evidence, mon
         now.append({"key": "stress", "name": "跨資產壓力", "value_text": s[0], "label": s[1],
                     "note": "0 到 100 分，合併波動、信用、流動性、風險偏好、利率五類壓力，越高代表市場越緊。",
                     "href": "/monitor/", "as_of": s[2].get("as_of")})
-    d = split_env("detective")
-    if d:
-        now.append({"key": "alert", "name": "警戒度", "value_text": d[0], "label": d[1],
-                    "note": "0 到 100 分，看站內偵測訊號亮黃燈、紅燈的程度，越高代表越多地方在轉壞。",
-                    "href": "/intel/change.html", "as_of": d[2].get("as_of")})
     rg = None
     if status_snapshot and status_snapshot.get("risk_gauge_score") is not None and status_snapshot.get("risk_gauge_label"):
         rg = (status_snapshot["risk_gauge_score"], status_snapshot["risk_gauge_label"], status_snapshot.get("risk_gauge_date"))
@@ -2448,6 +2456,8 @@ def build_home_card(read_data, read_headline, read_as_of, read_zh, evidence, mon
         "groups": home_groups(read_data if read_headline else None, quotes, monitor_data),
         "momentum": home_momentum(pulse),
         "gauges": {"now": now, "next_month": nxt},
+        # 2026-12-18 起取代警戒度分數：今天才發生的壞消息，白話清單（scripts/new_warnings.py）；資料缺就是 None
+        "new_warnings": new_warnings,
     }
 
 
@@ -2669,7 +2679,8 @@ def main():
 
     home_card = build_home_card(read_data, read_headline, read_as_of, read_zh, evidence, monitor_data,
                                 home_pulse_data, environment, council_summary, flows,
-                                status_snapshot_data, risk_gauge_data, top_as_of)
+                                status_snapshot_data, risk_gauge_data, top_as_of,
+                                new_warnings=_new_warnings(detective_data))
 
     state = {
         "schema": SCHEMA,

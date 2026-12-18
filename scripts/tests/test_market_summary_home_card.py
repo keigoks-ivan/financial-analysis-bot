@@ -37,17 +37,30 @@ def test_html_has_four_layers_and_drops_one_minute():
     html = summary.build_html_success(READ, {"home_card": _card()})
     for needle in ("測試結論一句。", "資料 10-27 · 判讀 10-26", "信用利差續寬", "高收益債利差", "判讀時 3.30%",
                    "資產動能", "強且變強", "大宗 DBC（未站穩）", "標普500 SPY（已確認）", "黃金 GLD", "動能說明一行。",
-                   "動能到 10-26", "現在", "接下來一個月", "跨資產壓力", "波動說明。"):
+                   "動能到 10-26", "現在", "跨資產壓力"):
         assert needle in html, needle
+    assert "接下來一個月" not in html and "波動說明。" not in html
     assert "一分鐘版" not in html
 
 
 def test_text_has_four_layers():
     subject, body = summary.build_success(READ, {"home_card": _card()})
-    for needle in ("【結論】", "【證據】", "【資產動能】（動能到 10-26）", "【儀表・現在】", "【儀表・接下來一個月】",
+    for needle in ("【結論】", "【證據】", "【資產動能】（動能到 10-26）", "【儀表・現在】",
                    "強但轉弱：標普500 SPY（已確認）", "弱但轉強：—"):
         assert needle in body, needle
-    assert "【主張】" not in body
+    assert "【主張】" not in body and "接下來一個月" not in body
+
+
+def test_new_warnings_listed_in_both_formats():
+    card = _card()
+    card["new_warnings"] = {"headline": "12/10 收盤，新冒出 1 個警訊", "note": "只列當天的。",
+                            "items": [{"title": "美股大盤大跌", "text": "標普 500 跌 2.9%。"}]}
+    html = summary.build_html_success(READ, {"home_card": card})
+    _, body = summary.build_success(READ, {"home_card": card})
+    for out in (html, body):
+        for needle in ("今天的新警訊", "新冒出 1 個警訊", "美股大盤大跌", "標普 500 跌 2.9%。"):
+            assert needle in out, needle
+        assert "警戒度" not in out
 
 
 def test_missing_home_card_falls_back_to_one_minute_summary():

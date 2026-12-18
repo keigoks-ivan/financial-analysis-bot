@@ -224,7 +224,7 @@ def test_gauges_now_and_next_month():
                                   {"cta": [_cta("SPX", 100.0, 101.5)]}, snap, None, "2026-10-27")
     now = {g["key"]: g for g in card["gauges"]["now"]}
     assert now["stress"]["value_text"] == "66.8" and now["stress"]["label"] == "緊張"
-    assert now["alert"]["value_text"] == "6" and now["alert"]["label"] == "平靜"
+    assert "alert" not in now and card["new_warnings"] is None      # 警戒度分數 2026-12-18 起不上卡
     assert now["risk_gauge"]["value_text"] == "+0.17" and now["risk_gauge"]["label"] == "中性"
     nxt = {g["key"]: g for g in card["gauges"]["next_month"]}
     assert nxt["vol_up_21d"]["value_text"] == "65%" and nxt["vol_up_21d"]["label"] == "高於平常"

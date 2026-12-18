@@ -139,11 +139,12 @@ def test_in_page_navigation_keeps_section_headings_visible():
 def test_market_page_and_home_render_home_card_without_text_summaries():
     root = PAGE.parents[1]
     market = PAGE.read_text(encoding="utf-8")
-    home = (root / "index.html").read_text(encoding="utf-8")
+    # 2026-12-18 起首頁四種風格各自一個檔，讀 home_card 的那一份是原版風格
+    home = (root / "home" / "classic.js").read_text(encoding="utf-8")
     assert not (root / "market" / "text-summaries.js").exists()
     assert "text-summaries" not in home and "MARKET_TEXT_SUMMARIES" not in home
     assert '<script src="home-card.js"></script>' in market
-    assert '<script src="/market/home-card.js"></script>' in home
+    assert "/market/home-card.js" in home
     # /market/：hero 與證據層的新區塊；舊 bundle 沒有 home_card 時退回原呈現
     assert "data.home_card" in market
     assert 'id="sec-cockpit"' in market and 'id="heroCard"' in market
