@@ -1,0 +1,79 @@
+name: Home Stars Daily
+
+# 首頁「星空」風格（docs/home/star.js）的每日資料：產業團、市值、最近一天與半年漲跌。
+# 程式 scripts/build_home_stars.py → docs/home/stars.json、data/home_stars/meta.csv。
+# 抓不到或資料日比較舊時不寫檔，首頁沿用前一天，不會壞。
+# 排程：22:50 UTC 週一至週五（美股收盤後、Yahoo 午夜空值之前）；週六 05:30 UTC 補跑並整批更新產業與市值。
+
+on:
+  schedule:
+    - cron: "50 22 * * 1-5"
+    - cron: "30 5 * * 6"
+  workflow_dispatch:
+    inputs:
+      retry:
+        description: 內部用：rebase 衝突後自我重跑時帶 1，防無限迴圈；手動觸發留 0
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "pandas==2.3.3" "numpy<2.5" yfinance
+
+      - name: Build stars
+        run: python scripts/build_home_stars.py
+
+      - name: Commit and push
+        id: commit_push
+        run: |
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action"
+          git add docs/home/stars.json data/home_stars/meta.csv
+          if git diff --staged --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Auto update home stars: $(date -u '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3 4 5 6; do
+            if git push; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push attempt $i failed (likely concurrent push); rebasing onto origin/main..."
+            bash scripts/ci/rebase_or_flag.sh || exit 1
+            sleep $((RANDOM % 20 + 5))
+          done
+          echo "Push failed after 6 attempts"
+          exit 1
+
+      - name: Deploy site
+        if: steps.commit_push.outputs.pushed == 'true'
+        continue-on-error: true
+        run: gh workflow run deploy-pages.yml --ref main
+
+      - name: Self-retrigger once after rebase conflict
+        if: failure() && steps.commit_push.outputs.conflict == 'true' && github.event.inputs.retry != '1'
+        run: bash scripts/ci/retrigger_once.sh
