@@ -15,6 +15,9 @@ name: RevMom Daily
 # 2026-11-03 加：/trough-picks/（翻身突破名單，scripts/build_trough_picks.py，程式是 v7 src/trough_breakout/ 的副本
 # scripts/trough_breakout/）。用同一份 data/revmom/ 資料，放在 revmom 產頁之後、commit 之前。這一步失敗時 job 標紅，
 # 但 revmom 的頁面照常 commit、push，資料照常回傳 Release（commit／上傳／部署三步改看 build 與 commit 的結果，不看這一步）。
+#
+# 2026-12-18 加：/tw-revenue/（台股月營收資料庫，scripts/build_tw_revenue_db.py）。同一份 data/revenue.parquet，
+# 加證交所／櫃買中心 openapi 的產業別與市值；營收沒變且 7 天內建過就不重寫。失敗待遇同翻身突破。
 
 on:
   schedule:
@@ -111,12 +114,19 @@ jobs:
         continue-on-error: false
         run: python scripts/build_trough_picks.py | tee /tmp/trough.log
 
+      - name: Monthly revenue database (/tw-revenue/)
+        id: twrev
+        if: steps.update.outputs.go == 'true'
+        continue-on-error: false
+        run: python scripts/build_tw_revenue_db.py --revenue data/revmom/revenue.parquet | tee /tmp/twrev.log
+
       - name: Commit and push pages
         id: commit_and_push
         if: ${{ !cancelled() && steps.update.outputs.go == 'true' && steps.build.outcome == 'success' }}
         env:
           IS_RETRY: ${{ github.event.inputs.retry || '0' }}
           TROUGH: ${{ steps.trough.outcome }}
+          TWREV: ${{ steps.twrev.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -127,6 +137,12 @@ jobs:
             WHAT="${WHAT}、翻身突破名單"
           else
             echo "::warning::trough-picks step ${TROUGH}; committing revmom pages only"
+          fi
+          if [ "$TWREV" = "success" ]; then
+            git add docs/tw-revenue/data
+            WHAT="${WHAT}、月營收資料庫"
+          else
+            echo "::warning::tw-revenue step ${TWREV}; not committing /tw-revenue/"
           fi
           if git diff --cached --quiet; then
             echo "pages unchanged"

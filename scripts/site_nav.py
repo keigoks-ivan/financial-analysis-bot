@@ -465,6 +465,7 @@ PREFIX_ACTIVE = [
     ("rs-turn/", ("pick", None)),  # 轉強觀察（2026-09-08 新增；純技術結構雷達，與 screener 家族同待遇）
     ("stages/", ("pick", None)),  # 個股階段雷達（2026-09-08 新增；發現層描述器，與 rs-turn/screener 同待遇）
     ("tw/", ("tw", None)),  # 台股專區（2026-12-18 新增，頂層直連）
+    ("tw-revenue/", ("tw", None)),  # 台股月營收資料庫（2026-12-18 新增，歸台股專區）
     ("homework/", ("market", "hw")),  # 每日功課（2026-12-17 新增，掛市場 ▾ 每日簡報之後）
     # 研究群
     # 2026-08-20 nav 瘦身第二階段：下拉只剩 thub/id/tier 三項，故舊 dd/cmp/syn/sc

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股月營收資料庫 | InvestMQuest Research</title>
+<meta name="description" content="上市櫃公司月營收年增趨勢：每家公司與每個產業的 3 個月、12 個月年增，加速或放緩，可排序、可自訂篩選規則。">
+<link rel="stylesheet" href="/assets/imq-base.css">
+<style>
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding:var(--sp-4) 20px var(--sp-5)}
+.over{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.14em;color:var(--gold-deep);margin-bottom:.5rem}
+h1{font-family:var(--serif);font-size:2.2rem;font-weight:700;line-height:1.15;color:var(--ink);margin:0 0 .6rem;letter-spacing:-.01em}
+.lead{font-size:1rem;line-height:1.8;color:var(--sec);margin:0;max-width:760px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+
+/* 狀態總覽 */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);overflow:hidden;margin-top:var(--sp-3)}
+.sum button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:.25rem;padding:.95rem 1.1rem;border-left:1px solid var(--line-soft)}
+.sum button:first-child{border-left:0}
+.sum button:hover{background:#fbf8f1}
+.sum button[aria-pressed=true]{background:var(--gold-bg)}
+.sum .k{font-size:.8rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:.4rem}
+.sum .v{font-family:var(--mono);font-size:1.3rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum .s{font-size:.74rem;color:var(--muted)}
+.asof{font-size:.76rem;color:var(--muted);margin-top:.5rem}
+
+/* 狀態點 */
+.dot{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;flex:none}
+.s-a{background:#1f7a4d}.s-b{background:#9cc9a8}.s-c{background:#e3a49b}.s-d{background:#b3362b}
+.st{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;font-size:.8rem}
+
+/* 分頁與工具列 */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:var(--sp-4) 0 var(--sp-2)}
+.tabs button{all:unset;cursor:pointer;padding:.65rem 1.1rem;font-size:.95rem;font-weight:600;color:var(--sec);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold-deep)}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.bar input[type=search],.bar select,.bar input[type=number]{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:.42rem .7rem;background:var(--card);color:var(--ink)}
+.bar input[type=search]{flex:1 1 220px;max-width:300px}
+.bar input[type=number]{width:5.5rem}
+.bar label{font-size:.82rem;color:var(--sec);display:inline-flex;align-items:center;gap:.3rem}
+.cnt{font-size:.8rem;color:var(--muted);margin-left:auto}
+
+/* 表格 */
+.tbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:.72rem;font-weight:600;color:var(--sec);background:#fbf8f1;position:sticky;top:0;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}
+th[aria-sort]::after{content:" ▾";color:var(--gold-deep)}
+th[aria-sort=ascending]::after{content:" ▴"}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#fbf8f1}
+td.co{position:sticky;left:0;background:var(--card);z-index:1}
+th.co{position:sticky;left:0;z-index:2}
+td.co b{font-family:var(--mono);color:var(--ink);margin-right:.4rem}
+td.co span{color:var(--body)}
+td.ind{color:var(--sec);font-size:.8rem}
+.num{font-family:var(--mono)}
+.strip{display:inline-flex;gap:2px;vertical-align:middle}
+.strip i{display:block;width:9px;height:16px;border-radius:2px;background:var(--line-soft)}
+.tag{display:inline-block;font-size:.7rem;padding:.08rem .4rem;border-radius:4px;background:var(--line-soft);color:var(--sec);margin-left:.2rem}
+.tag.g{background:var(--gold-bg);color:var(--gold-deep)}
+tr.det td{background:#fcfaf5;cursor:default;white-space:normal;text-align:left}
+tr.det:hover td{background:#fcfaf5}
+.chart{display:block;width:100%;max-width:900px;height:auto}
+.more{display:block;margin:.8rem auto 0;font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.4rem 1.2rem;cursor:pointer}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin:.5rem 0 0}
+.legend .strip i{width:12px;height:12px}
+
+/* 規則 */
+.rules{display:grid;grid-template-columns:260px 1fr;gap:1rem;align-items:start}
+.rules>div{min-width:0}
+.rlist{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);padding:.5rem}
+.rlist button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:.6rem .7rem;border-radius:8px;font-size:.88rem;color:var(--ink)}
+.rlist button small{display:block;font-size:.74rem;color:var(--muted);margin-top:.15rem;line-height:1.5}
+.rlist button[aria-pressed=true]{background:var(--gold-bg)}
+.rlist .h{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--gold-deep);padding:.5rem .7rem .2rem}
+.redit{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);padding:1rem 1.1rem;margin-bottom:.8rem}
+.redit .row{display:flex;gap:.4rem;align-items:center;margin-bottom:.45rem;flex-wrap:wrap}
+.redit select,.redit input{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:.35rem .55rem;background:#fff}
+.redit input.nm{flex:1 1 200px}
+.redit input.val{width:6rem}
+.btn{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.35rem .8rem;cursor:pointer;color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.x{border:0;background:none;color:var(--muted);padding:.2rem .4rem}
+details.how{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1.1rem;margin-top:var(--sp-3)}
+details.how summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:.92rem}
+details.how li{font-size:.86rem;line-height:1.75;color:var(--body);margin:.2rem 0}
+.empty{padding:2rem;text-align:center;color:var(--muted)}
+.foot{margin-top:var(--sp-5);font-size:.78rem;color:var(--muted);text-align:center;border-top:1px solid var(--gold-line);padding-top:1rem}
+@media(max-width:820px){
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sum button:nth-child(3){border-left:0}
+  .sum button:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .rules{grid-template-columns:1fr}
+  h1{font-size:1.8rem}
+  .cnt{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <a href="/tw/" class="active">台股專區</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/homework/">每日功課</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<main class="wrap">
+  <div class="over">台股專區 · 月營收</div>
+  <h1>台股月營收資料庫</h1>
+  <p class="lead">上市櫃公司每個月的營收年增，看的是趨勢：最近 3 個月比去年同期好多少，跟過去 12 個月比是在加速還是放緩。可以排序、看產業，也可以自己設規則篩選。</p>
+
+  <div class="sum" id="sum"></div>
+  <div class="asof" id="asof">&nbsp;</div>
+
+  <details class="how">
+    <summary>數字怎麼算</summary>
+    <ul>
+      <li><b>單月年增</b>：這個月營收跟去年同月比。</li>
+      <li><b>3 個月年增</b>：最近 3 個月營收加起來，跟去年同樣 3 個月比。比單月穩，不容易被出貨時間影響。</li>
+      <li><b>12 個月年增</b>：最近 12 個月加起來，跟再前 12 個月比，代表長期的成長速度。</li>
+      <li><b>加速度</b>：3 個月年增減 12 個月年增。正的是在加速，負的是在放緩。</li>
+      <li><b>四種狀態</b>：3 個月年增大於 0 是成長、小於 0 是衰退；再看它高於或低於 12 個月年增，分成加速成長、成長放緩、衰退收斂、衰退加深。</li>
+      <li><b>翻正／翻負</b>：3 個月年增這個月由負轉正（或由正轉負）。</li>
+      <li><b>年增條</b>：近 12 個月的單月年增，一格一個月，最右邊是最新。綠色是成長、紅色是衰退，顏色越深幅度越大。</li>
+      <li><b>連續</b>：單月年增連續幾個月同方向，正數是連續成長、負數是連續衰退。</li>
+      <li><b>低基期</b>：去年同期 3 個月的營收不到那一年平均一季的一半，年增會被放大（營建業完工才認列營收最常見）。篩選時可以排除。</li>
+      <li><b>同月新高</b>：這個月營收比歷年同一個月都高；<b>歷史新高</b>：比過去所有月份都高。</li>
+      <li>1、2 月有農曆年，單月年增容易失真，這兩個月請看 3 個月年增。金融保險業的營收定義跟一般公司不同，預設不顯示。</li>
+      <li>產業的數字是把同產業公司的營收加總後再算，所以大公司影響大；「成長家數」是 3 個月年增大於 0 的公司比例。</li>
+    </ul>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="co" aria-selected="true">公司</button>
+    <button role="tab" data-tab="ind" aria-selected="false">產業</button>
+    <button role="tab" data-tab="rule" aria-selected="false">篩選規則</button>
+  </div>
+
+  <section id="p-co">
+    <div class="bar">
+      <input type="search" id="q" placeholder="搜尋代號或公司，例如 2330、台積電">
+      <select id="ind"><option value="">全部產業</option></select>
+      <label>市值 ≥ <input type="number" id="cap" value="100" min="0" step="50"> 億</label>
+      <label><input type="checkbox" id="fin"> 含金融</label>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="tbox"><table id="tco"></table></div>
+    <button class="more" id="more" hidden>再多顯示 100 家</button>
+    <div class="legend"><span>年增條顏色：</span><span class="strip" id="lg"></span></div>
+  </section>
+
+  <section id="p-ind" hidden>
+    <div class="bar"><label><input type="checkbox" id="finI"> 含金融保險</label><span class="cnt">點一個產業，看裡面的公司</span></div>
+    <div class="tbox"><table id="tind"></table></div>
+  </section>
+
+  <section id="p-rule" hidden>
+    <div class="rules">
+      <div class="rlist" id="rlist"></div>
+      <div>
+        <div class="redit" id="redit"></div>
+        <div class="bar"><span class="cnt" id="rcnt"></span></div>
+        <div class="tbox"><table id="trule"></table></div>
+        <button class="more" id="rmore" hidden>再多顯示 100 家</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="imq-foot foot">資料來源：公開資訊觀測站月營收、證交所與櫃買中心公司基本資料。只整理數字，不構成投資建議。</footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.json();});};
+var KEY='twrev_v1';
+var ST=['加速成長','成長放緩','衰退收斂','衰退加深'], SC={'加速成長':'s-a','成長放緩':'s-b','衰退收斂':'s-c','衰退加深':'s-d'};
+var D, HIST=null, byC={};
+var S={tab:'co',q:'',ind:'',cap:100,fin:false,st:'',sort:'cap',dir:-1,lim:100,open:null,
+       isort:'m3',idir:-1,finI:false, rsort:'m3',rdir:-1,rlim:100,rule:0};
+
+/* ---------- 格式 ---------- */
+var pct=function(v){return v==null?'—':(v>0?'+':'')+(Math.abs(v)>=1000?Math.round(v).toLocaleString():v.toFixed(1))+'%';};
+var cls=function(v){return v==null?'':v>0?'pos':v<0?'neg':'';};
+var capT=function(v){return v==null?'—':v>=10000?(v/10000).toFixed(1)+' 兆':Math.round(v).toLocaleString();};
+function col(v){ if(v==null) return 'var(--line-soft)';
+  var a=Math.min(Math.abs(v),60)/60, t=.22+.78*a;
+  return v>=0?'rgba(31,122,77,'+t.toFixed(2)+')':'rgba(179,54,43,'+t.toFixed(2)+')'; }
+function strip(a,mo){ return '<span class="strip">'+a.map(function(v,i){return '<i style="background:'+col(v)+'" title="'+(mo?mo[i]+' ':'')+pct(v)+'"></i>';}).join('')+'</span>'; }
+function stT(s){ return s?'<span class="st"><span class="dot '+SC[s]+'"></span>'+s+'</span>':'—'; }
+var acc=function(r){return r.m3!=null&&r.m12!=null?+(r.m3-r.m12).toFixed(1):null;};
+
+/* ---------- 欄位（公司表與規則共用） ---------- */
+var COLS=[
+  {k:'c',t:'公司',l:1,cls:'co',v:function(r){return r.c;},h:function(r){return '<b>'+r.c+'</b><span>'+esc(r.n)+'</span>';}},
+  {k:'ind',t:'產業',l:1,cls:'ind',v:function(r){return r.ind;},h:function(r){return esc(r.ind);}},
+  {k:'cap',t:'市值（億）',v:function(r){return r.cap;},h:function(r){return '<span class="num">'+capT(r.cap)+'</span>';}},
+  {k:'m1',t:'單月年增',v:function(r){return r.m1;},h:function(r){return '<span class="num '+cls(r.m1)+'">'+pct(r.m1)+'</span>';}},
+  {k:'m3',t:'3 個月年增',v:function(r){return r.m3;},h:function(r){return '<b class="num '+cls(r.m3)+'">'+pct(r.m3)+'</b>';}},
+  {k:'m12',t:'12 個月年增',v:function(r){return r.m12;},h:function(r){return '<span class="num '+cls(r.m12)+'">'+pct(r.m12)+'</span>';}},
+  {k:'acc',t:'加速度',v:acc,h:function(r){var a=acc(r);return '<span class="num '+cls(a)+'">'+(a==null?'—':(a>0?'+':'')+a.toFixed(1))+'</span>';}},
+  {k:'st',t:'狀態',l:1,v:function(r){return r.st?ST.indexOf(r.st):null;},h:function(r){return stT(r.st)+(r.turn?'<span class="tag g">'+r.turn+'</span>':'')+(r.lb?'<span class="tag" title="去年同期 3 個月營收不到平常一季的一半，年增會被放大">低基期</span>':'');}},
+  {k:'strip',t:'近 12 個月年增',l:1,v:function(r){return r.m1;},h:function(r){return strip(r.strip,D.months);}},
+  {k:'streak',t:'連續',v:function(r){return r.streak;},h:function(r){return '<span class="num '+cls(r.streak)+'">'+(r.streak>0?'+':'')+r.streak+'</span>';}},
+  {k:'hi',t:'新高',l:1,v:function(r){return r.hiA?2:r.hiS?1:0;},h:function(r){return r.hiA?'<span class="tag g">歷史新高</span>':r.hiS?'<span class="tag">同月新高</span>':'';}},
+  {k:'rev',t:'單月營收（億）',v:function(r){return r.rev;},h:function(r){return '<span class="num">'+(r.rev==null?'—':r.rev>=100?Math.round(r.rev).toLocaleString():r.rev.toFixed(2))+'</span>';}}
+];
+var CK={}; COLS.forEach(function(c){CK[c.k]=c;});
+
+function sortRows(a,k,dir){
+  var f=CK[k].v;
+  return a.slice().sort(function(x,y){var p=f(x),q=f(y);
+    if(p==null&&q==null) return 0; if(p==null) return 1; if(q==null) return -1;
+    return (p<q?-1:p>q?1:0)*dir;});
+}
+function table(el,rows,sk,dir,lim,onSort){
+  var h='<thead><tr>'+COLS.map(function(c){
+    var srt=c.k===sk?' aria-sort="'+(dir>0?'ascending':'descending')+'"':'';
+    return '<th data-k="'+c.k+'" class="'+(c.l?'l ':'')+(c.cls||'')+'"'+srt+'>'+c.t+'</th>';}).join('')+'</tr></thead><tbody>';
+  if(!rows.length) h+='<tr><td colspan="'+COLS.length+'" class="empty">沒有符合條件的公司。</td></tr>';
+  rows.slice(0,lim).forEach(function(r){
+    h+='<tr data-c="'+r.c+'">'+COLS.map(function(c){return '<td class="'+(c.l?'l ':'')+(c.cls||'')+'">'+c.h(r)+'</td>';}).join('')+'</tr>';
+    if(S.open===r.c) h+='<tr class="det"><td colspan="'+COLS.length+'" id="det-'+r.c+'">載入走勢…</td></tr>';
+  });
+  el.innerHTML=h+'</tbody>';
+  [].forEach.call(el.querySelectorAll('th'),function(th){th.onclick=function(){onSort(th.dataset.k);};});
+  [].forEach.call(el.querySelectorAll('tbody tr[data-c]'),function(tr){tr.onclick=function(){
+    S.open=S.open===tr.dataset.c?null:tr.dataset.c; render();};});
+  if(S.open&&$('det-'+S.open)) detail(S.open);
+}
+
+/* ---------- 公司走勢圖（近 36 個月營收＋單月年增） ---------- */
+function detail(c){
+  var go=function(){ var el=$('det-'+c); if(!el) return; var h=HIST[c], r=byC[c];
+    if(!h){ el.textContent='沒有歷史資料。'; return; }
+    var v=h.v, n=v.length, y0=+h.m0.slice(0,4), m0=+h.m0.slice(5,7)-1;
+    var W=900,H=220,L=44,R=44,T=14,B=26,bw=(W-L-R)/n;
+    var mx=Math.max.apply(null,v.filter(function(x){return x!=null;}))||1;
+    var yy=v.map(function(x,i){return i>=12&&x!=null&&v[i-12]>0?(x/v[i-12]-1)*100:null;});
+    var ys=yy.filter(function(x){return x!=null;}), ymx=Math.max(10,Math.max.apply(null,ys.map(Math.abs).concat([0])));
+    var g='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(r.n)+' 月營收">';
+    var Yr=function(x){return T+(H-T-B)*(1-x/mx);}, Yy=function(x){return T+(H-T-B)*(.5-x/ymx/2);};
+    g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Yy(0)+'" y2="'+Yy(0)+'" stroke="#d9d2c3" stroke-dasharray="3 3"/>';
+    v.forEach(function(x,i){ if(x==null) return; var m=(m0+i)%12;
+      g+='<rect x="'+(L+i*bw+1.5).toFixed(1)+'" y="'+Yr(x).toFixed(1)+'" width="'+(bw-3).toFixed(1)+'" height="'+(H-B-Yr(x)).toFixed(1)+'" fill="'+(i>=n-12?'#0d2244':'#b9c2cf')+'"><title>'+(y0+Math.floor((m0+i)/12))+'/'+(m+1)+'：'+x.toFixed(2)+' 億</title></rect>';
+      if(m===0) g+='<text x="'+(L+i*bw)+'" y="'+(H-8)+'" font-size="11" fill="#6b7a92">'+(y0+Math.floor((m0+i)/12))+'</text>'; });
+    var pts=yy.map(function(x,i){return x==null?null:(L+i*bw+bw/2).toFixed(1)+','+Yy(x).toFixed(1);});
+    var seg='',d=''; pts.forEach(function(p){ if(p){ d+=(d?' L':'M')+p; } else if(d){ seg+='<path d="'+d+'" fill="none" stroke="#b8862f" stroke-width="2"/>'; d=''; } });
+    if(d) seg+='<path d="'+d+'" fill="none" stroke="#b8862f" stroke-width="2"/>';
+    g+=seg;
+    g+='<text x="4" y="'+(T+10)+'" font-size="11" fill="#6b7a92">'+Math.round(mx).toLocaleString()+' 億</text>';
+    g+='<text x="'+(W-4)+'" y="'+(T+10)+'" font-size="11" fill="#b8862f" text-anchor="end">+'+Math.round(ymx)+'%</text>';
+    g+='<text x="'+(W-4)+'" y="'+(H-B)+'" font-size="11" fill="#b8862f" text-anchor="end">−'+Math.round(ymx)+'%</text>';
+    g+='</svg>';
+    el.innerHTML='<b>'+r.c+' '+esc(r.n)+'</b>　近 36 個月營收（深色是最近 12 個月），金色線是單月年增。'+
+      '　<a href="/stock-dash/?t='+r.c+(r.mk==='上櫃'?'.TWO':'.TW')+'" onclick="event.stopPropagation()">看個股儀表板 →</a>'+g;
+  };
+  if(HIST) go(); else get('data/hist.json').then(function(h){HIST=h;go();}).catch(function(){var el=$('det-'+c); if(el) el.textContent='走勢讀不到。';});
+}
+
+/* ---------- 公司分頁 ---------- */
+function baseRows(fin){ return D.rows.filter(function(r){return fin||r.ind!=='金融保險';}); }
+function coRows(){
+  var q=S.q.trim().toLowerCase();
+  return baseRows(S.fin).filter(function(r){
+    if(S.ind&&r.ind!==S.ind) return false;
+    if(S.st&&r.st!==S.st) return false;
+    if(S.cap&&!(r.cap>=S.cap)) return false;
+    if(q&&r.c.indexOf(q)<0&&r.n.toLowerCase().indexOf(q)<0) return false;
+    return true;});
+}
+function renderSum(){
+  var rows=baseRows(false).filter(function(r){return r.cap>=100;}), n=rows.length;
+  $('sum').innerHTML=ST.map(function(s){var k=rows.filter(function(r){return r.st===s;}).length;
+    return '<button data-st="'+s+'" aria-pressed="'+(S.st===s)+'"><span class="k"><span class="dot '+SC[s]+'"></span>'+s+'</span><span class="v">'+k+'</span><span class="s">占 '+Math.round(k/n*100)+'%</span></button>';}).join('');
+  [].forEach.call($('sum').querySelectorAll('button'),function(b){b.onclick=function(){
+    S.st=S.st===b.dataset.st?'':b.dataset.st; S.tab='co'; S.lim=100; render();};});
+}
+function renderCo(){
+  var rows=sortRows(coRows(),S.sort,S.dir);
+  $('cnt').textContent=rows.length+' 家'+(S.st?'，只看「'+S.st+'」':'');
+  table($('tco'),rows,S.sort,S.dir,S.lim,function(k){ if(S.sort===k) S.dir=-S.dir; else {S.sort=k;S.dir=CK[k].l&&k!=='st'?1:-1;} render(); });
+  $('more').hidden=rows.length<=S.lim;
+}
+
+/* ---------- 產業分頁 ---------- */
+var ICOLS=[
+  {k:'ind',t:'產業',l:1,v:function(r){return r.ind;},h:function(r){return '<b>'+esc(r.ind)+'</b>';}},
+  {k:'n',t:'家數',v:function(r){return r.n;},h:function(r){return '<span class="num">'+r.n+'</span>';}},
+  {k:'cap',t:'市值合計（億）',v:function(r){return r.cap;},h:function(r){return '<span class="num">'+capT(r.cap)+'</span>';}},
+  {k:'m1',t:'單月年增',v:function(r){return r.m1;},h:function(r){return '<span class="num '+cls(r.m1)+'">'+pct(r.m1)+'</span>';}},
+  {k:'m3',t:'3 個月年增',v:function(r){return r.m3;},h:function(r){return '<b class="num '+cls(r.m3)+'">'+pct(r.m3)+'</b>';}},
+  {k:'m12',t:'12 個月年增',v:function(r){return r.m12;},h:function(r){return '<span class="num '+cls(r.m12)+'">'+pct(r.m12)+'</span>';}},
+  {k:'acc',t:'加速度',v:acc,h:function(r){var a=acc(r);return '<span class="num '+cls(a)+'">'+(a==null?'—':(a>0?'+':'')+a.toFixed(1))+'</span>';}},
+  {k:'st',t:'狀態',l:1,v:function(r){return r.st?ST.indexOf(r.st):null;},h:function(r){return stT(r.st)+(r.turn?'<span class="tag g">'+r.turn+'</span>':'');}},
+  {k:'strip',t:'近 12 個月年增',l:1,v:function(r){return r.m1;},h:function(r){return strip(r.strip,D.months);}},
+  {k:'up',t:'成長家數',v:function(r){return r.up;},h:function(r){return '<span class="num">'+(r.up==null?'—':r.up+'%')+'</span>';}},
+  {k:'med',t:'中位數 3 個月年增',v:function(r){return r.med;},h:function(r){return '<span class="num '+cls(r.med)+'">'+pct(r.med)+'</span>';}}
+];
+function renderInd(){
+  var f={}; ICOLS.forEach(function(c){f[c.k]=c;});
+  var rows=D.inds.filter(function(r){return S.finI||!r.fin;}).slice().sort(function(x,y){
+    var p=f[S.isort].v(x),q=f[S.isort].v(y); if(p==null) return 1; if(q==null) return -1; return (p<q?-1:p>q?1:0)*S.idir;});
+  var h='<thead><tr>'+ICOLS.map(function(c){return '<th data-k="'+c.k+'" class="'+(c.l?'l':'')+'"'+(c.k===S.isort?' aria-sort="'+(S.idir>0?'ascending':'descending')+'"':'')+'>'+c.t+'</th>';}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(r){ h+='<tr data-i="'+esc(r.ind)+'">'+ICOLS.map(function(c){return '<td class="'+(c.l?'l':'')+'">'+c.h(r)+'</td>';}).join('')+'</tr>'; });
+  $('tind').innerHTML=h+'</tbody>';
+  [].forEach.call($('tind').querySelectorAll('th'),function(th){th.onclick=function(){var k=th.dataset.k; if(S.isort===k) S.idir=-S.idir; else {S.isort=k;S.idir=k==='ind'?1:-1;} renderInd();};});
+  [].forEach.call($('tind').querySelectorAll('tbody tr'),function(tr){tr.onclick=function(){
+    S.ind=tr.dataset.i; S.tab='co'; S.st=''; S.cap=0; S.fin=tr.dataset.i==='金融保險'; S.lim=100; S.sort='cap'; S.dir=-1; window.scrollTo(0,$('p-co').offsetTop-80); render();};});
+}
+
+/* ---------- 規則分頁 ---------- */
+var F=[
+  {k:'m1',t:'單月年增（%）',n:1},{k:'m3',t:'3 個月年增（%）',n:1},{k:'m12',t:'12 個月年增（%）',n:1},
+  {k:'acc',t:'加速度（百分點）',n:1},{k:'streak',t:'連續月數',n:1},{k:'cap',t:'市值（億）',n:1},{k:'rev',t:'單月營收（億）',n:1},
+  {k:'st',t:'狀態',e:ST},{k:'turn',t:'轉折',e:['翻正','翻負']},{k:'hi',t:'新高',e:['同月新高以上','歷史新高']},{k:'lb',t:'低基期',e:['否','是']},
+  {k:'ind',t:'產業',e:null}
+];
+var FK={}; F.forEach(function(f){FK[f.k]=f;});
+var PRESET=[
+  {name:'加速成長的成長股',note:'正在加速，3 個月年增超過 20%，市值 100 億以上',c:[['st','=','加速成長'],['m3','>','20'],['cap','>=','100'],['lb','=','否']]},
+  {name:'剛翻正',note:'3 個月年增這個月由負轉正，市值 100 億以上',c:[['turn','=','翻正'],['cap','>=','100'],['lb','=','否']]},
+  {name:'創新高又連續成長',note:'營收創同月新高，連續成長至少 6 個月，市值 100 億以上',c:[['hi','=','同月新高以上'],['streak','>=','6'],['cap','>=','100']]}
+];
+var mine=[]; try{ mine=JSON.parse(localStorage.getItem(KEY+'_rules'))||[]; }catch(e){}
+var saveMine=function(){ try{localStorage.setItem(KEY+'_rules',JSON.stringify(mine));}catch(e){} };
+var allRules=function(){ return PRESET.concat(mine); };
+var draft=null;
+function test(r,c){
+  var f=FK[c[0]], op=c[1], val=c[2];
+  if(f.e!==undefined){
+    if(c[0]==='hi') return val==='歷史新高'?r.hiA:(r.hiS||r.hiA);
+    if(c[0]==='lb') return (val==='是')===!!r.lb;
+    return op==='≠'?r[c[0]]!==val:r[c[0]]===val;
+  }
+  var x=c[0]==='acc'?acc(r):r[c[0]], y=parseFloat(val);
+  if(x==null||isNaN(y)) return false;
+  return op==='>'?x>y:op==='>='?x>=y:op==='<'?x<y:op==='<='?x<=y:x===y;
+}
+function renderRuleList(){
+  var all=allRules(), h='<div class="h">範例規則</div>';
+  all.forEach(function(r,i){ if(i===PRESET.length) h+='<div class="h">我的規則</div>';
+    h+='<button data-r="'+i+'" aria-pressed="'+(S.rule===i)+'">'+esc(r.name)+'<small>'+esc(r.note||describe(r.c))+'</small></button>'; });
+  if(!mine.length) h+='<div class="h">我的規則</div><div style="font-size:.8rem;color:var(--muted);padding:.3rem .7rem .6rem">還沒有。改一個範例後按「另存成我的規則」。</div>';
+  h+='<div style="padding:.4rem .5rem"><button class="btn" id="newr" style="all:revert;font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.35rem .8rem;cursor:pointer">＋ 新規則</button></div>';
+  $('rlist').innerHTML=h;
+  [].forEach.call($('rlist').querySelectorAll('[data-r]'),function(b){b.onclick=function(){S.rule=+b.dataset.r; draft=null; S.rlim=100; renderRule();};});
+  $('newr').onclick=function(){ draft={name:'新規則',c:[['m3','>','10']]}; S.rule=-1; renderRule(); };
+}
+function describe(c){ return c.map(function(x){return FK[x[0]].t.replace(/（.*）/,'')+' '+x[1]+' '+x[2];}).join('，'); }
+function renderEdit(){
+  var r=draft||allRules()[S.rule]; if(!draft) draft=JSON.parse(JSON.stringify(r));
+  var opsN=['>','>=','<','<='], opsE=['=','≠'];
+  var h='<div class="row"><input class="nm" id="rn" value="'+esc(draft.name)+'" aria-label="規則名稱"></div>';
+  draft.c.forEach(function(c,i){ var f=FK[c[0]];
+    h+='<div class="row" data-i="'+i+'"><select class="f">'+F.map(function(x){return '<option value="'+x.k+'"'+(x.k===c[0]?' selected':'')+'>'+x.t+'</option>';}).join('')+'</select>';
+    var ops=f.e!==undefined?opsE:opsN; h+='<select class="o">'+ops.map(function(o){return '<option'+(o===c[1]?' selected':'')+'>'+o+'</option>';}).join('')+'</select>';
+    var en=f.k==='ind'?D.inds.map(function(x){return x.ind;}):f.e;
+    if(en) h+='<select class="v">'+en.map(function(o){return '<option'+(o===c[2]?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';
+    else h+='<input class="v val" type="number" step="any" value="'+esc(c[2])+'">';
+    h+='<button class="btn x" title="刪掉這條">✕</button></div>'; });
+  var isMine=S.rule>=PRESET.length;
+  h+='<div class="row"><button class="btn" id="addc">＋ 加條件</button><span style="flex:1"></span>'+
+     (isMine?'<button class="btn" id="delr">刪除規則</button><button class="btn p" id="saver">儲存</button>':'<button class="btn p" id="savenew">另存成我的規則</button>')+'</div>'+
+     '<div style="font-size:.76rem;color:var(--muted)">所有條件都要符合（而且）。規則只存在這台瀏覽器。</div>';
+  $('redit').innerHTML=h;
+  var sync=function(){ draft.name=$('rn').value;
+    [].forEach.call($('redit').querySelectorAll('.row[data-i]'),function(row){ var i=+row.dataset.i, k=row.querySelector('.f').value;
+      if(k!==draft.c[i][0]){ var f=FK[k]; draft.c[i]=[k,f.e!==undefined?'=':'>',f.e?f.e[0]:k==='ind'?D.inds[0].ind:'0']; }
+      else draft.c[i]=[k,row.querySelector('.o').value,row.querySelector('.v').value]; }); };
+  [].forEach.call($('redit').querySelectorAll('select,input'),function(x){x.onchange=function(){sync(); S.rlim=100; renderRule(true);};});
+  $('rn').oninput=function(){draft.name=$('rn').value;};
+  [].forEach.call($('redit').querySelectorAll('.btn.x'),function(b){b.onclick=function(){sync(); draft.c.splice(+b.parentNode.dataset.i,1); renderRule(true);};});
+  $('addc').onclick=function(){sync(); draft.c.push(['m12','>','0']); renderRule(true);};
+  if($('savenew')) $('savenew').onclick=function(){sync(); mine.push({name:draft.name,c:draft.c}); saveMine(); S.rule=allRules().length-1; draft=null; renderRule();};
+  if($('saver')) $('saver').onclick=function(){sync(); mine[S.rule-PRESET.length]={name:draft.name,c:draft.c}; saveMine(); draft=null; renderRule();};
+  if($('delr')) $('delr').onclick=function(){ mine.splice(S.rule-PRESET.length,1); saveMine(); S.rule=0; draft=null; renderRule();};
+}
+function renderRule(keepDraft){
+  if(!keepDraft&&S.rule>=0) draft=null;
+  renderRuleList(); renderEdit();
+  var rows=sortRows(baseRows(draft.c.some(function(c){return c[0]==='ind'&&c[2]==='金融保險';})).filter(function(r){return draft.c.every(function(c){return test(r,c);});}),S.rsort,S.rdir);
+  $('rcnt').textContent='符合 '+rows.length+' 家';
+  table($('trule'),rows,S.rsort,S.rdir,S.rlim,function(k){ if(S.rsort===k) S.rdir=-S.rdir; else {S.rsort=k;S.rdir=CK[k].l&&k!=='st'?1:-1;} renderRule(true); });
+  $('rmore').hidden=rows.length<=S.rlim;
+}
+
+/* ---------- 總控 ---------- */
+function render(){
+  [].forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.setAttribute('aria-selected',b.dataset.tab===S.tab);});
+  $('p-co').hidden=S.tab!=='co'; $('p-ind').hidden=S.tab!=='ind'; $('p-rule').hidden=S.tab!=='rule';
+  $('q').value=S.q; $('ind').value=S.ind; $('cap').value=S.cap||0; $('fin').checked=S.fin; $('finI').checked=S.finI;
+  renderSum();
+  if(S.tab==='co') renderCo(); else if(S.tab==='ind') renderInd(); else renderRule(true);
+}
+[].forEach.call(document.querySelectorAll('[data-tab]'),function(b){b.onclick=function(){S.tab=b.dataset.tab; S.open=null; render();};});
+$('q').oninput=function(){S.q=this.value; S.lim=100; renderCo();};
+$('ind').onchange=function(){S.ind=this.value; S.lim=100; renderCo();};
+$('cap').oninput=function(){S.cap=+this.value||0; S.lim=100; renderCo();};
+$('fin').onchange=function(){S.fin=this.checked; renderCo();};
+$('finI').onchange=function(){S.finI=this.checked; renderInd();};
+$('more').onclick=function(){S.lim+=100; renderCo();};
+$('rmore').onclick=function(){S.rlim+=100; renderRule(true);};
+$('lg').innerHTML=[-60,-30,-10,0,10,30,60].map(function(v){return '<i style="background:'+col(v)+'" title="'+pct(v)+'"></i>';}).join('')+'<span style="margin-left:.4rem">−60%　…　+60%</span>';
+
+get('data/db.json').then(function(d){
+  D=d; d.rows.forEach(function(r){byC[r.c]=r;});
+  var inds=d.inds.map(function(x){return x.ind;}).sort(function(a,b){return a.localeCompare(b,'zh-Hant');});
+  $('ind').innerHTML='<option value="">全部產業</option>'+inds.map(function(x){return '<option>'+esc(x)+'</option>';}).join('');
+  $('asof').textContent='資料到 '+d.as_of.replace('-',' 年 ')+' 月，共 '+d.n.toLocaleString()+' 家上市櫃公司。上面四格只算市值 100 億以上、不含金融，點一格就只看那一種。';
+  var h=(location.hash||'').slice(1); if(h==='ind'||h==='rule') S.tab=h;
+  draft=null; render();
+}).catch(function(){ $('asof').textContent='資料讀不到，請重新整理。'; });
+})();
+</script>
+</body>
+</html>
