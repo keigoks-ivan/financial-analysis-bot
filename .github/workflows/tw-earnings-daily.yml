@@ -51,6 +51,16 @@ jobs:
       - name: Install dependencies
         run: pip install "pandas==2.3.3" requests
 
+      - name: Check MOPS reachable
+        run: |
+          python - <<'PY'
+          import datetime as dt, sys
+          sys.path.insert(0, "scripts/tw_earnings")
+          import detect
+          d = dt.date.today() - dt.timedelta(days=1)
+          print("MOPS ok:", d, len(detect.fetch_news(d)), "news rows")
+          PY
+
       - name: Find first disclosures
         env:
           DATE: ${{ github.event.inputs.date || '' }}
