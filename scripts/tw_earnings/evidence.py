@@ -228,6 +228,18 @@ def monthly_revenue():
     return out
 
 
+def monthly_ok(m, day: dt.date, today: dt.date):
+    """只留事件日前後已經公布的月份。openapi 只給最新一個月：每天照常跑時（資料日離事件日 4 天內）
+    上個月可以用；補做舊日期時，上個月要等到 10 日（法定期限）後才算一定公布了，更新的月份一律不給。"""
+    if not m:
+        return None
+    y, mo = (int(x) for x in m["month"].split("-"))
+    prev_y, prev_m = (day.year, day.month - 1) if day.month > 1 else (day.year - 1, 12)
+    if (y, mo) < (prev_y, prev_m) or ((y, mo) == (prev_y, prev_m) and (day.day > 10 or (today - day).days <= 4)):
+        return m
+    return None
+
+
 # ---------------------------------------------------------------- 股價反應
 def price_reaction(events, today: dt.date):
     import yfinance as yf
@@ -267,7 +279,14 @@ def price_reaction(events, today: dt.date):
 def build(day: dt.date, today: dt.date, cache):
     ev = json.loads((DATA / "events" / f"{day}.json").read_text(encoding="utf-8"))["rows"]
     uni = detect.universe_for(day)
+    uf = DATA / f"universe_{day.year}Q{(day.month - 1) // 3 + 1}.json"
+    cap_asof = json.loads(uf.read_text(encoding="utf-8")).get("built") if uf.exists() else None
     for e in ev:
+        e["cap_asof"] = cap_asof
+        ann = [{"via": e["via"], "time": e.get("time")}]
+        if e.get("conf") and e["via"] != "法說會":
+            ann.append({"via": "法說會", "time": e.get("conf_time")})
+        e["announce"] = ann
         e["mk"] = uni.get(e["code"], {}).get("mk", "上市")
         e["ind"] = uni.get(e["code"], {}).get("ind", "")
         e["cap"] = uni.get(e["code"], {}).get("cap")
@@ -289,7 +308,7 @@ def build(day: dt.date, today: dt.date, cache):
                     "fin": fin.pack(e["code"], e["q"], texts),
                     "news": [{"date": a, "time": b, "subject": c, "body": t[:3000]} for a, b, c, t in mine],
                     "slides": slide_text(e.get("file", ""), cache),
-                    "monthly": mrev.get(e["code"]),
+                    "monthly": monthly_ok(mrev.get(e["code"]), day, today),
                     "px": px.get(e["code"])})
     return out
 

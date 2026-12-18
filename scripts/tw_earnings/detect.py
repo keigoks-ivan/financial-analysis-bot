@@ -217,6 +217,7 @@ def update(day, universe, news, confs, state):
             if e["via"] == "法說會" and not new[c].get("file"):
                 new[c]["file"] = e.get("file", "")
                 new[c]["conf"] = e["text"]
+                new[c]["conf_time"] = e["time"]
             continue
         rec = {"code": c, "name": universe[c]["n"], "q": q, "date": day.isoformat(), "time": e["time"],
                "via": e["via"], "text": e["text"], "file": e.get("file", ""), "cap": universe[c]["cap"]}
