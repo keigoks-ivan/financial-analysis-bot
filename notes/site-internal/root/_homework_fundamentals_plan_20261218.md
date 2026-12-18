@@ -43,7 +43,7 @@ Koyfin 由 Claude 設定（「koyfin 你幫我用好」）。分析師人數不�
    - 程式：`koyfin_families.py` family `us_wide`（`briefing_only`、不擋其他名單）；`eps_daily.py` 每日快照群組
      `us_wide`（`data/eps-estimates/daily/us_wide/`）；`koyfin_refresh_all.py` 下游最後一步
      `build_us_wide_eps.py` → `docs/dd-screener/us-wide/latest.json`，失敗只警告。
-   - 還沒做：v7 `tools/sync_site_data.py` 加 `daily/us_wide` 同步（跨 repo，待持有人點頭）。
+   - v7 `tools/sync_site_data.py` 已加 `daily/us_wide` 同步（v7 2927b38，持有人 12-18 同意）；第一份快照 12-19 排程後才有。
 
 2. **基本面檔產生器**（財經站 repo，新 workflow 或接在 Koyfin 推送之後）
    - 輸出 `docs/stock-dash/fund/us.json`、`tw.json`：`{as_of, rows: {代號: {fy, fe, y:[4], cagr, roic, roic5, rev, src, d}}}`。
