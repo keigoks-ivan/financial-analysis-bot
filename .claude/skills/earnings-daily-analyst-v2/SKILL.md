@@ -3,7 +3,7 @@ name: earnings-daily-analyst-v2
 description: "分析美股指定日期的財報和 earnings call，自動產出 HTML 報告。當用戶提及「分析 X月X日的財報」、「分析 XX 美股財報」、「財報日分析」、「earnings analysis」、「today's earnings」、「本週財報」時必須觸發此技能。"
 ---
 
-美股每日財報深度分析 Skill v2.7
+美股每日財報深度分析 Skill v2.8
 
 各版變更與理由見 `references/changelog.md`。
 
@@ -653,6 +653,13 @@ v2.5 起 §5 改為兩塊，功能明確區隔：§2 是推論，§5 是「一�
 
 
 【HTML 輸出規格】
+
+【版面與白話（v2.8）】
+- 版面與配色交給全站設計系統 `docs/assets/imq-base.css` 加共用檔 `docs/earnings/assets/report.css`、`report.js`，頁內 `<style>` 不必再寫配色細節（最上面總表、每家先看燈號與重點、細節收起來、手機表格直式）。`</head>` 前、頁內 `<style>` 之後依序放 `<link rel="stylesheet" href="/assets/imq-base.css">`（全站設計系統）與 `<link rel="stylesheet" href="/earnings/assets/report.css">`，`</body>` 前放 `<script src="/earnings/assets/report.js" defer></script>`；寫完一律跑 `python3 scripts/earnings_layout_inject.py docs/earnings/earnings_{DATE}.html`（漏放會補上，重跑不會重複）。
+- 共用檔靠下列結構找內容，class 與 id 不可改名或省略：`.company-card` 內依序 `.company-header`（`.ticker` 寫「代號 · 公司名」、`.meta-right`）→ `.stat-strip`（四格 `.stat-chip`，`.k` 標籤 EPS／營收／指引／股價）→ `.bottom-line` → 其餘內容；五章 h2 的 id 固定 `s1`～`s5`；§2 用 `ul.trend-list`＋`.tl` 標籤；§4 用 `.contradiction`＋`p.implication`。
+- 白話：讀者看得到的字用中文詞——超預期、不如預期、符合預期、財測、上調／維持／下調、年增、季增；晶片與表格標籤也一樣（「超預期 +3.7%」「上調」「收 -1.39%」），`.tag` 的 class 名稱照舊（beat／miss／inline／raise／maintain／lower）。公司、產品、會計指標專名（Non-GAAP、ASV、HBM）照原文。
+- 不寫章節代號：lede、總結、矛盾標題、趨勢句不寫「（§1／§4矛盾1）」這類指路。
+- 不寫製作過程：「本 skill 規格」「Phase R」「情境 A／B／C」「二源確認」「Step 5 清單」這類流程話只准出現在 §5 最後的「完整性對帳」段（頁面會自動收起）；正文只寫結果，查不到寫「未取得」。
 檔名
 /mnt/user-data/outputs/earnings_{DATE}.html
 完整 HTML 結構
@@ -668,6 +675,8 @@ html<!DOCTYPE html>
 <style>
   /* 完整 CSS — 見下方 */
 </style>
+<link rel="stylesheet" href="/assets/imq-base.css">
+<link rel="stylesheet" href="/earnings/assets/report.css">
 </head>
 CSS Token 規格（淡色 editorial 主題）
 css:root {
@@ -736,7 +745,7 @@ html<div class="container"> <!-- max-width: 880px -->
   </div>
   <header class="report-header">
     <h1>美股 {M/D} 財報日深度分析</h1>
-    <div class="report-meta">{N} companies analyzed · $50B+ market cap · 盤前+盤後完整覆蓋</div>
+    <div class="report-meta">{N} 家公司｜市值 500 億美元以上｜盤前＋盤後</div>
     <div class="report-lede">
       <strong>核心發現：</strong>
       <ul class="lede-list">
@@ -747,8 +756,8 @@ html<div class="container"> <!-- max-width: 880px -->
     <!-- lede-list 規則（v2.6）：
          · 條列式，4-6 條；一條只講一個重點，一行內講完（約 ≤45 中文字）
          · 每條最多 2 個數字錨（股價 % 算一個）；其餘數字留給 §1 表格
-         · 細節與論證用（§2）（§4）這類短指路，不在 lede 展開
-         · 禁止把多家公司塞進同一條長句；同性質可合併為對比條（「三家 beat+raise 齊揚 vs SNPS 逆跌 -4%（§2）」）
+         · 細節與論證不在 lede 展開，也不寫（§2）（§4）這類章節代號（v2.8）
+         · 禁止把多家公司塞進同一條長句；同性質可合併為對比條（「三家超預期又上調財測齊揚，SNPS 逆跌 -4%」）
          · CSS（若模板report無此規則需自加）：.lede-list{margin:.45rem 0 0 1.15rem;padding:0} .lede-list li{margin:.3rem 0} -->
 
   </header>
@@ -761,9 +770,9 @@ html<div class="company-card">
     <span class="meta-right">${MktCap} · 盤前/盤後（{日期} {季度}）</span>
   </div>
   <div class="stat-strip">
-    <span class="stat-chip good"><span class="k">EPS</span>BEAT +3.7%</span>
-    <span class="stat-chip good"><span class="k">營收</span>BEAT +2.0%</span>
-    <span class="stat-chip mid"><span class="k">指引</span>MAINTAIN</span>
+    <span class="stat-chip good"><span class="k">EPS</span>超預期 +3.7%</span>
+    <span class="stat-chip good"><span class="k">營收</span>超預期 +2.0%</span>
+    <span class="stat-chip mid"><span class="k">指引</span>維持</span>
     <span class="stat-chip bad"><span class="k">股價</span>收 -1.39%</span>
   </div>
   <!-- stat-strip 規則（v2.7）：四格固定順序 EPS→營收→指引→股價，不增減；
@@ -773,7 +782,7 @@ html<div class="company-card">
   <table>
     <thead><tr><th>指標</th><th>實際</th><th>預期</th><th>YoY / 備註</th></tr></thead>
     <tbody>
-      <tr><td>Non-GAAP EPS</td><td>$X</td><td>$Y</td><td><span class="tag beat">BEAT +Z%</span></td></tr>
+      <tr><td>Non-GAAP EPS</td><td>$X</td><td>$Y</td><td><span class="tag beat">超預期 +Z%</span></td></tr>
       <!-- ... -->
     </tbody>
   </table>
