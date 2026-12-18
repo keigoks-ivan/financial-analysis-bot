@@ -82,8 +82,10 @@
         var k = txt(c.querySelector('.k')), v = txt(c).slice(k.length).trim();
         var tone = /\bgood\b/.test(c.className) ? 'up' : /\bbad\b/.test(c.className) ? 'down' : 'mid';
         var cell = { v: v, t: tone };
-        if (/EPS/i.test(k)) r.eps = cell; else if (/營收|revenue/i.test(k)) r.rev = cell;
-        else if (/指引|財測|guid/i.test(k)) r.guide = cell; else if (/股價|price/i.test(k)) r.px = cell;
+        // 台股第三格是「展望」，公司沒給時改放「N 月營收」，要先於一般營收判斷
+        if (/EPS/i.test(k)) r.eps = cell;
+        else if (/指引|財測|展望|guid/i.test(k) || /\d+\s*月營收/.test(k)) { if (/月營收/.test(k)) cell.v = k + ' ' + v; r.guide = cell; }
+        else if (/營收|revenue/i.test(k)) r.rev = cell; else if (/股價|price/i.test(k)) r.px = cell;
       });
     } else {
       [].forEach.call(card.querySelectorAll('table tbody tr'), function (tr) {
@@ -112,11 +114,13 @@
   var hdr = C.querySelector('.report-header');
   if (hdr && rows.length) {
     var box = el('section', 'er-board');
-    box.innerHTML = '<h2 class="er-h">今天這 ' + rows.length + ' 家</h2><p class="er-note">點一列跳到那家公司。綠色＝比預期好，紅色＝比預期差。</p>' +
-      '<div class="er-scroll"><table class="er-tab"><thead><tr><th>公司</th><th>EPS</th><th>營收</th><th>財測</th><th>股價</th></tr></thead><tbody>' +
+    var TW = /\/earnings\/tw\//.test(location.pathname), G = TW ? '展望' : '財測';
+    box.innerHTML = '<h2 class="er-h">今天這 ' + rows.length + ' 家</h2><p class="er-note">點一列跳到那家公司。' +
+      (TW ? '綠色＝比去年同期或上一季好，紅色＝變差；展望沒給時改看最新月營收。' : '綠色＝比預期好，紅色＝比預期差。') + '</p>' +
+      '<div class="er-scroll"><table class="er-tab"><thead><tr><th>公司</th><th>EPS</th><th>營收</th><th>' + G + '</th><th>股價</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr data-go="' + esc(r.id) + '" tabindex="0"><td class="er-co"><b>' + esc(r.code) + '</b>' + (r.name ? '<span>' + esc(r.name) + '</span>' : '') + '</td>' +
-          cell(r.eps, 'EPS') + cell(r.rev, '營收') + cell(r.guide, '財測') + cell(r.px, '股價') + '</tr>';
+          cell(r.eps, 'EPS') + cell(r.rev, '營收') + cell(r.guide, G) + cell(r.px, '股價') + '</tr>';
       }).join('') + '</tbody></table></div>';
     hdr.parentNode.insertBefore(box, hdr.nextSibling);
     box.addEventListener('click', function (e) {
