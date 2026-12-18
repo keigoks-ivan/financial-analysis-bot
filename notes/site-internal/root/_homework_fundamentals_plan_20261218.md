@@ -37,7 +37,7 @@ Koyfin 由 Claude 設定（「koyfin 你幫我用好」）。分析師人數不�
      Koyfin 標「Inactive」（已下市或被併購）加不進去：AES、KVUE、PSKY、ROKU、TCBI、BKH、NWE、TECH、WBD、VAL。
    - Koyfin 的 B 股不寫點：BRK.B＝`BRKB`、BF.B＝`BFB`、MOG.A＝`MOGA`。`build_us_wide_eps.py` 換回有點的寫法。
    - 加股票的做法：Add Ticker 的輸入框可直接貼上整串代號（一行一個），會跳「Import Securities」確認表，
-     每列顯示對到的代號；只收對到「代號.US」的。對到別國（BF.B→BF.IT、WBD→WBD.IT）或 Nothing Found 的，
+     每列顯示對到的代號；只收對到美股的（例如 ABT→ABT.US）。對到別國（BF.B→BF.IT、WBD→WBD.IT）或 Nothing Found 的，
      改在輸入框打字、從下拉選 NYSE／NASDAQ 那一列。確認表一次只顯示約 14 列，要捲動才讀得到全部。
    - 成員 12-18 固定，不會跟著母體變。`koyfin_watchlist_sync.py` 沒改（只管 dd_screener）。
    - 程式：`koyfin_families.py` family `us_wide`（`briefing_only`、不擋其他名單）；`eps_daily.py` 每日快照群組
@@ -68,3 +68,17 @@ Koyfin 由 Claude 設定（「koyfin 你幫我用好」）。分析師人數不�
 - Koyfin 是 Mac mini 每週二到週六 08:15 抓，早報 06:15，功課頁的預估比股價晚一天。
 - 台股約 190 檔、美股少數沒有分析師預估，只能顯示「沒有預估」。
 - 網站 docs 823 MB／上限 1 GB；基本面檔約 1 MB，沒問題，但不要改成每檔一個完整儀表板。
+
+## 第 2～4 步（12-18 已做）
+
+- 產生器 `scripts/build_stock_fund.py` → `docs/stock-dash/fund/us.json`（1,095 檔）、`tw.json`（507 檔），合計約 220 KB。
+  每列多帶 `n`（名稱）、`c`（非本國幣才寫）；沒有預估的母體股票只留名稱。接在 `koyfin_refresh_all.py` 下游最後一步，失敗只警告，
+  跟 Koyfin 推送同一個 commit。Yahoo 快取 `data/stock_fund/yahoo_{us,tw}.json`（進 git），每次更新最舊的 400 檔、最多 7 分鐘。
+  12-18 首跑：美股有 EPS 1,094、標得到年份 1,023、ROIC 987；台股有 EPS 347、年份 318。
+- 美股 A／B／C 股給 Yahoo 時換成 `BRK-B`；`.T`、`.AX` 等外國後綴照原樣。
+- 個股儀表板 `docs/stock-dash/index.html`：`data/{代號}.json` 抓不到就讀 fund 檔顯示精簡版（EPS 四欄實際年份、ROIC、90 天調整、
+  精簡版 DD／護城河連結、外部連結）；母體外的代號（例 KOD，不在 918 檔）顯示「找不到」加外部連結，不再是空白。台股可只打代號（2330）。
+- 功課頁 `docs/homework/index.html`：EPS 表、列表的 EPS 成長／預估調整／新 ROIC 欄都讀 fund 檔；拿掉分析師人數；每檔都連個股儀表板。
+- morning-briefing：拿掉 `attach_eps()`／`yahoo_eps()` 與 main.py 步驟 2.75（早報少約 90 秒 Yahoo 呼叫）。
+  舊 worktree `hw-fy-mb` 的 `fiscal_year()` 已搬進 `build_stock_fund.py`，worktree 已刪。
+- 限制：90 天調整是輪流更新，每檔約 3～4 天一次，日期寫在 EPS 表下；Koyfin 週二到週六才抓，週日、週一功課頁用前一份。

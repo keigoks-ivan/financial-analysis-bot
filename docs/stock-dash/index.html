@@ -2021,15 +2021,72 @@ var MOATDB_P = fetch('/moat/index.json').then(function(r){ if(!r.ok) throw new E
 Promise.all([
   LITE_P,
   MOAT_P,
-  fetch('data/' + TICKER + '.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }),
+  fetch('data/' + TICKER + '.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).catch(function(){ return null; }),
   fetch('data/_market.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).catch(function(){ return {status:'no_data'}; })
 ]).then(function(results){
+  // 沒有完整頁面資料（不在完整名單）→ 精簡版
+  if(!results[2]) return MOATDB_P.then(renderFund);
   return MOATDB_P.then(function(){ render(results[2], results[3]); });
 }).catch(function(err){
   document.getElementById('coverLeft').innerHTML =
-    '<span class="nm">找不到 ' + TICKER + ' 的資料（' + err.message + '）。' +
-    '請先執行 <code>python3.12 scripts/build_stock_dash.py ' + TICKER + '</code>。</span>';
+    '<span class="nm">' + TICKER + ' 的頁面載入失敗（' + err.message + '）。</span>';
 });
+
+// 不在完整名單的股票：讀基本面層 fund/{us,tw}.json（全母體每檔一列），只顯示 EPS、ROIC 與外部連結
+function fundEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function fundNum(v){ return v==null?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fundPct(v){ return v==null?'–':(v>0?'+':'')+Number(v).toFixed(1)+'%'; }
+function fundYoy(a,b){ return (a!=null&&b!=null&&a>0)?(b/a-1)*100:null; }
+function fundLinks(t, tw){
+  var c = t.split('.')[0], e = encodeURIComponent, L = [];
+  L.push(['Yahoo Finance','https://finance.yahoo.com/quote/'+e(tw?t:t.replace('.','-'))]);
+  if(tw){ L.push(['Goodinfo','https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID='+e(c)]); L.push(['TradingView','https://www.tradingview.com/symbols/'+(t.slice(-4)==='.TWO'?'TPEX':'TWSE')+'-'+e(c)+'/']); }
+  else { L.push(['TradingView','https://www.tradingview.com/symbols/'+e(t)+'/']); L.push(['SEC 文件','https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+e(t)+'&type=10-K']); }
+  return L.map(function(x){ return '<a href="'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>'; }).join('　');
+}
+function fundTable(r, tw){
+  var y = r.y || [null,null,null,null], fy = r.fy;
+  var head = fy ? [String(fy-1), fy+'（估）', (fy+1)+'（估）', (fy+2)+'（估）'] : ['去年','今年（估）','明年（估）','後年（估）'];
+  var ccy = r.c || (tw ? 'TWD' : 'USD'), unit = {USD:'美元',TWD:'元'}[ccy] || ccy;
+  var h = '<table class="imq-table" style="margin:.4rem 0"><thead><tr><th>EPS（'+fundEsc(unit)+'）</th>'+
+    head.map(function(x){ return '<th class="num">'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    '<tr><td>每股盈餘</td>'+y.map(function(v){ return '<td class="num">'+fundNum(v)+'</td>'; }).join('')+'</tr>'+
+    '<tr><td>年增</td>'+y.map(function(v,i){ return '<td class="num">'+(i?fundPct(fundYoy(y[i-1],v)):'')+'</td>'; }).join('')+'</tr></tbody></table>';
+  var notes = [];
+  if(fy && r.fe && r.fe!=='12-31') notes.push('會計年度在 '+parseInt(r.fe.slice(0,2),10)+' 月底結束，年度以結束的那一年命名');
+  if(r.cagr!=null) notes.push('今年到後年 EPS 年化 '+fundPct(r.cagr));
+  if(r.roic!=null) notes.push('ROIC 近一年 '+Number(r.roic).toFixed(1)+'%');
+  if(r.roic5!=null) notes.push('ROIC 五年平均 '+Number(r.roic5).toFixed(1)+'%');
+  if(r.rev!=null) notes.push('明年 EPS 預估近 90 天調整 '+fundPct(r.rev)+'（'+fundEsc(r.d)+'）');
+  return h + '<p style="font-size:12.5px;color:var(--sec);line-height:1.8;margin:.2rem 0 0">'+notes.join('｜')+'</p>';
+}
+function renderFund(){
+  document.querySelectorAll('.nv-nav,.nv-top,.nv-ch,.nv-sub,.chapter,.nv-apx,#versionBar,#versionBox').forEach(function(el){ el.hidden = true; el.style.display = 'none'; });
+  var tw = /\.(TW|TWO)$/.test(TICKER) || /^\d{4,6}$/.test(TICKER);
+  fetch('fund/' + (tw ? 'tw' : 'us') + '.json').then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    .catch(function(){ return {rows:{}}; })
+    .then(function(F){
+      var rows = F.rows || {}, t = TICKER;
+      if(!rows[t] && /^\d{4,6}$/.test(t)) t = rows[t+'.TW'] ? t+'.TW' : rows[t+'.TWO'] ? t+'.TWO' : t;
+      var r = rows[t];
+      document.getElementById('coverLeft').innerHTML = '<span class="tk">'+fundEsc(t)+'</span>'+(r&&r.n?'<span class="nm">'+fundEsc(r.n)+'</span>':'');
+      var box = document.getElementById('outOfListNotice'), h = '';
+      if(r){
+        h += '<p style="font-size:13px;color:var(--body);margin:14px 2px 6px">這檔不在儀表板的完整名單，下面只放基本面數字。</p>';
+        h += r.y ? fundTable(r, tw) : '<p style="font-size:13px;margin:6px 2px">沒有分析師 EPS 預估。</p>';
+        var src = {dd:'本站 DD Screener', smallcap:'本站 DD Screener 小型股', 'us-wide':'Koyfin 美股寬名單', tw:'本站 DD Screener 台股', 'tw-wide':'Koyfin 台股寬名單', Yahoo:'Yahoo'}[r.src];
+        if(src) h += '<p style="font-size:11.5px;color:var(--sec);margin:4px 2px">EPS 預估來源：'+src+'（資料日 '+fundEsc(F.as_of||'')+'）；去年實際 EPS、90 天調整與會計年度取自 Yahoo。</p>';
+      } else {
+        h += '<p style="font-size:13px;color:var(--body);margin:14px 2px 6px">找不到 '+fundEsc(TICKER)+' 的資料。這裡只收美股 S&amp;P 500、400、Nasdaq-100 與台股市值前 500 大。</p>';
+      }
+      if(LITE && LITE.path) h += '<p style="font-size:13px;margin:8px 2px"><a href="'+fundEsc(LITE.path)+'">精簡版 DD →</a></p>';
+      if(MOATDB && MOATDB.path) h += '<p style="font-size:13px;margin:8px 2px"><a href="'+fundEsc(MOATDB.path)+'">護城河 →</a></p>';
+      else if(MOAT && MOAT.path) h += '<p style="font-size:13px;margin:8px 2px"><a href="'+fundEsc(MOAT.path)+'">護城河資料包 →</a></p>';
+      h += '<p style="font-size:13px;margin:10px 2px">外部連結：'+fundLinks(t, tw)+'</p>';
+      box.innerHTML = h;
+    });
+}
+
 
 
 })();

@@ -42,6 +42,7 @@ python3.12 — copied verbatim, not a typo):
   python3.12 scripts/build_dd_screener_tw_page.py            (2026-10-09 TW pool page)
   python3.12 scripts/build_tw_wide_eps.py                    (2026-10-21 早報用台股寬名單，失敗只警告)
   python3.12 scripts/build_us_wide_eps.py                    (2026-12-18 美股寬名單，失敗只警告)
+  python3.12 scripts/build_stock_fund.py                     (2026-12-18 個股基本面層 docs/stock-dash/fund/，失敗只警告)
 The two TW commands run last because the chain stops at the first failure,
 and a TW problem must not keep tenbagger / arena from running.
 Then a final summary (universe sizes, largecap rows, arena core/waiting/buyable line).
@@ -267,10 +268,14 @@ DOWNSTREAM_CMDS = [
     ["{PY312}", "scripts/build_tw_wide_eps.py"],
     # 2026-12-18 美股寬名單 (docs/dd-screener/us-wide/latest.json)，同樣失敗只警告。
     ["{PY312}", "scripts/build_us_wide_eps.py"],
+    # 2026-12-18 個股基本面層 docs/stock-dash/fund/{us,tw}.json（個股儀表板精簡版＋功課頁讀），
+    # 讀上面各份 latest.json，Yahoo 每次輪流更新一批。同樣失敗只警告。
+    ["{PY312}", "scripts/build_stock_fund.py"],
 ]
 # 2026-12-13: 台股篩選頁只是從主頁衍生的 HTML；12-05～12-12 主頁改字讓它 exit 1，整包 EPS 因此沒 commit。
 # 失敗改成只警告、舊頁保留，跟 daily-taipei-morning.yml 的處理一致。
-NON_BLOCKING_DOWNSTREAM = ("build_tw_wide_eps.py", "build_us_wide_eps.py", "build_dd_screener_tw_page.py")
+NON_BLOCKING_DOWNSTREAM = ("build_tw_wide_eps.py", "build_us_wide_eps.py", "build_stock_fund.py",
+                           "build_dd_screener_tw_page.py")
 
 
 def run_downstream() -> tuple[bool, str]:
@@ -448,6 +453,8 @@ def git_commit(built: list[dict], push: bool, extra_paths: list[Path] | None = N
         "docs/dd-screener/tw/index.html",
         "docs/dd-screener/tw-wide/latest.json",
         "docs/dd-screener/us-wide/latest.json",
+        "docs/stock-dash/fund/us.json", "docs/stock-dash/fund/tw.json",
+        "data/stock_fund/yahoo_us.json", "data/stock_fund/yahoo_tw.json",
         "docs/engine/arena.json", "docs/engine/board.txt", "docs/engine/_arena_body.html",
     ]
     # 2026-10-21: daily EPS snapshots + gate report + held state ride in the same commit.

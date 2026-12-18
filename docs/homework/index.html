@@ -247,7 +247,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <li id="uni"></li>
       <li>所有漲跌、新高、走勢圖、RS 線都用還原權息的收盤價（配息、配股、分割都算進去），盤中高點不算。「加入後」也含息。「一年新高」包含歷史新高，「50 日新高」包含 200 日以上的新高。「快創歷史新高」是離歷史最高收盤 5% 以內。</li>
       <li id="rsn"></li>
-      <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度。先用本站 DD Screener 的數字，沒有才用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo。</li>
+      <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度，以結束的那一年命名。預估來自 Koyfin（本站 DD Screener 各名單），沒有才用 Yahoo；去年實際 EPS 用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo，每檔幾天更新一次，日期寫在 EPS 表下面。ROIC 是投入資本的報酬率（Koyfin）。</li>
       <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
       <li>我的清單、筆記、警示價只存在這台裝置的這個瀏覽器，不會上傳。警示價要打開這頁才看得到，不會另外通知。警示價比的是最新收盤價，股票分割後要自己重設。</li>
     </ul>
@@ -257,7 +257,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 <script>
 (function(){
 'use strict';
-var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, mk='us', tab='today', filt='all', sort={k:'vs',d:-1}, cur=null, shown=[];
+var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, FUND={rows:{}}, mk='us', tab='today', filt='all', sort={k:'vs',d:-1}, cur=null, shown=[];
 var MK={
   us:{bench:'標普 500 ETF（SPY）',home:'USD',
     bt:'美股過去 8 次大跌，跌勢中買「成長、不貴、RS 線剛創新高」的股票，一年後比可選股票平均少賺 5.4 個百分點（<a href="/backtest/drawdown_leaders/">回測</a>）。',
@@ -341,9 +341,9 @@ function drawList(){
       return '<button data-f="'+f[0]+'" aria-pressed="'+(filt===f[0])+'">'+f[1]+'<b>'+D.rows.filter(f[2]).length+'</b></button>';
     }).join('');
     shown=sorted(rowsToday());
-    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+'</tr></thead><tbody>'+
+    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+th('roic','ROIC',1)+'</tr></thead><tbody>'+
       shown.map(function(r){
-        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num '+cls(r.rev)+'">'+sgn(r.rev)+'</td></tr>';
+        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num '+cls(r.rev)+'">'+sgn(r.rev)+'</td><td class="num">'+(r.roic==null?'–':r.roic.toFixed(1))+'</td></tr>';
       }).join('')+'</tbody></table>';
     if(!shown.length) html='<div class="empty">今天這一類沒有股票。</div>';
   }else{
@@ -373,23 +373,25 @@ function aiBox(t){
     (ok.length?'來源：'+ok.map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||x.url)+'</a>（'+md(x.date)+'）';}).join('、'):'')+'</div></div>';
 }
 function yoy(a,b){ return a>0&&b!=null?(b/a-1)*100:null; }
+function fundOf(t){ var e=FUND.rows[isTW(t)?t:t.replace('-','.')]; return e&&e.y?e:null; }
 function epsBox(t){
-  var e=D.eps&&D.eps[t]; if(!e) return '<p class="epsn">EPS 預估：沒有分析師資料。</p>';
-  var y=e.y, has3=y[3]!=null, p=D.px[t], home=!e.ccy||e.ccy===MK[mk].home, x=[];
-  var c=['去年','今年（估）','明年（估）'].concat(has3?['後年（估）']:[]);
+  var e=fundOf(t); if(!e) return '<p class="epsn">EPS 預估：沒有分析師資料。</p>';
+  var y=e.y, p=D.px[t], ccy=e.c||MK[mk].home, home=ccy===MK[mk].home, x=[];
+  var c=e.fy?[String(e.fy-1),e.fy+'（估）',(e.fy+1)+'（估）',(e.fy+2)+'（估）']:['去年','今年（估）','明年（估）','後年（估）'];
   var f=function(v){return v==null?'–':v.toFixed(2);};
-  if(e.rev!=null) x.push('明年預估近 90 天'+(e.rev>0?'上修 ':e.rev<0?'下修 ':'持平 ')+Math.abs(e.rev).toFixed(1)+'%');
+  if(e.fy&&e.fe&&e.fe!=='12-31') x.push('會計年度在 '+(+e.fe.slice(0,2))+' 月底結束');
+  if(e.rev!=null) x.push('明年預估近 90 天'+(e.rev>0?'上修 ':e.rev<0?'下修 ':'持平 ')+Math.abs(e.rev).toFixed(1)+'%（'+md(e.d)+'）');
   if(home&&y[2]>0&&p!=null) x.push('明年本益比 '+(p/y[2]).toFixed(1)+' 倍');
   if(e.cagr!=null) x.push('今年到後年每年成長 '+sgn(e.cagr).replace('+',''));
-  if(e.roic!=null) x.push('ROIC（投入資本賺錢的效率）'+e.roic+'%');
-  if(e.n) x.push(e.n===1?'只有 1 位分析師，參考就好':e.n+' 位分析師');
-  x.push('來源 '+(e.src==='dd-screener'?'DD Screener':esc(e.src))+(e.d!==D.as_of?'，'+md(e.d)+' 的資料':''));
-  return '<table class="eps"><thead><tr><th>EPS'+(e.ccy?'（'+esc({USD:'美元',TWD:'元'}[e.ccy]||e.ccy)+'）':'')+'</th>'+c.map(function(h){return '<th class="num">'+h+'</th>';}).join('')+'</tr></thead><tbody><tr><td>每股盈餘</td>'+
+  if(e.roic!=null) x.push('ROIC 近一年 '+e.roic.toFixed(1)+'%');
+  if(e.roic5!=null) x.push('ROIC 五年平均 '+e.roic5.toFixed(1)+'%');
+  x.push('來源 '+(e.src==='Yahoo'?'Yahoo':'Koyfin')+'，'+md(FUND.as_of||D.as_of)+' 的資料');
+  return '<table class="eps"><thead><tr><th>EPS（'+esc({USD:'美元',TWD:'元'}[ccy]||ccy)+'）</th>'+c.map(function(h){return '<th class="num">'+h+'</th>';}).join('')+'</tr></thead><tbody><tr><td>每股盈餘</td>'+
     c.map(function(_,i){return '<td class="num">'+f(y[i])+'</td>';}).join('')+'</tr><tr><td>比前一年</td>'+
     c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null;return '<td class="num '+cls(g)+'">'+sgn(g)+'</td>';}).join('')+'</tr></tbody></table><p class="epsn">'+x.join('｜')+'</p>';
 }
 function links(t){
-  var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d=(D.dash||[]).indexOf(t)>=0?'<a href="/stock-dash/?t='+e(isTW(t)?t:t.replace('-','.'))+'">個股儀表板</a>':'';
+  var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d='<a href="/stock-dash/?t='+e(isTW(t)?t:t.replace('-','.'))+'">個股儀表板</a>';
   if(isTW(t)) return d+A('https://tw.stock.yahoo.com/quote/'+e(t),'基本面（Yahoo 股市）')+A('https://tw.stock.yahoo.com/quote/'+e(t)+'/institutional-trading','籌碼（三大法人）')+A('https://www.tradingview.com/chart/?symbol='+(/TWO$/.test(t)?'TPEX':'TWSE')+':'+e(c),'日線圖（TradingView）');
   var u=t.replace('-','.');
   return d+A('https://stockanalysis.com/stocks/'+e(u.toLowerCase())+'/','基本面（StockAnalysis）')+A('https://finviz.com/quote.ashx?t='+e(t),'籌碼（Finviz）')+A('https://www.tradingview.com/chart/?symbol='+e(u),'日線圖（TradingView）');
@@ -529,11 +531,11 @@ function load(m){
   $('lead').textContent='資料載入中…'; $('list').innerHTML=$('panel').innerHTML=$('chips').innerHTML='';
   $('bt').innerHTML=MK[m].bt; $('uni').innerHTML=MK[m].uni;
   $('rsn').textContent='RS 線＝股價除以'+MK[m].bench+'。線往上，代表這檔比大盤強。離一年最高點 0.5% 以內就列入。';
-  Promise.all([get('/briefing/data/homework_'+m+'.json'),get('/briefing/data/homework_notes.json').catch(function(){return {};})]).then(function(a){
+  Promise.all([get('/briefing/data/homework_'+m+'.json'),get('/briefing/data/homework_notes.json').catch(function(){return {};}),get('/stock-dash/fund/'+m+'.json').catch(function(){return {rows:{}};})]).then(function(a){
     if(mk!==m) return;
-    D=a[0]; NOTES=a[1].notes||{}; byT={};
+    D=a[0]; NOTES=a[1].notes||{}; FUND=a[2]; FUND.rows=FUND.rows||{}; byT={};
     D.rows.forEach(function(r){
-      r.t=r.y; var e=D.eps&&D.eps[r.t]; r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.d===D.as_of?e.rev:null; byT[r.t]=r;
+      r.t=r.y; var e=fundOf(r.t); r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.rev!=null?e.rev:null; r.roic=e&&e.roic!=null?e.roic:null; byT[r.t]=r;
     });
     var b=D.bench;
     $('lead').textContent=md(D.as_of)+' 收盤，共 '+D.rows.length+' 檔上榜。'+MK[m].bench+'離一年高點 '+sgn(b.dd)+'。「贏大盤」是漲幅比大盤多多少，從 '+md(b.base_date)+(b.base_is_peak?' 大盤高點':'（約三個月前）')+'算起，單位是百分點。';
