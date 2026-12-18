@@ -368,11 +368,14 @@ def build_nav(group=None, item=None):
     # 2026-09-13：補回全站模擬入口，避免重建頁面遺失。
     simulation_cls = ' class="active"' if group == "simulation" else ""
     search_cls = ' class="active"' if group == "search" else ""
+    # 2026-12-18 持有人拍板：台股專區（/tw/）頂層直連，放首頁之後；站上台股工具、名單、研究的單一入口。
+    tw_cls = ' class="active"' if group == "tw" else ""
     return f"""<header class="imq-nav-root">
   <div class="imq-nav-inner">
     <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
     <nav class="imq-menu">
       <a href="/"{home_cls}>首頁</a>
+      <a href="/tw/"{tw_cls}>台股專區</a>
 {dd("market")}
 {dd("macrochip")}
 {dd("research")}
@@ -461,6 +464,7 @@ PREFIX_ACTIVE = [
     ("screener-my.html", ("pick", None)),
     ("rs-turn/", ("pick", None)),  # 轉強觀察（2026-09-08 新增；純技術結構雷達，與 screener 家族同待遇）
     ("stages/", ("pick", None)),  # 個股階段雷達（2026-09-08 新增；發現層描述器，與 rs-turn/screener 同待遇）
+    ("tw/", ("tw", None)),  # 台股專區（2026-12-18 新增，頂層直連）
     ("homework/", ("market", "hw")),  # 每日功課（2026-12-17 新增，掛市場 ▾ 每日簡報之後）
     # 研究群
     # 2026-08-20 nav 瘦身第二階段：下拉只剩 thub/id/tier 三項，故舊 dd/cmp/syn/sc

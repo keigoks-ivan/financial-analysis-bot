@@ -24,6 +24,7 @@ STALE_DAYS = {"D": 12, "W": 20, "M": 110, "Q": 230, "A": 820}   # 從資料期�
 BAR_DISPLAYS = ("diff", "mom")
 SUFFIX = {"yoy": "年增率", "diff": "變動"}
 NO_NOTE_PREFIX = ("分母", "縱軸", "橫軸")
+STANDALONE = ("tw",)   # 另有獨立總覽頁 /macro/db/<代碼>/ 的國家
 
 
 def esc(s):
@@ -475,7 +476,7 @@ def category_page(country, cat, cats, ctx, all_cats_present):
     mid = f'{esc(grp)} / ' if cat.get("part") else ""
     n = len(charts)
     body = (f'<div class="crumb"><a href="/">首頁</a> / <a href="/macro/">總經</a> / <a href="/macro/db/">資料庫</a> / '
-            f'<a href="/macro/db/#{country}">{COUNTRY_NAME[country]}</a> / {mid}{esc(cat["name_zh"])}</div>'
+            f'<a href="/macro/db/{country + "/" if country in STANDALONE else "#" + country}">{COUNTRY_NAME[country]}</a> / {mid}{esc(cat["name_zh"])}</div>'
             f'<div class="overline">Macro Database · {country.upper()}</div>'
             f'<h1>{esc(place)}　{esc(cat["name_zh"])}</h1>'
             f'<p class="sub">{n} 張圖。資料每日自官方來源更新，歷史完整保存；數字都標了期間與單位，年增率按日期對齊去年同期。</p>'
@@ -491,33 +492,53 @@ def area_names(built):
     return names[0] if len(names) == 1 else "、".join(names[:-1]) + "與" + names[-1]
 
 
+def country_blocks(c, built):
+    """一國的大類卡片格（總覽與該國獨立頁共用）。"""
+    cat = built[c]["cat"]
+    sums_by_cat = built[c]["sums"]
+    grid, groups = [], {}
+    for k in cat["categories"]:
+        if not k["charts"]:
+            continue
+        rows = []
+        for ch, sums in sums_by_cat[k["key"]][:3]:
+            s = next((x for x in sums if x.get("latest") is not None), None)
+            if s:
+                rows.append(f'<div class="kv"><span>{esc(hspace(s["label"]))}</span><b>{esc(s["latest_txt"])}<br>'
+                            f'<small class="note">{esc(hspace(s["period"]))}</small></b></div>')
+        card = (f'<a class="cat" href="/macro/db/{c}/{k["key"]}.html"><div class="t">{esc(k["name_zh"])}</div>'
+                f'<div class="n">{len(k["charts"])} 張圖</div>{"".join(rows)}</a>')
+        if k.get("group"):
+            groups.setdefault(k["group"], []).append(card)
+        else:
+            grid.append(card)
+    blocks = f'<div class="grid">{"".join(grid)}</div>' if grid else ""
+    blocks += "".join(f'<h2 class="grph">{esc(g)}</h2><div class="grid">{"".join(cs)}</div>' for g, cs in groups.items())
+    return blocks
+
+
+def country_overview(c, built, ctx):
+    """單一國家的獨立總覽頁 /macro/db/<c>/（例如台灣總經資料庫）。"""
+    name = COUNTRY_NAME[c]
+    n = sum(len(k["charts"]) for k in built[c]["cat"]["categories"])
+    body = (f'<div class="crumb"><a href="/">首頁</a> / <a href="/macro/">總經</a> / <a href="/macro/db/">資料庫</a> / {name}</div>'
+            f'<div class="overline">Macro Database · {c.upper()}</div>'
+            f'<h1>{name}總經資料庫</h1>'
+            f'<p class="sub">{name}的總體經濟數據，共 {n} 張圖，全部取自官方原始來源，完整歷史保存，每日自動更新。'
+            f'其他國家在 <a href="/macro/db/">總經資料庫總覽</a>。</p>'
+            + country_blocks(c, built) + recent_html(c, built[c], ctx) + upcoming_html(c, ctx) + stale_html(c, built[c], ctx))
+    return page(f"{name}總經資料庫 — InvestMQuest Research", body, "../")
+
+
 def overview(countries, built, ctx):
     secs = []
     for c in COUNTRY_NAME:
         if c not in built:
             continue
-        cat = built[c]["cat"]
-        sums_by_cat = built[c]["sums"]
-        grid, groups = [], {}
-        for k in cat["categories"]:
-            if not k["charts"]:
-                continue
-            rows = []
-            for ch, sums in sums_by_cat[k["key"]][:3]:
-                s = next((x for x in sums if x.get("latest") is not None), None)
-                if s:
-                    rows.append(f'<div class="kv"><span>{esc(hspace(s["label"]))}</span><b>{esc(s["latest_txt"])}<br>'
-                                f'<small class="note">{esc(hspace(s["period"]))}</small></b></div>')
-            card = (f'<a class="cat" href="/macro/db/{c}/{k["key"]}.html"><div class="t">{esc(k["name_zh"])}</div>'
-                    f'<div class="n">{len(k["charts"])} 張圖</div>{"".join(rows)}</a>')
-            if k.get("group"):
-                groups.setdefault(k["group"], []).append(card)
-            else:
-                grid.append(card)
-        blocks = f'<div class="grid">{"".join(grid)}</div>' if grid else ""
-        # 有分國家的區（東南亞）：每國一段，標題是國名
-        blocks += "".join(f'<h2 class="grph">{esc(g)}</h2><div class="grid">{"".join(cs)}</div>' for g, cs in groups.items())
-        secs.append(f'<div data-sec="{c}" class="{"hide" if c != "us" else ""}">{blocks}'
+        blocks = country_blocks(c, built)
+        own = (f'<p class="note"><a href="/macro/db/{c}/">只看{COUNTRY_NAME[c]}的獨立頁 →</a></p>'
+               if c in STANDALONE else "")
+        secs.append(f'<div data-sec="{c}" class="{"hide" if c != "us" else ""}">{own}{blocks}'
                     f'{recent_html(c, built[c], ctx)}{upcoming_html(c, ctx)}{stale_html(c, built[c], ctx)}</div>')
     tabs = ""
     for c in (c for c in COUNTRY_NAME if c in built):
@@ -636,5 +657,8 @@ def render_all(countries=tuple(COUNTRY_NAME), ctx=None, docs=None):
     for name in ("db.css", "db.js"):
         write_if_changed(docs / name, (WEB_DIR / name).read_text(encoding="utf-8"))
     write_if_changed(docs / "index.html", overview(countries, built, ctx))
+    for c in STANDALONE:
+        if c in built:
+            write_if_changed(docs / c / "index.html", country_overview(c, built, ctx))
     print("render 完成：%s" % "、".join("%s %d 類" % (COUNTRY_NAME[c], len(b["sums"])) for c, b in built.items()))
     return built

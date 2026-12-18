@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台股專區 | InvestMQuest Research</title>
+<meta name="description" content="站上所有台股的工具、名單和研究，集中在一頁：每日籌碼、創新高名單、選股、個股研究、供應鏈與回測。">
+<link rel="stylesheet" href="/assets/imq-base.css">
+<style>
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--body)}
+.wrap{max-width:1120px;margin:0 auto;padding:var(--sp-4) 20px var(--sp-5)}
+.over{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.14em;color:var(--gold-deep);margin-bottom:.5rem}
+h1{font-family:var(--serif);font-size:2.3rem;font-weight:700;line-height:1.15;color:var(--ink);margin:0 0 .6rem;letter-spacing:-.01em}
+.lead{font-size:1rem;line-height:1.8;color:var(--sec);margin:0;max-width:720px}
+.gold{height:1px;background:var(--gold-line);border:0;margin:var(--sp-3) 0}
+
+/* 今天台股 */
+.today{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);overflow:hidden;margin-top:var(--sp-3)}
+.today a{display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border-left:1px solid var(--line-soft);text-decoration:none;color:inherit;transition:background .15s}
+.today a:first-child{border-left:0}
+.today a:hover{background:#fbf8f1}
+.today .k{font-family:var(--mono);font-size:.62rem;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.today .v{font-family:var(--mono);font-size:1.35rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.today .s{font-size:.78rem;color:var(--sec)}
+.pos{color:var(--pos)!important}.neg{color:var(--neg)!important}
+.asof{font-size:.76rem;color:var(--muted);margin-top:.5rem}
+
+/* 分節 */
+.sec{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:var(--sp-5) 0 var(--sp-2)}
+.sec .n{font-family:var(--mono);font-size:.72rem;font-weight:600;color:var(--gold-deep);letter-spacing:.08em}
+.sec h2{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--ink);margin:0}
+.sec .d{font-size:.86rem;color:var(--sec)}
+
+/* 工具卡 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem}
+.tool{display:flex;flex-direction:column;gap:.4rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);padding:1.1rem 1.15rem 1rem;text-decoration:none;color:inherit;transition:box-shadow .18s,border-color .18s}
+.tool:hover{box-shadow:var(--sh-2);border-color:#d4cbb6}
+.tool .t{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.tool b{font-size:1.02rem;color:var(--ink)}
+.tool p{margin:0;font-size:.86rem;line-height:1.65;color:var(--sec)}
+.tool .live{font-family:var(--mono);font-size:.8rem;color:var(--body);margin-top:auto;padding-top:.3rem}
+.tool .upd{margin-top:auto;padding-top:.5rem;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.tool .live+.upd{margin-top:.35rem}
+.freq{font-family:var(--mono);font-size:.62rem;font-weight:600;letter-spacing:.05em;padding:.12rem .5rem;border-radius:5px;background:var(--line-soft);color:var(--sec);white-space:nowrap}
+.freq.d{background:var(--gold-bg);color:var(--gold-deep)}
+.tool.soon{opacity:.6;box-shadow:none;border-style:dashed;cursor:default}
+.tool.soon:hover{box-shadow:none;border-color:var(--line)}
+
+/* 個股研究 */
+.bar{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.9rem}
+.bar input{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);color:var(--body);min-width:260px;flex:1;max-width:380px}
+.bar input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.chips button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--card);color:var(--body);border-radius:999px;padding:.3rem .8rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.8rem}
+.rc{display:flex;flex-direction:column;gap:.45rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);padding:1rem 1.1rem;text-decoration:none;color:inherit;transition:box-shadow .18s}
+.rc:hover{box-shadow:var(--sh-2)}
+.rc .h{display:flex;align-items:baseline;gap:.6rem}
+.rc .tk{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.rc .dt{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-left:auto}
+.rc .ti{font-weight:700;color:var(--ink);line-height:1.5;font-size:.95rem}
+.rc .ol{font-size:.84rem;line-height:1.65;color:var(--sec);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rc .tags{display:flex;gap:.35rem;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.64rem;font-weight:600;padding:.1rem .45rem;border-radius:5px;background:var(--line-soft);color:var(--sec)}
+.tag.pos{background:#eafaef}.tag.neg{background:#fbeceb}.tag.warn{background:var(--gold-bg);color:var(--warn)}
+.more{display:block;margin:1rem auto 0;font:inherit;font-weight:600;font-size:.88rem;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.45rem 1.2rem;cursor:pointer}
+.empty{color:var(--sec);font-size:.9rem;padding:1rem 0}
+
+/* 產業研究 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);padding:.4rem 1.15rem}
+.list h3{font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;color:var(--gold-deep);margin:.8rem 0 .2rem}
+.list a{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px solid var(--line-soft);text-decoration:none;color:var(--body);font-size:.92rem}
+.list a:last-child{border-bottom:0}
+.list a:hover{color:var(--accent)}
+.list a span{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+.foot{margin-top:var(--sp-5)}
+
+@media(max-width:820px){
+  .wrap{padding:var(--sp-3) 16px var(--sp-4)}
+  h1{font-size:1.8rem}
+  .today{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .today a:nth-child(odd){border-left:0}
+  .today a:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .today a:last-child{grid-column:1/-1}
+  .two{grid-template-columns:1fr}
+  .rgrid{grid-template-columns:1fr}
+  .bar input{min-width:0;max-width:none}
+  .sec{margin-top:var(--sp-4)}
+}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/homework/">每日功課</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+          <a href="/track-record/">個股裁決實績</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+<main class="wrap">
+  <div class="over">台股專區</div>
+  <h1>台股專區</h1>
+  <p class="lead">站上所有跟台股有關的工具、名單和研究，都在這一頁。點進去看到的都是台股。</p>
+
+  <div class="today" id="today">
+    <a href="/tw-chips/"><span class="k">加權指數</span><span class="v" id="t-ix">–</span><span class="s" id="t-ixc">&nbsp;</span></a>
+    <a href="/tw-chips/"><span class="k">外資買賣超</span><span class="v" id="t-f">–</span><span class="s">億元・上市</span></a>
+    <a href="/tw-chips/"><span class="k">投信買賣超</span><span class="v" id="t-t">–</span><span class="s">億元・上市</span></a>
+    <a href="/tw-chips/"><span class="k">融資餘額增減</span><span class="v" id="t-m">–</span><span class="s">億元</span></a>
+    <a href="/homework/?m=tw"><span class="k">今天上榜</span><span class="v" id="t-hw">–</span><span class="s">檔創新高或比大盤強</span></a>
+  </div>
+  <div class="asof" id="asof">&nbsp;</div>
+
+  <div class="sec"><span class="n">01</span><h2>每天看</h2><span class="d">盤後更新的名單和籌碼</span></div>
+  <div class="grid">
+    <a class="tool" href="/homework/?m=tw"><span class="t"><b>每日功課</b><span class="freq d">每天</span></span><p>今天創新高、走勢比大盤強的台股，附走勢圖、EPS 預估和重點，可以記筆記。</p><span class="live" id="l-hw"></span></a>
+    <a class="tool" href="/tw-chips/"><span class="t"><b>台股籌碼</b><span class="freq d">每天</span></span><p>外資、投信、融資、期貨和選擇權部位，十年走勢一起看。</p><span class="live" id="l-chips"></span></a>
+    <a class="tool" href="/screener-tw.html"><span class="t"><b>RS 排行</b><span class="freq d">每天</span></span><p>200 檔台股依相對強度排名，看誰比大盤強。</p></a>
+    <a class="tool" href="/stages/tw/"><span class="t"><b>階段雷達</b><span class="freq d">每天</span></span><p>221 檔台股目前在打底、上漲、做頭還是下跌階段。</p></a>
+    <a class="tool" href="/revmom-picks/"><span class="t"><b>月營收動能</b><span class="freq d">每天</span></span><p>月營收連續加速、股價也跟上的公司。</p></a>
+    <a class="tool" href="/trough-picks/"><span class="t"><b>翻身突破</b><span class="freq">每月</span></span><p>營收從谷底回升、股價剛突破的公司。</p></a>
+    <div class="tool soon"><span class="t"><b>台股財報分析</b><span class="freq">準備中</span></span><p>台股公布財報和法說會的當天整理，版面跟美股財報分析一樣。</p></div>
+  </div>
+
+  <div class="sec"><span class="n">02</span><h2>選股</h2><span class="d">從名單到席位</span></div>
+  <div class="grid">
+    <a class="tool" href="/cockpit-tw/"><span class="t"><b>台股選股主控台</b><span class="freq d">每天</span></span><p>席位排序、研究漏斗、發現層，台股選股從這裡開始。</p></a>
+    <a class="tool" href="/dd-screener/tw/"><span class="t"><b>DD 台股池</b><span class="freq d">每天</span></span><p>78 檔做過研究的台股，看估值、EPS 預估上修下修。</p></a>
+    <a class="tool" href="/lamps/#tw"><span class="t"><b>個股燈號</b><span class="freq">每週</span></span><p>150 檔台股的週線趨勢燈號，附歷史和模擬帳。</p></a>
+    <a class="tool" href="/research/price-momentum-tw/"><span class="t"><b>價格動能紀錄</b><span class="freq">每週</span></span><p>台股價格動能策略的前瞻紀錄，每週記一次持股。</p></a>
+    <a class="tool" href="/active-etf/"><span class="t"><b>主動式 ETF</b><span class="freq d">每天</span></span><p>22 檔台股主動式 ETF 的績效、持股和跟 0050 比。</p></a>
+  </div>
+
+  <div class="sec"><span class="n">03</span><h2>個股研究</h2><span class="d">每檔一份，點進去是個股儀表板</span></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="搜尋代號或公司，例如 2330、台積電" aria-label="搜尋台股研究">
+    <div class="chips" id="dir">
+      <button data-d="" aria-pressed="true">全部</button><button data-d="變好" aria-pressed="false">生意變好</button><button data-d="持平" aria-pressed="false">持平</button><button data-d="變差" aria-pressed="false">變差</button>
+    </div>
+  </div>
+  <div class="rgrid" id="rlist"><div class="empty">載入中…</div></div>
+  <button class="more" id="more" hidden></button>
+
+  <div class="sec"><span class="n">04</span><h2>產業與供應鏈</h2><span class="d">台灣公司占很重的主題</span></div>
+  <div class="two">
+    <div class="list">
+      <h3>供應鏈地圖（台股檔數）</h3>
+      <a href="/supply-chain/cowos.html">CoWoS 先進封裝<span>45 檔</span></a>
+      <a href="/supply-chain/material.html">半導體材料<span>24 檔</span></a>
+      <a href="/supply-chain/server.html">AI 伺服器組裝<span>22 檔</span></a>
+      <a href="/supply-chain/ai-pcb.html">AI 伺服器 PCB／銅箔基板<span>21 檔</span></a>
+      <a href="/supply-chain/siph.html">矽光子<span>20 檔</span></a>
+      <a href="/supply-chain/plp.html">面板級封裝<span>20 檔</span></a>
+    </div>
+    <div class="list">
+      <h3>兩岸與台灣研究</h3>
+      <a href="/id/ID_CNTW_Master_20260424.html">兩岸情勢總覽<span>產業研究</span></a>
+      <a href="/id/ID_CNTW_S6_SemiDetw_20260424.html">半導體去台化<span>產業研究</span></a>
+      <a href="/id/ID_CNTW_S10_TWDefense_20260424.html">台灣國防產業鏈<span>產業研究</span></a>
+      <a href="/macro/MACRO_TaiwanEconomy_20260708.html">台灣經濟<span>總經報告</span></a>
+      <a href="/macro/db/tw/">台灣總經資料庫<span>每天</span></a>
+    </div>
+  </div>
+
+  <div class="sec"><span class="n">05</span><h2>長線與回測</h2><span class="d">實盤規則和歷史驗證</span></div>
+  <div class="grid">
+    <a class="tool" href="/long-track/#tw"><span class="t"><b>長線追蹤</b><span class="freq d">每天</span></span><p>0050、台積電、00631L 的趨勢水位與調整紀錄。</p></a>
+    <a class="tool" href="/backtest/tw/"><span class="t"><b>台股量化回測</b><span class="freq">不定期</span></span><p>約 135 份台股回測：選股、台指期、選擇權、匯率。</p></a>
+  </div>
+
+  <footer class="imq-foot foot">台股專區只整理連結和數字，不構成投資建議。</footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.json();});};
+
+  /* 每張卡下面的資料日期：讀各工具自己的資料檔，日期跟著工具更新 */
+  var txt=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.text();});};
+  var Y=new Date().getFullYear();
+  var UPD={
+    '/homework/?m=tw':function(){return get('/briefing/data/homework_tw.json').then(function(d){return d.as_of;});},
+    '/tw-chips/':function(){return get('/tw-chips/data/cal.json').then(function(d){return d.t[d.t.length-1];});},
+    '/screener-tw.html':function(){return get('/screener/tw_latest.json').then(function(d){return d.date;});},
+    '/stages/tw/':function(){return get('/stages/data/latest_tw.json').then(function(d){return d.as_of;});},
+    '/revmom-picks/':function(){return txt('/revmom-picks/').then(function(h){return (h.match(/資料到 (\d{4}-\d\d-\d\d)/)||[])[1];});},
+    '/trough-picks/':function(){return get('/trough-picks/data.json').then(function(d){return d.data_last_date;});},
+    '/cockpit-tw/':function(){return get('/cockpit-tw/data/seats_tw.json').then(function(d){return d.as_of;});},
+    '/dd-screener/tw/':function(){return get('/dd-screener/tw/latest.json').then(function(d){return d.as_of;});},
+    '/lamps/#tw':function(){return get('/lamps/data/lamps_tw.json').then(function(d){return d.lamp_date;});},
+    '/research/price-momentum-tw/':function(){return get('/research/price-momentum-tw/track.json').then(function(d){return d.as_of;});},
+    '/active-etf/':function(){return get('/active-etf/data/overview.json').then(function(d){return d.as_of;});},
+    '/long-track/#tw':function(){return txt('/long-track/').then(function(h){var m=h.match(/資料到 (\d\d-\d\d)/);if(!m)return null;var d=Y+'-'+m[1];return new Date(d)>new Date()?(Y-1)+'-'+m[1]:d;});}
+  };
+  var NOTE={'/backtest/tw/':'有新回測才更新'};
+  [].forEach.call(document.querySelectorAll('a.tool'),function(a){
+    var k=a.getAttribute('href'), sp=document.createElement('span'); sp.className='upd';
+    if(NOTE[k]){ sp.textContent=NOTE[k]; a.appendChild(sp); return; }
+    if(!UPD[k]) return;
+    sp.textContent='資料日期 讀取中…'; a.appendChild(sp);
+    UPD[k]().then(function(d){ sp.textContent=d?'資料日期 '+d:'資料日期 讀不到'; })
+      .catch(function(){ sp.textContent='資料日期 讀不到'; });
+  });
+  var last=function(a){return a&&a.length?a[a.length-1]:null;};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  function sgn(v,d){ if(v==null) return '–'; return (v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+  function tone(el,v){ el.classList.remove('pos','neg'); if(v>0) el.classList.add('pos'); else if(v<0) el.classList.add('neg'); }
+
+  /* 今天台股：籌碼頁的資料 */
+  Promise.all([get('/tw-chips/data/price.json'),get('/tw-chips/data/inst.json'),get('/tw-chips/data/margin.json'),get('/tw-chips/data/cal.json')]).then(function(a){
+    var c=a[0].c, n=c.length, chg=(c[n-1]/c[n-2]-1)*100;
+    $('t-ix').textContent=Math.round(c[n-1]).toLocaleString('en-US');
+    $('t-ixc').textContent=sgn(chg,2)+'%'; tone($('t-ixc'),chg);
+    var f=last(a[1].f), t=last(a[1].t), m=last(a[2].mga_chg);
+    $('t-f').textContent=sgn(f,0); tone($('t-f'),f);
+    $('t-t').textContent=sgn(t,0); tone($('t-t'),t);
+    $('t-m').textContent=sgn(m,0); tone($('t-m'),m);
+    var d=last(a[3].t); $('asof').textContent=d?'資料日期 '+d+'（台股收盤後更新）':'';
+    $('l-chips').textContent='外資 '+sgn(f,0)+' 億、投信 '+sgn(t,0)+' 億';
+  }).catch(function(){ $('asof').textContent='今天的數字暫時讀不到，點上面的格子到台股籌碼頁看。'; });
+  get('/briefing/data/homework_tw.json').then(function(h){
+    var n=(h.rows||[]).length; $('t-hw').textContent=n; $('l-hw').textContent='今天 '+n+' 檔';
+  }).catch(function(){});
+
+  /* 個股研究：個股儀表板的研究索引，只留台股 */
+  var ALL=[], SHOW=9, dir='', q='', open=false;
+  function draw(){
+    var k=q.trim().toLowerCase();
+    var rows=ALL.filter(function(r){ return (!dir||r.dir===dir) && (!k||(r.t+' '+r.title+' '+r.ol).toLowerCase().indexOf(k)>=0); });
+    var show=open||k?rows:rows.slice(0,SHOW);
+    $('rlist').innerHTML=show.length?show.map(function(r){
+      var dt=r.dir==='變好'?'pos':r.dir==='變差'?'neg':'warn';
+      return '<a class="rc" href="/stock-dash/?t='+encodeURIComponent(r.t)+'#research"><span class="h"><span class="tk">'+esc(r.t.replace(/\.TWO?$/,''))+'</span><span class="tags">'+
+        (r.dir?'<span class="tag '+dt+'">生意'+esc(r.dir)+'</span>':'')+(r.moat?'<span class="tag">護城河'+esc(r.moat)+'</span>':'')+'</span><span class="dt">'+esc(r.date)+'</span></span>'+
+        '<span class="ti">'+esc(r.title)+'</span><span class="ol">'+esc(r.ol)+'</span></a>';
+    }).join(''):'<div class="empty">找不到符合的台股研究。</div>';
+    var mb=$('more'); mb.hidden=!!k||open||rows.length<=SHOW; mb.textContent='看全部 '+rows.length+' 檔';
+  }
+  get('/stock-dash/research/index.json').then(function(ix){
+    Object.keys(ix).forEach(function(t){
+      if(!/\.TWO?$/.test(t)) return; var r=ix[t];
+      ALL.push({t:t,title:r.title||'',ol:r.one_liner||'',date:r.date||'',dir:r.business_direction||'',moat:(r.moat&&r.moat.width)||''});
+    });
+    ALL.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:a.t<b.t?-1:1; });
+    draw();
+  }).catch(function(){ $('rlist').innerHTML='<div class="empty">研究清單暫時讀不到。</div>'; });
+  $('q').addEventListener('input',function(){ q=this.value; draw(); });
+  $('dir').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; dir=b.dataset.d;
+    [].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b);}); draw();
+  });
+  $('more').addEventListener('click',function(){ open=true; draw(); });
+})();
+</script>
+</body>
+</html>
