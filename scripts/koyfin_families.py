@@ -78,12 +78,26 @@ FAMILIES = {
             "不進席位／stages／FunnelRank)"
         ),
     },
+    # 2026-12-18 美股寬名單：早報創高母體 918 檔（S&P 500＋400＋Nasdaq-100）扣掉已在
+    # dd_screener／dd_smallcap／dd_largecap 的名字（12-18 靜態成員 559 檔）。從 dd_screener 複製，
+    # 80 欄版面相同。只餵 build_us_wide_eps.py -> docs/dd-screener/us-wide/latest.json
+    # （個股基本面層與早報功課頁用），不進席位／stages／FunnelRank／dd-screener 頁。
+    "us_wide": {
+        "watchlist_tab": "dd_us_wide",
+        "url": "https://app.koyfin.com/myw/59b36cd8-c3a8-4fb4-af11-892bdb87ecfe",
+        "xlsx_family": "DD_us_wide_EPS_estimates_",
+        "briefing_only": True,
+        "universe_note": (
+            "dd_us_wide watchlist (美股寬名單：早報創高母體扣掉 dd_screener／smallcap／largecap；"
+            "不進席位／stages／FunnelRank)"
+        ),
+    },
 }
 
-FAMILY_ORDER = ["screener", "smallcap", "largecap", "tw", "tw_wide"]
+FAMILY_ORDER = ["screener", "smallcap", "largecap", "tw", "tw_wide", "us_wide"]
 
 # 抓取或建置失敗時只印警告、不擋其他家族與推送（koyfin_scrape.py／koyfin_refresh_all.py 讀這個）。
-NON_BLOCKING_FAMILIES = ("tw_wide",)
+NON_BLOCKING_FAMILIES = ("tw_wide", "us_wide")
 
 
 def raw_txt_name(family_key: str, date_str: str) -> str:

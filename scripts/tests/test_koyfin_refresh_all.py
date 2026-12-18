@@ -93,7 +93,7 @@ def test_find_raw_file_success():
 # ---------------------------------------------------------------------------
 
 def test_family_order_and_keys():
-    assert FAMILY_ORDER == ["screener", "smallcap", "largecap", "tw", "tw_wide"]
+    assert FAMILY_ORDER == ["screener", "smallcap", "largecap", "tw", "tw_wide", "us_wide"]
     assert set(FAMILIES.keys()) == set(FAMILY_ORDER)
 
 
@@ -121,6 +121,11 @@ def test_family_mapping_values():
     assert FAMILIES["tw_wide"]["url"] == "https://app.koyfin.com/myw/3f08da00-3648-4d1e-8864-ece367ccef8c"
     assert FAMILIES["tw_wide"]["xlsx_family"] == "DD_tw_wide_EPS_estimates_"
     assert FAMILIES["tw_wide"]["watchlist_tab"] == "dd_tw_wide"
+
+    assert FAMILIES["us_wide"]["url"] == "https://app.koyfin.com/myw/59b36cd8-c3a8-4fb4-af11-892bdb87ecfe"
+    assert FAMILIES["us_wide"]["xlsx_family"] == "DD_us_wide_EPS_estimates_"
+    assert FAMILIES["us_wide"]["watchlist_tab"] == "dd_us_wide"
+    assert FAMILIES["us_wide"].get("briefing_only") is True
 
 
 def test_raw_txt_name_matches_existing_convention():

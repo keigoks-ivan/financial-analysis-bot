@@ -2,7 +2,7 @@
 """每日 Koyfin 抓取的三塊共用邏輯（2026-10-21）：
 
   1. 閘門逐檔處理（取代「任何一檔超過 35% 就整批停」）
-  2. 每日 EPS 快照（data/eps-estimates/daily/{dd,smallcap,tw,tw_wide}/YYYY-MM-DD.json）
+  2. 每日 EPS 快照（data/eps-estimates/daily/{dd,smallcap,tw,tw_wide,us_wide}/YYYY-MM-DD.json）
   3. 「財報後」基準挑選、「財報後第 k 天」對位
 
 stdlib + load_eps_estimates_xlsx（只讀 xlsx，不需要 openpyxl），python3 與 python3.12 都能 import。
@@ -60,6 +60,8 @@ SNAPSHOT_GROUPS = {
     "tw": {"families": ["tw"], "dir": "tw/eps-estimates-snapshots"},
     # 2026-10-21 早報用台股寬名單（dd_tw_wide）。沒有月快照目錄（早報用，不進頁面）。
     "tw_wide": {"families": ["tw_wide"], "dir": "tw-wide/eps-estimates-snapshots"},
+    # 2026-12-18 美股寬名單（dd_us_wide）。同樣沒有月快照目錄；每日快照滿 90 天後給基本面層算預估調整。
+    "us_wide": {"families": ["us_wide"], "dir": "us-wide/eps-estimates-snapshots"},
 }
 TW_FAMILIES = ("tw", "tw_wide")      # 台股家族：看台股交易日、代號要解析 .TW／.TWO
 DD_SCREENER_DIR = ROOT / "docs" / "dd-screener"
