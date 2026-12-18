@@ -257,7 +257,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <li id="uni"></li>
       <li>所有漲跌、新高、走勢圖、RS 線都用還原權息的收盤價（配息、配股、分割都算進去），盤中高點不算。「加入後」也含息。「一年新高」包含歷史新高，「50 日新高」包含 200 日以上的新高。「快創歷史新高」是離歷史最高收盤 5% 以內。</li>
       <li id="rsn"></li>
-      <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度，以結束的那一年命名。預估來自 Koyfin（本站 DD Screener 各名單），沒有才用 Yahoo；去年實際 EPS 用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo，每檔幾天更新一次，日期寫在 EPS 表下面。ROIC 是投入資本的報酬率（Koyfin）。</li>
+      <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度，以結束的那一年命名。預估來自 Koyfin（本站 DD Screener 各名單），沒有才用 Yahoo；去年實際 EPS 用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo，每檔幾天更新一次，日期寫在 EPS 表下面。本益比＝今天收盤價 ÷ 那一年的 EPS。PEG＝本益比 ÷ 那一年 EPS 成長幾 %，1 左右算價格跟成長相當，越低越便宜；EPS 是負的、沒成長，或股價和 EPS 幣別不同時不算。ROIC 是投入資本的報酬率（Koyfin）。</li>
       <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
       <li>我的清單、筆記、警示價只存在這台裝置的這個瀏覽器，不會上傳。警示價要打開這頁才看得到，不會另外通知。警示價比的是最新收盤價，股票分割後要自己重設。</li>
     </ul>
@@ -388,17 +388,18 @@ function epsBox(t){
   var e=fundOf(t); if(!e) return '<p class="epsn">EPS 預估：沒有分析師資料。</p>';
   var y=e.y, p=D.px[t], ccy=e.c||MK[mk].home, home=ccy===MK[mk].home, x=[];
   var c=e.fy?[String(e.fy-1),e.fy+'（估）',(e.fy+1)+'（估）',(e.fy+2)+'（估）']:['去年','今年（估）','明年（估）','後年（估）'];
-  var f=function(v){return v==null?'–':v.toFixed(2);};
+  var f=function(v){return v==null?'–':v.toFixed(2);}, pe=function(i){return home&&p!=null&&y[i]>0?p/y[i]:null;};
   if(e.fy&&e.fe&&e.fe!=='12-31') x.push('會計年度在 '+(+e.fe.slice(0,2))+' 月底結束');
   if(e.rev!=null) x.push('明年預估近 90 天'+(e.rev>0?'上修 ':e.rev<0?'下修 ':'持平 ')+Math.abs(e.rev).toFixed(1)+'%（'+md(e.d)+'）');
-  if(home&&y[2]>0&&p!=null) x.push('明年本益比 '+(p/y[2]).toFixed(1)+' 倍');
   if(e.cagr!=null) x.push('今年到後年每年成長 '+sgn(e.cagr).replace('+',''));
   if(e.roic!=null) x.push('ROIC 近一年 '+e.roic.toFixed(1)+'%');
   if(e.roic5!=null) x.push('ROIC 五年平均 '+e.roic5.toFixed(1)+'%');
   x.push('來源 '+(e.src==='Yahoo'?'Yahoo':'Koyfin')+'，'+md(FUND.as_of||D.as_of)+' 的資料');
   return '<table class="eps"><thead><tr><th>EPS（'+esc({USD:'美元',TWD:'元'}[ccy]||ccy)+'）</th>'+c.map(function(h){return '<th class="num">'+h+'</th>';}).join('')+'</tr></thead><tbody><tr><td>每股盈餘</td>'+
     c.map(function(_,i){return '<td class="num">'+f(y[i])+'</td>';}).join('')+'</tr><tr><td>比前一年</td>'+
-    c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null;return '<td class="num '+cls(g)+'">'+sgn(g)+'</td>';}).join('')+'</tr></tbody></table><p class="epsn">'+x.join('｜')+'</p>';
+    c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null;return '<td class="num '+cls(g)+'">'+sgn(g)+'</td>';}).join('')+'</tr><tr><td>本益比</td>'+
+    c.map(function(_,i){return '<td class="num">'+(pe(i)==null?'–':pe(i).toFixed(1))+'</td>';}).join('')+'</tr><tr><td>PEG</td>'+
+    c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null,q=pe(i);return '<td class="num">'+(q!=null&&g>0?(q/g).toFixed(2):'–')+'</td>';}).join('')+'</tr></tbody></table><p class="epsn">'+x.join('｜')+'</p>';
 }
 function links(t){
   var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d='<a href="/stock-dash/?t='+e(isTW(t)?t:t.replace('-','.'))+'">個股儀表板</a>';
