@@ -23,6 +23,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -31,7 +32,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "tw_earnings"
+DATA = Path(os.environ.get("TW_EARNINGS_DATA") or ROOT / "data" / "tw_earnings")   # 測試時可改到 /tmp
 MOPS = "https://mopsov.twse.com.tw"
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
 CAP_MIN = 1000.0   # 億元
@@ -223,6 +224,12 @@ def update(day, universe, news, confs, state):
             rec["conf"] = e["text"]
         new[c] = rec
         seen[c] = {"date": day.isoformat(), "via": e["via"]}
+    # 同一天公司自辦的法說會（說明文字沒寫「第 N 季」也算，例如「召開中文法人說明會」）把簡報接上
+    for r in confs:
+        c = r[2]
+        if r[0] == day and c in new and not new[c].get("file") and r[5] and not CONF_NO.search(r[4]):
+            new[c]["file"], new[c]["conf"] = r[5], r[4]
+            new[c]["conf_time"] = r[1]
     return sorted(new.values(), key=lambda r: -r["cap"])
 
 

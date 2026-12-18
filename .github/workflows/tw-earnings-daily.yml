@@ -3,15 +3,18 @@ name: TW Earnings Daily
 # 台股財報日報（/earnings/tw/）的第一步：找出「哪些大公司第一次公布這一季成績」。
 #
 #   scripts/tw_earnings/detect.py：查公開資訊觀測站（mopsov.twse.com.tw）的重大訊息與法說會一覽，
-#   從上次處理到的那天補到昨天，寫 data/tw_earnings/events/{日期}.json 與 state.json，commit、push。
+#   從上次處理到的那天補到昨天，寫 data/tw_earnings/events/{日期}.json 與 state.json；
+#   scripts/tw_earnings/evidence.py --pending：替還沒有資料包的日期做資料包（單季 EPS／營收、公告原文、
+#   法說簡報文字、最新月營收、隔天股價對大盤），寫 data/tw_earnings/evidence/{日期}.json；commit、push。
 #
 # 母體：上市櫃、市值 ≥ 1,000 億（每季第一次跑時固定，data/tw_earnings/universe_{年}Q{季}.json）。
 # 第一次公布＝自辦法說會或財報公告（含金控季末月自結損益）中較早的那一個；券商論壇不算。
-# 寫文章的是另一個雲端排程（讀這裡的 events 檔），這個 workflow 不寫文章。
+# 寫文章的是雲端排程 tw-earnings-daily-auto（15:00 台北，照 .claude/skills/tw-earnings-daily/SKILL.md），
+# 這個 workflow 不寫文章。14:10 跑是為了讓 13:30 收盤價進得來（盤後公布的公司看今天的股價）。
 
 on:
   schedule:
-    - cron: "0 6 * * 1-5"  # 14:00 台北，週一至週五（處理到前一天，含週末）
+    - cron: "10 6 * * 1-5"  # 14:10 台北，週一至週五（處理到前一天，含週末）
   workflow_dispatch:
     inputs:
       date:
@@ -49,7 +52,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install "pandas==2.3.3" requests
+        run: pip install "pandas==2.3.3" requests yfinance pypdf python-pptx
 
       - name: Check MOPS reachable
         run: |
@@ -65,7 +68,10 @@ jobs:
         env:
           DATE: ${{ github.event.inputs.date || '' }}
         run: |
-          if [ -n "$DATE" ]; then python scripts/tw_earnings/detect.py --date "$DATE"; else python scripts/tw_earnings/detect.py; fi | tee /tmp/detect.log
+          if [ -n "$DATE" ]; then python scripts/tw_earnings/detect.py --date "$DATE" --cache /tmp/mops; else python scripts/tw_earnings/detect.py --cache /tmp/mops; fi | tee /tmp/detect.log
+
+      - name: Evidence packages
+        run: python scripts/tw_earnings/evidence.py --pending --cache /tmp/mops | tee /tmp/evidence.log
 
       - name: Commit and push
         run: |
@@ -88,5 +94,5 @@ jobs:
       - name: Step summary
         if: always()
         run: |
-          { echo "## TW Earnings Daily"; [ -s /tmp/detect.log ] && sed 's/^/- /' /tmp/detect.log; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## TW Earnings Daily"; [ -s /tmp/detect.log ] && sed 's/^/- /' /tmp/detect.log; [ -s /tmp/evidence.log ] && sed 's/^/- /' /tmp/evidence.log; } >> "$GITHUB_STEP_SUMMARY"
           true
