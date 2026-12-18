@@ -1,0 +1,82 @@
+name: TW Earnings Daily
+
+# 台股財報日報（/earnings/tw/）的第一步：找出「哪些大公司第一次公布這一季成績」。
+#
+#   scripts/tw_earnings/detect.py：查公開資訊觀測站（mopsov.twse.com.tw）的重大訊息與法說會一覽，
+#   從上次處理到的那天補到昨天，寫 data/tw_earnings/events/{日期}.json 與 state.json，commit、push。
+#
+# 母體：上市櫃、市值 ≥ 1,000 億（每季第一次跑時固定，data/tw_earnings/universe_{年}Q{季}.json）。
+# 第一次公布＝自辦法說會或財報公告（含金控季末月自結損益）中較早的那一個；券商論壇不算。
+# 寫文章的是另一個雲端排程（讀這裡的 events 檔），這個 workflow 不寫文章。
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"  # 14:00 台北，週一至週五（處理到前一天，含週末）
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "處理到哪一天（YYYY-MM-DD，留空＝昨天）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TZ: Asia/Taipei
+  PYTHONWARNINGS: ignore
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "pandas==2.3.3" requests
+
+      - name: Find first disclosures
+        env:
+          DATE: ${{ github.event.inputs.date || '' }}
+        run: |
+          if [ -n "$DATE" ]; then python scripts/tw_earnings/detect.py --date "$DATE"; else python scripts/tw_earnings/detect.py; fi | tee /tmp/detect.log
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/tw_earnings
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          N=$(grep -o '[0-9]* 家第一次公布' /tmp/detect.log | awk '{s+=$1} END {print s+0}')
+          git commit -m "tw-earnings：偵測第一次公布（${N} 家）
+
+          Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          for i in 1 2 3 4 5 6; do
+            git push && exit 0
+            echo "Push attempt $i failed; rebasing onto origin/main..."
+            git pull --rebase origin main || exit 1
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
+
+      - name: Step summary
+        if: always()
+        run: |
+          { echo "## TW Earnings Daily"; [ -s /tmp/detect.log ] && sed 's/^/- /' /tmp/detect.log; } >> "$GITHUB_STEP_SUMMARY"
+          true
