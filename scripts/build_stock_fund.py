@@ -73,14 +73,38 @@ def _load(p: Path) -> dict:
         return {}
 
 
+HOMEWORK_URL = "https://research.investmquest.com/briefing/data/homework_{}.json"
+
+
+def homework_tickers(market: str) -> dict:
+    """功課頁線上那份的全部股票（px）與上榜股名稱。早報在雲端跑，母體可能比本機的母體檔新
+    （12-18 差 11 檔，例如 GKOS），所以一起算進來。抓不到回空。"""
+    try:
+        import requests
+        d = requests.get(HOMEWORK_URL.format(market), timeout=20).json()
+    except Exception:  # noqa: BLE001
+        return {}
+    names = {r.get("y"): r.get("n") or "" for r in d.get("rows") or []}
+    out = {}
+    for y in d.get("px") or {}:
+        t = y if market == "tw" else (y[:-2] + "." + y[-1] if y[-2:-1] == "-" and y[-1] in "ABC" else y)
+        out[t] = names.get(y, "")
+    return out
+
+
 def universe(market: str) -> dict:
-    """{代號: 名稱}，早報創高母體。讀不到回空。"""
+    """{代號: 名稱}：早報創高母體（本機母體檔）＋功課頁線上名單。都讀不到回空。"""
     if market == "us":
         rows = _load(MB_DATA / "us_universe_gics.json").get("tickers") or []
-        return {r["ticker"]: r.get("name") or "" for r in rows if r.get("ticker")}
-    rows = _load(MB_DATA / "tw_universe.json").get("rows") or []
-    return {f"{r['code']}.{'TWO' if r.get('market') == '上櫃' else 'TW'}": r.get("name") or ""
-            for r in rows if r.get("code")}
+        out = {r["ticker"]: r.get("name") or "" for r in rows if r.get("ticker")}
+    else:
+        rows = _load(MB_DATA / "tw_universe.json").get("rows") or []
+        out = {f"{r['code']}.{'TWO' if r.get('market') == '上櫃' else 'TW'}": r.get("name") or ""
+               for r in rows if r.get("code")}
+    for t, n in homework_tickers(market).items():
+        if not out.get(t):
+            out[t] = n
+    return out
 
 
 def koyfin_rows(market: str) -> tuple[dict, list]:
