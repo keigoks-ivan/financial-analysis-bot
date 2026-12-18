@@ -60,6 +60,8 @@ tbody tr.on td{background:var(--gold-bg)}
 .ph{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .ph h2{font-family:var(--mono);font-size:1.25rem;margin:0;color:var(--ink)}
 .ph .sp{flex:1}
+.ph h2 a{color:inherit;text-decoration:none}.ph h2 a:hover{text-decoration:underline}
+.ph .go{background:var(--ink);color:var(--card);border-color:var(--ink);text-decoration:none}
 .sub{font-size:.82rem;color:var(--sec);margin:.2rem 0 .7rem;line-height:1.6}
 .ct{font-size:.76rem;color:var(--sec);margin:.5rem 0 .1rem;display:flex;gap:.9rem;flex-wrap:wrap}
 .ct strong{color:var(--ink)}
@@ -97,7 +99,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   .listbox td,.listbox th{padding-left:.3rem;padding-right:.3rem}
   .listbox td.num{font-size:.78rem}.listbox th{font-size:.68rem}.nm{max-width:6rem}.star{padding:.2rem .1rem}
   .eps{font-size:.76rem}.eps td,.eps th{padding:.3rem .2rem}
-  .ph .btn{padding:.35rem .6rem}.ph .tg{order:3;flex-basis:100%}
+  .ph .btn{padding:.35rem .6rem}.ph .go .lg{display:none}.ph .tg{order:3;flex-basis:100%}
   .ai dl{grid-template-columns:4.6rem minmax(0,1fr)}
 }
 </style>
@@ -402,8 +404,9 @@ function epsBox(t){
     c.map(function(_,i){return '<td class="num">'+(pe(i)==null?'–':pe(i).toFixed(1))+'</td>';}).join('')+'</tr><tr><td>PEG</td>'+
     c.map(function(_,i){var g=i?yoy(y[i-1],y[i]):null,q=pe(i);return '<td class="num">'+(q!=null&&g>0?(q/g).toFixed(2):'–')+'</td>';}).join('')+'</tr></tbody></table><p class="epsn">'+x.join('｜')+'</p>';
 }
+function dash(t,c,l){ return '<a class="'+c+'" href="/stock-dash/?t='+encodeURIComponent(isTW(t)?t:t.replace('-','.'))+'" target="_blank" rel="noopener">'+l+'</a>'; }
 function links(t){
-  var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d='<a href="/stock-dash/?t='+e(isTW(t)?t:t.replace('-','.'))+'">個股儀表板</a>';
+  var c=code(t), A=function(u,l){return '<a href="'+u+'" target="_blank" rel="noopener">'+l+'</a>';}, e=encodeURIComponent, d=dash(t,'','個股儀表板');
   if(isTW(t)) return d+A('https://tw.stock.yahoo.com/quote/'+e(t),'基本面（Yahoo 股市）')+A('https://tw.stock.yahoo.com/quote/'+e(t)+'/institutional-trading','籌碼（三大法人）')+A('https://www.tradingview.com/chart/?symbol='+(/TWO$/.test(t)?'TPEX':'TWSE')+':'+e(c),'日線圖（TradingView）');
   var u=t.replace('-','.');
   return d+A('https://stockanalysis.com/stocks/'+e(u.toLowerCase())+'/','基本面（StockAnalysis）')+A('https://finviz.com/quote.ashx?t='+e(t),'籌碼（Finviz）')+A('https://www.tradingview.com/chart/?symbol='+e(u),'日線圖（TradingView）');
@@ -452,7 +455,7 @@ function show(t){
   var P=$('panel');
   if(!t){ P.innerHTML='<div class="empty">點左邊一檔股票，圖會出現在這裡。<br>鍵盤 ↑ ↓ 換下一檔，S 收進清單。</div>'; return; }
   var r=byT[t], m=mine[t], nm=(r&&r.n)||(m&&m.n)||'', sec=(r&&r.s)||(m&&m.s)||'', i=shown.map(function(x){return x.t;}).indexOf(t);
-  P.innerHTML='<div class="ph"><h2>'+esc(code(t))+'</h2>'+star(t)+'<span class="tg">'+tags(r)+'</span><span class="sp"></span><button class="btn" data-go="-1">上一檔</button><button class="btn" data-go="1">下一檔</button></div>'+
+  P.innerHTML='<div class="ph"><h2>'+dash(t,'',esc(code(t)))+'</h2>'+star(t)+'<span class="tg">'+tags(r)+'</span><span class="sp"></span>'+dash(t,'btn go','<span class="lg">個股</span>儀表板')+'<button class="btn" data-go="-1">上一檔</button><button class="btn" data-go="1">下一檔</button></div>'+
     '<div class="sub">'+esc(nm)+(sec?'｜'+esc(SEC[sec]||sec):'')+'｜收盤 '+(D.px[t]!=null?f2(D.px[t]):'–')+(r?'｜離一年高點 '+sgn(r.d52):'')+(i>=0?'｜第 '+(i+1)+'／'+shown.length+' 檔':'')+'</div>'+aiBox(t)+epsBox(t)+
     '<div class="ct"><strong>股價（週收盤）</strong><span><i style="background:'+C.p+'"></i>股價</span><span><i style="background:'+C.a+'"></i>10 週平均（約 50 日）</span><span><i style="background:'+C.b+'"></i>40 週平均（約 200 日）</span><span class="yr">'+YRS.map(function(y){return '<button data-yr="'+y[0]+'" aria-pressed="'+(y[0]===SHOW)+'">'+y[1]+'</button>';}).join('')+'</span></div><div class="ch" id="c1" data-label="股價與均線"></div>'+
     '<div class="ct"><strong>RS 線（股價 ÷ 大盤，起點＝100）</strong><span>往上＝比大盤強</span></div><div class="ch" id="c2" data-label="RS 線"></div>'+
