@@ -278,6 +278,12 @@ def build_fund(code, mode, bench_0050_weights, aum_by_code, pace_sec,
                 bench_periods, bench_fwd_pe, taiex_series, taiex_dates, held_universe_tickers):
     info = fh.FUND_REGISTRY[code]
     snapshots = fh.read_fund_jsonl(code)
+    # gap_before＝這筆之前長期抓不到（00996A 2026-09-24→12-18）。斷點前的快照不拿來比,
+    # 否則三個月的異動與申贖會全部算進同一週。
+    for i in range(len(snapshots) - 1, 0, -1):
+        if snapshots[i].get("gap_before"):
+            snapshots = snapshots[i:]
+            break
     if not snapshots:
         return None, "沒有已存持股快照(尚未跑過 fetch_holdings.py)"
     current = snapshots[-1]

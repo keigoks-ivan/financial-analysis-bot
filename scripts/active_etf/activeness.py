@@ -84,6 +84,8 @@ def load_holdings() -> dict:
             if not line:
                 continue
             r = json.loads(line)
+            if r.get("gap_before"):  # 長期抓不到之後重新開始，斷點前的不拿來算換手
+                by_day = {}
             w = {}
             for t, _sh, wp in r.get("holdings") or []:
                 if wp is not None:
