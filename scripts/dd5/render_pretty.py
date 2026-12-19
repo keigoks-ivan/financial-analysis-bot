@@ -327,13 +327,14 @@ def hero(machine, pack, calc, ex=None):
     foot = ['現價 <b>{0:,.2f}</b>（{1} 收盤）'.format(price, esc(pdate))]
     if pe27:
         foot.append('預估本益比 <b>{0}</b>（{1}）'.format("{0:.1f} 倍".format(pe27) if pe27 > 0 else "仍虧損", esc(lab27)))
-    mp = None
-    try:
-        mp = json.loads((Path(__file__).resolve().parents[2] / "docs" / "stock-dash" / "moat" / "index.json").read_text(encoding="utf-8")).get(str(pack.get("ticker", "")).upper())
-    except Exception:
-        mp = None
-    if mp and mp.get("path"):
-        foot.append('護城河另有資料包：<a href="../{0}">打開 →</a>'.format(esc(mp["path"])))
+    for sub, pre in (("moat", ""), ("stock-dash/moat", "../")):  # 有新版護城河專頁（/moat/）就只連新版，跟個股儀表板一致；沒有才連舊資料包
+        try:
+            mp = json.loads((Path(__file__).resolve().parents[2] / "docs" / sub / "index.json").read_text(encoding="utf-8")).get(str(pack.get("ticker", "")).upper())
+        except Exception:
+            mp = None
+        if mp and mp.get("path"):
+            foot.append('護城河另有專頁：<a href="{0}{1}">打開 →</a>'.format(pre, esc(mp["path"])))
+            break
 
     banner = ""
     if machine.get("avoid"):

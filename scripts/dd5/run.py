@@ -302,15 +302,18 @@ def pick_peers(run, pe, n=5):
     return good, notes
 
 
-MOAT_INDEX = HERE.parent.parent / "docs" / "stock-dash" / "moat" / "index.json"
+MOAT_INDEXES = [HERE.parent.parent / "docs" / p / "index.json" for p in ("moat", "stock-dash/moat")]  # 新版護城河資料庫 /moat/、舊版資料包
 
 
 def has_moat_pack(t):
-    """這檔有護城河資料包（docs/stock-dash/moat/index.json 的 key）：DD 不寫護城河與競爭、不下寬窄（持有人 2026-12-12）。"""
-    try:
-        return str(t).upper() in json.loads(MOAT_INDEX.read_text(encoding="utf-8"))
-    except Exception:
-        return False
+    """這檔有護城河專頁（docs/moat/ 或 docs/stock-dash/moat/ 的 index.json 有這個 key）：DD 不寫護城河與競爭、不下寬窄（持有人 2026-12-12）。"""
+    for f in MOAT_INDEXES:
+        try:
+            if str(t).upper() in json.loads(f.read_text(encoding="utf-8")):
+                return True
+        except Exception:
+            continue
+    return False
 
 
 ROIC_SHORT = (
