@@ -276,7 +276,6 @@ def build_homepage_strip(entries: list[dict]) -> str:
         '    <div class="lf-links">\n'
         '      <a href="/search.html">全站搜尋</a><span class="lf-sep">·</span>'
         '<a href="/t/">個股總覽 /t/</a><span class="lf-sep">·</span>'
-        '<a href="/track-record/">裁決實績</a><span class="lf-sep">·</span>'
         '<a href="/data.html">公開資料</a><span class="lf-sep">·</span>'
         '<a href="/rss.xml">RSS</a>\n'
         "    </div>\n"

@@ -1,12 +1,11 @@
 name: DD Downstream Sync
 
 # DD 發布（scripts/ddreport.py _finish_file_set／scripts/dd2/run.py finish）只 commit
-# DD 本體、INDEX、/t/ 等；下列四支彙總腳本原本只在本機 update_dd_index 鏈跑、沒人 commit，
+# DD 本體、INDEX、/t/ 等；下列三支彙總腳本原本只在本機 update_dd_index 鏈跑、沒人 commit，
 # origin 會一直落後（2026-10-13 手動補到 10-12，d11ff32e4）。改由 CI 在每次 DD 推上 main 後重生：
 #   build_supply_chain_dd_index.py → docs/supply-chain/data/dd_links.json
 #   build_search_index.py          → docs/assets/search-index.json ＋ docs/index.html 首頁「最新發布」條
 #   build_rss.py                   → docs/rss.xml（不碰 feed.xml）
-#   build_track_record.py          → docs/track-record/data/latest.json、_body.html、data/track_record_prices.json
 # 為何用 CI 而不是塞進 finish：finish 在共用本機跑、常多檔平行發布，把彙總檔塞進去會增加 push 衝突。
 #
 # 觸發：
@@ -56,9 +55,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      # build_track_record.py 需要 yfinance（抓不到會自己 warn 並續跑）；其餘三支只用標準庫
-      - name: Install dependencies
-        run: pip install "yfinance>=0.2.40" pandas numpy requests
 
       - name: Rebuild downstream files
         run: |
@@ -66,7 +62,6 @@ jobs:
           python3 scripts/build_supply_chain_dd_index.py
           python3 scripts/build_search_index.py
           python3 scripts/build_rss.py
-          python3 scripts/build_track_record.py
 
       - name: Commit and push if changed
         id: commit_and_push
@@ -75,12 +70,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/supply-chain/data/dd_links.json docs/assets/search-index.json docs/index.html docs/rss.xml docs/track-record/data/latest.json docs/track-record/index.html data/track_record_prices.json
+          git add docs/supply-chain/data/dd_links.json docs/assets/search-index.json docs/index.html docs/rss.xml
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
             DATE=$(TZ=Asia/Taipei date +"%Y-%m-%d")
-            git commit -m "data: DD downstream sync ${DATE} (dd_links／search-index／rss／首頁最新發布／track-record)
+            git commit -m "data: DD downstream sync ${DATE} (dd_links／search-index／rss／首頁最新發布)
 
             Co-Authored-By: github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
             for i in 1 2 3 4 5 6; do

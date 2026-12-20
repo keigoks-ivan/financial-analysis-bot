@@ -329,7 +329,7 @@ def render_index(reports):
     page = HEAD_NAV
     page += f'''<div class="page-hdr">
   <div class="container">
-    <div class="crumb"><a href="/">首頁</a> / <a href="/track-record/">系統</a> / 持倉週掃</div>
+    <div class="crumb"><a href="/">首頁</a> / <a href="/long-track/">系統</a> / 持倉週掃</div>
     <h1>持倉週掃</h1>
     <div class="sub">本報告逐一檢查每個持倉與近期研究 DD 的否證指標、催化劑時程、DD／ID 老化，並獨立掃每張產業 ID 的 kill 門檻，標出「沉默衰退」（催化劑錯過、指標破線、thesis 過半衰期、ID kill 門檻跨越）供人工重審。<b>手動 / cron 觸發，非即時。</b></div>
     <div class="badge">最新報告：{latest_date}　·　頁面更新 {now_tpe}</div>

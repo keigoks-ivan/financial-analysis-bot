@@ -6,7 +6,7 @@
 資料都讀現成檔案，本檔不算訊號：state.json（指數部）、arena-ledger.json（美股席位）、
 data/system_profile.json（體檢摘要）。實盤紀錄切自 _scoreboard_body.html，圖表與規則切自 long-track-w52-adaptive/_body.html，
 樣式加前綴後直接放進頁面，不用內嵌框。切不到就顯示連結，不讓整頁壞掉。
-舊錨點：#overview／#live／#scoreboard 落到美股分頁；#record 轉到 /track-record/；#evidence／#archive 落到對照與歸檔。
+舊錨點：#overview／#live／#scoreboard 落到美股分頁；#evidence／#archive 落到對照與歸檔。
 
 用法：python3 scripts/build_long_track_index.py
 """
@@ -390,7 +390,6 @@ CONSOLE_JS = """
   // 圖表要在看得見的時候才量得到寬度，建好才收起來、切分頁
   document.querySelectorAll('details[data-lt-close]').forEach(function(d){ d.open = false; });
   function activate(raw){
-    if(raw === 'record'){ location.replace('/track-record/'); return; }
     var tab = TABS.indexOf(raw) >= 0 ? raw : (ALIAS[raw] || 'us');
     document.querySelectorAll('.console-tab-btn').forEach(function(b){
       b.classList.toggle('active', b.getAttribute('data-ctab') === tab);
@@ -1030,8 +1029,7 @@ def render_ref_panel(sb: dict) -> str:
     links = ('<ul class="lt-links"><li><a href="/long-track/live-system-profile.html">實單主系統回測報告</a></li>'
              '<li><a href="/backtest/supertrend_vs_live/">Supertrend 對 W52 的比較</a></li>'
              '<li><a href="/long-track/why-qqq70-smh30.html">為什麼改 QQQ 70／SMH 30</a></li>'
-             '<li><a href="/long-track-w52-adaptive/w52.html">舊規則 W52 對照線</a></li>'
-             '<li><a href="/track-record/">個股裁決實績</a></li></ul>')
+             '<li><a href="/long-track-w52-adaptive/w52.html">舊規則 W52 對照線</a></li></ul>')
     parts.append(f'<div style="margin-top:.9rem">{_sec("相關頁面", links)}</div>')
     return f'<div class="lt-panel" id="panel-ref">{"".join(parts)}</div>'
 

@@ -179,6 +179,8 @@ Change log:
     2026-11-21：研究 ▾ 在「CAN SLIM 選股」之後加「大跌領導股」(leaders, /leaders/)：美股大跌後
         等 QQQ 週線翻多，用排名版挑 30 檔的名單專頁（產生器 v7 src/drawdown_leaders/generate_page.py）。
         PREFIX_ACTIVE 加 leaders/ → ("research", "leaders")。外部 3 repo synced literal 同日同步。
+    2026-12-20：研究 ▾ 拿掉「個股裁決實績」(/track-record/)（持有人：過時了），頁面改轉址樁 → /stock-dash/。
+        產生程式 build_track_record.py 與價格快取一併刪除。
     2026-12-07：研究 ▾ 在「大跌領導股」之後加「個股燈號」(lamps, /lamps/)：標普 500／Nasdaq 100／台股燈號表（週線趨勢五種燈）、
         歷史頁、模擬帳回放頁三頁一組（產生器 v7 src/stock_lamps/，每天排程發布）。PREFIX_ACTIVE 加 lamps/ → ("research", "lamps")。
     2026-12-08：美術改版 A（紙本刊物，持有人拍板；規格 ~/Projects/imq-redesign/SPEC.md）。只改 NAV_STYLE，選單項目、
@@ -293,7 +295,6 @@ MENU = {
         ("aetf", "/active-etf/", "主動式 ETF"),  # 2026-09-25 新增，緊接 ETF 儀表板之後
         ("id", "/id/", "產業研究"),
         ("ideas", "/ideas/", "投資想法"),
-        ("tr", "/track-record/", "個股裁決實績"),  # 2026-11-08 持有人拍板：/long-track/ 改版後移到研究區，獨立成頁
     ],
     # 2026-08-20 intel 2.0 Phase C：市場群 13→7 收斂——monitor／detective／crowding／
     # regime／rotation（產業輪動）／catalyst 六個監看入口整併進情報監視器分頁殼
@@ -522,7 +523,6 @@ PREFIX_ACTIVE = [
     ("detective/", ("market", "intel")),  # 市場偵探（2026-07-16 新增；2026-08-20 曾掛系統群；2026-08-23 改掛市場群 intel）
     # 系統群（2026-08-23 瘦身：det/tr/pm/voltrack 四個 item 鍵自 MENU["system"]
     # 移除，收斂進「系統主控台」單一入口，故以下前綴一律改掛 lthub）
-    ("track-record/", ("research", "tr")),  # 裁決實績（2026-07-11 新增；2026-08-23 併入系統主控台；2026-11-08 移到研究區）
     ("pm/", ("system", "lthub")),  # 持倉週掃（2026-07-19 復活；2026-08-23 併入系統主控台）
     # 2026-08-23 voltrack 項移除，實單主系統與三個 vt 家族頁改掛 lthub。
     ("long-track-w52-adaptive/", ("system", "lthub")),
@@ -564,6 +564,7 @@ SKIP_DIRS = {"_archived", "private"}
 #   外部樹靠 step「re-sync 三個外部 repo 的 synced literal」重生 byte-identical。
 EXTERNAL_TREES = {"qgm", "qgm-tw", "briefing", "weekly", "backtest"}
 SKIP_FILES = {
+    "track-record/index.html",                  # 2026-12-20 個股裁決實績撤下，redirect stub -> /stock-dash/
     "jot.html",                                 # 私人餵腦框（noindex 獨立小頁，不掛站 nav）
     "six-state/index.html",                     # redirect stub -> /backtest/six_state/status/
     "backtest/six_state/status/index.html",     # live status sub-page, intentionally headerless

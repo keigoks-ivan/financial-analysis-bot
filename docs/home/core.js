@@ -41,7 +41,7 @@ H.warn=M=>{const w=M.warn;if(!w)return'';return'<div class="warn'+(w.items.lengt
 H.posNote=M=>'占各市場指數部的比例。'+M.pos.ov.map(x=>esc(x[0])+' '+H.pct(x[1])).join('，')+(M.pos.ov.length?'（各自最多 20%）。':'')+'資料日 '+esc(M.pos.asof)+'。';
 H.searchBox=ph=>'<form class="sb" action="'+B+'/search.html" method="get" role="search"><input type="search" name="q" id="sq" placeholder="'+ph+'" aria-label="全站搜尋" autocomplete="off"><button>搜尋</button></form>';
 H.feed=M=>M.feed.slice(0,6).map(f=>'<a href="'+esc(f.u)+'"><b>'+esc(f.b?f.b+(f.t&&f.t!=='Earnings'?'　'+f.t:'分析'):f.t)+'</b><span>'+esc(f.d.slice(5))+'</span></a>').join('');
-H.more=()=>[['個股總覽','/t/'],['裁決實績','/track-record/'],['公開資料','/data.html'],['RSS','/rss.xml']].map(([t,u])=>'<a href="'+url(u)+'">'+t+'</a>').join('');
+H.more=()=>[['個股總覽','/t/'],['公開資料','/data.html'],['RSS','/rss.xml']].map(([t,u])=>'<a href="'+url(u)+'">'+t+'</a>').join('');
 const nav=M=>'<header class="nv"><div class="nin"><a class="logo" href="'+(LIVE?'/':'#')+'">InvestMQuest. Research</a><button class="bg" aria-expanded="false" aria-controls="nvm">選單</button><nav id="nvm" aria-label="主選單">'+M.nav.map(x=>x.sub?'<div class="dd"><button aria-expanded="false">'+esc(x.t)+'</button><div class="pop">'+x.sub.map(s=>'<a href="'+esc(s.u)+'">'+esc(s.t)+'</a>').join('')+'</div></div>':'<a href="'+esc(x.u)+'">'+esc(x.t)+'</a>').join('')+'</nav></div></header>';
 const foot=()=>'<footer><div class="in"><span>© 2026 InvestMQuest Research</span><a href="'+url('/disclosures.html')+'">方法論與揭露</a><button class="upb">自動更新檢查</button><span>本站內容僅供研究參考，不構成投資建議</span></div></footer>';
 /* ---- 換風格 ---- */
