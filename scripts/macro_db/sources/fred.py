@@ -58,7 +58,12 @@ def fetch(specs):
     res = {}
     ids_by_sid = {s["sid"]: s["params"]["id"] for s in specs}
     sids = list(ids_by_sid)
+    blocked = None   # 2026-12-21：FRED 對整個網站回 403 時，第一批就停，不逐條重敲（原本會拖過 CI 的 45 分鐘上限，其他來源也存不了）
     for i in range(0, len(sids), CHUNK):
+        if blocked:
+            for sid in sids[i:i + CHUNK]:
+                res[sid] = {"error": blocked}
+            continue
         if i:
             time.sleep(0.5)
         chunk = sids[i:i + CHUNK]
@@ -66,6 +71,11 @@ def fetch(specs):
         try:
             parsed = _fetch_ids(ids)
         except Exception as e:  # noqa: BLE001  整批失敗：改逐條試一次
+            if "HTTP 403" in str(e):
+                blocked = "FRED 拒絕存取（HTTP 403），這次跳過全部 FRED 序列"
+                for sid in chunk:
+                    res[sid] = {"error": blocked}
+                continue
             parsed = {}
             for sid in chunk:
                 fid = ids_by_sid[sid]
