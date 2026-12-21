@@ -219,27 +219,9 @@ def estimate_days_to_line(spark, frequency, cur, value, status):
 
 
 def _fetch_fred(series_id):
-    """FRED CSV（免 key，不帶自訂 UA——FRED 會 stall 偽瀏覽器 UA）。抄 build_monitor。"""
-    try:
-        import requests
-    except ImportError:
-        return None
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        r = requests.get(url, timeout=30)
-        r.raise_for_status()
-    except Exception:
-        return None
-    pts = []
-    for line in r.text.strip().split("\n")[1:]:
-        parts = line.split(",")
-        if len(parts) < 2 or parts[1] in ("", "."):
-            continue
-        try:
-            pts.append((parts[0], float(parts[1])))
-        except ValueError:
-            continue
-    return pts[-30:] or None
+    """美國官方數據（沿用 FRED 代碼；2026-12-21 起直接抓原始機關，見 us_official.py）。回傳最近 30 筆或 None。"""
+    from us_official import points
+    return (points(series_id) or [])[-30:] or None
 
 
 def _fetch_yf(ticker):

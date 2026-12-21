@@ -39,12 +39,12 @@ REQUIREMENTS = {
            ("美元指數", ("source:fred_dollar",))),
 }
 MISSING = (
-    ("bea_real_gdp_growth", "缺少 BEA 官方年化季增率，無法直接核對 GDP 成長口徑。", "source:fred_real_gdp", "FRED 實質 GDP 水準可算現行修訂後季增率，但不是 BEA 發布值的完整替代。"),
+    ("bea_real_gdp_growth", "缺少 BEA 官方年化季增率，無法直接核對 GDP 成長口徑。", "source:fred_real_gdp", "實質 GDP 水準可算現行修訂後季增率，但不是 BEA 發布值的完整替代。"),
     ("eia_crude_stocks", "缺少 EIA 庫存，不能判斷油價變動是否由實體庫存收緊支持。", None, "價格反映多種力量，不能冒充庫存。"),
     ("sec_msft_capex", "缺少微軟申報資本支出，不能硬推 AI 產業資本投入或回報。", None, "其他市場或公司指標不能完整替代公司申報。"),
     ("sec_amzn_capex", "缺少亞馬遜申報資本支出，不能硬推 AI 產業資本投入或回報。", None, "其他市場或公司指標不能完整替代公司申報。"),
-    ("alfred_cpiaucsl", "缺少 CPI 當時可得版本，不能做無前視偏誤的通膨回測。", "source:fred_cpi", "FRED 現行修訂史只適合描述現在看到的歷史。"),
-    ("alfred_payems", "缺少非農就業當時可得版本，不能做無前視偏誤的就業回測。", "source:fred_payrolls", "FRED 現行修訂史只適合描述現在看到的歷史。"),
+    ("alfred_cpiaucsl", "缺少 CPI 當時可得版本，不能做無前視偏誤的通膨回測。", "source:fred_cpi", "現行修訂史只適合描述現在看到的歷史。"),
+    ("alfred_payems", "缺少非農就業當時可得版本，不能做無前視偏誤的就業回測。", "source:fred_payrolls", "現行修訂史只適合描述現在看到的歷史。"),
 )
 
 

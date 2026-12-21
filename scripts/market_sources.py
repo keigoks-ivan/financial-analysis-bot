@@ -36,6 +36,7 @@ PROVIDERS = {
     "ecb": "market_sources_global", "bis": "market_sources_global", "boj": "market_sources_global",
     "twse": "market_sources_global", "tpex": "market_sources_global", "taifex": "market_sources_global",
     "bls": "market_sources_economy", "bea": "market_sources_economy", "eia": "market_sources_economy",
+    "usgov": "us_official",   # 2026-12-21：美國數據直接抓原始機關，不經 FRED
     "sec": "market_sources_economy", "fiscaldata": "market_sources_economy",
 }
 ALLOWED_HOSTS = {

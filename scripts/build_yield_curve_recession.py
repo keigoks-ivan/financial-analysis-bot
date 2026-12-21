@@ -94,25 +94,9 @@ BASE_RATE_WINDOW_MONTHS = 24
 # ═══════════════════════════════════════════════════════════════════════════
 
 def fetch_fred(series_id: str):
-    """FRED CSV endpoint（免 key），回傳升冪 [(date_iso, val), ...] 或 None。"""
-    import requests
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        r = requests.get(url, timeout=30)
-        r.raise_for_status()
-    except Exception as e:
-        warn(f"FRED {series_id}: {e}")
-        return None
-    pts = []
-    for line in r.text.strip().split("\n")[1:]:
-        parts = line.split(",")
-        if len(parts) < 2 or parts[1] in ("", "."):
-            continue
-        try:
-            pts.append((parts[0], float(parts[1])))
-        except ValueError:
-            continue
-    return pts or None
+    """美國官方數據（沿用 FRED 代碼；2026-12-21 起直接抓原始機關，見 us_official.py）。回傳升冪 [(date_iso, val), ...] 或 None。"""
+    from us_official import points
+    return points(series_id, warn)
 
 
 def do_fetch():

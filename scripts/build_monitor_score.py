@@ -216,35 +216,11 @@ def fetch_yf(tickers: list[str]):
 
 
 def fetch_fred(series_id: str):
-    """FRED CSV 全史（免 key）。回傳 pandas.Series 或 None。
-
-    ‧ 不帶自訂 UA——FRED 對偽瀏覽器 UA（Mozilla/5.0 …）會 read timeout；requests
-      預設 UA 正常（同 build_monitor.py 註記）。
-    ‧ 不做 -400 slice → 取全史（ICE BofA OAS 例外，端點只給約 3 年，見檔頭）。
-    """
+    """美國官方數據（沿用 FRED 代碼；2026-12-21 起直接抓原始機關，見 us_official.py）。回傳全史 pandas.Series 或 None。"""
     import pandas as pd
-    import requests
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        r = requests.get(url, timeout=45)
-        r.raise_for_status()
-    except Exception as e:
-        warn(f"FRED {series_id}: {e}")
-        return None
-    dates, vals = [], []
-    for line in r.text.strip().split("\n")[1:]:
-        parts = line.split(",")
-        if len(parts) < 2 or parts[1] in ("", "."):
-            continue
-        try:
-            v = float(parts[1])
-        except ValueError:
-            continue
-        dates.append(parts[0])
-        vals.append(v)
-    if not dates:
-        return None
-    return pd.Series(vals, index=pd.to_datetime(dates))
+    from us_official import points
+    pts = points(series_id, warn)
+    return pd.Series([v for _, v in pts], index=pd.to_datetime([d for d, _ in pts])) if pts else None
 
 
 # ───────────────────────────────────────────────────────────────────────────

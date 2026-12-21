@@ -1441,7 +1441,7 @@ def _producer_quote_meta(prefix, key):
     if isinstance(source, tuple):
         source = key
     provider = spec.get("src") if prefix == "monitor" else "monitor_internals"
-    source_label = {"fred": "FRED", "yf": "Yahoo Finance", "ratio": "衍生比率",
+    source_label = {"fred": "FRED", "usgov": "美國官方", "yf": "Yahoo Finance", "ratio": "衍生比率",
                     "cnn": "CNN", "monitor_internals": "市場內部資料 producer"}.get(provider, provider)
     return {"frequency": frequency, "pctile_window": pctile_window,
             "unit": unit, "source_id": source, "source_label": source_label,
