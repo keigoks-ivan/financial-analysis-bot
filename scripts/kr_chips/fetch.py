@@ -261,6 +261,7 @@ class Blocked(Exception):
 
 
 _kofia_throttle = Throttle(KOFIA_GAP)
+_kofia_down = ""   # 2026-12-21：KOFIA 整站連不上時，第一條序列重試用盡就記下，其餘 KOFIA 序列直接跳過（原本會拖過 CI 40 分鐘上限，Naver 的也存不了）
 _naver_throttle = Throttle(NAVER_GAP)
 _session = requests.Session()
 _session.headers.update(UA)
@@ -300,11 +301,19 @@ def _get_json(label: str, throttle: Throttle, send, ok) -> object:
 
 def kofia(obj: str, d1: str, d2: str) -> list[dict]:
     """KOFIA FreeSIS：日期區間 d1～d2（YYYYMMDD），回 ds1 列表。"""
+    global _kofia_down
+    if _kofia_down:
+        raise Blocked(f"KOFIA {obj} 跳過：{_kofia_down}")
     body = {"dmSearch": {"tmpV40": "1000000", "tmpV41": "1", "tmpV1": "D",
                          "tmpV45": d1, "tmpV46": d2, "OBJ_NM": obj}}
-    j = _get_json(f"KOFIA {obj} {d1}-{d2}", _kofia_throttle,
-                  lambda: _session.post(KOFIA_URL, headers=KOFIA_HEAD, data=json.dumps(body), timeout=60),
-                  lambda j: isinstance(j, dict) and isinstance(j.get("ds1"), list))
+    try:
+        j = _get_json(f"KOFIA {obj} {d1}-{d2}", _kofia_throttle,
+                      lambda: _session.post(KOFIA_URL, headers=KOFIA_HEAD, data=json.dumps(body), timeout=(15, 60)),
+                      lambda j: isinstance(j, dict) and isinstance(j.get("ds1"), list))
+    except Blocked as e:
+        if str(e).endswith(("ConnectTimeout", "ConnectionError")):
+            _kofia_down = "這次連不上 KOFIA"
+        raise
     return j["ds1"]
 
 
