@@ -324,7 +324,9 @@ function tidy(g,W){const hit=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a
  if(ln.length&&vt.length){const D=[...g.querySelectorAll('circle.dot')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy')]),ys=vt.map(t=>+t.dataset.cy),hi=Math.min(...ys),lo=Math.max(...ys),rk=(t,i)=>i===vt.length-1?0:i===0?1:ys[i]===hi||ys[i]===lo?2:3;
   vt.map((t,i)=>[rk(t,i),t]).sort((a,b)=>a[0]-b[0]).forEach(([k,t])=>{const cx=+t.dataset.cx,cy=+t.dataset.cy,x0=+t.getAttribute('x'),y0=+t.getAttribute('y');let best=null;for(const y of[y0,cy-11,cy+20,cy-16,cy+25])for(const d of[0,-10,10,-18,18]){t.setAttribute('x',x0+d);t.setAttribute('y',y);const b=t.getBBox();if(b.y<0||b.x<0||b.x+b.width>W||b.y+b.height>H-15||ok.some(o=>hit(b,o)))continue;if(D.some(c=>(c[0]!==cx||c[1]!==cy)&&c[0]>b.x-2&&c[0]<b.x+b.width+2&&c[1]>b.y-7&&c[1]<b.y+b.height+7))continue;const far=c=>Math.hypot(Math.max(b.x-c[0],0,c[0]-b.x-b.width),Math.max(b.y+3-c[1],0,c[1]-b.y-b.height+3)),me=far([cx,cy]);if(D.some(c=>(c[0]!==cx||c[1]!==cy)&&far(c)<me+3))continue;const c=cut(b)*10+(y===y0?0:2)+Math.abs(d)/6;if(!best||c<best.c)best={c,x:x0+d,y,b}}
    if(best&&(best.c<25||k<2)){t.setAttribute('x',best.x);t.setAttribute('y',best.y);ok.push(best.b)}else t.remove()});return}
- for(const t of vt){const y0=+t.getAttribute('y');let done=false;
+ /* 直條：最新一根先放，再放第一根，其餘照順序，擠不下時丟中間的 */
+ const vo=vt.length>2?[vt[vt.length-1],vt[0],...vt.slice(1,-1)]:vt;
+ for(const t of vo){const y0=+t.getAttribute('y');let done=false;
  for(const s of[0,-6,6,-12,12,-18,-24]){t.setAttribute('y',y0+s);const b=t.getBBox();if(b.y<0)continue;if(!ok.some(o=>hit(b,o))){ok.push(b);done=true;break}}if(!done)t.remove()}}
 function refAt(s,X,Y,x0,x1,yb,lu){const w=tw(s.ref.t)*.86,y=Y(s.ref.v),n=s.x.length,bx=[];if(s.type==='line')s.series.forEach(a=>{const q=a.v.map((v,i)=>[X(i),Y(v)]);q.forEach((p,i)=>{if(i)for(let k=0;k<=12;k++){const t=k/12,c=q[i-1];bx.push([c[0]+(p[0]-c[0])*t-2,c[0]+(p[0]-c[0])*t+2,c[1]+(p[1]-c[1])*t-2,c[1]+(p[1]-c[1])*t+2])}
  if(s.series.length===1&&(n<=6||i===0||i===n-1||(s.mark||[]).includes(i))){const l=tw(fmt(a.v[i],lu)),o=n>6?i===0?0:i===n-1?l:l/2:l/2;bx.push([p[0]-o,p[0]-o+l,p[1]-24,p[1]-7])}})});
