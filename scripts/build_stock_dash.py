@@ -2639,7 +2639,9 @@ def build_quality_card(row, roic_card):
 
     return {
         "status": "ok",
-        "not_applicable": all(fund.get(k) is None for k in ("gm_ltm_pct", "gm_fy1_pct", "gm_fy2_pct", "gm_fy3_pct")),
+        # 2026-12-24：整個 fund 都空＝沒有資料（不在 Koyfin 表，如 4661.T），不是銀行、保險
+        "not_applicable": any(v is not None for v in fund.values()) and all(
+            fund.get(k) is None for k in ("gm_ltm_pct", "gm_fy1_pct", "gm_fy2_pct", "gm_fy3_pct")),
         "roic_ltm_pct": r2(roic, 2), "roic_5y_avg_pct": r2(roic5, 2), "roic_trend_5y": trend,
         "incremental_roic_pct": r2(incr, 2),
         "ocf_to_ni": r2(ocf_ni, 3), "fcf_to_ni": r2(fcf_ni, 3), "net_income_ltm": r2(ni, 1),
@@ -2661,7 +2663,7 @@ def build_moat_footprint(ticker, row, dd_stocks):
     # 四個毛利率欄全空（銀行、保險）記 gm_not_applicable，頁面寫「財報沒有毛利率這一項」。
     _gm_self, _gm_basis = _gm_with_fallback(fund)
     out = {"status": "ok" if row else "no_row", "gm_ltm_pct": r2(_gm_self, 2), "gm_basis": _gm_basis,
-           "gm_not_applicable": bool(row) and all(fund.get(k) is None for k in
+           "gm_not_applicable": bool(row) and any(v is not None for v in fund.values()) and all(fund.get(k) is None for k in
                                                   ("gm_ltm_pct", "gm_fy1_pct", "gm_fy2_pct", "gm_fy3_pct")),
            "rev_yoy_fq0_pct": r2(fund.get("rev_yoy_fq0_pct"), 2),
            "rivals": [], "rival_source": None, "peer_median_gm_pct": None, "research": None,
