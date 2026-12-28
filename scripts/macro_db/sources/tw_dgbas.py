@@ -61,9 +61,13 @@ def parse_long(text: str) -> dict:
 
 
 def pick_long(agg: dict, item: str, typ: str = "原始值", contains: str | None = None):
-    for (it, ty), rows in agg.items():
-        if ty == typ and it.startswith(item) and (contains is None or contains in it):
-            return rows
+    # 主計總處會把「消費用品-耐久」改寫成「消費用品_耐久」，也有整份檔 TYPE 留白的（na8102a8q）：
+    # 兩種連字號視為相同；先找 TYPE 完全相符的，沒有才用 TYPE 留白的「原始值」。
+    want = item.replace("-", "_")
+    for t in (typ, "") if typ == "原始值" else (typ,):
+        for (it, ty), rows in agg.items():
+            if ty == t and it.replace("-", "_").startswith(want) and (contains is None or contains in it):
+                return rows
     raise KeyError(f"找不到 Item 開頭「{item}」TYPE={typ}")
 
 

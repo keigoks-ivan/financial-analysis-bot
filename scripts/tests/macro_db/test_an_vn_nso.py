@@ -67,6 +67,22 @@ def test_quarterly_tables():
     assert abs(un["under"]["2026-04-01"] - 1.62) < 1e-6
 
 
+def test_unemployment_inside_labour_table_q3_2026():
+    rows = [["44. Some labour, employment indicators"], [None], [None],
+            [None, "Preliminary", "Estimated", "Estimated"], [None, "Q2", "Q3", "9 months"], [None, 2026.0, 2026.0, 2026.0],
+            ["Labour force aged 15 and over (Thous. persons)", 53787.5, 54065.9, 53821.8],
+            ["Employed persons (Thous. Persons)", 52681.9, 52974.2, 52722.6], ["Services", 21566.3, 21684.0, 21613.3],
+            ["Underemployment rate of labour force at working age (%)", 1.62, 1.31, 1.53],
+            ["Unemployment rate of labour force at working age (%)", 2.23, 2.22, 2.21], ["Urban", 2.48, 2.71, 2.55],
+            ["Unemployment rate among youth aged 15-24 (%)", 8.67, 9.07, 8.87]]
+    g = [("44.Labour, Employment", rows)]
+    lab = ext(g, "labour", (2026, 9), ["lf", "emp", "serv"])
+    assert lab["lf"] == {"2026-04-01": 53787.5, "2026-07-01": 54065.9} and lab["serv"]["2026-07-01"] == 21684.0
+    un = ext(g, "unemp", (2026, 9), ["general", "youth", "under"])
+    assert un == {"general": {"2026-04-01": 2.23, "2026-07-01": 2.22}, "youth": {"2026-04-01": 8.67, "2026-07-01": 9.07},
+                  "under": {"2026-04-01": 1.62, "2026-07-01": 1.31}}
+
+
 def test_old_layout_nov2023():
     g = grids("nso_monthly_nov2023.xlsx")
     assert N.report_ym(g, "x") == (2023, 11)

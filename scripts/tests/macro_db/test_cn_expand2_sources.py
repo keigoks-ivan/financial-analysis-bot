@@ -232,6 +232,15 @@ def test_safe_trade_months_from_position_and_checks_last_label():
         cn_safe.parse_trade(rows, r"^货物")
 
 
+def test_safe_trade_october_label_without_trailing_zero():
+    labels = ["2015.%d" % m for m in range(1, 13)] + ["2016.%02d" % m for m in range(1, 10)] + ["2016.1"]
+    rows = [[], [], [], ["项目"] + labels, ["货物和服务贸易差额"] + [float(i) for i in range(22)]]
+    assert cn_safe.parse_trade(rows, r"^货物")[-1] == ("2016-10-01", 21.0)      # 2016.10 被存成 2016.1
+    rows[3][-2] = "2016.1"                                                         # 9 月的位置不能放行
+    with pytest.raises(cn_safe.LayoutError, match="版面可能改版"):
+        cn_safe.parse_trade(rows, r"^货物")
+
+
 def test_safe_debt_uses_unindented_sector_rows_and_quarter_start_month():
     rows = rows_of("safe_debt.xlsx", "Sheet1")
     gov = cn_safe.parse_debt(rows, "广义政府")
