@@ -297,3 +297,9 @@ def test_sync_to_v7_copies_only_changed_files_and_skips_state(tmp_path):
     assert (dest / "kospi.jsonl").read_text().count("\n") == 1       # dry-run 不寫
     assert sync_to_v7.sync(src, dest) == (1, 2)
     assert (dest / "kospi.jsonl").read_text().count("\n") == 2
+
+
+def test_kofia_reconnects_quickly_but_other_hosts_do_not():
+    r = fetch._session.get_adapter(fetch.KOFIA_URL).max_retries
+    assert r.connect == 6 and r.read == 0 and r.status == 0          # 只重試連線
+    assert fetch._session.get_adapter(fetch.NAVER).max_retries.total == 0
