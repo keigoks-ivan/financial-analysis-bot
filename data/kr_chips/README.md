@@ -28,7 +28,8 @@ jsonl 與 csv 一一對應：`kospi`、`kosdaq`、`px_kospi`、`px_kosdaq`、`in
 ## 更新方式
 
 - 日常：`python3 scripts/kr_chips/fetch.py`（只抓缺的日子），再 `python3 scripts/kr_chips/build.py`（產生 `docs/kr-chips/data/*.json` 與 `csv/`）。
-- GitHub Actions：`.github/workflows/kr-chips-daily.yml`，週一至週五台北 16:37，隔天 09:17 備援。
+- GitHub Actions：`.github/workflows/kr-chips-daily.yml`，週一至週五台北 16:37，隔天 09:17 備援；只抓 Naver 與 FRED。
+- Mac mini：KOFIA 五條（kospi、kosdaq、deposit、credit、lend）2026-12-28 起由本機排程 `com.ivan.kr-chips-kofia` 抓（KOFIA 擋 GitHub），週一至週五台北 15:20，隔天 08:40。
 - 回補：`python3 scripts/kr_chips/fetch.py --backfill`（全歷史，可續跑；2026-10-17 實測全程約 30 分鐘，其中逐日的買賣超與借券各約 20 分鐘）。
 - jsonl 是 append-only：同一天內容沒變就不寫，有修正就在檔尾加一行，讀入時以**同日最後一行為準**。回補完成後會整理成依日期排序、每日一行。
 - 交易日曆＝KOFIA KOSPI 有收盤的日子，加上 Naver KOSPI 有 K 線的日子（Naver 當天就有，KOFIA 約晚一個交易日）。休市日沒有任何序列的資料，也不會被當成缺口。

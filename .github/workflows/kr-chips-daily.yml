@@ -11,6 +11,9 @@ name: KR Chips Daily Data
 # 的備援班次負責補上 KOFIA 的最新一天（fetch.py 每次都重抓 KOFIA 最近 40 天，晚到的數字會自動補進來）。
 # fetch.py 本身是增量的：沒有缺口時只打少數幾次請求，備援班次不會重複抓整批資料。
 #
+# 2026-12-28 起 KOFIA 五條（kospi／kosdaq／deposit／credit／lend）改由 Mac mini 抓並推回 main：KOFIA 對 GitHub runner 回錯誤頁。
+# 本機排程 com.ivan.kr-chips-kofia（程式 ~/dotfiles/scripts/kr-chips-kofia.sh）；這裡只抓 Naver 與 FRED，再用 repo 裡的 KOFIA 資料重算頁面。
+#
 # 個別序列失敗不讓 job 失敗，只有 3 個以上序列同時失敗（代表來源改版或整體被擋）才標紅。
 # 若 Naver 在 GitHub runner 被擋，改由本機排程抓 inst_kospi／inst_kosdaq／px_kospi／px_kosdaq 四個序列。
 #
@@ -52,12 +55,12 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Fetch missing days (KOFIA / Naver / FRED)
+      - name: Fetch missing days (Naver / FRED; KOFIA runs on the Mac)
         id: fetch
         continue-on-error: true
         run: |
           set +e
-          python3 scripts/kr_chips/fetch.py 2>&1 | tee /tmp/fetch.log
+          python3 scripts/kr_chips/fetch.py --only px_kospi,px_kosdaq,usdkrw,inst_kospi,inst_kosdaq 2>&1 | tee /tmp/fetch.log
           rc=${PIPESTATUS[0]}
           n_fail=$(grep -cE '^FAIL [a-z_]+：' /tmp/fetch.log || true)
           echo "n_fail=${n_fail:-0}" >> "$GITHUB_OUTPUT"
@@ -103,5 +106,5 @@ jobs:
       - name: Fail the job if many series failed
         if: always() && steps.fetch.outcome == 'failure'
         run: |
-          echo "::error::${{ steps.fetch.outputs.n_fail }} series failed to fetch (>=3) — KOFIA/Naver may have blocked this runner or changed their format. See the fetch step log."
+          echo "::error::${{ steps.fetch.outputs.n_fail }} series failed to fetch (>=3) — Naver/FRED may have blocked this runner or changed their format. See the fetch step log."
           exit 1
