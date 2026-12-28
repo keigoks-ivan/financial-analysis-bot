@@ -33,6 +33,8 @@ import time
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "kr_chips"
@@ -265,6 +267,9 @@ _kofia_down = ""   # 2026-12-21：KOFIA 整站連不上時，第一條序列重�
 _naver_throttle = Throttle(NAVER_GAP)
 _session = requests.Session()
 _session.headers.update(UA)
+# 2026-12-28：KOFIA 約三成的新連線沒有回應，重連就通（實測 16 次有 5 次）；5 秒連不上就馬上重連，最多 6 次。只重試連線，不重試讀取。
+KOFIA_CONNECT = 5
+_session.mount("https://freesis.kofia.or.kr", HTTPAdapter(max_retries=Retry(total=6, connect=6, read=0, redirect=0, status=0, other=0, backoff_factor=0)))
 
 
 def log(msg: str):
@@ -308,7 +313,7 @@ def kofia(obj: str, d1: str, d2: str) -> list[dict]:
                          "tmpV45": d1, "tmpV46": d2, "OBJ_NM": obj}}
     try:
         j = _get_json(f"KOFIA {obj} {d1}-{d2}", _kofia_throttle,
-                      lambda: _session.post(KOFIA_URL, headers=KOFIA_HEAD, data=json.dumps(body), timeout=(15, 60)),
+                      lambda: _session.post(KOFIA_URL, headers=KOFIA_HEAD, data=json.dumps(body), timeout=(KOFIA_CONNECT, 60)),
                       lambda j: isinstance(j, dict) and isinstance(j.get("ds1"), list))
     except Blocked as e:
         if str(e).endswith(("ConnectTimeout", "ConnectionError")):

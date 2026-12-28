@@ -143,8 +143,8 @@ def fetch_alfred_vintage(vintage_date: str, retries: int = 3, timeout: int = 45)
     url = ALFRED_URL.format(d=vintage_date)
     for k in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; investmquest-nfci/1.0)"})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            # 不自訂 User-Agent：帶 Mozilla 字樣會被 ALFRED 擋到逾時（2026-12-28 實測；預設的約 10 秒回應）
+            with urllib.request.urlopen(url, timeout=timeout) as resp:
                 text = resp.read().decode("utf-8")
             if text.startswith("observation_date"):
                 return text
@@ -534,6 +534,27 @@ def build_state(start_date: str, releases: list, cap: dict, market_sims: dict, c
     return state
 
 
+def fill_tw_gaps(px: dict, need: list, off: dict, tol: float = 0.001) -> list:
+    """Yahoo 中間漏掉的台股交易日（例如 0050 的 2026-12-21）用證交所官方收盤補進 px，回傳補了哪幾天。
+    px 是還原價、官方是原始價：用前後兩個交易日的「還原÷原始」比例換算；兩邊比例差超過 tol（中間有除權息或分割）、
+    或缺前後日就不補，留給後面的檢查中止。只補夾在中間的日子，最新一兩天沒定稿的仍由 trim_pending_tail 處理。"""
+    days, filled = sorted(off), []
+    for d in need:
+        if d in px or d not in off:
+            continue
+        i = days.index(d)
+        prev = next((x for x in reversed(days[:i]) if x in px), None)
+        nxt = next((x for x in days[i + 1:] if x in px), None)
+        if prev is None or nxt is None:
+            continue
+        a, b = px[prev] / off[prev], px[nxt] / off[nxt]
+        if abs(a / b - 1) > tol:
+            continue
+        px[d] = off[d] * b
+        filled.append(d)
+    return filled
+
+
 def trim_pending_tail(hist: list, legs: list, px: dict, max_days: int = MAX_PENDING_DAYS) -> tuple[list, list]:
     """Yahoo 最近一兩天的收盤有時是空的（美股過了 UTC 午夜最新一根還沒定稿；台股盤中或剛收盤時前一天那根不見），
     紀錄裡卻已有那天的目標。最近 max_days 個交易日內有任一腿缺價 → 紀錄截到缺價的前一天，狀態檔每次整段重算，
@@ -583,6 +604,13 @@ def run(args) -> int:
         for t in legs:
             if t not in px_cache:
                 px_cache[t] = {ts.strftime("%Y-%m-%d"): float(c) for ts, c in _w52.fetch_close(t).items()}
+                need = sorted(r["date"] for r in hist if r["date"] >= args.start_date and r["date"] not in px_cache[t])
+                if need and _w52.IS_TW.get(t):
+                    since = date.fromisoformat(need[0]) - timedelta(days=10)
+                    off = _w52.fetch_official_closes(t, since) or {}
+                    got = fill_tw_gaps(px_cache[t], need, {ts.strftime("%Y-%m-%d"): float(c) for ts, c in off.items()})
+                    if got:
+                        info(f"{t}：Yahoo 缺的收盤用證交所官方補上 {got}")
         px = {t: px_cache[t] for t in legs}
         px_dates = {t: sorted(px[t]) for t in legs}
         hist, pending = trim_pending_tail(hist, legs, px)

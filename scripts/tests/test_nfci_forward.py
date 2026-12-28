@@ -480,6 +480,21 @@ def test_pending_tail_leaves_older_hole_for_the_abort():
     assert nf.trim_pending_tail(hist, ["QQQ", "SMH"], px) == (hist, [])
 
 
+def test_tw_gap_filled_from_official_scaled_to_adjusted_price():
+    off = {"2026-12-18": 90.0, "2026-12-21": 92.0, "2026-12-22": 90.45}
+    px = {"2026-12-18": 45.0, "2026-12-22": 45.225}                # 還原價是原始價的一半
+    assert nf.fill_tw_gaps(px, ["2026-12-21"], off) == ["2026-12-21"]
+    assert px["2026-12-21"] == pytest.approx(46.0)
+
+
+def test_tw_gap_not_filled_across_dividend_or_at_the_edge():
+    off = {"2026-12-18": 90.0, "2026-12-21": 92.0, "2026-12-22": 90.0}
+    px = {"2026-12-18": 88.0, "2026-12-22": 90.0}                  # 前後比例不同：中間有除息
+    assert nf.fill_tw_gaps(px, ["2026-12-21"], off) == [] and "2026-12-21" not in px
+    px = {"2026-12-18": 90.0}                                      # 後面還沒有價格：最新一天不補
+    assert nf.fill_tw_gaps(px, ["2026-12-21"], off) == []
+
+
 # ── 主控台那一列 ──────────────────────────────────────────────────────────
 def test_console_row_shows_pending_until_data_exists():
     assert bli.nfci_forward_now_html(None) == "2026-10-19 起累積中"
