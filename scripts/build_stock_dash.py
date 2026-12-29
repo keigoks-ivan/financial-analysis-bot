@@ -968,6 +968,13 @@ EPS_DAILY_SNAPSHOT_DIR = ROOT / "data" / "eps-estimates" / "daily" / "dd"  # 202
 DD_SCREENER_TW_LATEST_PATH = ROOT / "docs" / "dd-screener" / "tw" / "latest.json"
 EPS_SNAPSHOT_TW_DIR = ROOT / "docs" / "dd-screener" / "tw" / "eps-estimates-snapshots"
 EPS_DAILY_SNAPSHOT_TW_DIR = ROOT / "data" / "eps-estimates" / "daily" / "tw"
+# 2026-12-29：美股小型股名單（docs/dd-screener/smallcap/）比照台股名單接上，有研究但只在小型股名單的
+# 股票（例：ANF）才不會整頁無資料。
+DD_SCREENER_SMALLCAP_LATEST_PATH = ROOT / "docs" / "dd-screener" / "smallcap" / "latest.json"
+EPS_SNAPSHOT_SMALLCAP_DIR = ROOT / "docs" / "dd-screener" / "smallcap" / "eps-estimates-snapshots"
+EPS_DAILY_SNAPSHOT_SMALLCAP_DIR = ROOT / "data" / "eps-estimates" / "daily" / "smallcap"
+PEER_FALLBACK_LISTS = (DD_SCREENER_LATEST_PATH, DD_SCREENER_SMALLCAP_LATEST_PATH,
+                       ROOT / "docs" / "dd-screener" / "us-wide" / "latest.json")
 SUE_BREAKS_PATH = OUT_DIR / "_sue_breaks.json"        # shared file this script writes
 PEAD_EVENTS_CSV = Path.home() / "v7-backtest" / "results" / "pead" / "pead_events.csv"  # read-only, outside repo
 DD_DIR = ROOT / "docs" / "dd"  # read-only source（不含 docs/dd/brief/，檔名前綴不同天生排除）
@@ -1050,25 +1057,34 @@ def find_dd_screener_row(ticker):
     return None, dd
 
 
-def _ticker_in_list(path, ticker):
+def _load_list_rows(path):
     try:
-        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("stocks", [])
     except (OSError, ValueError):
-        return False
-    return any(s.get("ticker") == ticker for s in d.get("stocks", []))
+        return []
+
+
+def _ticker_in_list(path, ticker):
+    return any(s.get("ticker") == ticker for s in _load_list_rows(path))
 
 
 def select_dd_source(ticker):
-    """主名單優先；只在台股名單的股票，把名單與 EPS 快照路徑切到台股那一份。回傳 "main"／"tw"。"""
+    """主名單優先；只在台股或小型股名單的股票，把名單與 EPS 快照路徑切到那一份。回傳 "main"／"tw"／"smallcap"。"""
     global DD_SCREENER_LATEST_PATH, EPS_SNAPSHOT_DIR, EPS_DAILY_SNAPSHOT_DIR, _dd_screener_cache
-    if _ticker_in_list(DD_SCREENER_LATEST_PATH, ticker) or not _ticker_in_list(DD_SCREENER_TW_LATEST_PATH, ticker):
+    if _ticker_in_list(DD_SCREENER_LATEST_PATH, ticker):
         return "main"
-    DD_SCREENER_LATEST_PATH = DD_SCREENER_TW_LATEST_PATH
-    EPS_SNAPSHOT_DIR = EPS_SNAPSHOT_TW_DIR
-    EPS_DAILY_SNAPSHOT_DIR = EPS_DAILY_SNAPSHOT_TW_DIR
-    _dd_screener_cache = None
-    _eps_snapshot_cache.clear()
-    return "tw"
+    for name, latest, snap_dir, daily_dir in (
+        ("tw", DD_SCREENER_TW_LATEST_PATH, EPS_SNAPSHOT_TW_DIR, EPS_DAILY_SNAPSHOT_TW_DIR),
+        ("smallcap", DD_SCREENER_SMALLCAP_LATEST_PATH, EPS_SNAPSHOT_SMALLCAP_DIR, EPS_DAILY_SNAPSHOT_SMALLCAP_DIR),
+    ):
+        if _ticker_in_list(latest, ticker):
+            DD_SCREENER_LATEST_PATH = latest
+            EPS_SNAPSHOT_DIR = snap_dir
+            EPS_DAILY_SNAPSHOT_DIR = daily_dir
+            _dd_screener_cache = None
+            _eps_snapshot_cache.clear()
+            return name
+    return "main"
 
 
 # ── 財年代號推算（Correction 2：不能再靠 DD dd-meta 的 fy_end_month）───────────
@@ -2705,6 +2721,12 @@ def build_moat_footprint(ticker, row, dd_stocks):
         if rival_tickers:
             out["rival_source"] = "同產業分類前三檔"
     by_t = {x.get("ticker"): x for x in (dd_stocks or [])}
+    # 2026-12-29：對手不在本股那份名單時，依序查主名單、小型股、美股寬名單（寬名單只有 ROIC，沒有 fund）
+    for path in PEER_FALLBACK_LISTS:
+        if all(rt in by_t for rt in rival_tickers[:5]):
+            break
+        for x in _load_list_rows(path):
+            by_t.setdefault(x.get("ticker"), x)
     gms = []
 
     def _rev_dir(v):
