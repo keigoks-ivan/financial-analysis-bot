@@ -975,6 +975,10 @@ EPS_SNAPSHOT_SMALLCAP_DIR = ROOT / "docs" / "dd-screener" / "smallcap" / "eps-es
 EPS_DAILY_SNAPSHOT_SMALLCAP_DIR = ROOT / "data" / "eps-estimates" / "daily" / "smallcap"
 PEER_FALLBACK_LISTS = (DD_SCREENER_LATEST_PATH, DD_SCREENER_SMALLCAP_LATEST_PATH,
                        ROOT / "docs" / "dd-screener" / "us-wide" / "latest.json")
+# 2026-12-29：有研究但只在寬名單的股票（BJ、CPAY、DAL、LSCC、RIVN、LKNCY、8046.TW）。寬名單沒有月快照，只有每日快照。
+DD_SCREENER_US_WIDE_LATEST_PATH = ROOT / "docs" / "dd-screener" / "us-wide" / "latest.json"
+DD_SCREENER_TW_WIDE_LATEST_PATH = ROOT / "docs" / "dd-screener" / "tw-wide" / "latest.json"
+STOCK_FUND_DIR = OUT_DIR.parent / "fund"  # 個股基本面層 us.json／tw.json（build_stock_fund.py）
 SUE_BREAKS_PATH = OUT_DIR / "_sue_breaks.json"        # shared file this script writes
 PEAD_EVENTS_CSV = Path.home() / "v7-backtest" / "results" / "pead" / "pead_events.csv"  # read-only, outside repo
 DD_DIR = ROOT / "docs" / "dd"  # read-only source（不含 docs/dd/brief/，檔名前綴不同天生排除）
@@ -1068,14 +1072,31 @@ def _ticker_in_list(path, ticker):
     return any(s.get("ticker") == ticker for s in _load_list_rows(path))
 
 
+def _wide_rev_90d_pct(ticker):
+    """寬名單沒有 3 個月前的 Koyfin 快照：改用個股基本面層的 rev（明年 EPS 預估比 90 天前，Yahoo）。沒有就 None。"""
+    if DD_SCREENER_LATEST_PATH not in (DD_SCREENER_US_WIDE_LATEST_PATH, DD_SCREENER_TW_WIDE_LATEST_PATH):
+        return None
+    name = "tw.json" if DD_SCREENER_LATEST_PATH == DD_SCREENER_TW_WIDE_LATEST_PATH else "us.json"
+    try:
+        rows = json.loads((STOCK_FUND_DIR / name).read_text(encoding="utf-8")).get("rows") or {}
+    except (OSError, ValueError):
+        return None
+    return (rows.get(ticker) or {}).get("rev")
+
+
 def select_dd_source(ticker):
-    """主名單優先；只在台股或小型股名單的股票，把名單與 EPS 快照路徑切到那一份。回傳 "main"／"tw"／"smallcap"。"""
+    """主名單優先；只在台股、小型股或寬名單的股票，把名單與 EPS 快照路徑切到那一份。
+    回傳 "main"／"tw"／"smallcap"／"us_wide"／"tw_wide"。"""
     global DD_SCREENER_LATEST_PATH, EPS_SNAPSHOT_DIR, EPS_DAILY_SNAPSHOT_DIR, _dd_screener_cache
     if _ticker_in_list(DD_SCREENER_LATEST_PATH, ticker):
         return "main"
     for name, latest, snap_dir, daily_dir in (
         ("tw", DD_SCREENER_TW_LATEST_PATH, EPS_SNAPSHOT_TW_DIR, EPS_DAILY_SNAPSHOT_TW_DIR),
         ("smallcap", DD_SCREENER_SMALLCAP_LATEST_PATH, EPS_SNAPSHOT_SMALLCAP_DIR, EPS_DAILY_SNAPSHOT_SMALLCAP_DIR),
+        ("us_wide", DD_SCREENER_US_WIDE_LATEST_PATH, DD_SCREENER_US_WIDE_LATEST_PATH.parent / "eps-estimates-snapshots",
+         ROOT / "data" / "eps-estimates" / "daily" / "us_wide"),
+        ("tw_wide", DD_SCREENER_TW_WIDE_LATEST_PATH, DD_SCREENER_TW_WIDE_LATEST_PATH.parent / "eps-estimates-snapshots",
+         ROOT / "data" / "eps-estimates" / "daily" / "tw_wide"),
     ):
         if _ticker_in_list(latest, ticker):
             DD_SCREENER_LATEST_PATH = latest
@@ -1536,6 +1557,8 @@ def build_card_eps_revision(ticker, row, info, analyst_rev=None):  # analyst_rev
                 "vs_3m_ago_pct": r2(_fy_revision_pct_from_snapshot(_usd, snap_3m, ticker, _fk, dd_as_of, shift=shift_3m), 2),
                 "vs_since_earnings_pct": r2(_fy_revision_pct_from_snapshot(_usd, snap_since, ticker, _fk, dd_as_of, shift=shift_since), 2),
             })
+            if cy_revision["vs_3m_ago_pct"] is None and _k == 2 and _wide_rev_90d_pct(ticker) is not None:
+                cy_revision.update({"vs_3m_ago_pct": _wide_rev_90d_pct(ticker), "vs_3m_source": "yahoo"})
 
     table_rows = []
     for name, fk, revk in zip(fy_names, fy_keys, revision_pct_keys):

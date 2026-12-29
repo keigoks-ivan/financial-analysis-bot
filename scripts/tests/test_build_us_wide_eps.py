@@ -46,3 +46,11 @@ def test_brk_b_eps_converted_from_a_share():
     row = bu.build_row("BRK.B", {"fy1": 34690.16, "fy2": 33147.59, "fy3": None}, None, {}, None,
                        bds._koyfin_eps_growth)
     assert (row["eps_fy_curr"], row["eps_fy_next"], row["eps_fy3"]) == (23.13, 22.1, None)
+
+
+def test_build_row_fund_for_stock_dash():
+    rec = {**REC, "gm_ltm_pct": 55.0, "pe_ntm_x": 18.4, "pe_ntm_5y_avg_x": 20.0, "target_avg": 119.35}
+    row = bu.build_row("ABT", rec, META, {}, None, bds._koyfin_eps_growth,
+                       bds.compute_roic_decomposition, bds.compute_fundamental_gates)
+    assert row["fund"]["gm_ltm_pct"] == 55.0 and row["fund"]["pe_ntm_x"] == 18.4
+    assert row["pe_vs_5y_x"] is not None and "funnel_rank" not in row

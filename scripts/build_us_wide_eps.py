@@ -31,7 +31,8 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from build_tw_wide_eps import ROIC_DECOMP_KEYS, YA_FETCH_GAP, _load_json, pick_year_ago, seed_fye_cache  # noqa: E402
+from build_tw_wide_eps import (ROIC_DECOMP_KEYS, YA_FETCH_GAP, _load_json, gate_fields,  # noqa: E402
+                               pick_year_ago, seed_fye_cache)  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
 DATA_DIR = ROOT / "data" / "eps-estimates"
@@ -73,7 +74,7 @@ def to_site_ticker(koyfin_ticker: str, names: dict) -> str:
 
 
 def build_row(ticker: str, rec: dict, meta: dict | None, ya: dict, fiscal_year_end, growth_fn,
-              decomp_fn=None) -> dict:
+              decomp_fn=None, gates_fn=None) -> dict:
     meta = meta or {}
     div = EPS_PER_SHARE_DIVISOR.get(ticker)
     if div:
@@ -102,6 +103,8 @@ def build_row(ticker: str, rec: dict, meta: dict | None, ya: dict, fiscal_year_e
         d = decomp_fn(rec, rec.get("roic_pct"))
         for k in ROIC_DECOMP_KEYS:
             row[k] = d.get(k)
+    if gates_fn is not None:
+        row.update(gate_fields(rec, row.get("roic_quadrant_code"), rec.get("fy1"), gates_fn))
     return row
 
 
@@ -160,7 +163,7 @@ def main() -> int:
         cur_fye = bds.year_ago_fye(last_fye, today) if last_fye else None
         ya = pick_year_ago(t, t, cur_fye, prev_rows, lambda _t: paced(fetch, yf_t), bds.decide_year_ago_carry)
         stocks.append(build_row(t, snap.tickers[k], names.get(t), ya, last_fye, bds._koyfin_eps_growth,
-                                bds.compute_roic_decomposition))
+                                bds.compute_roic_decomposition, bds.compute_fundamental_gates))
 
     src = [s["eps_year_ago_source"] for s in stocks]
     now = datetime.now(timezone(timedelta(hours=8)))

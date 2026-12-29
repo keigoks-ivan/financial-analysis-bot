@@ -82,6 +82,7 @@ FAMILIES = {
     # dd_screener／dd_smallcap／dd_largecap 的名字（12-18 靜態成員 559 檔）。從 dd_screener 複製，
     # 80 欄版面相同。只餵 build_us_wide_eps.py -> docs/dd-screener/us-wide/latest.json
     # （個股基本面層與早報功課頁用），不進席位／stages／FunnelRank／dd-screener 頁。
+    # 2026-12-29 持有人同意，手動加 LSCC、RIVN、LKNCY：有個股儀表板頁面、但不在任何 Koyfin 名單。
     "us_wide": {
         "watchlist_tab": "dd_us_wide",
         "url": "https://app.koyfin.com/myw/59b36cd8-c3a8-4fb4-af11-892bdb87ecfe",
