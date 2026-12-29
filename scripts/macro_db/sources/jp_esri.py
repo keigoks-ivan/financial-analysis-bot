@@ -7,9 +7,9 @@ kind=gdp      GDP 速報統計表 CSV（Shift_JIS）。網址含發布代碼（q
 kind=ci       景氣動向指數 Excel（檔名 MMDDci.xlsx 每月變）：先抓 di.html 解析連結。
               params: col（0 起算）, col_check, url, file（選填：ci＝綜合指數檔〔預設〕、
               ci1／ci2／ci3＝先行／一致／遲行各構成系列檔，檔名 MMDDci1.xlsx…）
-kind=watcher  景氣觀察調查 watcher3.xls（原數值，未季調；固定網址，每月原地更新）。
+kind=watcher  景氣觀察調查 watcher3.xlsx（原數值，未季調；固定網址，每月原地更新）。
               params: sheet（工作表名開頭）, col_label（表頭文字，找欄）, url
-kind=watcher_sa 景氣觀察調查 watcher5.xls（官方季節調整值；內閣府新聞稿的 DI 指的就是這份）。
+kind=watcher_sa 景氣觀察調查 watcher5.xlsx（官方季節調整值；內閣府新聞稿的 DI 指的就是這份）。
               工作表「分野別（現状）」「分野別（先行き）」，表頭在第 3、4 列，年份在第 1 欄（「2002年」）、
               月份在第 2 欄。params: sheet, col_label, url
 kind=machinery 機械訂單長期系列 Excel（檔名 YYMMchouki-1.xlsx 每月變）：先抓 juchu.html 解析連結。
@@ -26,8 +26,8 @@ from .jp_common import (Cache, check_header, compact, csv_rows, d_month, d_quart
 GDP_TOP = "https://www.esri.cao.go.jp/jp/sna/sokuhou/sokuhou_top.html"
 CI_PAGE = "https://www.esri.cao.go.jp/jp/stat/di/di.html"
 JUCHU_PAGE = "https://www.esri.cao.go.jp/jp/stat/juchu/juchu.html"
-WATCHER = "https://www5.cao.go.jp/keizai3/watcher/watcher3.xls"
-WATCHER_SA = "https://www5.cao.go.jp/keizai3/watcher/watcher5.xls"
+WATCHER = "https://www5.cao.go.jp/keizai3/watcher/watcher3.xlsx"
+WATCHER_SA = "https://www5.cao.go.jp/keizai3/watcher/watcher5.xlsx"
 
 
 # ---------- GDP 速報 ----------

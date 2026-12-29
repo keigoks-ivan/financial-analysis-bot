@@ -94,6 +94,17 @@ def test_dgbas_long_quarter_and_annual_skipped(net):
     assert not any("old/" in u for u in net.calls)        # 先用 data.gov.tw 解析的新網址
 
 
+def test_dgbas_pick_long_hyphen_underscore_and_blank_type():
+    agg = {("消費用品_非耐久(指數)", "原始值"): [("2026M11", "1")], ("消費用品_耐久(指數)", "年增率(%)"): [("2026M11", "9")],
+           ("消費用品_耐久(指數)", "原始值"): [("2026M11", "2")]}
+    assert tw_dgbas.pick_long(agg, "消費用品-耐久") == [("2026M11", "2")]
+    assert tw_dgbas.pick_long({("貢獻度、GDP(百分點)", ""): [("2026Q3", "7")]}, "貢獻度、GDP") == [("2026Q3", "7")]
+    both = {("總計", ""): [("2026Q3", "0")], ("總計", "原始值"): [("2026Q3", "1")]}
+    assert tw_dgbas.pick_long(both, "總計") == [("2026Q3", "1")]                 # 有「原始值」就不用留白的
+    with pytest.raises(KeyError):
+        tw_dgbas.pick_long({("總計", ""): []}, "總計", typ="年增率(%)")
+
+
 def test_dgbas_long_falls_back_to_hardcoded_url(net):
     net.routes["data.gov.tw"] = C.FetchError("API 掛了")
     net.routes["old/pr0101a1m.xml"] = fx("dgbas_long_pr0101a1m.xml")

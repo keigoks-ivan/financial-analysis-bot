@@ -139,14 +139,19 @@ def parse_quarterly(rows: list, lab_rx: str, hdr_row: int = 3) -> list:
 
 
 def parse_trade(rows: list, row_idx_rx: str, occ: int = 1, hdr_row: int = 3) -> list:
-    """trade：表頭是月序文字（2015.1…2026.08），從 2015-01 逐月，對最後一欄核對。"""
+    """trade：表頭是月序文字（2015.1…2026.08），從 2015-01 逐月，核對最後 24 欄。
+
+    10 月的「2026.10」常被 Excel 存成「2026.1」（尾零不見）；照位置應為 10 月時接受。
+    """
     hdr = rows[hdr_row]
     n = len([c for c in hdr[1:] if c not in (None, "")])
-    last = str(hdr[n]).strip()
-    m = re.match(r"^(\d{4})\.(\d{1,2})$", last)
     months = [_iso(_shift((2015, 1), i)) for i in range(n)]
-    if not m or months[-1] != "%s-%02d-01" % (m.group(1), int(m.group(2))):
-        raise LayoutError("表頭最後一欄「%s」與從 2015-01 起算的第 %d 個月（%s）不同，版面可能改版" % (last, n, months[-1]))
+    for i, want in list(enumerate(months))[-24:]:
+        lab = str(hdr[1 + i]).strip()
+        m = re.match(r"^(\d{4})\.(\d{1,2})$", lab)
+        got = "%s-%02d-01" % (m.group(1), int(m.group(2))) if m else None
+        if got != want and not (lab == want[:4] + ".1" and want[5:7] == "10"):
+            raise LayoutError("表頭第 %d 欄「%s」與從 2015-01 起算的月份（%s）不同，版面可能改版" % (i + 1, lab, want))
     k = 0
     for r in rows[hdr_row + 1:]:
         if re.search(row_idx_rx, C.clean(r[0])):

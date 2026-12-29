@@ -207,7 +207,7 @@ TABLES = {
     "gdp_nom": dict(title=r"gross domestic (products? )?at current", exclude=None, first=r"^total"),
     "ppi": dict(title=r"^producer price index", exclude=r"input|transport", first=r"^agriculture"),
     "tot": dict(title=r"merchandise terms of trade", exclude=None, first=r"^general index"),
-    "labour": dict(title=r"(some labou?r indicators|selected indicators on labou?rs?)", exclude=None, first=r"^labou?r force"),
+    "labour": dict(title=r"(some labou?r(, employment)? indicators|selected indicators on labou?rs?)", exclude=None, first=r"^labou?r force"),
     "unemp": dict(title=r"unemployment (rate )?and underemployment", exclude=None, first=r"unemployment rate"),
 }
 
@@ -321,9 +321,39 @@ def parse_quarters(h: str) -> list:
     return out
 
 
+def _labour_cols(hdr) -> list:
+    """就業表的單季欄：[(欄, 年, 季)]。"""
+    cols = []
+    for j, h in enumerate(hdr):
+        qs = parse_quarters(h)
+        if len(qs) == 1 and not re.search(r"months|first half|structure|%", h):
+            cols.append((j,) + qs[0])
+    return cols
+
+
+def _unemp_in_labour(grids, want: dict) -> dict:
+    """2026 年第 3 季起沒有獨立的失業表，三種比率併進就業表（每種一列，欄是季別）。"""
+    got = locate(grids, "labour")
+    if not got:
+        return {}
+    rows, first = got
+    cols = _labour_cols(col_headers(rows, first))
+    rxs = {"general": r"^unemployment rate(?!.*youth)", "youth": r"^unemployment rate.*youth", "under": r"^underemployment rate"}
+    out: dict = {k: {} for k in want}
+    for key in want:
+        i = find_row(rows, rxs[key], first)
+        for j, y, q in cols:
+            v = num(rows, i, j)
+            if v is not None:
+                out[key][_qd(y, q)] = v
+    return out
+
+
 def extract(grids, table: str, ym, want: dict) -> dict:
     """want：{列代號: True}。回傳 {列代號: {date: value}}（只含該表有的）。"""
     got = locate(grids, table)
+    if not got and table == "unemp":
+        return _unemp_in_labour(grids, want)
     if not got:
         return {}
     rows, first = got
@@ -436,11 +466,7 @@ def extract(grids, table: str, ym, want: dict) -> dict:
         return out
 
     if table == "labour":
-        cols = []
-        for j, h in enumerate(hdr):
-            qs = parse_quarters(h)
-            if len(qs) == 1 and not re.search(r"months|first half|structure|%", h):
-                cols.append((j,) + qs[0])
+        cols = _labour_cols(hdr)
         emp0 = find_row(rows, ROWS[table]["emp"], first)
         for key in want:
             rx = ROWS[table][key]
