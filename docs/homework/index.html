@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>每日功課 | InvestMQuest Research</title>
-<meta name="description" content="美股與台股每天創新高、走勢比大盤強的股票，附走勢圖、EPS 預估和 AI 整理的重點，可以記筆記、設警示價。">
+<meta name="description" content="美股與台股每天的強勢股、逆勢撐住、第二波和創新高名單，附走勢圖、EPS 預估和 AI 整理的重點，可以記筆記、設警示價。">
 <link rel="stylesheet" href="/assets/imq-base.css">
 <style>
 body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--body)}
@@ -30,6 +30,12 @@ h1{font-family:var(--serif);color:var(--ink);font-size:1.6rem;margin:0}
 .how h2{font-size:.9rem;color:var(--ink);margin:.7rem 0 .2rem}
 .how ol{margin:0;padding-left:1.3rem}.how p{margin:.7rem 0 .1rem;color:var(--sec)}
 .how kbd{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-radius:4px;padding:0 .35rem;background:var(--line-soft)}
+.mkt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.8rem 1rem;margin-top:1rem;font-size:.86rem;line-height:1.7}
+.mkt h2{font-size:.9rem;color:var(--ink);margin:0 0 .35rem}
+.mk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:.8rem}
+.mk4 div{border-left:3px solid var(--line);padding-left:.7rem;color:var(--sec);font-size:.78rem;line-height:1.55}
+.mk4 b{display:block;font-family:var(--mono);font-size:1.25rem;color:var(--ink);line-height:1.35}
+.mkt .chips{margin:0}.mkt p{margin:.5rem 0 0;color:var(--sec);font-size:.8rem}
 .hw2{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
 .tabs{display:flex;gap:.5rem;margin:1.4rem 0 .9rem;border-bottom:1px solid var(--line)}
 .tabs button{border:0;background:none;font:inherit;font-weight:700;color:var(--sec);padding:.55rem .9rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -39,7 +45,7 @@ h1{font-family:var(--serif);color:var(--ink);font-size:1.6rem;margin:0}
 .chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .chips b{font-family:var(--mono);margin-left:.25rem}
 .btn{border-radius:8px}
-.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1.1rem;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.1rem;align-items:start}
 .listbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-height:78vh;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:.84rem}
 th{position:sticky;top:0;background:var(--card);z-index:1;font-size:.72rem;color:var(--sec);font-weight:600;text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -87,11 +93,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   .grid{grid-template-columns:minmax(0,1fr)}
   .panel{position:static;order:-1}
   .hw2{grid-template-columns:minmax(0,1fr)}
+  .mk4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .listbox{max-height:none}
   th[data-k=chg],td.chg{display:none}
 }
 @media(max-width:600px){
-  th[data-k=rev],td.rev{display:none}
+  th[data-k=rev],td.rev,th[data-k=vs],td.vs{display:none}
   .listbox .tag{white-space:normal;max-width:4.4em;padding:.1rem .3rem;line-height:1.3}
   .listbox .nm{max-width:5.2rem}
 }
@@ -221,7 +228,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
         <h2>每天早上，10 分鐘</h2>
         <ol>
           <li>選「美股」或「台股」。</li>
-          <li>先點「歷史新高」，再點「RS 線新高」（走勢比大盤強）。</li>
+          <li>看「市場概況」：站上均線的股票變多還是變少，強勢股集中在哪些產業。</li>
+          <li>點「強勢股」，再點「逆勢撐住」和「第二波」。有空再看「歷史新高」。</li>
           <li>按鍵盤 <kbd>↓</kbd> 一檔一檔看，手機按「下一檔」。</li>
           <li>每檔看三樣：AI 筆記（為什麼強）、EPS（明年會不會賺更多）、圖（線有沒有往上）。</li>
           <li>有興趣就按 <kbd>S</kbd> 或點 ☆ 收起來，一天最多 3 檔。沒興趣就跳過。</li>
@@ -242,6 +250,8 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
     <p>這頁只幫你找「先研究誰」。真的想買，先做完整研究。</p>
   </details>
 
+  <div class="mkt" id="mkt" hidden></div>
+
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="today" aria-selected="true">今天的名單</button>
     <button role="tab" data-tab="mine" aria-selected="false">我的清單 <span id="mineN"></span></button>
@@ -259,8 +269,9 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <li id="uni"></li>
       <li>所有漲跌、新高、走勢圖、RS 線都用還原權息的收盤價（配息、配股、分割都算進去），盤中高點不算。「加入後」也含息。「一年新高」包含歷史新高，「50 日新高」包含 200 日以上的新高。「快創歷史新高」是離歷史最高收盤 5% 以內。</li>
       <li id="rsn"></li>
+      <li id="rules"></li>
       <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度，以結束的那一年命名。預估來自 Koyfin（本站 DD Screener 各名單），沒有才用 Yahoo；去年實際 EPS 用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo，每檔幾天更新一次，日期寫在 EPS 表下面。本益比＝今天收盤價 ÷ 那一年的 EPS。PEG＝本益比 ÷ 那一年 EPS 成長幾 %，1 左右算價格跟成長相當，越低越便宜；EPS 是負的、沒成長，或股價和 EPS 幣別不同時不算。ROIC 是投入資本的報酬率（Koyfin）。</li>
-      <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
+      <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫，當天寫不完的隔天接著寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
       <li>我的清單、筆記、警示價只存在這台裝置的這個瀏覽器，不會上傳。警示價要打開這頁才看得到，不會另外通知。警示價比的是最新收盤價，股票分割後要自己重設。</li>
     </ul>
   </div>
@@ -269,12 +280,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 <script>
 (function(){
 'use strict';
-var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, FUND={rows:{}}, mk='us', tab='today', filt='all', sort={k:'vs',d:-1}, cur=null, shown=[];
+var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, FUND={rows:{}}, mk='us', tab='today', filt='all', sect='', sort={k:'vs',d:-1}, cur=null, shown=[];
 var MK={
-  us:{bench:'標普 500 ETF（SPY）',home:'USD',
+  us:{bench:'標普 500 ETF（SPY）',home:'USD',turn:'2,000 萬美元',
     bt:'美股過去 8 次大跌，跌勢中買「成長、不貴、RS 線剛創新高」的股票，一年後比可選股票平均少賺 5.4 個百分點（<a href="/backtest/drawdown_leaders/">回測</a>）。',
     uni:'股票範圍跟<a href="/briefing/">每日簡報</a>一樣：標普 500、標普 400、那斯達克 100。'},
-  tw:{bench:'元大台灣 50（0050）',home:'TWD',bt:'',
+  tw:{bench:'元大台灣 50（0050）',home:'TWD',turn:'3,000 萬元',bt:'',
     uni:'股票範圍跟<a href="/briefing/">每日簡報</a>一樣：上市加上櫃，市值前 500 大。歷史新高從 2000 年起算。'}
 };
 var isTW=function(t){return /\.TWO?$/.test(t);}, code=function(t){return t.replace(/\.TWO?$/,'');};
@@ -294,6 +305,9 @@ function save(){
 var LV={ath:4,'52w':3,'200':2,'50':1};
 var FILTERS=[
   ['all','全部',function(){return true;}],
+  ['st','強勢股',function(r){return r.st;}],
+  ['ct','逆勢撐住',function(r){return r.ct;}],
+  ['w2','第二波',function(r){return r.w2;}],
   ['ath','歷史新高',function(r){return r.hi==='ath';}],
   ['near','快創歷史新高',function(r){return r.near;}],
   ['52w','一年新高',function(r){return LV[r.hi]>=3;}],
@@ -305,7 +319,16 @@ var FILTERS=[
 function tags(r){
   if(!r) return '<span class="tag">今天沒上榜</span>';
   var h={ath:'歷史新高','52w':'一年新高','200':'200 日新高','50':'50 日新高'}[r.hi]||'';
-  return (h?'<span class="tag">'+h+'</span>':'')+(r.near?'<span class="tag">快創歷史新高</span>':'')+(r.rs?'<span class="tag">RS 線新高</span>':'');
+  return (h?'<span class="tag">'+h+'</span>':'')+(r.near?'<span class="tag">快創歷史新高</span>':'')+(r.rs?'<span class="tag">RS 線新高</span>':'')+(r.st?'<span class="tag">強勢股</span>':'')+(r.ct?'<span class="tag">逆勢撐住</span>':'')+(r.w2?'<span class="tag">第二波</span>':'');
+}
+function rsOf(t){ var v=D.rsr&&D.rsr[t]; return v==null?null:v; }
+function inSect(r){ return !sect||r.s===sect; }
+function drawMkt(){
+  var s=D.market_state, el=$('mkt'); el.hidden=!s; if(!s) return;
+  var box=function(v,l,o,u){ return '<div><b>'+(v==null?'–':v+u)+'</b>'+l+'<br>一個月前 '+(o==null?'–':o+u)+'</div>'; };
+  el.innerHTML='<h2>市場概況</h2><div class="mk4">'+[['20','站上 20 日均線'],['50','站上 50 日均線'],['200','站上 200 日均線']].map(function(x){return box(s.ma[x[0]][0],x[1],s.ma[x[0]][1],'%');}).join('')+box(s.strong[0],'強勢股',s.strong[1],' 檔')+'</div>'+
+    (s.groups.length?'<h2>強勢股最多的產業</h2><div class="chips">'+s.groups.slice(0,6).map(function(g){return '<button data-sec="'+esc(g[0])+'" aria-pressed="'+(sect===g[0])+'">'+esc(SEC[g[0]]||g[0])+'<b>'+g[1]+'／'+g[2]+'</b></button>';}).join('')+'</div><p>數字是「強勢股檔數／這個產業全部檔數」。點一下只看那個產業，再點一次取消。</p>':'')+
+    '<p>'+(s.pullback?'大盤最近一次回檔：'+md(s.pullback.from)+' 到 '+md(s.pullback.to)+'，跌 '+Math.abs(s.pullback.drop).toFixed(1)+'%。「逆勢撐住」看的就是這段。':'大盤從高點回檔不到 3%，所以今天沒有「逆勢撐住」的名單。')+'</p>';
 }
 var byT={};
 /* 加入後漲跌用還原價：記下加入時某一週的還原收盤，之後那一週的還原價變多少，加入價就跟著調多少 */
@@ -322,7 +345,7 @@ function doneN(m){ var d=m.done||{}; return (d.chart?1:0)+(d.fund?1:0)+(d.chips?
 
 function rowsToday(){
   var f=FILTERS.filter(function(x){return x[0]===filt;})[0][2];
-  return D.rows.filter(f);
+  return D.rows.filter(f).filter(inSect);
 }
 function rowsMine(){
   return mineKeys().map(function(t){
@@ -350,14 +373,14 @@ function drawList(){
   var html='';
   if(tab==='today'){
     $('chips').innerHTML=FILTERS.map(function(f){
-      return '<button data-f="'+f[0]+'" aria-pressed="'+(filt===f[0])+'">'+f[1]+'<b>'+D.rows.filter(f[2]).length+'</b></button>';
+      return '<button data-f="'+f[0]+'" aria-pressed="'+(filt===f[0])+'">'+f[1]+'<b>'+D.rows.filter(f[2]).filter(inSect).length+'</b></button>';
     }).join('');
     shown=sorted(rowsToday());
-    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+th('roic','ROIC',1)+'</tr></thead><tbody>'+
+    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('rsv','RS 值',1)+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+th('roic','ROIC',1)+'</tr></thead><tbody>'+
       shown.map(function(r){
-        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num rev '+cls(r.rev)+'">'+sgn(r.rev)+'</td><td class="num">'+(r.roic==null?'–':r.roic.toFixed(1))+'</td></tr>';
+        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num">'+(r.rsv==null?'–':r.rsv)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num vs '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num rev '+cls(r.rev)+'">'+sgn(r.rev)+'</td><td class="num">'+(r.roic==null?'–':r.roic.toFixed(1))+'</td></tr>';
       }).join('')+'</tbody></table>';
-    if(!shown.length) html='<div class="empty">今天這一類沒有股票。</div>';
+    if(!shown.length) html='<div class="empty">今天這一類沒有股票。'+(sect?'<br>現在只看「'+esc(SEC[sect]||sect)+'」，到上面再點一次就取消。':'')+'</div>';
   }else{
     $('chips').innerHTML='<button class="btn" id="exp">備份成檔案</button><button class="btn" id="imp">從檔案還原</button><input type="file" id="impf" accept="application/json" hidden>';
     shown=sorted(rowsMine());
@@ -377,7 +400,7 @@ function mark(){
 /* ── AI 筆記與 EPS ── */
 var md=function(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10));};
 function aiBox(t){
-  var n=NOTES[t]; if(!n) return '<div class="ai">這檔的 AI 筆記還在寫，早報發布後大約 10 分鐘會補上。</div>';
+  var n=NOTES[t]; if(!n) return '<div class="ai">這檔還沒有 AI 筆記。每天早報發布後會接著寫，新上榜的股票多時要等一到幾天。</div>';
   var ok=(n.src||[]).filter(function(x){return /^https?:\/\//.test(x.url);});
   return '<div class="ai"><dl><dt>做什麼的</dt><dd>'+esc(n.biz)+'</dd><dt>為什麼強</dt><dd>'+(n.why?esc(n.why):'沒查到明確原因。')+'</dd>'+
     ((n.check||[]).length?'<dt>先查這個</dt><dd><ul>'+n.check.map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul></dd>':'')+
@@ -455,7 +478,7 @@ function show(t){
   if(!t){ P.innerHTML='<div class="empty">點左邊一檔股票，圖會出現在這裡。<br>鍵盤 ↑ ↓ 換下一檔，S 收進清單。</div>'; return; }
   var r=byT[t], m=mine[t], nm=(r&&r.n)||(m&&m.n)||'', sec=(r&&r.s)||(m&&m.s)||'', i=shown.map(function(x){return x.t;}).indexOf(t);
   P.innerHTML='<div class="ph"><h2>'+dash(t,'',esc(code(t)))+'</h2>'+star(t)+'<span class="tg">'+tags(r)+'</span><span class="sp"></span>'+dash(t,'btn go','<span class="lg">個股</span>儀表板')+'<button class="btn" data-go="-1">上一檔</button><button class="btn" data-go="1">下一檔</button></div>'+
-    '<div class="sub">'+esc(nm)+(sec?'｜'+esc(SEC[sec]||sec):'')+'｜收盤 '+(D.px[t]!=null?f2(D.px[t]):'–')+(r?'｜離一年高點 '+sgn(r.d52):'')+(i>=0?'｜第 '+(i+1)+'／'+shown.length+' 檔':'')+'</div>'+aiBox(t)+epsBox(t)+
+    '<div class="sub">'+esc(nm)+(sec?'｜'+esc(SEC[sec]||sec):'')+'｜收盤 '+(D.px[t]!=null?f2(D.px[t]):'–')+(rsOf(t)!=null?'｜RS 值 '+rsOf(t):'')+(r?'｜離一年高點 '+sgn(r.d52):'')+(i>=0?'｜第 '+(i+1)+'／'+shown.length+' 檔':'')+'</div>'+aiBox(t)+epsBox(t)+
     '<div class="ct"><strong>股價（週收盤）</strong><span><i style="background:'+C.p+'"></i>股價</span><span><i style="background:'+C.a+'"></i>10 週平均（約 50 日）</span><span><i style="background:'+C.b+'"></i>40 週平均（約 200 日）</span><span class="yr">'+YRS.map(function(y){return '<button data-yr="'+y[0]+'" aria-pressed="'+(y[0]===SHOW)+'">'+y[1]+'</button>';}).join('')+'</span></div><div class="ch" id="c1" data-label="股價與均線"></div>'+
     '<div class="ct"><strong>RS 線（股價 ÷ 大盤，起點＝100）</strong><span>往上＝比大盤強</span></div><div class="ch" id="c2" data-label="RS 線"></div>'+
     '<div class="links" style="margin-top:.6rem">'+links(t)+'</div>'+
@@ -510,6 +533,7 @@ document.addEventListener('click',function(e){
     if(cur) drawCharts(cur); return;
   }
   if((b=e.target.closest('[data-f]'))){ filt=b.dataset.f; drawList(); show(shown.length?shown[0].t:null); return; }
+  if((b=e.target.closest('[data-sec]'))){ sect=sect===b.dataset.sec?'':b.dataset.sec; drawMkt(); if(tab==='today'){ drawList(); show(shown.length?shown[0].t:null); }else document.querySelector('[data-tab=today]').click(); return; }
   if((b=e.target.closest('[data-mk]'))){ if(b.dataset.mk!==mk) load(b.dataset.mk); return; }
   if((b=e.target.closest('[data-tab]'))){
     tab=b.dataset.tab; sort=tab==='today'?{k:'vs',d:-1}:{k:'hit',d:-1};
@@ -548,21 +572,22 @@ document.addEventListener('keydown',function(e){
 
 var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });};
 function load(m){
-  mk=m; D=CH=null; filt='all';
+  mk=m; D=CH=null; filt='all'; sect=''; $('mkt').hidden=true;
   try{localStorage.setItem(KEY+'_mk',m);}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-mk]'),function(x){x.setAttribute('aria-pressed',x.dataset.mk===m);});
   $('lead').textContent='資料載入中…'; $('list').innerHTML=$('panel').innerHTML=$('chips').innerHTML='';
   $('bt').innerHTML=MK[m].bt; $('uni').innerHTML=MK[m].uni;
   $('rsn').textContent='RS 線＝股價除以'+MK[m].bench+'。線往上，代表這檔比大盤強。離一年最高點 0.5% 以內就列入。';
+  $('rules').innerHTML='「RS 值」是一年漲幅贏過百分之幾的股票，只跟這頁的股票範圍比，最高 99，上市未滿一年的沒有。「強勢股」：RS 值超過 85，股價高於 200 日均線，50 日均線高於 200 日均線，離一年高點 25% 以內，比一年低點高 30% 以上，20 日平均成交金額超過 '+MK[m].turn+'。「逆勢撐住」：大盤最近一次回檔期間沒有跌，RS 值同時上升或一直在 95 以上，現在 RS 值至少 70。「第二波」：兩個月內漲過 30%，現在離高點 5%～20%，近兩週波動變小。後兩類現在都要在 50 日均線之上，也要過同樣的成交金額。做法參考<a href="https://www.cmoney.tw/notes/note-detail.aspx?nid=577329" target="_blank" rel="noopener">交易人尼克萊</a>公開的文章，他沒寫明的數字由本站自訂，還沒有回測。';
   Promise.all([get('/briefing/data/homework_'+m+'.json'),get('/briefing/data/homework_notes.json').catch(function(){return {};}),get('/stock-dash/fund/'+m+'.json').catch(function(){return {rows:{}};})]).then(function(a){
     if(mk!==m) return;
     D=a[0]; NOTES=a[1].notes||{}; FUND=a[2]; FUND.rows=FUND.rows||{}; byT={};
     D.rows.forEach(function(r){
-      r.t=r.y; var e=fundOf(r.t); r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.rev!=null?e.rev:null; r.roic=e&&e.roic!=null?e.roic:null; byT[r.t]=r;
+      r.t=r.y; r.rsv=rsOf(r.t); var e=fundOf(r.t); r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.rev!=null?e.rev:null; r.roic=e&&e.roic!=null?e.roic:null; byT[r.t]=r;
     });
     var b=D.bench;
     $('lead').textContent=md(D.as_of)+' 收盤，共 '+D.rows.length+' 檔上榜。'+MK[m].bench+'離一年高點 '+sgn(b.dd)+'。「贏大盤」是漲幅比大盤多多少，從 '+md(b.base_date)+(b.base_is_peak?' 大盤高點':'（約三個月前）')+'算起，單位是百分點。';
-    save(); drawList(); show(shown.length?shown[0].t:null);
+    drawMkt(); save(); drawList(); show(shown.length?shown[0].t:null);
     return get('/briefing/data/homework_charts_'+m+'.json').then(function(c){ if(mk!==m) return; CH=c;
       if(D.adj&&D.charts_as_of===c.as_of) Object.keys(D.adj).forEach(function(k){
         var f=D.adj[k], a=k==='_bench'?c.bench:c.c[k]; if(a) a.forEach(function(v,i){ if(v!=null) a[i]=v*f; });
