@@ -6,7 +6,8 @@
 
 被 refresh_id_staleness.py（每週一排程）與 build_id_category_pages.py（新報告發布時）呼叫：
   sync_index()    更新 docs/id/index.html：卡片的最後更新日期、現行與歷史參考清單、各分類份數
-  sync_banners()  歷史參考主題的報告頁首放橫幅（沿用 archive_banner），回到現行就拿掉
+  sync_banners()  報告頁首放橫幅（沿用 archive_banner）：歷史參考主題標「歷史參考」，現行主題的舊版標「已有新版」並連到新版；
+                  現行主題的最新版不放
 內容沒變就不寫檔。
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ TITLE_RE = re.compile(r'(<a class="tc-title" href="/id/)(ID_[^"]+)(">)(.*?)(</a>
 DATE_RE = re.compile(r"<!-- ID_DATE -->.*?<!-- /ID_DATE -->", re.S)
 OLD_PILL_RE = re.compile(r"<!-- STALE_PILL:(ID_\S+) -->.*?<!-- /STALE_PILL:\1 -->", re.S)
 LABEL = "歷史參考"
+LABEL_OLD = "已有新版"
 
 
 def taipei_today() -> date:
@@ -183,6 +185,11 @@ def sync_index(today: date | None = None, dry_run: bool = False) -> tuple[bool, 
     return new != orig, info
 
 
+def newer_banner(d: date, latest: str, latest_date: date) -> str:
+    """現行主題的舊版：指向最新版。"""
+    return ab.text_banner(LABEL_OLD, f"本報告最後更新於 {d}，同主題的新版在 {latest_date} 發布。", f"/id/{latest}", "看新版 →")
+
+
 def banner_for(d: date, newer: str | None = None) -> str:
     if newer:
         return ab.text_banner(LABEL, f"本報告最後更新於 {d}，僅供歷史參考。這個主題已有新版。", f"/id/{newer}", "看新版 →")
@@ -198,8 +205,8 @@ def sync_banners(today: date | None = None, dry_run: bool = False) -> list[str]:
             text = p.read_text(encoding="utf-8")
             if t["historical"]:
                 new = ab.put_banner(text, banner_for(d, t["latest"] if d < t["date"] else None))
-            elif d < t["date"] and ab.START in text:  # 主題出了新版：舊檔的橫幅改指向新版
-                new = ab.put_banner(text, banner_for(d, t["latest"]))
+            elif d < t["date"]:
+                new = ab.put_banner(text, newer_banner(d, t["latest"], t["date"]))
             else:
                 new = ab.remove_banner(text)
             if new != text:
