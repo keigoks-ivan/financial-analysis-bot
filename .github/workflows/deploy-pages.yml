@@ -219,6 +219,18 @@ jobs:
             [ -f "$f" ] || { echo "::error::site file missing after strip: $f"; exit 1; }
           done
 
+      # 2027-01-01：GitHub Pages 網站上限 1 GB（這裡用 1 MB＝100 萬 bytes 算）。每次部署印出實際上傳大小，
+      # 超過 900 MB 顯示警告，只提醒、不擋部署。
+      - name: Report site size (warn over 900 MB)
+        continue-on-error: true
+        run: |
+          MB="$(find docs -type f -printf '%s\n' | awk '{s+=$1} END{printf "%d", s/1e6}')"
+          echo "Site size: ${MB} MB (limit 1000 MB)"
+          echo "網站大小：${MB} MB（上限 1000 MB）" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MB" -gt 900 ]; then
+            echo "::warning title=網站快滿了::網站大小 ${MB} MB，超過 900 MB 提醒線（上限 1000 MB）。"
+          fi
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
