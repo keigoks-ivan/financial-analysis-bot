@@ -10,7 +10,8 @@
 依當天日期重算三桶狀態，然後：
   1. 更新 docs/id/INDEX.md 主表「鮮度」欄 → 標準格式
      `tech:YYYY-MM-DD {emoji} ｜ market:YYYY-MM-DD {emoji} ｜ judgment:YYYY-MM-DD {emoji}`
-  2. 對 judgment 已 stale（🔴）的 ID 卡片，在 docs/id/index.html 注入冪等 stale pill。
+  2. 呼叫 id_currency：更新 docs/id/index.html 的最後更新日期、現行與歷史參考清單，
+     並在歷史參考報告的頁首放橫幅（主題有新版就自動拿掉）。分類頁由 build_id_category_pages.py 重生。
 
 零 churn 協議：內容無變化不寫檔（weekly run 無事時零 diff）。
 --dry-run 只印摘要不寫檔；--today YYYY-MM-DD 覆寫「當天」（測試 / 回放用）。
@@ -26,7 +27,9 @@ from datetime import date, timedelta
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ID_DIR = os.path.join(REPO, "docs", "id")
 INDEX_MD = os.path.join(ID_DIR, "INDEX.md")
-INDEX_HTML = os.path.join(ID_DIR, "index.html")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import id_currency  # noqa: E402
 
 # 半衰期（天）
 HALF_LIFE = {"technical": 365, "market": 90, "judgment": 60}
@@ -191,63 +194,6 @@ def update_index_md(results, dry_run):
     return changed, updated, skipped
 
 
-PILL_HTML = '<span class="stale-pill">🔴 judgment 過期</span>'
-STALE_CSS = (
-    ".stale-pill{display:inline-flex;align-items:center;background:#b3261e;"
-    "color:#fff;padding:1px 7px;border-radius:9px;font-size:9.5px;font-weight:700;"
-    "letter-spacing:.2px;line-height:1.4;vertical-align:middle;margin-left:4px}"
-)
-
-
-def update_index_html(results, dry_run):
-    """對 judgment🔴 卡片注入冪等 stale pill；狀態恢復 🟢 時移除。
-
-    回傳 (changed, injected_count).
-    """
-    orig = open(INDEX_HTML, encoding="utf-8").read()
-    html = orig
-
-    # 1) 先移除所有既有 pill block（配對 marker，backref 保證成對），確保冪等
-    html = re.sub(
-        r"<!-- STALE_PILL:(ID_\S+) -->.*?<!-- /STALE_PILL:\1 -->",
-        "",
-        html,
-        flags=re.S,
-    )
-
-    # 2) 對目前 judgment stale 的檔案重新注入
-    stale_files = [fn for fn, r in results.items() if r["judgment_stale"]]
-    injected = 0
-    for fn in stale_files:
-        # 錨在該檔 canonical 的 tc-title anchor 後面
-        title_re = re.compile(
-            r'(<a class="tc-title" href="/id/' + re.escape(fn) + r'">.*?</a>)',
-            re.S,
-        )
-        pill = (
-            f"<!-- STALE_PILL:{fn} -->{PILL_HTML}<!-- /STALE_PILL:{fn} -->"
-        )
-        html, n = title_re.subn(r"\1" + pill, html, count=1)
-        if n:
-            injected += 1
-
-    # 3) 若有注入且 CSS 未存在 → 補一條極簡規則（放 .v2-badge 之後）
-    if injected and ".stale-pill{" not in html:
-        anchor = ".v2-badge{"
-        pos = html.find(anchor)
-        if pos != -1:
-            # 找該規則結尾的 '}' 後插入
-            end = html.find("}", pos)
-            if end != -1:
-                html = html[: end + 1] + STALE_CSS + html[end + 1 :]
-
-    changed = html != orig
-    if changed and not dry_run:
-        with open(INDEX_HTML, "w", encoding="utf-8") as f:
-            f.write(html)
-    return changed, injected
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true", help="只印摘要不寫檔")
@@ -262,12 +208,9 @@ def main():
 
     results, stats = scan(today)
 
-    if not args.dry_run:
-        md_changed, md_updated, md_skipped = update_index_md(results, dry_run=False)
-        html_changed, html_injected = update_index_html(results, dry_run=False)
-    else:
-        md_changed, md_updated, md_skipped = update_index_md(results, dry_run=True)
-        html_changed, html_injected = update_index_html(results, dry_run=True)
+    md_changed, md_updated, md_skipped = update_index_md(results, dry_run=args.dry_run)
+    html_changed, info = id_currency.sync_index(today, dry_run=args.dry_run)
+    banners = id_currency.sync_banners(today, dry_run=args.dry_run)
 
     # ── fleet 摘要 ──
     print(f"=== ID staleness fleet 摘要（as of {today.isoformat()}）===")
@@ -285,7 +228,10 @@ def main():
     print(f"  INDEX.md   : {'CHANGED' if md_changed else 'no change'}"
           f" (鮮度欄翻牌 {md_updated} 行, 跳過 {len(md_skipped)} 個無 SR 檔名) {mode}")
     print(f"  index.html : {'CHANGED' if html_changed else 'no change'}"
-          f" (stale pill 注入 {html_injected}) {mode}")
+          f" (現行 {info['current']}, 歷史參考 {info['historical']}) {mode}")
+    print(f"  報告頁首橫幅: {len(banners)} 檔變動 {mode}")
+    if info["missing"]:
+        print(f"  ⚠ 首頁沒有卡片的主題：{info['missing']}")
     return 0
 
 

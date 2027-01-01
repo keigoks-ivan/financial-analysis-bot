@@ -19,6 +19,9 @@ Each cat-{mega}.html contains:
 All category HTML stays in index.html (hidden injection zone) so the
 industry-analyst skill can still insert new cards via subgroup-anchor markers.
 After insertion, re-run this script to sync cat-*.html files.
+
+每個分類頁分兩區：現行在上，歷史參考（最新版已滿 6 個月）在下、預設摺疊。分法在 id_currency.py，
+本程式開頭先用它更新首頁與報告頁首橫幅，再產生分類頁。--today YYYY-MM-DD 供測試用。
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ OUT_DIR = ROOT / "docs" / "id"
 # Canonical site header (single source: scripts/site_nav.py)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from site_nav import full_nav_block  # noqa: E402
+import id_currency  # noqa: E402
 
 NAV_BLOCK = full_nav_block("research", "id")
 
@@ -203,14 +207,14 @@ def extract_filter_js(html: str) -> str:
     """Extract the filter JS block (from var filterState through applyFilters() call)."""
     # Grab from // Filters & search through the closing applyFilters(); call
     m = re.search(
-        r'(// Filters &amp; search\s*\nvar filterState.*?applyFilters\(\);)',
+        r'(// Filters &amp; search\s*\nvar filterState.*?\napplyFilters\(\);)',
         html,
         re.DOTALL,
     )
     if not m:
         # Try unescaped version
         m = re.search(
-            r'(// Filters & search\s*\nvar filterState.*?applyFilters\(\);)',
+            r'(// Filters & search\s*\nvar filterState.*?\napplyFilters\(\);)',
             html,
             re.DOTALL,
         )
@@ -366,6 +370,41 @@ def force_open_category(block: str, mega: str) -> str:
     return block
 
 
+def split_cards(block: str, mega: str, themes: dict, place: dict) -> tuple[str, int, int]:
+    """把分類區塊的卡片分成現行與歷史參考。回傳 (新區塊, 現行數, 歷史參考數)。"""
+    groups: dict[bool, list] = {False: [], True: []}
+    seen = set()
+    for card in id_currency.CARD_RE.findall(block):
+        theme = id_currency.card_theme(card)
+        info = themes.get(theme)
+        # 轉址空殼、重複卡片、歸在別的分類的卡片都不列
+        if not info or theme in seen or place[theme][0] != mega:
+            continue
+        seen.add(theme)
+        # 主題有新版但卡片還沒改時，標題先連到最新版
+        card = id_currency.TITLE_RE.sub(lambda m: m.group(1) + info["latest"] + "".join(m.groups()[2:]), card, count=1)
+        card = re.sub(r'\s*<span class="chip">[^<]*鮮度[^<]*</span>', "", card)
+        groups[info["historical"]].append((info["date"], card))
+    for theme, info in themes.items():  # 還沒插卡片的主題也要看得到
+        if theme not in seen and place[theme][0] == mega:
+            groups[info["historical"]].append((info["date"], (
+                f'<article class="topic-card" data-type="standalone" data-search="{theme.lower()}">\n  <div class="tc-head">\n'
+                f'    <a class="tc-title" href="/id/{info["latest"]}">{place[theme][1]} <span class="arrow">→</span></a>'
+                f'<span class="id-date">最後更新 {info["date"]}</span>\n  </div>\n</article>')))
+    cur, old = ([c for _, c in sorted(groups[k], key=lambda r: r[0], reverse=True)] for k in (False, True))
+    parts = ['<div class="topic-grid">\n' + "\n".join(cur) + "\n</div>"] if cur else ['<p class="id-none">這個分類目前沒有現行報告。</p>']
+    if old:
+        parts.append(f'<details class="id-hist" id="id-hist"><summary>{id_currency.LABEL}（{len(old)} 個主題，最新版已滿 {id_currency.MONTHS} 個月）</summary>\n'
+                     '<div class="topic-grid">\n' + "\n".join(old) + "\n</div>\n</details>")
+    grid = block.find('<div class="topic-grid">')
+    if grid < 0:  # 空分類沒有卡片區
+        if not (cur or old):
+            return block, 0, 0
+        return block.replace('<div class="cat-body">', '<div class="cat-body">\n' + "\n".join(parts), 1), len(cur), len(old)
+    old_grid = _extract_balanced_div(block, grid)
+    return block[:grid] + "\n".join(parts) + block[grid + len(old_grid):], len(cur), len(old)
+
+
 def generate_cat_page(
     mega: str,
     head_content: str,
@@ -375,6 +414,7 @@ def generate_cat_page(
     filter_js: str,
     category_block: str,
     article_count: int,
+    count_text: str,
     timestamp: str,
 ) -> str:
     """Generate the full HTML for a cat-{mega}.html page."""
@@ -404,6 +444,8 @@ def generate_cat_page(
 .cat-page-hint{color:#6B7280;font-size:.88rem;margin:0 0 12px}
 .cat-jump a.active{background:#7C3AED;color:#fff;border-color:#7C3AED}
 .cat-page-footer{margin-top:2rem;padding-top:1rem;border-top:1px solid #E5E7EB;color:#9CA3AF;font-size:.72rem;text-align:center}
+.id-hist{margin:16px 0}
+.id-none{color:var(--sec);font-size:13px;margin:4px 0 0}
 /* Force cat-head non-clickable on standalone pages */
 .cat-head{cursor:default !important}
 .cat-head:hover{background:linear-gradient(90deg,#F5F3FF,#fff) !important}
@@ -446,7 +488,7 @@ def generate_cat_page(
     &rsaquo; <strong>{icon} {chinese}</strong>
   </nav>
 
-  <h1 class="cat-page-h1">{icon} {chinese}（{article_count} 份）</h1>
+  <h1 class="cat-page-h1">{icon} {chinese}（{count_text}）</h1>
   <p class="cat-page-hint">{hint}</p>
 
   <div class="toolbar">
@@ -484,6 +526,15 @@ document.querySelectorAll('a[href*="/id/ID_"]').forEach(function(a){{
 }});
 
 {safe_filter_js}
+
+// 有搜尋或篩選時展開歷史參考，清除後收起
+(function(){{
+  var h = document.getElementById('id-hist');
+  if(!h) return;
+  function sync(){{ h.open = !!(filterState.type.size || filterState.q); }}
+  document.getElementById('q').addEventListener('input', sync);
+  document.querySelectorAll('.f-chip,#clear-filters').forEach(function(b){{b.addEventListener('click', sync);}});
+}})();
 </script>
 
 </body>
@@ -498,7 +549,16 @@ def main():
         print(f"ERROR: source not found: {SRC}", file=sys.stderr)
         sys.exit(1)
 
+    today = datetime.strptime(sys.argv[2], "%Y-%m-%d").date() if sys.argv[1:2] == ["--today"] else None
+    _, info = id_currency.sync_index(today)
+    changed = id_currency.sync_banners(today)
+    print(f"現行 {info['current']}、歷史參考 {info['historical']}；報告頁首橫幅變動 {len(changed)} 檔", file=sys.stderr)
+    if info["missing"]:
+        print(f"  ⚠ 首頁沒有卡片的主題：{info['missing']}", file=sys.stderr)
+
     html = SRC.read_text(encoding="utf-8")
+    themes = id_currency.scan(today)
+    place, _ = id_currency.placement(html, themes)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     print(f"Parsing {SRC} ({len(html):,} bytes)...", file=sys.stderr)
@@ -546,6 +606,9 @@ def main():
   </div>
 </div>"""
 
+        block, n_cur, n_old = split_cards(block, mega, themes, place)
+        article_count = n_cur + n_old
+
         page_html = generate_cat_page(
             mega=mega,
             head_content=head_content,
@@ -555,6 +618,7 @@ def main():
             filter_js=filter_js,
             category_block=block,
             article_count=article_count,
+            count_text=id_currency.count_text(n_cur, n_old),
             timestamp=timestamp,
         )
 

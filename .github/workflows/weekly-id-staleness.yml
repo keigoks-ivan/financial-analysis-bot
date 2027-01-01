@@ -2,7 +2,8 @@ name: Weekly ID Staleness Refresh
 
 # 把產業 ID 鮮度從「發布時蓋章」翻成週更動態翻牌：
 # 重算 docs/id/ID_*.html 的 sections_refreshed 三桶（tech 365d / market 90d / judgment 60d），
-# 更新 docs/id/INDEX.md 鮮度欄 + docs/id/index.html 的 judgment🔴 stale pill（冪等）。
+# 更新 docs/id/INDEX.md 鮮度欄；並依最新版發布日把主題分成現行與歷史參考（滿 6 個月）：
+# 首頁 index.html、15 個分類頁 cat-*.html、歷史參考報告的頁首橫幅（ID_*.html）一起更新（冪等）。
 # 純 stdlib，無外部相依。零 churn：無變化不 commit。
 
 on:
@@ -39,15 +40,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Refresh ID staleness (INDEX.md 鮮度欄 + index.html stale pills)
+      - name: Refresh ID staleness (INDEX.md 鮮度欄 + 首頁現行／歷史參考 + 報告頁首橫幅)
         run: python3 scripts/refresh_id_staleness.py
+
+      - name: Rebuild ID category pages
+        run: python3 scripts/build_id_category_pages.py
 
       - name: Commit and push if changed
         id: commit_push
         env:
           IS_RETRY: ${{ github.event.inputs.retry || '0' }}
         run: |
-          if git status --porcelain docs/id/INDEX.md docs/id/index.html | grep -q .; then
+          if git status --porcelain -- docs/id/INDEX.md docs/id/index.html 'docs/id/cat-*.html' 'docs/id/ID_*.html' | grep -q .; then
             echo "Changes detected"
           else
             echo "No changes to commit"
@@ -55,7 +59,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/id/INDEX.md docs/id/index.html
+          git add docs/id/INDEX.md docs/id/index.html docs/id/cat-*.html docs/id/ID_*.html
           DATE=$(date -u +"%Y-%m-%d")
           git commit -m "data: weekly ID staleness refresh ${DATE}"
           for i in 1 2 3 4 5 6; do
