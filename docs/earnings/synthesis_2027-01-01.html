@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美股財報統整 2026-12-02 → 2027-01-01 · investMQuest</title>
+<meta name="description" content="30 天財報統整（錯季財報月）：財測贏共識仍是主要定價開關但出現三個邊界；AI 價值鏈分成規模化收錢方與 AI 敘事型軟體；AI 需求成本外溢到非 AI 終端；市場穿透帳面獲利；消費分流；盤後初步反應系統性失真。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg-subtle:#fafaf9; --surface:#ffffff; --surface-2:#f7f7f5;
+  --border:#e5e5e2; --border-strong:#1a1a1a;
+  --text:#1a1a1a; --text-muted:#666; --text-dim:#999;
+  --accent:#2563eb; --green:#15803d; --green-bg:#f0fdf4;
+  --red:#b91c1c; --red-bg:#fef2f2; --amber:#b45309; --amber-bg:#fffbeb;
+  --orange:#c2410c; --orange-bg:#fff7ed; --radius:8px;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+
+.imq-nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  padding:12px 28px;border-bottom:1px solid var(--border);background:var(--bg-subtle);
+  font-size:13px;position:sticky;top:0;z-index:50;}
+.imq-nav a{color:var(--text-muted);text-decoration:none;}
+.imq-nav a:hover{color:var(--accent);}
+
+.container{max-width:880px;margin:0 auto;padding:32px 24px 80px;}
+.breadcrumb{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:24px;}
+.breadcrumb a{color:var(--text-dim);text-decoration:none;}
+.breadcrumb a:hover{color:var(--accent);}
+
+.report-header{border-bottom:2px solid var(--border-strong);padding-bottom:24px;margin-bottom:32px;}
+.report-header h1{font-size:30px;line-height:1.25;margin:0 0 10px;letter-spacing:-.6px;}
+.report-meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:20px;}
+.report-lede{border-left:3px solid var(--accent);padding:14px 18px;background:var(--surface-2);
+  border-radius:0 var(--radius) var(--radius) 0;font-size:15px;}
+
+.toc{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 22px;margin-bottom:40px;}
+.toc-title{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--text-dim);margin-bottom:10px;}
+.toc ol{margin:0;padding-left:20px;font-size:14px;}
+.toc li{margin:4px 0;}
+.toc a{color:var(--text);text-decoration:none;}
+.toc a:hover{color:var(--accent);}
+
+h2{font-size:23px;margin:52px 0 18px;padding-bottom:9px;border-bottom:1px solid var(--border-strong);
+  letter-spacing:-.3px;}
+h3{font-size:17px;margin:32px 0 10px;}
+h4{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--text-muted);margin:20px 0 8px;}
+p{margin:0 0 14px;}
+ul{margin:0 0 14px;padding-left:20px;}
+li{margin:5px 0;}
+
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:13.5px;}
+th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.6px;color:var(--text-muted);padding:8px 10px;border-bottom:1px solid var(--border-strong);
+  font-weight:500;}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+tbody tr:hover{background:var(--surface-2);}
+
+.tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;
+  padding:2px 7px;border-radius:4px;letter-spacing:.4px;white-space:nowrap;}
+.tag.beat{background:var(--green-bg);color:var(--green);}
+.tag.miss{background:var(--red-bg);color:var(--red);}
+.tag.mixed{background:var(--amber-bg);color:var(--amber);}
+.tag-add{background:var(--green-bg);color:var(--green);}
+.tag-cut{background:var(--red-bg);color:var(--red);}
+.tag-hold{background:var(--amber-bg);color:var(--amber);}
+
+.stock-move{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;
+  padding:2px 7px;border-radius:4px;}
+.stock-move.up{background:var(--green-bg);color:var(--green);}
+.stock-move.down{background:var(--red-bg);color:var(--red);}
+
+.contradiction{background:var(--orange-bg);border-left:3px solid var(--orange);
+  border-radius:0 var(--radius) var(--radius) 0;padding:16px 20px;margin:18px 0;}
+.contradiction h4{color:var(--orange);font-size:12px;margin:0 0 8px;}
+.contradiction p{margin:0 0 10px;font-size:14.5px;}
+.implication{margin-bottom:0!important;color:var(--text);}
+
+.summary-list{list-style:none;padding:0;}
+.summary-list li{border-left:3px solid var(--accent);background:var(--surface-2);
+  padding:12px 16px;margin:10px 0;border-radius:0 var(--radius) var(--radius) 0;font-size:14.5px;}
+
+.disclaimer{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px;margin-top:48px;font-size:12.5px;color:var(--text-muted);line-height:1.65;}
+footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+  margin-top:28px;padding-top:20px;border-top:1px solid var(--border);}
+footer a{color:var(--text-dim);text-decoration:none;}
+
+/* synthesis-specific */
+.synthesis-tag{background:#ea580c;color:#fff;padding:.18rem .55rem;border-radius:4px;font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.trend-block{border-left:3px solid var(--accent);padding:14px 18px;background:var(--surface-2);border-radius:0 var(--radius) var(--radius) 0;margin-bottom:24px}
+.trend-block h3{margin-top:0;font-size:1.05rem}
+.imply-list{padding-left:0;list-style:none}
+.imply-list li{padding:8px 0;border-bottom:1px solid var(--border)}
+.imply-list li:last-child{border-bottom:none}
+.confidence-note{font-size:.78rem;color:var(--text-muted);background:#fef3c7;border-left:3px solid #f59e0b;padding:10px 14px;border-radius:0 6px 6px 0;margin:18px 0}
+.signal-row{font-weight:600;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-bottom:10px}
+.lead-row{font-weight:600;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin:14px 0}
+.caveat{font-size:.82rem;color:var(--amber);background:var(--amber-bg);border-radius:6px;padding:8px 12px;margin-top:10px}
+.pm-action{font-size:.85rem;font-weight:600;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-top:8px}
+.bullets{padding-left:18px}
+.bullets li{margin:4px 0}
+
+@media (max-width:720px){
+  .container{padding:22px 16px 60px;}
+  .report-header h1{font-size:22px;}
+  table{font-size:12.5px;}
+  th,td{padding:7px 6px;}
+  .imq-nav{gap:14px;padding:10px 14px;}
+}
+</style>
+</head>
+<body>
+<style id="imq-nav-style">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* 2026-12-08 美術改版 D（深藍典藏）：共用色票與字體。變數一律 --imq- 開頭；--imq-bg／--imq-accent 已被 data、search、t、track-record、mental-models 五頁自己用掉，所以底色叫 paper。A 版留下的 --imq-red、--imq-f-logo／head／sans 保留成別名。站頭只用這些變數畫自己，不改各頁內文。 */
+:root{--imq-paper:#f5f1e8;--imq-surface:#fffdf8;--imq-ink:#0c1a30;--imq-ink2:#4c5a72;--imq-ink3:#8590a3;--imq-line:#e3dccd;--imq-rule:#0a1d3b;--imq-navy:#0a1d3b;--imq-navy2:#132f5c;--imq-brass:#b8924a;--imq-brass2:#d9bd84;--imq-brass-ink:#9a7430;--imq-up:#1c7a4a;--imq-down:#b83a2e;--imq-red:#b83a2e;--imq-track:#e8e1d2;--imq-grid:#ebe5d8;--imq-zebra:#faf6ec;--imq-sh:0 1px 2px rgba(10,29,59,.05),0 10px 30px rgba(10,29,59,.07);--imq-band:radial-gradient(90% 130% at 85% 0%,#1d4480 0%,#132f5c 34%,#0a1d3b 78%);--imq-s1:#1f4e96;--imq-s2:#a97a25;--imq-s3:#1f8a70;--imq-s4:#b83a2e;--imq-s5:#7a5bb5;--imq-s6:#d4628f;--imq-f-display:'Noto Serif TC',Georgia,serif;--imq-f-brand:'Playfair Display','Noto Serif TC',Georgia,serif;--imq-f-body:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--imq-f-num:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--imq-f-logo:var(--imq-f-brand);--imq-f-head:var(--imq-f-display);--imq-f-sans:var(--imq-f-body)}
+/* 2026-10-29 持有人不要連結沒點藍、點過變紫：:where 權重為 0，各頁自己寫的連結顏色都會蓋過，只取代瀏覽器預設色（2026-12-08 改 --imq-ink） */
+:where(a){color:#0c1a30}
+.imq-nav-root{position:sticky;top:0;display:block;background:var(--imq-navy);color:#fff;margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.3);border-radius:0;box-shadow:none;backdrop-filter:none;height:auto;min-height:0;font-size:13.5px;line-height:1.3;text-align:left;font-family:var(--imq-f-body);font-style:normal;z-index:1000}
+.imq-nav-inner{box-sizing:border-box;max-width:1140px;height:60px;margin:0 auto;padding:0;position:relative;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:16px}
+.imq-logo{display:block;align-self:center;flex-shrink:0;font-family:var(--imq-f-brand) !important;font-size:20px;font-weight:700;font-style:normal;letter-spacing:.005em;line-height:1.2;white-space:nowrap;color:#fff !important;text-decoration:none !important;background:none !important;padding:0 !important;margin:0;border:0}
+.imq-logo:hover{color:#fff !important;text-decoration:none !important}
+.imq-logo span{color:var(--imq-brass2)}
+.imq-menu{position:static;display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:nowrap;gap:0;margin:0 0 0 auto;padding:0;list-style:none;background:none;border:0;box-shadow:none}
+.imq-menu > a,.imq-dd-btn{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:2px 13px 0;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.72) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;font-style:normal;letter-spacing:.03em;line-height:1.3;text-transform:none;text-decoration:none !important;white-space:nowrap;cursor:pointer;transition:color .15s}
+.imq-menu > a:hover,.imq-dd-btn:hover,.imq-dd:hover > .imq-dd-btn,.imq-dd.open > .imq-dd-btn{color:#fff !important;background:none}
+.imq-menu > a.active,.imq-dd.active > .imq-dd-btn{color:#fff !important;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+.imq-dd{position:relative;display:flex;align-items:stretch}
+.imq-dd-menu{display:none;position:absolute;top:100%;left:0;margin:0;padding:6px 0;min-width:190px;background:var(--imq-navy);border:1px solid rgba(217,189,132,.5);border-radius:6px;box-shadow:0 14px 34px rgba(5,14,30,.32),0 2px 6px rgba(5,14,30,.2);text-align:left;z-index:1001}
+.imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:block}
+.imq-dd-menu a{display:block;margin:0;padding:8px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:rgba(255,255,255,.78) !important;font-family:var(--imq-f-body);font-size:13.5px;font-weight:500;letter-spacing:.02em;line-height:1.4;text-decoration:none !important;white-space:nowrap;transition:color .12s,background .12s}
+.imq-dd-menu a:hover{color:#fff !important;background:rgba(217,189,132,.12)}
+.imq-dd-menu a.active{color:var(--imq-brass2) !important;font-weight:600;background:rgba(217,189,132,.08)}
+.imq-caret{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10px;opacity:.55;margin-left:1px}
+.imq-subnav{background:var(--imq-navy2);margin:0;padding:0 20px;border:0;border-bottom:1px solid rgba(217,189,132,.22);font-family:var(--imq-f-body)}
+.imq-subnav-inner{box-sizing:border-box;max-width:1140px;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;gap:0 4px}
+.imq-subnav a{margin:0;padding:9px 10px 8px;border:0;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent;color:rgba(255,255,255,.66) !important;font-size:12.5px;font-weight:500;letter-spacing:.03em;line-height:1.4;text-decoration:none !important}
+.imq-subnav a:hover{color:#fff !important;background:none}
+.imq-subnav a.active{color:#fff !important;font-weight:600;background:none;box-shadow:inset 0 -2px 0 var(--imq-brass2)}
+@media(min-width:1280px){.imq-nav-inner,.imq-subnav-inner,html body .wrap,html body .container,html body .masthead-inner,html body .crumb,html body .header-inner,html body .hero-inner,html body .cover-inner,html body header.top .inner,html body header.masthead .inner,html body header.site .inner,html body header.dd-head .hrow,html body header.top .hdr-row,html body .imq-foot .in,html body #tw .container,html body #us .container,html body #global .container,html body .lc-wrap,html body .course-nav-inner,html body .mm-hero,html body .mm-table-wrap,html body .mm-lolla-inner,html body .mm-tray-inner,html body .v19-frame{max-width:max(1240px,min(1700px,calc(100% - 48px)))}html body .shell,html body header.site .hdr-inner{max-width:max(1480px,min(1700px,calc(100% - 48px)))}html.imq-wb body{max-width:max(var(--imq-wb0),min(1700px,calc(100% - 48px)))}html.imq-wm body main,html.imq-wm body main.page{max-width:max(var(--imq-wm0),min(1700px,calc(100% - 48px)))}html body .v19-frame{width:auto}html body.v19-dd main.page{min-width:0}}
+@media(max-width:900px){
+  .imq-nav-root{padding:0 12px}
+  .imq-nav-inner{height:auto;flex-wrap:wrap;gap:0;padding:10px 0 0}
+  .imq-logo{width:100%;padding:0 0 2px 2px !important}
+  .imq-menu{width:100%;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  .imq-menu > a,.imq-dd-btn{font-size:13px;padding:9px 8px 8px;letter-spacing:.02em}
+  .imq-dd{position:static}
+  .imq-dd-menu{top:100%;left:0;right:0;min-width:0;padding:4px 0}
+  .imq-dd:hover .imq-dd-menu,.imq-dd:focus-within .imq-dd-menu,.imq-dd.open .imq-dd-menu{display:grid;grid-template-columns:1fr 1fr}
+  .imq-dd-menu a{white-space:normal;padding:9px 14px}
+  .imq-subnav{padding:0 12px}
+  .imq-subnav a{font-size:12px;padding:8px 8px 7px}
+}
+</style>
+<header class="imq-nav-root">
+  <div class="imq-nav-inner">
+    <a class="imq-logo" href="/">InvestMQuest<span>.</span> Research</a>
+    <nav class="imq-menu">
+      <a href="/">首頁</a>
+      <a href="/tw/">台股專區</a>
+      <div class="imq-dd active">
+        <button type="button" class="imq-dd-btn">市場<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/market/">市況主控台</a>
+          <a href="/intel/">情報監視器</a>
+          <a href="/briefing/">每日簡報</a>
+          <a href="/homework/">每日功課</a>
+          <a href="/rotation/radar.html">資產輪動雷達</a>
+          <a href="/markets.html">風險偏好儀表</a>
+          <a href="/earnings/" class="active">財報分析</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">總經與籌碼<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/macro/">總經深度報告</a>
+          <a href="/macro/db/">總經資料庫</a>
+          <a href="/ai-credit/">AI 信用監測</a>
+          <a href="/tw-chips/">台股籌碼</a>
+          <a href="/kr-chips/">韓股籌碼</a>
+          <a href="/us-chips/">美股籌碼</a>
+        </div>
+      </div>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">研究<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/stock-dash/">個股儀表板</a>
+          <a href="/moat/">護城河資料庫</a>
+          <a href="/dd-screener/">DD Screener</a>
+          <a href="/screeners.html">RS 排行</a>
+          <a href="/canslim/">CAN SLIM 選股</a>
+          <a href="/leaders/">大跌領導股</a>
+          <a href="/lamps/">個股燈號</a>
+          <a href="/etf-dash/">ETF 儀表板</a>
+          <a href="/active-etf/">主動式 ETF</a>
+          <a href="/id/">產業研究</a>
+          <a href="/ideas/">投資想法</a>
+        </div>
+      </div>
+      <a href="/cockpit/">選股</a>
+      <div class="imq-dd">
+        <button type="button" class="imq-dd-btn">系統<span class="imq-caret">▾</span></button>
+        <div class="imq-dd-menu">
+          <a href="/long-track/">系統主控台</a>
+          <a href="/backtest/">量化回測</a>
+          <a href="/tools/">期貨部位計算機</a>
+          <a href="/data.html">公開資料</a>
+        </div>
+      </div>
+      <a href="/flow/">投資流程</a>
+      <a href="/simulation/">模擬</a>
+      <a href="/mental-models/">心智模型</a>
+      <a href="/search.html">搜尋</a>
+    </nav>
+  </div>
+</header>
+<script>(function(){document.querySelectorAll('.imq-dd-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.preventDefault();var dd=btn.closest('.imq-dd');document.querySelectorAll('.imq-dd.open').forEach(function(d){if(d!==dd)d.classList.remove('open')});dd.classList.toggle('open')})});document.addEventListener('click',function(e){if(!e.target.closest('.imq-dd'))document.querySelectorAll('.imq-dd.open').forEach(function(d){d.classList.remove('open')})});})();(function(){var h=document.documentElement,b=document.body;if(!b)return;function cap(el){var m=parseFloat(getComputedStyle(el).maxWidth);return m>=600&&m<1700?m:0}var m=cap(b);if(m){h.classList.add('imq-wb');h.style.setProperty('--imq-wb0',m+'px')}var p=document.createElement('main');p.className='page';b.appendChild(p);m=cap(p);if(m){h.classList.add('imq-wm');h.style.setProperty('--imq-wm0',m+'px')}b.removeChild(p)})();</script>
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/">首頁</a> › <a href="/earnings/">財報分析</a> › 30 天統整 2027-01-01
+  </div>
+
+  <header class="report-header">
+    <h1>美股財報統整：2026-12-02 → 2027-01-01</h1>
+    <div class="report-meta">本地深度日報 11 份 · 缺失交易日 10 個（均查無 ≥$50B 公司報告）· day-內盲點補 3 家（MRVL、BMO、BNS）· 30 檔公司 · 生成於 2027-01-01</div>
+    <div class="report-lede">
+      <strong>本期重點：</strong>
+      12 月是「錯季財報月」——主角是會計年度不跟日曆走的公司（AVGO、ORCL、MU、COST、ADBE、ACN、NKE）和加拿大銀行，top-20 市值公司只有 ORCL 一家報告。樣本只有 27 檔本地深度料，但六條主線清楚浮現：
+      ① <strong>「財測贏共識」仍是主要定價開關，但本月第一次看到它的三個邊界</strong>——AVGO／CTAS／SUNB 財測高於共識被賞、ADBE／ACN 財測低於共識被罰；但 CIEN 當季不乾淨、MU 預期水位高於財測、CCL 財測低於共識反漲，三個反例說明這條規則有前提；
+      ② <strong>AI 價值鏈分成「規模化收錢方」與「AI 敘事型軟體與服務」</strong>——AVGO（AI 營收占 63%）、ORCL（+9.86%）、SNPS（+8.94%）、JBL（+20.99%）被賞，ADBE、ACN、FDS、CRM 即使數字達標也被罰；
+      ③ <strong>AI 需求讓供給方賺到、讓非 AI 終端付成本</strong>——MU 營收年增 366%，同一時間 JBL 非 AI 業務財測年減約 11%、SNOW 毛利率被 AI 工作負載壓低；
+      ④ <strong>市場穿透「帳面獲利」</strong>——COST 每股 $0.73 一次性項目、AZO 與 KR 的存貨會計效益、CRM 靠買回撐出 EPS，都被識破；
+      ⑤ <strong>消費分流</strong>——郵輪（CCL +6.51%）與性價比通路（CHWY +28.25%）被賞，NKE 中國營收年減 29% 收 -6.65%；
+      ⑥ <strong>盤後初步反應系統性失真</strong>——SNOW、VEEV、COST 三檔次日收盤方向完全反轉，NKE 跌幅次日擴大逾 3 倍。
+    </div>
+  </header>
+
+  <div class="toc">
+    <div class="toc-title">目錄</div>
+    <ol>
+      <li><a href="#sec0">§0 TL;DR</a></li>
+      <li><a href="#sec1">§1 Window 範圍與素材</a></li>
+      <li><a href="#sec2">§2 行業地圖</a></li>
+      <li><a href="#sec3">§3 跨產業大趨勢</a></li>
+      <li><a href="#sec4">§4 各產業詳論</a></li>
+      <li><a href="#sec5">§5 矛盾與弱訊號</a></li>
+      <li><a href="#sec6">§6 PM Implications</a></li>
+      <li><a href="#sec7">§7 下 30 天 Watchlist</a></li>
+    </ol>
+  </div>
+
+  <h2 id="sec0">§0 TL;DR</h2>
+  <ol class="imply-list">
+    <li><strong>1. 「財測贏共識」仍是主要定價開關，但出現三個邊界條件</strong> — 同日鏡像對照兩組（12/9 AVGO 與 ADBE、12/17 CTAS 與 ACN）方向完全對應；但 CIEN（當季 EPS 不如預期）、MU（財測創紀錄仍跌）、CCL（財測低於共識仍漲）說明這條規則要加前提：當季要乾淨、預期水位不能先跑到財測之上、資本返還敘事可以蓋過財測。→ 詳見 §3-1</li>
+    <li><strong>2. AI 價值鏈分成「規模化收錢方」與「AI 敘事型軟體與服務」兩個世界</strong> — AVGO AI 半導體營收 $22.3B、年增 245%，ORCL 雲端營收加速、JBL AI 基礎設施營收年增 97%，都被賞；ADBE 的 AI 營收占比不到 2%、ACN 與 FDS 成長指標優於財測仍跌。→ 詳見 §3-2</li>
+    <li><strong>3. AI 需求的成本外溢到非 AI 終端（初步觀察）</strong> — MU 毛利率 87%、營收年增 366%，是供給方的極致；同一個供給緊俏讓 JBL 消費電子業務財測年減約 11%、CIEN 零組件漲價壓毛利、SNOW 產品毛利率由 75.9% 降到約 73%。→ 詳見 §3-3</li>
+    <li><strong>4. 市場穿透帳面獲利：一次性項目、存貨會計、買回、併購全部被拆開看</strong> — COST 帳面 EPS 大幅優於預期、剔除 $0.73 後僅打平，次日收 -1.64%；AZO 毛利率擴張 170 個基點中 167 個來自存貨會計效益，收 -6.74%；CRM 淨利年減 2.5% 靠買回撐出 EPS 成長。→ 詳見 §3-4</li>
+    <li><strong>5. 消費分流：體驗與性價比被賞、品牌商品與中國曝險被罰</strong> — CCL 訂位創紀錄＋去槓桿收 +6.51%、CHWY +28.25%、Dollarama 上修全年財測；NKE 營收年減約 11%、中國年減 29%，收 -6.65%；KR 同店降到 +0.1%。→ 詳見 §3-5</li>
+    <li><strong>6. 盤後初步反應對最終方向的代表性系統性不足</strong> — 本月 7 檔盤後報告公司中，3 檔次日方向完全反轉（SNOW +7.31%→-5.07%、VEEV -8.44%→+2.71%、COST 微漲→-1.64%），另有 NKE 跌幅擴大 3 倍、ORCL 漲幅放大近 7 倍。→ 詳見 §3-6</li>
+  </ol>
+
+  <h2 id="sec1">§1 Window 範圍與素材</h2>
+  <p>Window：<strong>2026-12-02（三）→ 2027-01-01（五）</strong>，共 21 個美股交易日（12/25 聖誕節與 1/1 元旦休市）。本地深度日報覆蓋 11 個交易日（12-02、03、08、09、10、14、15、16、17、18、22），覆蓋率 52%，合計 27 檔公司。缺失交易日 10 個：12-04、07、11、21、23、24、28、29、30、31。</p>
+  <ul class="bullets">
+    <li>本期是「錯季財報月」：12 月報告的是會計年度不跟日曆走的公司（AVGO、ORCL、MU、COST、ADBE、ACN、NKE、FDS、CTAS、PAYX）、加拿大銀行（會計年度 10 月底結束），以及零售業的第三季。日曆年第四季財報要到 1 月中旬才開始（見 §7）。</li>
+    <li>樣本比上月（15 份、約 106 檔）明顯變薄，12/14-12/22 連續五份日報都只有 1 家公司，本地日報已誠實揭露放寬門檻到 $30B 的情況，而非湊數。</li>
+    <li>top-20 市值公司只有 ORCL（12/14）在窗口內報告，已在本地日報。</li>
+    <li><strong>窗口跨季提醒</strong>：本期公司多數報告的是「截至 10 月底或 11 月底」的季度，與 10-11 月的日曆第三季財報季不同批；§3 各條趨勢都以「錯季財報的延續觀察」處理，真正的日曆第四季主場在下一期。</li>
+  </ul>
+
+  <h4>缺失日查證結果（10 個缺失日均查無 ≥$50B 公司報告；3 檔 day-內盲點已補）</h4>
+  <table>
+    <thead><tr><th>日期</th><th>查證結果</th><th>細節</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>12-04（五）</td><td><span class="tag mixed">無 ≥$50B</span></td><td>當日反應來自 12/3 盤後：VEEV（本地已收，+2.7%）、S +20.0%、DOCU +15.1%、PATH -8.5%、GWRE -7.9%、ULTA +5.9%、COO +5.7%，皆低於門檻</td><td><a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-04" target="_blank" rel="noopener">earnings-watcher 12/4</a></td></tr>
+      <tr><td>12-07（一）</td><td><span class="tag mixed">無 ≥$50B</span></td><td>追蹤站無此日頁面；12/8 頁面列出的 AZO、TOL、THO 等為 12/8 盤前報告，本地已收 AZO</td><td><a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-08" target="_blank" rel="noopener">earnings-watcher 12/8</a>（旁證）</td></tr>
+      <tr><td>12-11（五）</td><td><span class="tag mixed">無 ≥$50B</span></td><td>當日反應：COST -1.6%（本地 12/10 日報已做次日覆核）、RH -22.6%、PL -4.1%；RH 與 PL 皆遠低於門檻</td><td><a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-11" target="_blank" rel="noopener">earnings-watcher 12/11</a></td></tr>
+      <tr><td>12-21（一）</td><td><span class="tag mixed">無 ≥$50B</span></td><td>查無大型公司報告；追蹤站無此日頁面</td><td>WebSearch 查無結果（誠實標記）</td></tr>
+      <tr><td>12-23（三）</td><td><span class="tag mixed">無 ≥$50B</span></td><td>唯一查得的是小型保險經紀商 Goosehead（財後收 -6.65%），遠低於門檻</td><td>WebSearch（Kalkine 摘要，原文無法開啟）</td></tr>
+      <tr><td>12-24（四，半日盤）、12-28～12-31</td><td><span class="tag mixed">無 ≥$50B</span></td><td>聖誕至元旦假期週，查無大型公司財報</td><td>WebSearch 查無結果（誠實標記）</td></tr>
+      <tr><td>12-02（本地已覆蓋日）</td><td><span class="tag beat">day-內盲點</span></td><td><strong>MRVL</strong>（12/1 盤後報告，反應落在 12/2）：第三季營收 $3.155B、年增 52%，非 GAAP EPS $1.11；資料中心營收 $2.65B、年增 75%；第四季營收財測 $3.9B±5%，FY28 展望上修到超過 $220 億。12/2 收盤 <strong>+0.2%</strong>（選擇權隱含 ±9.9%）。市值本次未逐檔查證，依規模推估 ≥$50B</td><td><a href="https://futurumgroup.com/?p=99488" target="_blank" rel="noopener">Futurum</a>；<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-02" target="_blank" rel="noopener">earnings-watcher 12/2</a></td></tr>
+      <tr><td>12-02（本地已覆蓋日）</td><td><span class="tag beat">day-內盲點</span></td><td><strong>BMO</strong>（盤前）：第四季調整後 EPS C$3.74、年增 14%，落在分析師預估 C$3.71-3.74 的上緣；CET1 13.0%。收盤 <strong>+4.1%</strong></td><td><a href="https://www.newswire.ca/news-releases/bmo-financial-group-reports-fourth-quarter-and-fiscal-2026-results-830278666.html" target="_blank" rel="noopener">BMO 新聞稿</a>；<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-02" target="_blank" rel="noopener">earnings-watcher 12/2</a></td></tr>
+      <tr><td>12-02（本地已覆蓋日）</td><td><span class="tag mixed">day-內盲點</span></td><td><strong>BNS</strong>（盤前）：第四季調整後 EPS C$2.16，與 LSEG 平均預估打平；全年調整後 EPS 年增約 20%；五大銀行中唯一未調高股息。收盤 <strong>-0.1%</strong></td><td><a href="https://www.advisor.ca/industry-news/scotiabank-reports-2-78b-q4-net-income-up-from-2-21b-a-year-ago/" target="_blank" rel="noopener">Advisor.ca</a>；<a href="https://www.advisor.ca/industry-news/big-five-banks-leaning-into-ai-while-reporting-higher-q4-profits/" target="_blank" rel="noopener">Advisor.ca 五大銀行綜述</a></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--text-muted)"><strong>Day-內盲點掃描（top-20 市值）</strong>：NVDA／MSFT／AAPL／AMZN／GOOGL／META／TSLA／BRK.B／JPM／V／MA／LLY／ORCL／UNH／XOM／JNJ／WMT／PG／HD／BAC 逐一核對。窗口內報告的只有 ORCL（12/14，本地已收）；其餘 19 檔已於 10-11 月報告，下一次在 1 月中至 2 月（JPM 的日期見 §7）。另對每份本地日報所在日做 ≥$50B 盲點掃描，找到 12/2 的 MRVL、BMO、BNS 三家未收錄，已補於上表。12/17 同日的 LEN（-5.5%）、GIS（+1.7%）、KMX（+13.9%）與 12/18 的 DRI（+6.0%）、BB（+8.6%）市值均低於 $50B，不入補料。FedEx（FDX）本季財報日期查證不一致（單一來源列 12/16，但 12/16-12/18 反應追蹤頁皆無 FDX），<strong>是否已報告：unknown</strong>。</p>
+
+  <h4>Sector 分布（本地覆蓋＋補料）</h4>
+  <table>
+    <thead><tr><th>Sector</th><th>公司數</th><th>股價反應傾向（以次日最終收盤為準）</th></tr></thead>
+    <tbody>
+      <tr><td>軟體／資料平台／IT 服務</td><td>9（CRM、SNOW、VEEV、ADBE、ORCL、SNPS、ACN、FDS、PAYX）</td><td>分裂——ORCL +9.86%、SNPS +8.94% vs CRM -4.93%、SNOW -5.07%、ADBE -1.96%、ACN -3.13%</td></tr>
+      <tr><td>半導體／AI 硬體／電子代工</td><td>4＋1 補料（MU、AVGO、CIEN、JBL；MRVL 補料）</td><td>分裂——JBL +20.99%、AVGO +1.99% vs MU -6.22%、CIEN -11.61%</td></tr>
+      <tr><td>零售／消費／旅遊</td><td>8（KR、ULTA、AZO、CHWY、COST、Dollarama、NKE、CCL）</td><td>分裂——CHWY +28.25%、CCL +6.51% vs AZO -6.74%、NKE -6.65%</td></tr>
+      <tr><td>金融（加拿大銀行）</td><td>3＋2 補料（RY、TD、CM；BMO、BNS 補料）</td><td>與 beat／miss 方向對齊——CM +3.42%、BMO +4.1% vs TD -4.13%</td></tr>
+      <tr><td>工業／航太／商業服務</td><td>3（SUNB、HEI、CTAS）</td><td>財測決定——SUNB +3.93%、CTAS +3.58% vs HEI -5.86%</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--text-muted)">ULTA 在 12/3 本地日報中作為旁證引用（同店 +5.8%），未有獨立公司卡。市值低於 $50B 的 DD 快篩名單公司（KR、VEEV、AZO、CHWY、CIEN、JBL、FDS、CCL、PAYX、SUNB、Dollarama、HEI 邊緣）在本報告趨勢判讀中與大型股同等使用，§6 名單會註明市值。</p>
+
+  <h2 id="sec2">§2 行業地圖</h2>
+  <p>本期 30 檔公司按產業與子產業分組。和上月相比，最大的結構變化是：上月「AI 硬體整鏈被重新定價」在本月分化為「規模化收錢方回到被賞」與「AI 敘事型軟體繼續被罰」；零售端從「來客數回升」轉為「體驗與性價比被賞、品牌商品被罰」。</p>
+  <table>
+    <thead><tr><th>Sector</th><th>子產業</th><th>代表 ticker</th><th>本期傾向</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="3">半導體／AI 硬體</td><td>AI 加速器與網路晶片</td><td>AVGO、MRVL（補料）</td><td>↑——AVGO +1.99%（財測高於共識），MRVL +0.2%</td></tr>
+      <tr><td>記憶體</td><td>MU</td><td>↓——營收年增 366%、財測再創紀錄，仍收 -6.22%</td></tr>
+      <tr><td>光通訊／電子代工</td><td>CIEN、JBL</td><td>兩極——JBL +20.99% vs CIEN -11.61%（EPS 因庫存減損不如預期）</td></tr>
+      <tr><td rowspan="3">軟體／IT 服務</td><td>雲端基礎設施與晶片設計軟體</td><td>ORCL、SNPS</td><td>↑——ORCL +9.86%、SNPS +8.94%</td></tr>
+      <tr><td>企業應用軟體與資料平台</td><td>CRM、SNOW、ADBE、VEEV、FDS</td><td>↓——CRM -4.93%、SNOW -5.07%、ADBE -1.96%、FDS -2.38%；VEEV +2.71% 例外</td></tr>
+      <tr><td>IT 服務與人資外包</td><td>ACN、PAYX</td><td>分裂——ACN -3.13%（財測低於共識）、PAYX +1.90%</td></tr>
+      <tr><td rowspan="3">零售／消費</td><td>會員量販與折扣</td><td>COST、Dollarama、KR</td><td>→——COST -1.64%、Dollarama +1.43%、KR +1.21%</td></tr>
+      <tr><td>專業零售與電商</td><td>AZO、CHWY、ULTA</td><td>兩極——CHWY +28.25% vs AZO -6.74%</td></tr>
+      <tr><td>品牌服飾與旅遊</td><td>NKE、CCL</td><td>兩極——CCL +6.51% vs NKE -6.65%</td></tr>
+      <tr><td>金融</td><td>加拿大大型銀行</td><td>RY、TD、CM、BMO、BNS</td><td>依數字方向——CM +3.42%、BMO +4.1% vs TD -4.13%、RY -0.48%</td></tr>
+      <tr><td rowspan="2">工業</td><td>設備租賃與商業服務</td><td>SUNB、CTAS</td><td>↑——SUNB +3.93%、CTAS +3.58%</td></tr>
+      <tr><td>航太售後與零件</td><td>HEI</td><td>↓——雙雙優於預期仍收 -5.86%</td></tr>
+    </tbody>
+  </table>
+  <ul class="bullets">
+    <li><strong>讀矩陣的重點一</strong>：同一個子產業內，決定方向的仍是財測對共識。兩組最乾淨的同日對照都出現在本月——12/9 AVGO（財測高於共識）與 ADBE（營收財測低於共識逾 $9 億），12/17 CTAS（EPS 財測上修到高於共識）與 ACN（下季營收財測低於共識）。</li>
+    <li><strong>讀矩陣的重點二</strong>：軟體不是一個產業、是兩個。能把 AI 轉成可量化營收的基礎設施軟體（ORCL 雲端、SNPS 晶片設計工具）被賞；靠席位與訂閱、AI 營收占比極小的應用軟體（ADBE、CRM）被罰。</li>
+    <li><strong>讀矩陣的重點三</strong>：本月「好數字被罰」最重的樣本是 MU 與 HEI，兩者的共同點是財報前股價已大漲、估值起點偏高（MU 財報前當月據報漲約 25%、HEI 近 12 個月本益比約 55-60 倍）。</li>
+    <li><strong>讀矩陣的重點四</strong>：加拿大銀行是本月唯一「數字方向與股價方向完全對齊」的板塊（CM beat 漲、TD miss 跌、RY 打平小跌），補料的 BMO（預估上緣、+4.1%）與 BNS（打平、-0.1%）同樣對齊。</li>
+  </ul>
+
+  <h2 id="sec3">§3 跨產業大趨勢</h2>
+
+  <div class="trend-block">
+    <h3>3-1. 「財測贏共識」仍是主要定價開關，但本月第一次看清它的三個邊界條件</h3>
+    <p class="signal-row">財測高於共識者漲、低於共識者跌，仍是最有解釋力的單一變數；但當季不乾淨、預期先跑到財測之上、或有更強的資本返還敘事時，規則會失效。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>12/9 AVGO：第一季財測高於共識、FY27 AI 營收展望由 $1,150 億上調至 <strong>$1,250 億</strong>，次日收 <strong>+1.99%</strong>；同晚 ADBE 營收財測低於共識逾 $9 億，次日收 <strong>-1.96%</strong>（盤後初步 -6.19%）。</li>
+      <li>12/17 CTAS：EPS 優於預期 3.7%、FY27 EPS 財測上修到高於共識，收 <strong>+3.58%</strong>；同日 ACN EPS 優於預期 3.0%、新簽約 $214.5 億，但下季營收財測低於共識，收 <strong>-3.13%</strong>。</li>
+      <li>12/8 SUNB：EPS 優於預期 12.7%、FY27 財測全線上修，收 <strong>+3.93%</strong>；同為盤前公司的 AZO 不給數字財測，收 <strong>-6.74%</strong>。</li>
+      <li>12/16 JBL：FY27 營收財測由 $445 億上修到 <strong>$504 億</strong>（+13.3%）、核心 EPS 財測上修 26.8%，雙雙遠高於共識，收 <strong>+20.99%</strong>。</li>
+      <li>邊界一（當季須乾淨）：12/10 CIEN FY27 營收財測上修 34%、訂單餘額創紀錄 $109 億，但 EPS 因 $1.28 億庫存減損不如預期 7.8%，收 <strong>-11.61%</strong>。</li>
+      <li>邊界二（預期水位）：12/17 MU 第二季營收財測 <strong>$680 億</strong>再創紀錄、外部報導亦稱高於分析師預期，次日仍收 <strong>-6.22%</strong>。邊界三（資本返還敘事）：12/18 CCL FY27 EPS 財測 $2.50 低於共識 $2.56，但股息上調 33%、淨負債對 EBITDA 降到 3.1 倍，收 <strong>+6.51%</strong>。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>12/8：SUNB（+）、AZO（-）；12/9：AVGO（+）、ADBE（-）、CHWY（+28.25%）</li>
+      <li>12/14：ORCL（第三季營收財測優於共識，+9.86%）；12/16：JBL；12/17：CTAS（+）、ACN（-）；12/22：PAYX（EPS 財測下緣上修，+1.90%）</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/10：CIEN（財測大幅上修仍重挫，當季不乾淨）；12/17：MU（財測創紀錄仍跌，預期水位更高）；12/18：CCL（財測低於共識仍漲）</li>
+      <li>12/2：SNOW 財測上修、盤後初步 +7.31%，次日卻收 -5.07%——「加速即可豁免 EPS 不如預期」的初步解讀被最終收盤推翻（見 §3-6）</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>同一機制橫跨半導體（AVGO）、軟體（ADBE）、IT 服務（ACN）、商業服務（CTAS）、設備租賃（SUNB）、電子代工（JBL）六個產業，本地 12/9 日報稱「五個完全不同板塊皆服從同一機制」，本月延伸到八個以上。</li>
+      <li>本地 12/10 日報提出修正：「財測優於共識＋當季未不如預期」才是完整條件。本月唯一能解釋 CCL 的補充是「公司所處階段」——去槓桿中的公司，資本返還訊號權重高於財測數字。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>FactSet（12/11）：S&amp;P 500 第四季已有 <strong>53 家</strong>發出負面 EPS 財測、<strong>57 家</strong>正面（<a href="https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf" target="_blank" rel="noopener">FactSet Earnings Insight 2026-12-11</a>）。正面財測略多於負面，代表「財測贏共識」本身不稀有，市場是在分辨財測的幅度與品質。</li>
+      <li>FactSet（12/18）：前瞻 12 個月本益比 <strong>16.9 倍</strong>，低於 5 年均值 19.7 倍與 10 年均值 19.1 倍（<a href="https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826.pdf" target="_blank" rel="noopener">FactSet Earnings Insight 2026-12-18</a>）。指數不貴，懲罰集中在個別估值起點高的名字（MU、HEI、JBL 以外的 AI 敘事股）。</li>
+      <li>MU 的邊界案例：外部報導指 MU 財報前 12 月已漲約 25%，多家券商（William Blair、Citi、Wedbush）將反應解讀為對週期持續性的疑慮，而非財測本身（<a href="https://www.fool.com/investing/2026/12/18/why-micron-stock-is-down-today/" target="_blank" rel="noopener">Motley Fool 12/18</a>；<a href="https://indmoney.com/blog/us-stocks/nike-micron-earnings-results" target="_blank" rel="noopener">INDmoney</a>）。</li>
+    </ul>
+    <p class="caveat">注意：本月樣本只有 27 檔、多為錯季財報公司；「三個邊界條件」各只有 1 個樣本，屬初步觀察，需日曆第四季財報季（1 月中起）驗證。</p>
+  </div>
+
+  <div class="trend-block">
+    <h3>3-2. AI 價值鏈分成「規模化收錢方」與「AI 敘事型軟體與服務」兩個世界</h3>
+    <p class="signal-row">AI 營收已經大到能在財報上獨立成為成長引擎的公司被賞；AI 只是敘事、核心業務在減速的軟體與服務公司，數字達標也被罰。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>AVGO：AI 半導體營收 <strong>$22.3B、年增 245%</strong>，占總營收約 63%；次日 +1.99%。</li>
+      <li>ORCL：營收 $22.1B、年增 38%，雲端營收加速至 +80%，次日收 <strong>+9.86%</strong>；但訂單餘額環比減少 $260 億、自由現金流 -$24.4 億。</li>
+      <li>SNPS：訂單餘額近 <strong>$140 億</strong>創紀錄，非 GAAP EPS 優於預期 7.3%，次日 <strong>+8.94%</strong>；JBL AI 基礎設施營收年增 97% 至 $7.6B，<strong>+20.99%</strong>。</li>
+      <li>ADBE：AI-first 營收占比不到 2%，年末 ARR 成長 9.5% 未達 10.2% 目標；新任 CEO 首份財報，次日 -1.96%。</li>
+      <li>ACN 收 -3.13%、FDS 有機 ASV 加速到 7.0%（優於財測上緣）仍收 -2.38%；CRM cRPO 成長財測由 14-15% 降到約 9-10%，次日 -4.93%。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>被賞：12/8 SNPS；12/9 AVGO；12/14 ORCL；12/16 JBL</li>
+      <li>被罰：12/2 CRM；12/9 ADBE；12/17 ACN、FDS</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/17 MU：AI 記憶體最大受益者之一，數字與財測雙創紀錄仍跌 -6.22%——「收錢方」身份在預期過高時也不提供保護。</li>
+      <li>12/10 CIEN：AI 光通訊需求強勁、訂單餘額創紀錄，仍因當季品質收 -11.61%。12/3 VEEV（垂直軟體）最終 +2.71%，是應用軟體的少數例外。</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>半導體（AVGO）→ 電子代工（JBL）→ 雲端基礎設施（ORCL）→ 晶片設計軟體（SNPS）是同一條 AI 資本支出鏈，本月全數被賞，與上月「整鏈重新定價」形成修正：重估在規模化名字上已告一段落。</li>
+      <li>上述資本支出的另一面是 IT 服務與應用軟體的預算排擠：ACN 停止單獨揭露 AI 訂單，外部稱其一週內市值蒸發近四分之一；本地 12/9 日報歸納為「規模才是 AI 敘事的保護傘」。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>SiliconANGLE（12/9）：ADBE 財後下跌，市場擔心它成為「SaaS 末日」（SaaSpocalypse）的第一個受害者，CRM、NOW 同日下跌（<a href="https://siliconangle.com/2026/12/09/adobes-stock-tumbles-on-weak-outlook-and-rising-concerns-itll-become-the-first-victim-of-the-saaspocalypse/" target="_blank" rel="noopener">SiliconANGLE 2026-12-09</a>）。</li>
+      <li>24/7 Wall St.（12/18）：ACN 優於預期仍收 -3.13%，且自 2025 年 11 月季度後已停止揭露 AI 訂單與營收（<a href="https://247wallst.com/investing/2026/12/18/acn-stock-falls-after-earnings-is-ai-eating-accentures-business/" target="_blank" rel="noopener">24/7 Wall St. 2026-12-18</a>）；Barchart 報導 TD Cowen 將 ACN 降為持有、目標價降至 $150（<a href="https://www.barchart.com/story/news/2590025/why-accenture-acn-stock-is-down-today" target="_blank" rel="noopener">Barchart</a>）。</li>
+      <li>MRVL（補料）資料中心營收年增 75%、FY28 展望上修到超過 $220 億，財後 +0.2%（<a href="https://futurumgroup.com/?p=99488" target="_blank" rel="noopener">Futurum</a>）——規模化收錢方的陣營內，反應也只是持平，說明被賞的幅度有限。</li>
+    </ul>
+    <p class="caveat">注意：ORCL 的正反應發生在財報前股價已年初至今大幅下跌之後，估值起點偏低；不能直接視為「雲端花錢方被賞」的結構性轉變。</p>
+  </div>
+
+  <div class="trend-block">
+    <h3>3-3. AI 需求讓供給方賺到、讓非 AI 終端付成本（初步觀察）</h3>
+    <p class="signal-row">同一個供給緊俏，在記憶體端是定價權，在電子代工、光通訊與資料平台端是成本壓力。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>MU：營收 <strong>$636.1 億、年增 366%</strong>，非 GAAP 毛利率 <strong>87.0%</strong>，調整後自由現金流 $365 億，加碼回購 $360 億。</li>
+      <li>JBL：AI 基礎設施營收年增 97%，但消費電子業務（Connected Living）FY27 財測年減約 <strong>11%</strong>；本地 12/16 日報點出記憶體供給緊俏是非 AI 業務的成本逆風。</li>
+      <li>CIEN：本地 12/10 日報歸因為庫存管理與<strong>零組件漲價</strong>壓毛利，管理層稱供需失衡延續到 2028 年。</li>
+      <li>SNOW：產品毛利率由 <strong>75.9% 降到 72.6-73%</strong>，管理層明確歸因於 AI 工作負載的邊際利潤低於傳統運算。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>12/2：SNOW；12/10：CIEN；12/16：JBL；12/17：MU</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/14 ORCL：本身是最大的 AI 運算買方之一，毛利率壓力未在本次股價反映（+9.86%）。</li>
+      <li>12/9 AVGO：同屬 AI 硬體，未見零組件成本壓力被提及。</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>記憶體（半導體）→ 電子代工（JBL 非 AI 業務）→ 消費電子終端：記憶體漲價最終壓在手機、PC 等終端需求上，與上月本地日報記錄的 QCOM 手機晶片營收年減 8% 同方向。</li>
+      <li>資料平台（SNOW）→ 應用軟體：AI 工作負載越多、毛利率越低，這是 §3-2「AI 敘事型軟體被罰」的另一個成本面原因。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>外部報導指 MU 財後賣壓部分來自低階 NAND（尤其中國）疲弱與毛利率持平，Morgan Stanley 對記憶體上行週期的持續性「信心很低」（<a href="https://www.fool.com/investing/2026/12/18/why-micron-stock-is-down-today/" target="_blank" rel="noopener">Motley Fool 12/18</a>；<a href="https://cryptobriefing.com/micron-shares-fall-memory-cycle-profits/" target="_blank" rel="noopener">Crypto Briefing</a>）。</li>
+      <li>站內「記憶體大循環母題」ID 機器欄：供需 split、時鐘 Phase II、priced-in high，並記錄三星存貨天數由 94.6 天升到 124.5 天（<a href="/id/" target="_self">站內產業研究</a>）——供給方的定價權正在見頂的早期訊號，與 MU 反應一致。</li>
+    </ul>
+    <p class="caveat">注意：「成本外溢」目前只有 4 個本地樣本，且 JBL、CIEN 的歸因來自管理層說法；需下一季看 PC／手機廠與其他代工廠是否同樣下修非 AI 業務。</p>
+  </div>
+
+  <div class="trend-block">
+    <h3>3-4. 市場穿透帳面獲利：一次性項目、存貨會計、買回、併購全部被拆開看</h3>
+    <p class="signal-row">帳面 EPS 與「剔除一次性後的核心 EPS」差多少，本月比優於預期幅度更能解釋股價。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>COST：帳面 EPS $5.66 大幅優於預期，但含每股 <strong>$0.73</strong> 一次性項目（特別股息稅務利益 $0.34、關稅退款 $0.26、股票薪酬稅務利益 $0.13），剔除後約 $4.93、僅與共識打平，次日 <strong>-1.64%</strong>。</li>
+      <li>AZO：毛利率擴張 170 個基點中 <strong>167 個</strong>來自存貨會計（LIFO）非現金效益，EPS 優於預期 6.4% 仍收 <strong>-6.74%</strong>。KR 全年 EPS 財測上修也主要靠同一種會計假設，同店降到 +0.1%。</li>
+      <li>CRM：GAAP 淨利年減 <strong>2.5%</strong>，靠 $250 億加速回購減少 14% 股數撐出 EPS 年增 12.8%；營收 13% 成長中約 4.2 個百分點來自 Informatica 併購。</li>
+      <li>SNPS：GAAP EPS $0.84 對非 GAAP $4.42，落差 <strong>426%</strong>（Ansys 攤銷與重組費用），股價仍 +8.94%——AI 敘事強的板塊對會計落差寬容。</li>
+      <li>HEI：淨利年增 33%，營運現金流卻年減 8.2%，收 -5.86%；JBL 核心對 GAAP EPS 落差 27.8%、庫存天數 90 天，目前被大漲掩蓋。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>12/2：CRM；12/3：KR（股價仍小漲，部分 refute）；12/8：AZO；12/10：COST、CIEN（庫存減損被扣分）；12/15：HEI</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/8：SNPS（落差 426% 仍漲）；12/16：JBL（落差 27.8% 仍大漲）；12/14：ORCL（帳面 EPS 年減 9.7% 實為去年基期有一次性收益，剔除後約 +33%，市場看穿後給正反應）</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>零售（COST、AZO、KR）、軟體（CRM、SNPS、ORCL）、航太（HEI）、電子代工（JBL）同月出現，本地 12/8 日報歸納為「三個完全不相關產業共同驗證獲利結構含金量決定股價，但容忍標準隨板塊敘事強度不同」。</li>
+      <li>上月記錄的關稅退款墊高 EPS，本月在 COST 上再現（每股 $0.26）；本地 12/10 日報稱一次性稅務與關稅項目扭曲零售 EPS 可比性為「本季第六度確認」。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>TIKR：COST EPS 年增 25.8%，剔除關稅退款與稅務利益後只有 13.6%（<a href="https://www.tikr.com/blog/costcos-eps-jumped-25-8-take-out-tariff-refunds-and-tax-breaks-and-its-13-6" target="_blank" rel="noopener">TIKR</a>）；StockAnalysis 另指出公司警告特別股息將使第二、三季利息收入減少、EPS 各少約 $0.18-0.24（<a href="https://stockanalysis.com/news/costco-q1-fy2027-earnings/" target="_blank" rel="noopener">StockAnalysis</a>）。</li>
+      <li>24/7 Wall St.（12/11）：COST 獲利跳升 26%、股價幾乎不動，主因是一次性項目（<a href="https://247wallst.com/investing/2026/12/11/costcos-profit-just-jumped-26-and-the-stock-barely-moved-heres-why/" target="_blank" rel="noopener">24/7 Wall St. 2026-12-11</a>）。</li>
+    </ul>
+    <p class="caveat">注意：寬容與否與板塊敘事強度高度相關（SNPS 寬、AZO 嚴），不是單純「落差越大越被罰」；把落差當作自動扣分規則會誤判 AI 相關名字。</p>
+  </div>
+
+  <div class="trend-block">
+    <h3>3-5. 消費分流：體驗與性價比被賞，品牌商品與中國曝險被罰</h3>
+    <p class="signal-row">消費者仍在花錢，但錢流向旅遊體驗與性價比通路，不流向品牌商品；中國是品牌商品的最大破口。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>CCL：訂位創紀錄、股息上調 33%，收 <strong>+6.51%</strong>；但第一季淨收益率財測轉負（約 -0.9%），公司歸因於包機合作方破產。</li>
+      <li>CHWY：EPS 優於預期 34.5%、上修全年財測，收 <strong>+28.25%</strong>；Dollarama 同店放緩到 4.6% 仍上修全年財測，<strong>+1.43%</strong>。</li>
+      <li>NKE：營收 miss、獲利年減 31%、中國年減 29-32%，次日收 <strong>-6.65%</strong>，跌幅是盤後初步的 3 倍以上。</li>
+      <li>KR：同店（不含燃油）由 +2.6% 降到 <strong>+0.1%</strong>，其中約 143 個基點歸因於食物券政策逆風；COST 美國同店據外部報導仍強，但股價被一次性項目拖累。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>被賞：12/9 CHWY；12/10 Dollarama；12/18 CCL</li>
+      <li>被罰：12/8 AZO；12/17 NKE</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/3 KR：同店近乎停滯仍小漲 +1.21%；12/10 COST：性價比龍頭卻收跌 -1.64%（原因在會計，不在需求）。</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>旅遊（CCL）、寵物電商（CHWY）、折扣零售（Dollarama）同向；品牌服飾（NKE）與汽車零件（AZO）反向。本地 12/18 日報稱「體驗型支出與商品型支出出現明顯分歧」。</li>
+      <li>補料旁證（皆低於 $50B，只作方向參考）：12/10 BIRK -23.0%、12/11 RH -22.6%（高端家具）、12/9 LULU +3.7%——高端品牌與家具仍弱。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>StockAnalysis：NKE 營收年減 11% 至約 $110 億，大中華區年減 29%、批發通路年減 39%，北美年減 8%；FY27 維持營收高個位數衰退、調整後 EPS $1.15-1.35 的財測（<a href="https://stockanalysis.com/news/nke-q2-fy2027-earnings-miss/" target="_blank" rel="noopener">StockAnalysis NKE</a>）。</li>
+      <li>24/7 Wall St.（12/18）：NKE 中國銷售「掉下懸崖」（<a href="https://247wallst.com/investing/2026/12/18/nike-earnings-china-sales-fell-off-a-cliff-in-its-fiscal-second-quarter/" target="_blank" rel="noopener">24/7 Wall St. 2026-12-18</a>）。</li>
+      <li>反應追蹤：12/10-12/11 BIRK、RH 跌幅均超過選擇權事前隱含波動（<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-10" target="_blank" rel="noopener">earnings-watcher 12/10</a>；<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-11" target="_blank" rel="noopener">12/11</a>）。</li>
+    </ul>
+    <p class="caveat">注意：本期假期銷售實績尚未公布；CCL 的淨收益率轉負與 KR 同店停滯，提醒「體驗與性價比被賞」可能只是相對強弱，不是絕對需求強勁。</p>
+  </div>
+
+  <div class="trend-block">
+    <h3>3-6. 盤後初步反應對最終方向的代表性系統性不足</h3>
+    <p class="signal-row">盤後報告的公司，隔天正式收盤與盤後初步方向相反或幅度差數倍，已是常態而非例外。</p>
+    <h4>關鍵 data points</h4>
+    <ul class="bullets">
+      <li>方向完全反轉 3 例：SNOW <strong>+7.31% → -5.07%</strong>（差 12.4 個百分點）；VEEV <strong>-8.44% → +2.71%</strong>（差 11.15 個百分點）；COST <strong>+0.4~0.5% → -1.64%</strong>。</li>
+      <li>幅度大幅擴大 2 例：NKE <strong>-1.7~1.9% → -6.65%</strong>；HEI -3.72% → -5.86%。</li>
+      <li>幅度大幅放大或收斂 4 例：ORCL <strong>+1.42% → +9.86%</strong>；CRM -10.76% → -4.93%；ADBE -6.19% → -1.96%；AVGO +2.8~4.3% → +1.99%。</li>
+      <li>MU 是少數接近一致的樣本：盤後 -6.6~6.8%、次日 -6.22%。</li>
+    </ul>
+    <h4>Confirm 名單（本地）</h4>
+    <ul>
+      <li>12/2：CRM、SNOW；12/3：VEEV；12/9：ADBE、AVGO；12/10：COST；12/14：ORCL；12/15：HEI；12/17：NKE</li>
+    </ul>
+    <h4>Refute 名單（本地）</h4>
+    <ul>
+      <li>12/17：MU（方向與幅度接近一致）；盤前報告公司（AZO、CIEN、JBL、CTAS、ACN、CCL、PAYX）以常規時段收盤為準，不受影響。</li>
+    </ul>
+    <h4>跨產業 read-through</h4>
+    <ul class="bullets">
+      <li>現象橫跨軟體（SNOW、CRM、ADBE、VEEV、ORCL）、零售（COST）、服飾（NKE）、航太（HEI），與產業無關，是盤後流動性稀薄的結構問題。</li>
+      <li>對本報告自身的意義：本期所有趨勢判讀一律以次日正式收盤為準；以盤後數字推導的初步結論（如 12/2「加速可豁免 EPS 不如預期」、12/3「VEEV 重演去年劇本」）都已被推翻。</li>
+    </ul>
+    <h4>外部 corroboration</h4>
+    <ul class="bullets">
+      <li>反應追蹤站的 12/3 與 12/4 頁面記錄 SNOW -5.1%、CRM -4.9%、VEEV +2.7% 的收盤反應，與本地 Phase R 覆核一致，並註明收盤數字只是「最終反應的下限」（<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-03" target="_blank" rel="noopener">earnings-watcher 12/3</a>；<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-04" target="_blank" rel="noopener">12/4</a>）。</li>
+      <li>12/10 頁面：ADBE 實際 -2.0% 對選擇權隱含 ±9.6%、AVGO +2.0% 對 ±9.3%——大型股的最終反應遠小於盤後初步與事前隱含波動（<a href="https://earnings-watcher.com/wiki/earnings-reactions-2026-12-10" target="_blank" rel="noopener">earnings-watcher 12/10</a>）。</li>
+      <li>延續性：JBL 財報當週股價累計 +35.4%，高於財報當日 +20.99%，顯示財報後漂移仍在（<a href="https://journalarta.com/en/2026/12/19/jabil-jumps-35-4-for-the-week-as-raised-guidance-sets-it-apart/" target="_blank" rel="noopener">Journal Arta 12/19</a>）。</li>
+    </ul>
+    <p class="caveat">注意：這是方法層的趨勢，不是投資題材；它的 PM 意義是「不在盤後下單、至少等次日收盤」，不直接產生買賣名單。</p>
+  </div>
+
+  <h2 id="sec4">§4 各產業詳論</h2>
+
+  <h3>4-1. 半導體／AI 硬體／電子代工</h3>
+  <p class="lead-row">上月的「整鏈重新定價」在本月分化：規模化的 AI 收錢方回到被賞，記憶體與光通訊因預期水位與當季品質被罰。</p>
+  <h4>贏家</h4>
+  <ul class="bullets">
+    <li>JBL（12/16，市值約 $30B）+20.99%：核心 EPS 優於預期 22.5%、營收優於預期約 14-15%，FY27 營收與 EPS 財測上修 13.3% 與 26.8%，本財報季單日漲幅最大個案之一。</li>
+    <li>AVGO（12/9）+1.99%：AI 半導體營收年增 245%、FY27 AI 展望上修到 $1,250 億、第一季財測高於共識。</li>
+    <li>MRVL（補料，12/2）+0.2%：資料中心營收年增 75%、FY28 展望上修，反應持平。</li>
+  </ul>
+  <h4>輸家</h4>
+  <ul class="bullets">
+    <li>CIEN（12/10，市值約 $33B）-11.61%：$1.28 億庫存減損拖累毛利率 3.4 個百分點、EPS 不如預期 7.8%；本地日報依揭露金額估算剔除後 EPS 約 $2.23（非公司官方數字）。這是 CIEN 繼 9/3 之後本季第二次財後重挫。</li>
+    <li>MU（12/17）-6.22%：營收 $636.1 億、EPS 優於預期 3.9%、第二季財測 $680 億，GAAP EPS 反高於非 GAAP（罕見結構，公司未拆解）。</li>
+  </ul>
+  <h4>這個產業 30 天看到什麼</h4>
+  <ul class="bullets">
+    <li>證實：AI 資料中心需求沒有轉弱——AVGO、JBL、MRVL、CIEN 四家的 AI 相關營收或訂單餘額全部創高。</li>
+    <li>證偽：「AI 硬體整體被棄」的上月讀法過度延伸；本月被罰的兩家都有可辨識的個別原因（預期水位、庫存減損）。</li>
+    <li>新出現：電子代工內部 AI 與非 AI 業務成長率落差近 110 個百分點（JBL），記憶體緊俏開始成為非 AI 硬體的成本問題。</li>
+  </ul>
+  <p class="lead-row">結論：AI 硬體的分界線從「是不是 AI」移到「財測有沒有贏共識、當季乾不乾淨、預期水位有沒有先跑到前面」；下一個驗證點是 1/14 TSMC 法說（見 §7）。</p>
+
+  <h3>4-2. 軟體／資料平台／IT 服務</h3>
+  <p class="lead-row">本月最清楚的分化：把 AI 變成營收的基礎設施軟體被賞，AI 營收占比極小、核心在減速的應用軟體與 IT 服務被罰。</p>
+  <h4>贏家</h4>
+  <ul class="bullets">
+    <li>ORCL（12/14）+9.86%：營收年增 38%、非 GAAP EPS 優於預期 7.9%、雲端營收 +80%，盤後初步只有 +1.42%，次日放大近 7 倍。</li>
+    <li>SNPS（12/8）+8.94%：訂單餘額近 $140 億、FY27 財測符合 9 月投資人日目標。</li>
+    <li>VEEV（12/3，市值約 $42-44B）+2.71%：優於自身財測上緣、全年小幅上修，盤後初步 -8.44% 被次日推翻。PAYX（12/22）+1.90%：EPS 財測下緣上修，但核心業務財測下修。</li>
+  </ul>
+  <h4>輸家</h4>
+  <ul class="bullets">
+    <li>CRM（12/2）-4.93%：EPS 優於預期 20%，但第四季營收與 EPS 財測雙雙低於共識、cRPO 成長將由 14-15% 降至約 9-10%；營運現金流年減 29%。</li>
+    <li>SNOW（12/2）-5.07%：產品營收加速到年增 45%、上修財測，但 RPO 低於共識、毛利率壓縮，次日完全反轉。</li>
+    <li>ADBE（12/9）-1.96%：ARR 成長 9.5% 未達目標、FY27 營收財測低於共識逾 $9 億、EPS 財測反而上升；CFO 稱 ARR「日益不具代表性」恰好發生在未達標的同一季。</li>
+    <li>ACN（12/17）-3.13%、FDS（12/17，市值約 $11.6B）-2.38%：成長指標本身不差，財測或獲利端說服力不足。</li>
+  </ul>
+  <h4>這個產業 30 天看到什麼</h4>
+  <ul class="bullets">
+    <li>證實：企業軟體的定價錨已完全轉到「前瞻成長方向」（加速或減速），本季數字優於預期的訊號價值持續遞減。</li>
+    <li>證偽：「估值起點低就有保護」對訂單結構性減速不成立——CRM 財報前已年初至今跌約 27% 仍再跌。</li>
+    <li>新出現：ORCL 的訂單餘額環比減少 $260 億（公司歸因於監管移除部分中國相關合約與 $220 億營收認列），是 AI 訂單餘額首次出現環比下滑的大型樣本，方向待下一季驗證。</li>
+  </ul>
+  <p class="lead-row">結論：應用軟體的「AI 受害者」疑慮本月從 INTU（上月）擴散到 ADBE、CRM、ACN；在看到 AI 營收占比實質提升之前，這一群不宜用「便宜」當加碼理由。</p>
+
+  <h3>4-3. 零售／消費／旅遊</h3>
+  <p class="lead-row">錢流向體驗與性價比，不流向品牌商品；會計項目（存貨會計、一次性稅務與關稅）是本月零售財報的最大雜訊。</p>
+  <h4>贏家</h4>
+  <ul class="bullets">
+    <li>CHWY（12/9，市值約 $7.5B）+28.25%：EPS 大幅優於預期 34.5%，但營收只優於 1.0%，EPS 超預期主要來自利潤率而非需求。</li>
+    <li>CCL（12/18，市值約 $38B）+6.51%：EPS 超出 9 月財測 $0.04、淨負債對 EBITDA 降到 3.1 倍、股息上調 33%。</li>
+    <li>Dollarama（12/10）+1.43%、KR（12/3）+1.21%：財測上修被賞，但兩者同店都在放緩。</li>
+  </ul>
+  <h4>輸家</h4>
+  <ul class="bullets">
+    <li>AZO（12/8）-6.74%：同店與 EPS 優於預期，毛利率擴張幾乎全來自存貨會計效益；國內商用業務銷售加速 +8.4% 也救不回。</li>
+    <li>NKE（12/17）-6.65%：營收 miss、獲利年減 31%、中國年減 29-32%，重申 FY27 財測。</li>
+    <li>COST（12/10）-1.64%：一次性項目 $0.73 被識破，盤後初步小漲反轉。</li>
+  </ul>
+  <h4>這個產業 30 天看到什麼</h4>
+  <ul class="bullets">
+    <li>證實：性價比通路與體驗消費仍有成長，上月 TJX／TGT 的「量回來了」在 CHWY、Dollarama 得到延伸。</li>
+    <li>證偽：COST 的「品質溢價」不再自動保護股價——會員制量販也要接受核心 EPS 拆解。</li>
+    <li>新出現：政策逆風（KR 食物券約 143 個基點）與中國需求（NKE）兩個外部變數同時打在必需品與品牌商品上。</li>
+  </ul>
+  <p class="lead-row">結論：消費端選股的主軸是「通路性價比＋體驗」，避開中國曝險高的品牌商品；假期銷售實績是下一個驗證點。</p>
+
+  <h3>4-4. 金融（加拿大大型銀行）</h3>
+  <p class="lead-row">加拿大五大銀行全數年增獲利，但股價嚴格按「數字對共識」與「資本返還力度」分流——是本月最「講道理」的板塊。</p>
+  <h4>贏家</h4>
+  <ul class="bullets">
+    <li>CM（12/3）+3.42%：調整後 EPS 優於預期 2.4%，四大分部全數獲利，股息上調 18.7%（去年 +10.3%）。</li>
+    <li>BMO（補料，12/2）+4.1%：調整後 EPS C$3.74 落在預估上緣、年增 14%。</li>
+  </ul>
+  <h4>輸家</h4>
+  <ul class="bullets">
+    <li>TD（12/3）-4.13%：調整後 EPS 不如預期 2%，FY27 美國反洗錢整改成本財測 3.5-4 億美元、EPS 成長目標只有 8-10%。</li>
+    <li>RY（12/3）-0.48%：EPS 與共識只差 1 分錢，資本市場分部罕見年減 2%；BNS（補料）打平、-0.1%、五大中唯一未調高股息。</li>
+  </ul>
+  <h4>這個產業 30 天看到什麼</h4>
+  <ul class="bullets">
+    <li>證實：資本返還（股息上調幅度）是銀行股獨立的正向驅動力——四家調高股息者中，調幅最大的 CM 反應最正向。</li>
+    <li>新出現：銀行股對「打平」的定價接近 miss（RY、BNS），反應幅度普遍放大為 EPS 差異的約 1.4-2 倍。</li>
+  </ul>
+  <p class="lead-row">結論：本月只有加拿大銀行的證據，美國大型銀行第四季財報 1/14 起登場（見 §7），屆時驗證「資本返還主導」是否適用美國銀行。本段信心度偏低，兩家補料只作輔證。</p>
+
+  <h3>4-5. 工業／航太／商業服務</h3>
+  <p class="lead-row">樣本只有 3 家，但方向一致：財測上修的 SUNB、CTAS 被賞，沒給數字財測、估值偏貴的 HEI 被罰。</p>
+  <h4>贏家與輸家</h4>
+  <ul class="bullets">
+    <li>SUNB（12/8，市值約 $34B）+3.93%：EPS 優於預期 12.7%、FY27 財測全線上修，北美特殊設備分部成長 25.7%，顯示非住宅營建與基礎設施支出動能尚未見頂（部分來自併購，需拆解）。</li>
+    <li>CTAS（12/17）+3.58%：乾淨優於預期＋上修，但 UniFirst 併購遭 FTC、7 州與華府聯合提告，長期綜效添變數。</li>
+    <li>HEI（12/15，市值約 $50B 邊緣）-5.86%：EPS 優於預期 7.9%、電子科技分部營益率擴張 630 個基點，但營運現金流年減 8.2%、近 12 個月本益比約 55-60 倍、未給 FY27 數字財測。</li>
+  </ul>
+  <p class="lead-row">結論：工業端「有數字財測、上修」者被賞，與 §3-1 一致；但 3 家樣本不足以推論整個板塊，信心度 Low。</p>
+
+  <h2 id="sec5">§5 矛盾與弱訊號</h2>
+
+  <h4>5-1. 「財測贏共識」規則 vs MU 與 CCL 兩個方向相反的反例</h4>
+  <ul class="bullets">
+    <li>MU 財測 $680 億再創紀錄、外部稱高於預期，仍 -6.22%；CCL 財測 $2.50 低於共識 $2.56，仍 +6.51%。</li>
+    <li>可能解釋一：MU 的「真正共識」是財報前 12 月股價已上漲約 25% 所隱含的水位，而非分析師數字；CCL 的共識則被去槓桿與股息上調 33% 蓋過。</li>
+    <li>可能解釋二：週期股的定價看「成長變化率」而非水準（外部評論）；MU 年增 366% 之後，變化率只能往下。</li>
+    <li>弱訊號：如果「財測贏共識」需要不斷追加前提才能成立，它可能正在從「規則」退化為「事後解釋」。</li>
+  </ul>
+  <p class="pm-action">PM action：把財測對共識當第一篩，但對財報前一個月漲幅超過 20% 的名字，另外用「股價隱含的預期」當第二篩。</p>
+
+  <h4>5-2. AI 需求創紀錄 vs ORCL 訂單餘額首度環比下滑、自由現金流持續為負</h4>
+  <ul class="bullets">
+    <li>ORCL 訂單餘額由 $6,640 億降到 <strong>$6,380 億</strong>（-$260 億），CFO 歸因於監管移除部分中國相關 AI 晶片遠端存取合約與 $220 億營收認列。</li>
+    <li>第二季自由現金流 -$24.4 億，FY28 下半年才預期轉正；11 月已完成 $200 億股票加債券融資，債券票息最高 8.65%。</li>
+    <li>股價卻 +9.86%——市場選擇相信雲端營收 +80%，並把財報前的腰斬視為已反映風險。</li>
+    <li>知識帳本 ORCL 最新 DD（7/3，觀望，stale）記錄 47% 訂單餘額綁在 OpenAI、資本支出占營收 83%——本月財報沒有解除這兩個疑慮。</li>
+  </ul>
+  <p class="pm-action">PM action：ORCL 的大漲不等於資本結構風險解除；在自由現金流轉正前，維持觀察而非追價。</p>
+
+  <h4>5-3. NKE 的共識數字三個來源三個答案</h4>
+  <ul class="bullets">
+    <li>本地日報（TheFly）：EPS $0.37 對共識 $0.37，<strong>打平</strong>。</li>
+    <li>StockAnalysis（S&amp;P Global）：共識 $0.39，<strong>不如預期</strong>（<a href="https://stockanalysis.com/news/nke-q2-fy2027-earnings-miss/" target="_blank" rel="noopener">StockAnalysis</a>）。</li>
+    <li>INDmoney 報導：共識約 $0.42（<a href="https://indmoney.com/blog/us-stocks/nike-micron-earnings-results" target="_blank" rel="noopener">INDmoney</a>）。</li>
+    <li>意義：同一份財報是「打平」還是「不如預期 12%」，完全取決於資料源；本報告以本地日報為準，但 NKE 的定性判讀（營收、中國、獲利三線惡化）不受影響。</li>
+  </ul>
+  <p class="pm-action">PM action：共識數字分歧大於 5% 時，不以 beat／miss 判讀，改看營收與財測方向。</p>
+
+  <h4>5-4. 會計落差的容忍標準：SNPS 寬、AZO 嚴</h4>
+  <ul class="bullets">
+    <li>SNPS 帳面與調整後 EPS 落差 426%，股價 +8.94%；AZO 只是毛利率擴張主要來自存貨會計，股價 -6.74%。</li>
+    <li>JBL 核心與 GAAP 落差 27.8%、庫存 90 天，大漲 20.99%；COST 一次性項目 $0.73 被識破，收跌。</li>
+    <li>弱訊號：市場對 AI 相關名字的會計寬容，在敘事轉弱時可能一次性收回（上月 ADI／HPE 的毛利率疑慮觸發雙位數崩跌是前例）。</li>
+  </ul>
+  <p class="pm-action">PM action：對 AI 相關持股，把「會計落差」列為敘事轉弱時的加速器風險，而非現在的扣分項。</p>
+
+  <h4>5-5. 盤後數字 vs 本報告系列自身的結論品質</h4>
+  <ul class="bullets">
+    <li>本月至少兩條日報初步結論被次日收盤推翻：12/2「產品營收加速可完全豁免 EPS 不如預期」（SNOW 次日 -5.07%）、12/3「VEEV 重演去年同季劇本」（次日 +2.71%）。</li>
+    <li>12/17 NKE 盤後 -1.7~1.9% 時的「估值起點保護」判讀，次日 -6.65% 推翻。</li>
+    <li>意義：以盤後反應建立的「機制假說」需要至少一個正式收盤才成立；本報告 §3 已全部改用最終收盤。</li>
+  </ul>
+  <p class="pm-action">PM action：閱讀本站日報時，以「Phase R 最終判決」欄位為準，盤後初步只當參考。</p>
+
+  <h2 id="sec6">§6 PM Implications</h2>
+
+  <h3>Sector Tilt（未來 30-90 天）</h3>
+  <ul class="bullets">
+    <li><strong>超配</strong>：規模化的 AI 收錢方中，財測贏共識且當季乾淨者（AVGO 型態）；AI 晶片設計工具（SNPS 型態）；有數字財測且上修的商業服務與設備租賃（CTAS／SUNB 型態）；資本返還力度強的加拿大銀行（CM 型態）。</li>
+    <li><strong>標配</strong>：AI 電子代工（JBL 型態）——財測最強但庫存與估值需觀察；性價比零售與寵物電商（CHWY／Dollarama 型態）；郵輪旅遊（CCL 型態，去槓桿中）；雲端基礎設施花錢方（ORCL 型態，現金流未轉正）。</li>
+    <li><strong>低配／觀察</strong>：AI 敘事型應用軟體與 IT 服務（ADBE／CRM／ACN 型態）；中國曝險高的品牌服飾（NKE 型態）；預期水位已高的記憶體（MU 型態）；靠存貨會計撐毛利的汽車零件與超市（AZO／KR 型態）；有監管整改包袱的銀行（TD 型態）。</li>
+  </ul>
+  <p style="font-size:13.5px;color:var(--text-muted)">與上月（2026-11-01→12-01）報告的銜接：上月列為「低配」的「可能被 AI 取代的應用軟體（INTU 型態）」本月在 ADBE、CRM、ACN 得到延伸驗證；上月「AI 網路與加速器龍頭標配、等 12 月 AVGO／MU 驗證」——驗證結果分裂：AVGO 過關、MU 未過關，本月把 AVGO 升為 ADD、MU 維持 HOLD。上月 ADD 的 TJX、TGT、A、CEG、APP、NET 本期未報告，無新證據。</p>
+
+  <h3>ID 機器欄交叉（v1.2 步驟，動筆前已執行 <code>knowledge/q.py</code>）</h3>
+  <ul class="bullets">
+    <li>AI 算力資本週期（AVGO、ORCL 所屬）：供需 shortage、時鐘 Phase II、<strong>priced-in high</strong>（aging）。AVGO 的 ADD 必須回答「哪個利多尚未定價」：FY27 AI 營收展望上修 $100 億、財測高於共識，次日只換到 +1.99%，遠小於選擇權隱含 ±9.3%——市場尚未把上修後的 AI 營收規模反映到倍數上，這是答案；但依熱產業時鐘慣例打折一級，confidence 由 Medium-High 降為 Medium。</li>
+    <li>AI EDA＋IP（SNPS 所屬）：供需 shortage、Phase II、conviction high（stale）；另一份 AIEDAIP 為 balanced、priced-in mid（fresh）。SNPS 知識帳本 DD（10/19，進場，fresh）與本月訊號一致，依 Phase II 打折後 confidence 為 Medium。</li>
+    <li>記憶體大循環母題（MU 所屬）：供需 split、Phase II、<strong>priced-in high</strong>，站內 action 為「不追記憶體本體」——與 MU 本月反應一致，MU 維持 HOLD。</li>
+    <li>CTAS、CM、SUNB 無 DD 也不在任何 ID 的成員名單，無機器欄可交叉，照常出建議不阻斷，但 confidence 一律不高於 Medium-Low～Medium。</li>
+  </ul>
+
+  <h3>Add / Cut / Hold 名單（僅用本地深度日報 conviction signal）</h3>
+  <ul class="imply-list">
+    <li><span class="tag tag-add">ADD</span> <strong>AVGO</strong>（AI 半導體）— AI 半導體營收年增 245%、FY27 AI 展望上修到 $1,250 億、第一季財測高於共識，次日 +1.99%；本月「規模化收錢方」最乾淨的樣本。知識帳本 DD（9/5，進場，aging）方向一致。反向風險：所屬 ID 為 priced-in high、Phase II，已降一級。confidence：Medium</li>
+    <li><span class="tag tag-add">ADD</span> <strong>SNPS</strong>（晶片設計軟體）— 訂單餘額近 $140 億創紀錄、次日 +8.94%；DD（10/19，進場，fresh）。反向風險：帳面與調整後 EPS 落差 426%，剔除 Ansys 後的有機成長尚未拆出。confidence：Medium</li>
+    <li><span class="tag tag-add">ADD</span> <strong>CTAS</strong>（商業服務）— 乾淨雙優於預期、EPS 財測上修到高於共識，+3.58%，與同日 ACN 形成鏡像。反向風險：UniFirst 併購遭 FTC 等聯合提告；無 DD。confidence：Medium-Low</li>
+    <li><span class="tag tag-add">ADD</span> <strong>CM</strong>（加拿大銀行）— EPS 優於預期、四大分部全數獲利、股息上調 18.7%，+3.42%；本日唯一「數字與資本行動完全同向」。反向風險：單日反應後是否收斂未覆核；無 DD。confidence：Medium-Low</li>
+    <li><span class="tag tag-add">ADD</span> <strong>SUNB</strong>（設備租賃，市值約 $34B）— EPS 優於預期 12.7%、FY27 財測全線上修，+3.93%；非住宅營建與基礎設施支出的直接受益者。反向風險：北美特殊設備分部成長含併購貢獻。confidence：Medium-Low</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>JBL</strong>（電子代工，市值約 $30B）— 財測上修幅度本月最大、+20.99%，但庫存 90 天遠高於目標、核心對 GAAP 落差 27.8%、CEO 拒答 2028 年能見度；DD（10/12，觀望，fresh）以估值為主要理由，名單層不推翻。confidence：Medium</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>MU</strong> — 數字與財測雙創紀錄仍 -6.22%；DD（10/20，觀望，fresh）與記憶體 ID「不追本體」一致。confidence：Medium</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>ORCL</strong> — 雲端營收加速、+9.86%，但訂單餘額環比下滑、自由現金流 FY28 下半年才轉正（§5-2）；DD（7/3，觀望，stale）。confidence：Medium-Low</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>CIEN</strong>（市值約 $33B）— FY27 營收財測 +34%、訂單餘額 $109 億，EPS 因庫存減損不如預期 -11.61%；DD（9/5，觀望，aging）。下季毛利率能否回到 44-45% 是關鍵。confidence：Medium-Low</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>COST</strong> — 核心 EPS 僅打平、特別股息將壓低後兩季利息收入；DD（7/11，觀望，aging）以估值為由，本月訊號一致。confidence：Medium</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>CHWY</strong>（市值約 $7.5B）— +28.25% 但 EPS 超預期來自利潤率而非需求；DD 基本面評級 X（6/15，stale），需重跑 DD 才能升級。confidence：Low</li>
+    <li><span class="tag tag-hold">HOLD／WATCH</span> <strong>CCL、HEI、PAYX、VEEV、SNOW</strong> — CCL 去槓桿被賞但第一季淨收益率轉負；HEI 品質好但估值貴；PAYX 核心業務財測下修；VEEV 與 SNOW 次日方向反轉，訊號不乾淨。confidence：Low-Medium</li>
+    <li><span class="tag tag-cut">CUT／降低曝險</span> <strong>NKE</strong> — 營收年減約 11%、中國年減 29%、獲利年減 31%，次日 -6.65%；DD（7/1，觀望，stale）。品牌商品與中國雙重逆風。confidence：Medium-High</li>
+    <li><span class="tag tag-cut">CUT／降低曝險</span> <strong>ADBE</strong> — ARR 未達目標、FY27 營收財測低於共識逾 $9 億、AI-first 營收占比不到 2%；DD（7/3，觀望，stale）。confidence：Medium</li>
+    <li><span class="tag tag-cut">CUT／降低曝險</span> <strong>ACN</strong> — 下季營收財測低於共識、停止揭露 AI 訂單、外部券商降評；無 DD。confidence：Medium</li>
+    <li><span class="tag tag-cut">CUT／降低曝險</span> <strong>CRM</strong> — cRPO 成長財測降到約 9-10%、淨利年減、現金流年減 29%；<strong>知識帳本 DD（8/31）為進場（aging）</strong>，本月證據指向 DD 的 kill 線（有機成長約 10%）已被觸及，名單層不推翻 DD 裁決，建議先重跑 DD。confidence：Medium</li>
+    <li><span class="tag tag-cut">CUT／降低曝險</span> <strong>TD</strong>（加拿大銀行）— EPS 不如預期、美國反洗錢整改成本延續到 FY27、成長目標僅 8-10%，-4.13%；無 DD。confidence：Medium-Low</li>
+  </ul>
+
+  <div class="confidence-note">
+    <strong>Web 補料公司名單</strong>：本期補料公司為 <strong>MRVL、BMO、BNS</strong>（皆為 12/2 day-內盲點，市值約 ≥$50B，非 top-5 市值），依規格只作 confirm-only，不入主 ADD／CUT 名單：MRVL 只作 §3-2「規模化收錢方被賞幅度有限」的輔證，BMO／BNS 只作 §4-4「加拿大銀行按數字方向與股息分流」的輔證。10 個缺失交易日經查證均無 ≥$50B 公司報告；BIRK、RH、LULU 等低於門檻的公司只作 §3-5 的方向旁證。
+  </div>
+
+  <div class="confidence-note">
+    <strong>與站內裁決的關係</strong>：本節 ADD／CUT／HOLD 是「本月財報數據的戰術性讀」，只回答「這個月的財報讓誰看起來更好或更差」，不是買賣裁決。個股是否值得投資一律以最新 DD 統一裁決（#decision）為準，動部位前依站內流程跑 industry-thesis-critic、知識帳本與用戶筆記三錨，時機看時機燈。CRM（DD 進場、本月列 CUT）與 NKE、ADBE、ORCL（DD 皆已 stale）若涉及實際部位調整，建議先重跑 DD。
+  </div>
+
+  <h2 id="sec7">§7 下 30 天 Watchlist</h2>
+  <p>以下日期皆附來源。日曆第四季財報季在 1 月中旬開跑，是檢驗本月六條趨勢的主場：銀行驗證「資本返還主導」、TSMC 驗證 AI 硬體分化、NFLX 驗證平台型公司的財測定價。</p>
+  <table>
+    <thead><tr><th>日期</th><th>Catalyst</th><th>與本期 trend 的關聯</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>2027-01-13（BLS 排程）</td><td>12 月 CPI</td><td>§3-5：消費分流與關稅退款是否反映在物價</td><td><a href="https://www.bls.gov/schedule/2027/01_sched.htm" target="_blank" rel="noopener">BLS 2027 年 1 月行事曆</a></td></tr>
+      <tr><td>2027-01-14 盤前（公司公告）</td><td>JPMorgan（JPM）第四季財報，美國大型銀行財報季開跑</td><td>§4-4：加拿大銀行「數字對共識＋資本返還」分流是否適用美國銀行</td><td><a href="https://finviz.com/news/435358/jpmorganchase-to-host-fourth-quarter-and-full-year-2026-earnings-call" target="_blank" rel="noopener">JPMorganChase 公告（Finviz）</a></td></tr>
+      <tr><td>2027-01-14（公司 IR）</td><td>TSMC 第四季法說（公司財測營收 $523-543 億美元）</td><td>§3-2／§3-3：AI 規模化收錢方是否延續、記憶體以外的 AI 供給鏈成本</td><td><a href="https://investor.tsmc.com/english/quarterly-results/2026/q4" target="_blank" rel="noopener">TSMC IR</a></td></tr>
+      <tr><td>2027-01-21 盤後（公司公告）</td><td>Netflix（NFLX）第四季財報</td><td>§3-1：平台型公司的「財測贏共識」定價</td><td><a href="https://finviz.com/news/433293/netflix-to-announce-fourth-quarter-2026-financial-results" target="_blank" rel="noopener">Netflix 公告（Finviz）</a></td></tr>
+      <tr><td>2027-01-26～01-27（Fed 修訂後暫定行事曆）</td><td>FOMC 會議</td><td>§5-2：ORCL 等高成本債務融資的 AI 花錢方對利率最敏感</td><td><a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm" target="_blank" rel="noopener">Fed 11/12 公告</a>；<a href="https://www.catacal.com/fomc-meeting/2027-01" target="_blank" rel="noopener">Catacal</a></td></tr>
+      <tr><td>1 月底至 2 月初（多數公司尚未公告確切日期）</td><td>MSFT、META、GOOGL、AMZN、AAPL 第四季財報</td><td>§3-2：雲端資本支出指引是 AVGO、JBL、MU 需求的源頭</td><td>依歷年慣例，未查得確切日期，不列具體日</td></tr>
+      <tr><td>unknown（查證不一致）</td><td>FedEx（FDX）FQ2 FY27 財報</td><td>工業與運輸景氣旁證；一個來源列 12/16，但 12/16-12/18 反應追蹤頁皆無 FDX</td><td><a href="https://bullstory.io/en/stocks/fdx/earnings/2027-q2" target="_blank" rel="noopener">Bullstory（單一來源）</a></td></tr>
+      <tr><td>持續追蹤</td><td>CTAS 與 UniFirst 併購案 FTC 訴訟進展</td><td>§6：CTAS ADD 的主要反向風險</td><td>本地日報 12/17 已標記，排期未定</td></tr>
+      <tr><td>持續追蹤</td><td>假期銷售實績（零售商 1 月初營運更新）</td><td>§3-5：體驗與性價比被賞能否延續</td><td>本地日報 12/10、12/18 已標記</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--text-muted)">本月日報公司的下一次財報多在 2027 年 2-3 月（AVGO、ADBE、MU、COST、CRM、ORCL 等），均超出下 30 天窗口；NVDA 下一季預期在 2 月下旬，此處不列具體日期。</p>
+
+  <div class="disclaimer">
+    本報告為 30 天財報統整，彙整本站既有深度日報所得的跨產業趨勢判讀，不構成個股投資建議。本期網路補料公司為 MRVL、BMO、BNS（12/2 day-內盲點），市值未逐檔查證；10 個缺失交易日經查證均無 ≥$50B 公司報告；FDX 本季是否已報告為 unknown。所有股價反應以次日正式收盤（本地日報 Phase R 最終判決）為準。外部數字與本地記錄不一致處（如 NKE 的 EPS 共識）已於 §5-3 註明並以本地日報為準。ADD／CUT／HOLD 名單為本期財報數據的戰術性讀，與本站個股 DD 裁決可能不同，個股決策以最新完整 DD 為最終依據。本網站內容由 AI 生成，僅供參考；投資涉及風險，過往表現不代表未來業績。
+  </div>
+
+  <footer>
+    investMQuest Research · 財報統整 v1.4 · 本期涵蓋 11 份本地深度日報、27 檔本地公司、6 條跨產業趨勢、3 檔 web 補料（MRVL、BMO、BNS）· 生成於 2027-01-01<br>
+    <a href="/earnings/">返回財報分析首頁</a>
+  </footer>
+</div>
+</body>
+</html>
