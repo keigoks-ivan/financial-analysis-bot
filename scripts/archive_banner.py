@@ -167,6 +167,18 @@ def _screen_banner(key: str) -> str:
     )
 
 
+def text_banner(label: str, text: str, href: str = "", link_text: str = "") -> str:
+    """同樣式的橫幅，文字由呼叫端給（想法頁結案、產業報告的歷史參考用）。"""
+    link = f'　<a href="{href}" style="color:#1a56db;font-weight:600;white-space:nowrap">{link_text}</a>' if href else ""
+    return (
+        f'{START}<div style="background:#f4f4f5;border-bottom:1px solid #d4d4d8;border-left:6px solid #71717a;'
+        f'color:#3f3f46;padding:.8rem 1.2rem;font-size:.9rem;line-height:1.7">'
+        f'<div style="max-width:1080px;margin:0 auto"><b>{label}</b>　{text}'
+        f'{link}'
+        f'</div></div>{END}'
+    )
+
+
 def _nav_end(text: str) -> int:
     """<body> 之後全站導覽列結束的位置（導覽列由 site_nav 管，橫幅放在它後面，重生導覽不會動到）。"""
     b = text.find("<body")
@@ -192,7 +204,21 @@ def _nav_end(text: str) -> int:
 
 def apply_to_html(text: str, key: str) -> str:
     """把橫幅放進 HTML（已有則整塊換掉）。"""
-    banner = archive_banner(key)
+    return put_banner(text, archive_banner(key))
+
+
+def remove_banner(text: str) -> str:
+    """拿掉橫幅（沒有就原樣回傳），跟 put_banner 互為反操作。"""
+    if START not in text or END not in text:
+        return text
+    a = text.index(START)
+    b = text.index(END) + len(END)
+    if a > 0 and text[a - 1] == "\n":
+        a -= 1
+    return text[:a] + text[b:]
+
+
+def put_banner(text: str, banner: str) -> str:
     if START in text and END in text:
         a = text.index(START)
         b = text.index(END) + len(END)

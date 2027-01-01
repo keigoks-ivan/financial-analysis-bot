@@ -265,6 +265,10 @@ DS 觸發語現一律觸發 `industry-analyst`；legacy DS 維護走 `id-review 
 
 寫新想法、整頁改寫或補舊頁時，照 `idea-writing` skill（`.claude/skills/idea-writing/`）：四個視角必走、五題必答、反方由 sonnet 獨立冷讀。寫完後的每日追蹤歸 `idea-watch`。此為寫作紀律非裁決閘，不適用 rule_ledger 登記。
 
+**查核點被推翻後 7 天內要檢視該頁**：任何查核點的狀態轉為推翻（`research.json` 的 `refutes`，不限關鍵查核點），從 `since` 那天起 7 天內要檢視該頁。結果只能三選一：改結論、結案、在頁面上寫明結論為什麼不變。結案由持有人決定，Claude 只提建議。
+
+**結案的做法**：`docs/ideas/ideas.json` 該筆 `status` 改 `closed`，填 `closed_date`、`closed_type`（被推翻／已驗證／併入別頁／不再追蹤，四選一）、`closed_reason`（一到兩句）。頁首用 `scripts/archive_banner.py` 的 `text_banner()`＋`put_banner()` 放結案橫幅，標籤「追蹤中」改「已結案」，原網址與內容保留。想法首頁會自動把它收進下方的已結案清單。
+
 ## Report 篇幅預算（下界＝深度閘門，上界＝token 成本預算）
 
 DD 報告雙向 size budget：**下界＝深度閘門（擋 commit）；上界＝token 成本預算（只警告不硬擋——硬擋只會逼出寫完後的二次壓縮重寫，篇幅控制必須放在寫作指令裡，見 stock-analyst QC-38）**。達標正道＝真量化模組×sourced 數字，反灌水鐵律不變。

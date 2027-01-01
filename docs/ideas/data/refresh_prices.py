@@ -435,6 +435,12 @@ def semis_csv_and_json(spec, px, asof, stale):
 
 
 # ─────────────────────────── 主流程 ───────────────────────────
+def closed_pages():
+    """ideas.json 裡已結案的頁面檔名；結案頁的股價停在結案當天。"""
+    data = json.loads((IDEAS / "ideas.json").read_text(encoding="utf-8"))
+    return {i["url"].rsplit("/", 1)[-1] for i in data["ideas"] if i.get("status") == "closed"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="想法頁靜態股價表每日重算（說明見檔頭）")
     g = ap.add_mutually_exclusive_group(required=True)
@@ -453,6 +459,14 @@ def main(argv=None):
         names = [n for n in names if SPEC[n]["autorun"]]
         if skipped:
             info(f"--apply 略過 autorun=False 的表：{skipped}（加 --include-manual 或 --tables 指名才處理）")
+    closed = closed_pages()
+    done = [n for n in names if SPEC[n]["page"] in closed]
+    if done:
+        info(f"略過已結案的想法頁：{done}")
+        names = [n for n in names if n not in done]
+    if not names:
+        info("沒有要更新的表")
+        return 0
     px = Prices([r[1] for n in names for r in SPEC[n]["rows"] if r[1]])
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     problems, report = [], {}
