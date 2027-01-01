@@ -202,6 +202,14 @@ jobs:
           find . -type d -name __pycache__ -prune -exec rm -rf {} +
           # 2026-10-19：個股儀表板的判斷層 state/ 靠 artifact 跨日接續（stock-dash-daily.yml），頁面不讀，不上網站（約 15 MiB）
           rm -rf ./stock-dash/data/state
+          # 2027-01-01：選股雷達每日紀錄只有程式從 repo 讀，沒有頁面或其他 repo 從網站抓，不上網站（約 80 MB）。
+          # 頁面要讀這幾個資料夾時，先把它從這裡拿掉。早報的 evidence_{日期}.json 不能濾：
+          # morning-briefing 的 briefing/evidence_calibration.py 每週從網站抓最近 7 天。
+          for d in ./screener/history ./screener/tw_history ./screener/jp_history; do
+            [ -d "$d" ] || { echo "::warning::folder to strip not found: $d"; continue; }
+            echo "Stripped $d ($(find "$d" -type f -printf '%s\n' | awk '{s+=$1} END{printf "%.1f", s/1e6}') MB)"
+            rm -rf "$d"
+          done
           rm -f "$LIST"
           echo "Stripped $N internal files ($BYTES bytes) from the site artifact."
           for k in "${KEEP[@]}"; do
