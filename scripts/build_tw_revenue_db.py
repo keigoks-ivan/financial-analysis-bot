@@ -14,6 +14,8 @@
   狀態：3 個月年增 > 0 且高於 12 個月年增＝加速成長；> 0 但不高於＝成長放緩；
         ≤ 0 且高於 12 個月年增＝衰退收斂；≤ 0 且不高於＝衰退加深
   轉折：3 個月年增這個月 > 0、上個月 ≤ 0＝翻正；反過來＝翻負
+  3 個月營收創新高（h3）：最近 3 個月合計 ≥ 公司過去所有 3 個月合計，至少要有 36 個月歷史，不夠就是 null。
+        每日功課頁 /homework/ 的「營收創新高」讀這個欄位；定義同 /backtest/ath_patterns/ 測過的那一個
   低基期：去年同期 3 個月合計 < 那一年（前 13～24 個月）平均一季的一半
   產業：同產業公司營收加總後照同樣公式算（只用近 27 個月都有資料、且已公布最新月份的公司）
 
@@ -151,6 +153,9 @@ def trend(s):
     cur = v[i]
     same = [v[k] for k in range(i - 12, -1, -12) if not pd.isna(v[k])]
     prior = [x for x in v[:i] if not pd.isna(x)]
+    s3 = [x for x in (tot(k - 2, k + 1) for k in range(2, i)) if x is not None]
+    now3 = tot(i - 2, i + 1)
+    h3 = bool(now3 >= max(s3)) if len(v) >= 36 and now3 is not None and s3 else None
     turn = None
     if y3 is not None and y3p is not None:
         turn = "翻正" if y3 > 0 >= y3p else "翻負" if y3 <= 0 < y3p else None
@@ -161,6 +166,7 @@ def trend(s):
         "strip": [r1(yoy_m(k)) for k in range(i - 11, i + 1)],
         "hiS": bool(len(same) >= 2 and not pd.isna(cur) and cur > max(same)),
         "hiA": bool(len(prior) >= 24 and not pd.isna(cur) and cur > max(prior)),
+        "h3": h3,
     }
 
 
