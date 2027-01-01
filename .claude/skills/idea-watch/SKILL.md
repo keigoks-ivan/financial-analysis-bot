@@ -46,6 +46,7 @@ description: 投資想法查核點的每日深入查核（雲端 routine `idea-w
    - 沒有新證據就維持原狀態，只更新 `checked`。
    - 轉成 `refutes` 需要一手來源，或兩個互相獨立的來源。
    - 狀態有變化時寫一筆 `changes`。
+   - 任何查核點轉為推翻（不限關鍵查核點），7 天內要檢視該頁。結果只能三選一：改結論、結案、寫明結論為什麼不變。結案由持有人決定。做法：每天步驟 8 推完後，若 active 想法有狀態是 `refutes` 的查核點，而 `docs/ideas/data/review.json` 沒有該頁 `date` 在 `since` 當天或之後的檢視，就照 `.claude/skills/idea-review/SKILL.md` 的月中加做檢視該頁，另外一個 commit。
 6. **關鍵查核點的狀態變化要冷讀**：`keystone: true` 的查核點狀態有任何變化時，用 `Agent` 工具開一個 subagent 冷讀（寫者與審者不同模型：routine 用 opus，冷讀用 sonnet），給它證據原文連結、查核點條件、你的判斷，要它只回報「同意／不同意＋理由」。不同意就維持原狀態，把理由寫進 `changes[].review`。
 7. **寫 `docs/ideas/data/research.json`**（格式見下），`python3 -c "import json;json.load(open('docs/ideas/data/research.json'))"` 驗證，`python3 scripts/qc.py docs/ideas/data/research.json` 必須通過。
 8. 只 stage `docs/ideas/data/research.json`（**不得 `git add -A`**；當天有補 BofA 調查時，另外 stage `docs/crowding/data/bofa_fms_monthly.csv` 與 `docs/crowding/data/dash.json`，訊息尾加「＋FMS YYYY-MM」），commit 訊息「idea-watch YYYY-MM-DD：N 則新證據，M 個狀態變化」，`git pull --rebase origin main`，`git push origin main`，失敗重試 3 次。
