@@ -451,6 +451,244 @@
           "consequence": "資金在撤，攻的那一檔重新評估"
         }
       ]
+    },
+    {
+      "id": "2027-01-01",
+      "kind": "quarterly",
+      "registered_on": "2027-01-01",
+      "settle_on": "2028-01-01",
+      "written_by": "routine",
+      "evidence_as_of": "2026-12-31",
+      "picks": [
+        {
+          "code": "EWY",
+          "yf_ticker": "EWY",
+          "name": "iShares MSCI 南韓 ETF（EWY，美國掛牌）",
+          "role": "攻"
+        },
+        {
+          "code": "SPY",
+          "yf_ticker": "SPY",
+          "name": "SPDR 標普 500 ETF 信託（SPY，紐約證交所，美國掛牌）",
+          "role": "守"
+        }
+      ],
+      "frozen": {
+        "EWY": {
+          "weighted_forward_pe": 3.89,
+          "fy1_eps_growth_pct": 42.72,
+          "fy1_peg": 0.09,
+          "rev_3m_pct": 4.29,
+          "breadth_90d_up_weight_pct": 61.34,
+          "top10_concentration_pct": 57.2,
+          "aum_usd_bn": 18.4,
+          "mdd_5y_pct": -43.8
+        },
+        "SPY": {
+          "weighted_forward_pe": 16.22,
+          "fy1_eps_growth_pct": 15.69,
+          "fy1_peg": 1.03,
+          "rev_3m_pct": 1.84,
+          "breadth_90d_up_weight_pct": 58.96,
+          "top10_concentration_pct": 36.6,
+          "aum_usd_bn": 779.3,
+          "mdd_5y_pct": -24.5
+        },
+        "overlap_pct": 0.0,
+        "bench_as_defend": true,
+        "metrics_as_of": {
+          "prices": "2026-12-31",
+          "eps": "2026-12-26",
+          "holdings": "2026-12-23"
+        },
+        "base_rates": {
+          "schema": "picks-base-rate-v1",
+          "attack": "EWY",
+          "benchmark": "SPY",
+          "registered_on": "2027-01-01",
+          "horizon_weeks": 52,
+          "price_source": "yfinance",
+          "generated_at": "2027-01-01T00:35:01+00:00",
+          "threshold": {
+            "min_diff_pp": 3.0,
+            "min_nw_t": 2.0,
+            "min_cond_weeks": 52,
+            "min_episodes": 5,
+            "episode_gap_days": 91,
+            "note": "判定門檻是事先寫死的分類線，不是結論：差＝條件內平均超額減所有週；t＝條件內對條件外的 Newey-West t（落後＝持有週數）。獨立次數少、多條規則一起測，t 都會偏樂觀。"
+          },
+          "rules": [
+            {
+              "id": "a",
+              "rule": "近一年贏基準",
+              "condition": "EWY 過去 52 週含息報酬高於 SPY",
+              "proxy": "EWY 自己的週收盤（美元含息）",
+              "sample_start": "2001-05-11",
+              "sample_end": "2025-12-26",
+              "n_weeks": 1286,
+              "n_cond_weeks": 563,
+              "episodes": 10,
+              "excess_cond_pct": 3.1,
+              "excess_all_pct": 5.5,
+              "diff_pct": -2.4,
+              "hit_cond_pct": 49.6,
+              "hit_all_pct": 45.3,
+              "nw_t": -0.58,
+              "now": {
+                "as_of": "2026-12-31",
+                "met": true,
+                "fund_52w_pct": 36.4,
+                "bench_52w_pct": 7.1
+              },
+              "verdict": "沒有",
+              "reason": "差或 t 沒過門檻"
+            },
+            {
+              "id": "b",
+              "rule": "三個月上修高於基準且寬度 > 60%",
+              "condition": "三個月上修高於基準（代理）",
+              "proxy": "long_pe 沒有這檔的代理序列",
+              "verdict": "無基率",
+              "reason": "沒有代理序列"
+            },
+            {
+              "id": "c",
+              "rule": "PEG 最低（評價最便宜）",
+              "condition": "評價便宜（代理）",
+              "proxy": "long_pe 沒有這檔的代理序列",
+              "verdict": "無基率",
+              "reason": "沒有代理序列"
+            }
+          ]
+        }
+      },
+      "text": {
+        "title": "21 檔裡只買一檔：EWY 攻，守的那一半放 SPY",
+        "sub": "登記日寫死，中途不換檔；結算日 2028-01-01，看 EWY 與 SPY 各半的美元含息報酬對 SPY。這一區的文字與登記日數字不再改，追蹤表與查核點每個美股交易日收盤後自動更新。這是研究頁的判斷，與實單規則無關。",
+        "paragraphs": [
+          {
+            "lead": "",
+            "text": "21 檔候選之間持股重疊最高的一組是 0050 與 TAIEX，加權重疊 77.6%。"
+          },
+          {
+            "lead": "攻的那一半放 EWY，它是兩項檢查都通過的基金裡評價最便宜的一檔。",
+            "text": "EWY 近一年美元含息 +43.4%。成分股近三個月每股盈餘（EPS）預估上修 +4.3%，上修寬度 61.3%。本益成長比（PEG）0.09。近一年贏 SPY 這條，歷史上成立的週之後 52 週平均超額 +3.1%，所有週 +5.5%，判定沒有預測力。"
+          },
+          {
+            "lead": "守的那一半放 SPY。",
+            "text": "EWY 與 SPY 的持股重疊低於 25%。EWY 近三年最大回檔 -43.8%，SPY -18.8%。EWY 對 SPY 的近三年週 beta（漲跌幅度倍數）1.36。"
+          },
+          {
+            "lead": "",
+            "text": "攻方會錯在獲利預估，EWY 成分股近 30 日每股盈餘預估修正 -0.8%，這個數字再下修，盈餘面的理由就變弱。2022 空頭時攻方跌得比 SPY 深，EWY 含息 -36.9%，SPY -24.5%。"
+          }
+        ],
+        "frozen_table": {
+          "title": "登記日數字（2026-12-31 收盤，美元含息；之後不改）",
+          "columns": [
+            "EWY",
+            "SPY"
+          ],
+          "rows": [
+            [
+              "近一年含息報酬（2025-12-31 起）",
+              "+43.4%",
+              "+7.3%"
+            ],
+            [
+              "近三年含息報酬（2024-01-02 起）",
+              "+125.4%",
+              "+58.6%"
+            ],
+            [
+              "2022 年空頭（01-03～10-12）",
+              "−36.9%",
+              "−24.5%"
+            ],
+            [
+              "近六個月（2026-06-30 起）",
+              "−31.0%",
+              "−2.6%"
+            ],
+            [
+              "五年最大回檔",
+              "−43.8%",
+              "−24.5%"
+            ],
+            [
+              "近三年年化波動",
+              "41.9%",
+              "16.2%"
+            ],
+            [
+              "對 SPY 的週 beta",
+              "1.36",
+              "1.00"
+            ],
+            [
+              "成分股加權遠期本益比",
+              "3.9 倍",
+              "16.2 倍"
+            ],
+            [
+              "明年度 EPS 成長",
+              "+42.7%",
+              "+15.7%"
+            ],
+            [
+              "PEG",
+              "0.09",
+              "1.03"
+            ],
+            [
+              "三個月 EPS 上修",
+              "+4.3%",
+              "+1.8%"
+            ],
+            [
+              "上修寬度（近 90 天上修的權重）",
+              "61.3%",
+              "59.0%"
+            ],
+            [
+              "前十大集中度",
+              "57.2%",
+              "36.6%"
+            ],
+            [
+              "規模（億美元）",
+              "184",
+              "7,793"
+            ],
+            [
+              "近一月淨申贖（億美元）",
+              "+2.8",
+              "−4.8"
+            ]
+          ]
+        },
+        "frozen_note": "這筆登記的比較基準是 SPY，守方是 SPY 本身，重疊欄是攻方與 SPY 的持股重疊。"
+      },
+      "checkpoints": [
+        {
+          "id": "cp1",
+          "kind": "lag",
+          "days": 126,
+          "codes": [
+            "EWY"
+          ],
+          "text": "EWY 登記後的美元含息累計報酬，連續 126 個交易日（約半年）落後 SPY",
+          "consequence": "攻的挑選推翻，不換檔，結算時照算"
+        },
+        {
+          "id": "cp5",
+          "kind": "outflow",
+          "code": "EWY",
+          "pct": 5,
+          "text": "EWY 近一個月淨流出超過規模的 5%（登記日規模 184 億美元，即流出 9 億以上）",
+          "consequence": "資金在撤，攻的那一檔重新評估"
+        }
+      ]
     }
   ]
 }
