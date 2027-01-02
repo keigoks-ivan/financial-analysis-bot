@@ -108,7 +108,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
   th[data-k=chg],td.chg{display:none}
 }
 @media(max-width:600px){
-  th[data-k=rev],td.rev,th[data-k=vs],td.vs{display:none}
+  th[data-k=rev],th[data-k=peg],td.rev,th[data-k=vs],td.vs{display:none}
   .listbox .tag{white-space:normal;max-width:4.4em;padding:.1rem .3rem;line-height:1.3}
   .listbox .nm{max-width:5.2rem}
 }
@@ -281,6 +281,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
       <li id="rsn"></li>
       <li id="rules"></li>
       <li id="revn" hidden>「營收創新高」是最近 3 個月營收合計不低於公司過去任何連續 3 個月，至少要有 3 年歷史才判斷。「營收年增」是最近 3 個月合計跟去年同樣 3 個月比。營收來自證交所、櫃買中心和公開資訊觀測站，公司每月 10 日前公布上個月的數字。單月和產業的細節在<a href="/tw-revenue/">月營收資料庫</a>。</li>
+      <li id="gpn" hidden>「成長高又不貴」要同時符合兩件事：今年到後年的 EPS 每年成長，排在這頁股票範圍的前三分之一；PEG 排在最低的三分之一。表格裡的 PEG 是股價 ÷ 未來 12 個月 EPS ÷ 每年成長幾 %。股價不到 5 美元、EPS 是負的或沒成長的不算。獲利剛從谷底回升的公司，成長會看起來特別高，要點進去看前幾年。</li>
       <li id="tst"></li>
       <li>EPS（每股盈餘）是分析師預估的平均值，年度照各公司的會計年度，以結束的那一年命名。預估來自 Koyfin（本站 DD Screener 各名單），沒有才用 Yahoo；去年實際 EPS 用 Yahoo。「EPS 成長」是明年比今年多賺多少。「預估調整」是明年 EPS 預估比 90 天前改了多少，全部用 Yahoo，每檔幾天更新一次，日期寫在 EPS 表下面。本益比＝今天收盤價 ÷ 那一年的 EPS。PEG＝本益比 ÷ 那一年 EPS 成長幾 %，1 左右算價格跟成長相當，越低越便宜；EPS 是負的、沒成長，或股價和 EPS 幣別不同時不算。ROIC 是投入資本的報酬率（Koyfin）。</li>
       <li>AI 筆記在早報發布後大約 10 分鐘補上，名單上每一檔都會寫，當天寫不完的隔天接著寫。寫過的會留著，大約每兩週查一次有沒有新消息，有才更新。原因都附來源，查不到就寫沒查到。AI 會出錯，重要的事請點來源確認。</li>
@@ -292,7 +293,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 <script>
 (function(){
 'use strict';
-var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, FUND={rows:{}}, REV=null, mk='us', tab='today', filt='st', cut={}, more=false, sect='', sort={k:'vs',d:-1}, cur=null, shown=[];
+var KEY='imq_homework_v1', D=null, CH=null, NOTES={}, FUND={rows:{}}, REV=null, GP=null, mk='us', tab='today', filt='st', cut={}, more=false, sect='', sort={k:'vs',d:-1}, cur=null, shown=[];
 var MK={
   us:{bench:'標普 500 ETF（SPY）',home:'USD',turn:'2,000 萬美元',
     bt:'美股過去 8 次大跌，跌勢中買「成長、不貴、RS 線剛創新高」的股票，一年後比可選股票平均少賺 5.4 個百分點（<a href="/backtest/drawdown_leaders/">回測</a>）。',
@@ -331,11 +332,13 @@ var FILTERS=[
 /* 再縮小：可以同時按好幾個，每一個都要符合 */
 var CUTS=[
   ['rh','營收創新高',function(r){return r.rh;},'tw'],
+  ['gp','成長高又不貴',function(r){return r.gp;},'us'],
   ['g15','明年 EPS 成長 15% 以上',function(r){return r.g>=15;},''],
   ['up','EPS 預估上修',function(r){return r.rev>0;},'']
 ];
-function cutsNow(){ return CUTS.filter(function(c){return c[3]===''||(c[3]===mk&&REV);}); }
-/* 測試成績：v7-backtest docs/Homework_Signals_Results.md（st、w2、ct）與 /backtest/ath_patterns/（ath、rh），都是 2016 年起、買進後 120 個交易日 */
+function cutsNow(){ return CUTS.filter(function(c){return c[3]===''||(c[3]===mk&&(c[0]==='rh'?REV:GP));}); }
+/* 測試成績：v7-backtest docs/Homework_Signals_Results.md（st、w2、ct）與 /backtest/ath_patterns/（ath、rh），都是 2016 年起、買進後 120 個交易日；
+   gp、up：v7-backtest docs/PriceEarnLead_Results.md（第三欄是抱多久）。網頁的 gp 用今年到後年成長代替測試的 5 年成長，兩種選法約一半相同，所以標「可能有幫助」 */
 var ATH='<a href="/backtest/ath_patterns/">看細節</a>';
 var TEST={
   tw:{
@@ -343,18 +346,21 @@ var TEST={
     ath:['有幫助','平均比同一天隨便買一檔多 6.2 個百分點。營收也創新高的多 12.1，營收沒有創新高的多 4.9。'+ATH],
     w2:['幫助小','平均比同一天隨便買一檔多 1.8 個百分點，扣成本後 1.2。賺錢的機會 48%，隨便買是 52%。'],
     ct:['沒幫助','平均只比同一天隨便買一檔多 0.9 個百分點，可能是運氣。賺錢的機會 47%，隨便買是 53%。'],
-    rh:['有幫助','股價創歷史新高的股票，營收也創新高的比沒有的多 7.2 個百分點。股價沒有創新高的股票，差 3.9 個百分點。跟「強勢股」一起用沒有測過。'+ATH]},
+    rh:['有幫助','股價創歷史新高的股票，營收也創新高的比沒有的多 7.2 個百分點。股價沒有創新高的股票，差 3.9 個百分點。跟「強勢股」一起用沒有測過。'+ATH],
+    up:['幫助小','上修最多的一組，下一季比上修最少的一組多漲 2.6 個百分點，放到一年就沒有了。','一季']},
   us:{
     st:['幫助小','平均比同一天隨便買一檔多 2.1 個百分點，但沒有贏過 RS 值一樣高的其他股票。賺錢的機會 58%，隨便買是 59%。'],
     ath:['沒幫助','平均跟同一天隨便買一檔一樣，差 0.0 個百分點。'+ATH],
     w2:['幫助小','平均比同一天隨便買一檔多 3.5 個百分點，但多半來自這類股票漲跌本來就大。跟漲跌一樣大、RS 值一樣高的股票比，只多 0.7，可能是運氣。'],
-    ct:['沒幫助','平均只比同一天隨便買一檔多 0.2 個百分點，可能是運氣。賺錢的機會 61%，隨便買是 62%。']}
+    ct:['沒幫助','平均只比同一天隨便買一檔多 0.2 個百分點，可能是運氣。賺錢的機會 61%，隨便買是 62%。'],
+    gp:['可能有幫助','2008 年起，成長最高三分之一、PEG 也最低三分之一的股票，平均比全部可選股票多 4.7 個百分點。測試用分析師的 5 年成長預估，這頁用今年到後年的成長，選到的股票大約一半相同。一次買一百多檔才有這個平均，只挑 5 到 10 檔時沒有變好。','一年'],
+    up:['沒幫助','上修最多的一組，下一季跟上修最少的一組漲得一樣。通常是股價先漲，分析師才調高。','一季']}
 };
 function grade(k){ if(k==='all') return ''; var t=TEST[mk][k], g=t?t[0]:'沒測過'; return '<span class="g'+(g==='有幫助'?' ok':'')+'">'+g+'</span>'; }
 function tags(r){
   if(!r) return '<span class="tag">今天沒上榜</span>';
   var h={ath:'歷史新高','52w':'一年新高','200':'200 日新高','50':'50 日新高'}[r.hi]||'';
-  return (r.rh?'<span class="tag">營收創新高</span>':'')+(h?'<span class="tag">'+h+'</span>':'')+(r.near?'<span class="tag">快創歷史新高</span>':'')+(r.rs?'<span class="tag">RS 線新高</span>':'')+(r.st?'<span class="tag">強勢股</span>':'')+(r.ct?'<span class="tag">逆勢撐住</span>':'')+(r.w2?'<span class="tag">第二波</span>':'');
+  return (r.rh?'<span class="tag">營收創新高</span>':'')+(r.gp?'<span class="tag">成長高又不貴</span>':'')+(h?'<span class="tag">'+h+'</span>':'')+(r.near?'<span class="tag">快創歷史新高</span>':'')+(r.rs?'<span class="tag">RS 線新高</span>':'')+(r.st?'<span class="tag">強勢股</span>':'')+(r.ct?'<span class="tag">逆勢撐住</span>':'')+(r.w2?'<span class="tag">第二波</span>':'');
 }
 function rsOf(t){ var v=D.rsr&&D.rsr[t]; return v==null?null:v; }
 function inSect(r){ return !sect||r.s===sect; }
@@ -386,11 +392,11 @@ function drawPick(){
   var L=function(a){return a.map(function(f){ return '<button data-f="'+f[0]+'" aria-pressed="'+(filt===f[0])+'">'+f[1]+'<b>'+inList(f[0]).length+'</b>'+grade(f[0])+'</button>'; }).join('');};
   var base=inList(filt), cs=cutsNow(), on=cs.filter(function(c){return cut[c[0]];}), name=FILTERS.filter(function(x){return x[0]===filt;})[0][1];
   var noE=base.filter(function(r){return r.g==null;}).length;
-  var t=[[filt,name]].concat(on).filter(function(x){return TEST[mk][x[0]];}).map(function(x){return '<br>「'+x[1]+'」測試成績（抱大約半年）：'+TEST[mk][x[0]][1];}).join('');
+  var t=[[filt,name]].concat(on).filter(function(x){return TEST[mk][x[0]];}).map(function(x){return '<br>「'+x[1]+'」測試成績（抱'+(TEST[mk][x[0]][2]||'大約半年')+'）：'+TEST[mk][x[0]][1]+(x[0]==='gp'?'今天的標準是每年成長 '+GP.g.toFixed(1)+'% 以上、PEG '+GP.q.toFixed(2)+' 以下。':'');}).join('');
   $('chips').innerHTML='<div class="pick"><h3>第一步：選名單</h3><div class="chips">'+L(FILTERS.filter(function(f){return f[3]||more;}))+'<button class="lk" id="more">'+(more?'收起來':'更多名單')+'</button></div>'+
     '<h3>第二步：再縮小<span>可以一起按，再按一次取消</span></h3><div class="chips">'+cs.map(function(c){ return '<button data-c="'+c[0]+'" aria-pressed="'+!!cut[c[0]]+'">'+c[1]+'<b>'+base.filter(c[2]).length+'</b>'+grade(c[0])+'</button>'; }).join('')+'</div>'+
     '<p class="now">現在看：<b>'+[name].concat(on.map(function(c){return c[1];})).join('＋')+(sect?'＋'+esc(SEC[sect]||sect):'')+'，'+shown.length+' 檔</b>'+(on.length||sect?'<button class="lk" id="clr">清掉條件</button>':'')+
-    ((cut.g15||cut.up)&&noE?'<br>有 '+noE+' 檔查不到明年 EPS 成長，不會出現在這裡。':'')+(mk==='tw'&&!REV?'<br>現在讀不到月營收，所以沒有「營收創新高」這個按鈕。':'')+t+'</p></div>';
+    ((cut.g15||cut.up||(cut.gp&&mk==='us'))&&noE?'<br>有 '+noE+' 檔查不到明年 EPS 成長，不會出現在這裡。':'')+(mk==='tw'&&!REV?'<br>現在讀不到月營收，所以沒有「營收創新高」這個按鈕。':'')+t+'</p></div>';
 }
 function rowsMine(){
   return mineKeys().map(function(t){
@@ -419,9 +425,9 @@ function drawList(){
   if(tab==='today'){
     shown=sorted(rowsToday()); drawPick();
     var ry=mk==='tw'&&REV;
-    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('rsv','RS 值',1)+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+th('rev','預估調整',1)+(ry?th('ry','營收年增',1):th('roic','ROIC',1))+'</tr></thead><tbody>'+
+    html='<table><thead><tr><th></th>'+th('t','代號')+'<th>為什麼上榜</th>'+th('rsv','RS 值',1)+th('chg','今天',1)+th('vs','贏大盤',1)+th('g','EPS 成長',1)+(mk==='us'?th('peg','PEG',1):th('rev','預估調整',1))+(ry?th('ry','營收年增',1):th('roic','ROIC',1))+'</tr></thead><tbody>'+
       shown.map(function(r){
-        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num">'+(r.rsv==null?'–':r.rsv)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num vs '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td><td class="num rev '+cls(r.rev)+'">'+sgn(r.rev)+'</td>'+(ry?'<td class="num '+cls(r.ry)+'">'+sgn(r.ry)+'</td>':'<td class="num">'+(r.roic==null?'–':r.roic.toFixed(1))+'</td>')+'</tr>';
+        return '<tr tabindex="0" data-t="'+esc(r.t)+'"><td>'+star(r.t)+'</td>'+nameCell(r)+'<td>'+tags(r)+'</td><td class="num">'+(r.rsv==null?'–':r.rsv)+'</td><td class="num chg '+cls(r.chg)+'">'+sgn(r.chg)+'</td><td class="num vs '+cls(r.vs)+'">'+(r.vs==null?'–':(r.vs>0?'+':r.vs<0?'−':'')+Math.abs(r.vs).toFixed(1))+'</td><td class="num">'+sgn(r.g)+'</td>'+(mk==='us'?'<td class="num rev">'+(r.peg==null?'–':r.peg.toFixed(2))+'</td>':'<td class="num rev '+cls(r.rev)+'">'+sgn(r.rev)+'</td>')+''+(ry?'<td class="num '+cls(r.ry)+'">'+sgn(r.ry)+'</td>':'<td class="num">'+(r.roic==null?'–':r.roic.toFixed(1))+'</td>')+'</tr>';
       }).join('')+'</tbody></table>';
     if(!shown.length) html='<div class="empty">沒有股票符合。'+(cutsNow().some(function(c){return cut[c[0]];})?'<br>把「再縮小」的按鈕關掉一個試試。':'')+(sect?'<br>現在只看「'+esc(SEC[sect]||sect)+'」，到上面再點一次就取消。':'')+'</div>';
   }else{
@@ -452,6 +458,18 @@ function aiBox(t){
 }
 function yoy(a,b){ return a>0&&b!=null?(b/a-1)*100:null; }
 function fundOf(t){ var e=FUND.rows[isTW(t)?t:t.replace('-','.')]; return e&&e.y?e:null; }
+/* 成長與 PEG：成長＝今年到後年 EPS 年化；PEG＝股價 ÷ 未來 12 個月 EPS ÷ 成長。未來 12 個月 EPS 依會計年度剩幾天，把今年和明年的預估照比例混合 */
+function gpOf(t){
+  var e=fundOf(t), p=D.px[t]; if(!e||p==null||p<5||!(e.cagr>0)||e.y[1]==null||e.y[2]==null||(e.c&&e.c!==MK[mk].home)) return null;
+  var w=e.fy&&e.fe?Math.min(1,Math.max(0,(Date.parse(e.fy+'-'+e.fe.replace('02-29','02-28'))-Date.parse(D.as_of))/31536e6)):0, n=w*e.y[1]+(1-w)*e.y[2];
+  return n>0?{g:e.cagr,q:p/n/e.cagr}:null;
+}
+/* 門檻＝這頁全部股票裡，成長最高三分之一與 PEG 最低三分之一的切點 */
+function gpCuts(){
+  var a=Object.keys(D.px).map(gpOf).filter(Boolean), up=function(x,y){return x-y;}; if(a.length<60) return null;
+  var g=a.map(function(x){return x.g;}).sort(up), q=a.map(function(x){return x.q;}).sort(up);
+  return {g:g[Math.ceil(g.length*2/3)],q:q[Math.floor(q.length/3)-1]};
+}
 function epsBox(t){
   var e=fundOf(t); if(!e) return '<p class="epsn">EPS 預估：沒有分析師資料。</p>';
   var y=e.y, p=D.px[t], ccy=e.c||MK[mk].home, home=ccy===MK[mk].home, x=[];
@@ -460,6 +478,7 @@ function epsBox(t){
   if(e.fy&&e.fe&&e.fe!=='12-31') x.push('會計年度在 '+(+e.fe.slice(0,2))+' 月底結束');
   if(e.rev!=null) x.push('明年預估近 90 天'+(e.rev>0?'上修 ':e.rev<0?'下修 ':'持平 ')+Math.abs(e.rev).toFixed(1)+'%（'+md(e.d)+'）');
   if(e.cagr!=null) x.push('今年到後年每年成長 '+sgn(e.cagr).replace('+',''));
+  var gq=gpOf(t); if(gq) x.push('PEG（用這個成長算）'+gq.q.toFixed(2));
   if(e.roic!=null) x.push('ROIC 近一年 '+e.roic.toFixed(1)+'%');
   if(e.roic5!=null) x.push('ROIC 五年平均 '+e.roic5.toFixed(1)+'%');
   x.push('來源 '+(e.src==='Yahoo'?'Yahoo':'Koyfin')+'，'+md(FUND.as_of||D.as_of)+' 的資料');
@@ -595,7 +614,7 @@ document.addEventListener('click',function(e){
     [].forEach.call(document.querySelectorAll('[data-tab]'),function(x){x.setAttribute('aria-selected',x===b);});
     drawList(); show(shown.length?shown[0].t:null); return;
   }
-  if((b=e.target.closest('th.s'))){ var k=b.dataset.k; sort={k:k,d:sort.k===k?-sort.d:(k==='t'||k==='s'?1:-1)}; drawList(); return; }
+  if((b=e.target.closest('th.s'))){ var k=b.dataset.k; sort={k:k,d:sort.k===k?-sort.d:(k==='t'||k==='s'||k==='peg'?1:-1)}; drawList(); return; }
   if(e.target.id==='exp'){
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(mine,null,1)],{type:'application/json'}));
     a.download='homework_'+D.as_of+'.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000); return;
@@ -627,23 +646,24 @@ document.addEventListener('keydown',function(e){
 
 var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.json(); });};
 function load(m){
-  mk=m; D=CH=REV=null; filt='st'; cut={}; sect=''; $('mkt').hidden=true;
+  mk=m; D=CH=REV=GP=null; filt='st'; cut={}; sect=''; $('mkt').hidden=true;
   try{localStorage.setItem(KEY+'_mk',m);}catch(e){}
   [].forEach.call(document.querySelectorAll('[data-mk]'),function(x){x.setAttribute('aria-pressed',x.dataset.mk===m);});
   $('lead').textContent='資料載入中…'; $('list').innerHTML=$('panel').innerHTML=$('chips').innerHTML='';
   $('bt').innerHTML=MK[m].bt; $('uni').innerHTML=MK[m].uni;
   $('rsn').textContent='RS 線＝股價除以'+MK[m].bench+'。線往上，代表這檔比大盤強。離一年最高點 0.5% 以內就列入。';
   $('rules').innerHTML='「RS 值」是一年漲幅贏過百分之幾的股票，只跟這頁的股票範圍比，最高 99，上市未滿一年的沒有。「強勢股」：RS 值超過 85，股價高於 200 日均線，50 日均線高於 200 日均線，離一年高點 25% 以內，比一年低點高 30% 以上，20 日平均成交金額超過 '+MK[m].turn+'。「逆勢撐住」：大盤最近一次回檔期間沒有跌，RS 值同時上升或一直在 95 以上，現在 RS 值至少 70。「第二波」：兩個月內漲過 30%，現在離高點 5%～20%，近兩週波動變小。後兩類現在都要在 50 日均線之上，也要過同樣的成交金額。做法參考<a href="https://www.cmoney.tw/notes/note-detail.aspx?nid=577329" target="_blank" rel="noopener">交易人尼克萊</a>公開的文章，他沒寫明的數字由本站自訂。';
-  $('howm').textContent=m==='tw'?'再按「營收創新高」，剩下的先看。':'再按「明年 EPS 成長 15% 以上」和「EPS 預估上修」，剩下的先看。剩太少就關掉一個。';
+  $('howm').textContent=m==='tw'?'再按「營收創新高」，剩下的先看。':'再按「成長高又不貴」，剩下的先看。PEG 特別低的，先確認不是因為今年賺太少，明年才看起來成長很多。';
   $('howe').textContent=m==='tw'?'月營收和 EPS（有沒有越賺越多）':'EPS（明年會不會賺更多）';
-  $('revn').hidden=m!=='tw';
-  $('tst').innerHTML='按鈕上的「有幫助、幫助小、沒幫助」是用 2016 年以後的股價測的：剛上榜的隔天收盤買進，放 120 個交易日（大約半年），跟同一天隨便買一檔比平均報酬。沒有一份名單的賺錢機會比隨便買高，多賺的部分來自少數大漲的股票，所以每檔都要先想好什麼時候認錯。測試用的股票範圍比這頁大。'+(m==='us'?'美股資料缺已經下市的公司，結果會偏好。':'「營收創新高」放進本站的台股席位規則時，績效沒有變好。')+'「沒測過」的條件只是幫你排先後。';
+  $('revn').hidden=m!=='tw'; $('gpn').hidden=m!=='us';
+  $('tst').innerHTML='按鈕上的「有幫助、幫助小、沒幫助」是用 2016 年以後的股價測的：剛上榜的隔天收盤買進，放 120 個交易日（大約半年），跟同一天隨便買一檔比平均報酬。沒有一份名單的賺錢機會比隨便買高，多賺的部分來自少數大漲的股票，所以每檔都要先想好什麼時候認錯。測試用的股票範圍比這頁大。'+(m==='us'?'美股資料缺已經下市的公司，結果會偏好。':'「營收創新高」放進本站的台股席位規則時，績效沒有變好。')+''+(m==='us'?'「成長高又不貴」和「EPS 預估上修」':'「EPS 預估上修」')+'是另一份測試，每季算一次，不是看剛上榜那天。「沒測過」的條件只是幫你排先後。';
   Promise.all([get('/briefing/data/homework_'+m+'.json'),get('/briefing/data/homework_notes.json').catch(function(){return {};}),get('/stock-dash/fund/'+m+'.json').catch(function(){return {rows:{}};}),m==='tw'?get('/tw-revenue/data/db.json').catch(function(){return null;}):null]).then(function(a){
     if(mk!==m) return;
     D=a[0]; NOTES=a[1].notes||{}; FUND=a[2]; FUND.rows=FUND.rows||{}; byT={};
     if(a[3]&&a[3].rows&&a[3].rows.some(function(x){return x.h3!=null;})){ REV={}; a[3].rows.forEach(function(x){REV[x.c]=x;}); }
+    GP=m==='us'?gpCuts():null;
     D.rows.forEach(function(r){
-      r.t=r.y; r.rsv=rsOf(r.t); var e=fundOf(r.t); r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.rev!=null?e.rev:null; r.roic=e&&e.roic!=null?e.roic:null; var v=revOf(r.t); r.ry=v&&v.m3!=null?v.m3:null; r.rh=rhOf(r.t)?1:0; byT[r.t]=r;
+      r.t=r.y; r.rsv=rsOf(r.t); var e=fundOf(r.t); r.g=e?yoy(e.y[1],e.y[2]):null; r.rev=e&&e.rev!=null?e.rev:null; r.roic=e&&e.roic!=null?e.roic:null; var v=revOf(r.t); r.ry=v&&v.m3!=null?v.m3:null; r.rh=rhOf(r.t)?1:0; var q=gpOf(r.t); r.peg=q?q.q:null; r.gp=GP&&q&&q.g>=GP.g&&q.q<=GP.q?1:0; byT[r.t]=r;
     });
     if(!D.rows.some(function(r){return r.st;})) filt='all';
     var b=D.bench;
